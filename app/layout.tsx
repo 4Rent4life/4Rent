@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: '4Rent · השכרת פריטים בין אנשים',
   description: '4Rent – שוכרים ומשכירים ציוד בין אנשים בכל הארץ: קמפינג, סקי, אלקטרוניקה, צילום, כלי עבודה ועוד. חיפוש לפי אזור ותאריכים, תצוגת מפה ואישור זמינות לפני תשלום.',
   icons: { icon: '/logo.jpeg' },
+  // Pre-launch: keep the site out of search engines. Remove at the public launch.
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFE3C4' };
