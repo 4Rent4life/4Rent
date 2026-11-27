@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4Rent · השכרת פריטים בין אנשים</title>
+<meta name="description" content="4Rent – שוכרים ומשכירים ציוד בין אנשים בכל הארץ: קמפינג, סקי, אלקטרוניקה, צילום, כלי עבודה ועוד. חיפוש לפי אזור ותאריכים, תצוגת מפה ואישור זמינות לפני תשלום.">
+<link rel="icon" href="assets/logo.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=12">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן הראשי</a>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9l-5 4v-14Z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17h.01" stroke-width="2.6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8 6 12l4 4M6 12h10"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13L15 19.5l-6-2-5.5 2Z"/><path d="M9 4.5v13M15 6.5v13"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+    <symbol id="i-hanger" viewBox="0 0 24 24"><path d="M10 5.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V9l8.4 6.3c.8.6.4 1.7-.6 1.7H4.2c-1 0-1.4-1.1-.6-1.7L12 9"/></symbol>
+    <symbol id="i-dress" viewBox="0 0 24 24"><path d="M9 2.5v3l-1.5 3L10 11 5 21h14l-5-10 2.5-2.5L15 5.5v-3"/><path d="M9 5.5h6"/></symbol>
+    <symbol id="i-tent" viewBox="0 0 24 24"><path d="M2.5 20 12 4l9.5 16h-19Z"/><path d="m12 4-3 16M12 4l3 16"/><path d="M9.5 20 12 14l2.5 6"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M7 8a5 5 0 0 1 10 0v12.5H7Z"/><path d="M10 4.5V3h4v1.5M7 13h10M10 13v3h4v-3"/></symbol>
+    <symbol id="i-ski" viewBox="0 0 24 24"><path d="m4 20 14-14c1-1 2.5-1 2.5.5L6.5 20.5"/><path d="M3 15 15 3M8.5 12.5l3 3"/></symbol>
+    <symbol id="i-sleep" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="8"/><path d="M8 8h8M4.5 13h15"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 7.5h10a4.5 4.5 0 0 1 4.4 5.4l-.8 3.7a2.3 2.3 0 0 1-4 .9L15 15.5H9l-1.6 2a2.3 2.3 0 0 1-4-.9l-.8-3.7A4.5 4.5 0 0 1 7 7.5Z"/><path d="M7.5 10.5v3M6 12h3M15.5 11h.01M17.5 13h.01"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8h4l1.5-2.5h6L16.5 8h4v11h-17Z"/><circle cx="12" cy="13" r="3.3"/></symbol>
+    <symbol id="i-drill" viewBox="0 0 24 24"><path d="M3 6.5h11.5v5.5H3Z"/><path d="M14.5 8h3.5M18 9.2h3.5"/><path d="M6.5 12 5.5 20h4.5l1-8"/></symbol>
+    <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h7l2.5 7M9 9l3.5 7h-7M14.5 5.5H17l-1 3.5"/></symbol>
+    <symbol id="i-stroller" viewBox="0 0 24 24"><path d="M12 3.5V11h8.5A8 8 0 0 0 12 3.5Z"/><path d="M2.5 6H5l2 7h13"/><circle cx="8.5" cy="18.5" r="2"/><circle cx="17" cy="18.5" r="2"/></symbol>
+    <symbol id="i-party" viewBox="0 0 24 24"><path d="M12 2.5A5.5 5.5 0 0 0 6.5 8c0 3.5 3 6.5 5.5 6.5s5.5-3 5.5-6.5A5.5 5.5 0 0 0 12 2.5Z"/><path d="m11 14.5-.6 1.5h3.2l-.6-1.5M12 16c0 2.2-2 2.8-.8 5.5"/></symbol>
+    <symbol id="i-suitcase" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12.5" rx="2"/><path d="M9 7V4.5h6V7M9 11v4.5M15 11v4.5"/></symbol>
+    <symbol id="i-guitar" viewBox="0 0 24 24"><path d="m14.5 9.5 6-6M18.5 3l2.5 2.5"/><path d="M11 8.5c-1.5 0-2.5 1-3 2.3-.4 1-1.4 1.2-2.4 1.5-1.9.6-2.6 2.2-2.1 4.2.4 1.8 2.2 3.6 4 4 1.9.5 3.5-.2 4.2-2.1.3-1 .5-2 1.5-2.4 1.3-.5 2.3-1.5 2.3-3a4.5 4.5 0 0 0-4.5-4.5Z"/><circle cx="9.5" cy="14.5" r="1.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16a3 3 0 0 1 6 0M14.5 10h3.5M14.5 13.5h3.5"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2.5h8l4 4v15H6Z"/><path d="M14 2.5v4h4M9 12h6M9 15.5h6M9 8.5h2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.6 13.3-1.6 7.2 5-2.6 5 2.6-1.6-7.2"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5c.6 4.3 2.2 6 6.5 6.5-4.3.6-5.9 2.2-6.5 6.5-.6-4.3-2.2-5.9-6.5-6.5 4.3-.5 5.9-2.2 6.5-6.5ZM18.5 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  </defs>
+</svg>
+
+<header class="site-header">
+  <div class="header-row">
+    <a href="#" class="brand" aria-label="4Rent – לעמוד הבית">
+      <span class="brand-crop"><img src="assets/logo.jpeg" alt="4Rent – השכרת פריטים בין אנשים" width="234" height="234"></span>
+    </a>
+
+    <form class="top-search" id="topSearch" role="search" aria-label="חיפוש מהיר">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <label for="tq" class="sr-only">מה תרצו לשכור?</label>
+      <input id="tq" type="search" placeholder="מה תרצו לשכור? מצלמה, אוהל, מקדחה…" autocomplete="off">
+      <button type="button" class="how-btn" id="openHow"><svg aria-hidden="true"><use href="#i-help"/></svg>איך זה עובד</button>
+    </form>
+
+    <div class="header-actions">
+      <button class="icon-btn" type="button" id="favBtn" aria-label="פריטים שאהבתי" aria-haspopup="dialog"><svg><use href="#i-heart"/></svg><span class="count" id="favCount" hidden></span></button>
+      <button class="icon-btn" type="button" id="bellBtn" aria-label="התראות" aria-haspopup="dialog"><svg><use href="#i-bell"/></svg><span class="dot" id="bellDot" hidden></span></button>
+      <button class="login-btn" type="button" id="loginBtn"><span class="avatar-sm" id="loginAvatar" hidden></span><svg aria-hidden="true" id="loginIcon"><use href="#i-user"/></svg><span id="loginLabel">התחברות</span></button>
+      <button class="publish-btn" type="button" data-publish><svg aria-hidden="true"><use href="#i-plus"/></svg><span>פרסום פריט</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>למה לקנות משהו<br>שתשתמשו בו פעם אחת?</h1>
+        <p class="lead">מקדחה לסופ״ש, אוהל לטיול או מצלמה לחתונה – שוכרים מאנשים באזור שלכם, לתאריכים שלכם, במחיר שמוצג מראש.</p>
+
+        <form class="search" id="searchForm" role="search" aria-label="חיפוש פריט להשכרה">
+          <div class="field field-what">
+            <label for="q">מה מחפשים?</label>
+            <div class="input-wrap"><svg aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="q" name="q" type="search" placeholder="מצלמה, אוהל, מקדחה…" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="region">איפה?</label>
+            <div class="input-wrap"><svg aria-hidden="true"><use href="#i-pin"/></svg>
+              <select id="region" name="region"></select>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="whenLbl">מתי?</span>
+            <button type="button" class="date-trigger" id="searchDates" aria-labelledby="whenLbl searchDatesVal" aria-haspopup="dialog">
+              <svg aria-hidden="true"><use href="#i-cal"/></svg><span id="searchDatesVal" class="dt-val">בחירת תאריכים</span>
+            </button>
+          </div>
+          <button class="search-btn" type="submit"><svg aria-hidden="true"><use href="#i-search"/></svg>חיפוש</button>
+        </form>
+        <p class="hero-note"><svg aria-hidden="true"><use href="#i-check"/></svg>משלמים רק אחרי שבעל הפריט אישר שהוא פנוי בתאריכים שלכם</p>
+      </div>
+
+      <div class="mosaic" aria-hidden="true">
+        <div class="col">
+          <div class="tile t-sun"><svg><use href="#i-camera"/></svg></div>
+          <div class="tile t-mint"><svg><use href="#i-tent"/></svg></div>
+          <div class="tile t-rose"><svg><use href="#i-guitar"/></svg></div>
+        </div>
+        <div class="col mid">
+          <div class="tile t-sky"><svg><use href="#i-bike"/></svg></div>
+          <div class="tile t-brand"><svg><use href="#i-key"/></svg></div>
+          <div class="tile t-sand"><svg><use href="#i-suitcase"/></svg></div>
+        </div>
+        <div class="col">
+          <div class="tile t-peach"><svg><use href="#i-drill"/></svg></div>
+          <div class="tile t-lilac"><svg><use href="#i-stroller"/></svg></div>
+          <div class="tile t-ice"><svg><use href="#i-ski"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES carousel -->
+  <section class="cats" aria-labelledby="cats-h">
+    <div class="wrap cats-wrap">
+      <h2 id="cats-h" class="sr-only">קטגוריות</h2>
+      <button class="scroll-btn prev" type="button" aria-label="קטגוריות קודמות" data-scroll="catRow" data-dir="-1"><svg><use href="#i-chev-r"/></svg></button>
+      <ul class="cat-row" id="catRow"></ul>
+      <button class="scroll-btn next" type="button" aria-label="קטגוריות נוספות" data-scroll="catRow" data-dir="1"><svg><use href="#i-chev-l"/></svg></button>
+    </div>
+  </section>
+
+  <!-- RESULTS / RAILS -->
+  <section class="rails" id="items" aria-label="פריטים להשכרה">
+    <div class="wrap">
+      <div class="results-bar" id="resultsBar" hidden>
+        <p class="filter-state" id="filterState" aria-live="polite"></p>
+        <div class="view-toggle" role="group" aria-label="תצוגת תוצאות">
+          <button type="button" class="vt-btn is-on" data-view="list" aria-pressed="true"><svg aria-hidden="true"><use href="#i-list"/></svg>רשימה</button>
+          <button type="button" class="vt-btn" data-view="map" aria-pressed="false"><svg aria-hidden="true"><use href="#i-map"/></svg>מפה</button>
+        </div>
+      </div>
+      <div id="rails"></div>
+      <div id="mapView" class="map-view" hidden></div>
+      <div class="empty" id="empty" hidden>
+        <p><b>לא מצאנו פריט שמתאים לחיפוש הזה.</b> נסו אזור, קטגוריה או תאריכים אחרים, או נקו את החיפוש כדי לראות את כל הפריטים.</p>
+        <button class="btn-ghost" type="button" data-clear>ניקוי החיפוש</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" aria-labelledby="faq-h">
+    <div class="wrap faq-wrap">
+      <h2 id="faq-h">שאלות שכדאי לשאול לפני</h2>
+      <details><summary>למה משלמים רק חלק מהמחיר באתר?</summary><p>באתר משלמים את מקדמת השירות: 15% ממחיר ההשכרה, שהם העמלה של שני הצדדים, כולל מע״מ. את יתרת המחיר מעבירים ישירות לבעל הפריט באיסוף. כך הכסף עובר ישירות ביניכם ולא דרכנו.</p></details>
+      <details><summary>האם הפריטים מבוטחים?</summary><p>לא. 4Rent לא מבטחת פריטים ולא מחזיקה פיקדון. במקום זה יש אימות זהות, הסכם השכרה דיגיטלי וצ׳ק-ליסט מצב עם תמונות. מי שרוצה פיקדון מסכם אותו ישירות עם הצד השני.</p></details>
+      <details><summary>אילו אמצעי תשלום אפשר להשתמש בהם?</summary><p>מקדמת השירות נגבית בכרטיס אשראי, Bit, Apple Pay או Google Pay, דרך סולק ישראלי. החשבונית נשלחת אוטומטית.</p></details>
+      <details><summary>אפשר לבטל הזמנה?</summary><p>אפשר לבטל עד יומיים לפני מועד ההשכרה ולקבל את המקדמה בחזרה, בניכוי דמי ביטול לפי חוק הגנת הצרכן. אם בעל הפריט מבטל, ההחזר מלא ומקבלים גם קרדיט.</p></details>
+      <details><summary>אילו פריטים אסור לפרסם?</summary><p>נשק, חומרים מסוכנים, פריטים גנובים, פריטים שדורשים רישיון, ובשלב הראשון גם ציוד טיפוס, קסדות וציוד שלג מסוכן. תמונות חייבות להיות של הפריט עצמו.</p></details>
+      <details><summary>איפה השירות פועל?</summary><p>בכל הארץ: גוש דן, השרון, השפלה, ירושלים, חיפה והקריות, הצפון, הדרום ואילת. ציוד סקי זמין כפיילוט לעונת החורף.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <span class="brand-crop"><img src="assets/logo.jpeg" alt="4Rent" width="234" height="234"></span>
+      <p>שוק ישראלי להשכרת פריטים בין אנשים. מה שעומד בבית יכול לשמש מישהו אחר.</p>
+    </div>
+    <nav aria-label="שוכרים"><h3>שוכרים</h3><a href="#items" data-cat="camping">קמפינג וטיולים</a><a href="#items" data-cat="electronics">אלקטרוניקה</a><a href="#items" data-cat="tools">כלי עבודה</a><a href="#" data-how="steps">איך זה עובד</a></nav>
+    <nav aria-label="משכירים"><h3>משכירים</h3><a href="#" data-how="owners">להשכיר פריט</a><a href="#" data-how="cost">כמה זה עולה</a><a href="#" data-how="trust">אמון ובטיחות</a></nav>
+    <nav aria-label="מידע"><h3>4Rent</h3><a href="#">תנאי שימוש</a><a href="#">מדיניות פרטיות</a><a href="#">הצהרת נגישות</a><a href="#">צור קשר</a></nav>
+  </div>
+  <div class="wrap footer-bottom">© 2026 4Rent. כל הזכויות שמורות.</div>
+</footer>
+
+<!-- HOW IT WORKS: full guide -->
+<dialog class="modal guide" id="howModal" aria-labelledby="howTitle">
+  <div class="guide-top">
+    <h2 id="howTitle">איך זה עובד</h2>
+    <nav class="guide-tabs" aria-label="חלקי המדריך">
+      <a href="#g-steps" data-tab="steps" class="is-on">שלבי ההזמנה</a>
+      <a href="#g-cost" data-tab="cost">כמה זה עולה</a>
+      <a href="#g-trust" data-tab="trust">אמון ובטיחות</a>
+      <a href="#g-owners" data-tab="owners">להשכיר פריט</a>
+    </nav>
+    <form method="dialog" class="guide-close"><button class="icon-btn" aria-label="סגירת המדריך"><svg><use href="#i-x"/></svg></button></form>
+  </div>
+  <div class="guide-scroll" id="guideScroll">
+
+    <section class="g-sec" id="g-steps" aria-labelledby="g-steps-h">
+      <h3 id="g-steps-h" class="g-h">מבקשה ועד החזרה, בשישה צעדים</h3>
+      <p class="g-sub">אף אחד לא משלם על פריט שלא פנוי, ופרטי הקשר נחשפים רק כשההזמנה סגורה.</p>
+      <ol class="steps">
+        <li><span class="n">1</span><div><h4>בעל הפריט מפרסם</h4><p>תמונות, מחיר ליום או לאירוע, עיר ויומן זמינות.</p></div></li>
+        <li><span class="n">2</span><div><h4>אתם מחפשים</h4><p>לפי קטגוריה, אזור ותאריכים, ברשימה או על המפה.</p></div></li>
+        <li><span class="n">3</span><div><h4>שולחים בקשה</h4><p>בעל הפריט מאשר שהוא פנוי בתאריכים, לפני שמשהו משולם.</p></div></li>
+        <li class="key-step"><span class="n">4</span><div><h4>משלמים מקדמת שירות</h4><p>באתר, בכרטיס אשראי, Bit, Apple Pay או Google Pay. זו העמלה בלבד.</p></div></li>
+        <li><span class="n">5</span><div><h4>הפרטים נחשפים</h4><p>שם, טלפון וכתובת איסוף, יחד עם הסכם השכרה דיגיטלי.</p></div></li>
+        <li><span class="n">6</span><div><h4>איסוף והחזרה</h4><p>את יתרת המחיר משלמים ישירות לבעל הפריט, ואחר כך מדרגים זה את זה.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="g-sec" id="g-cost" aria-labelledby="g-cost-h">
+      <div class="calc-grid">
+        <div class="calc-copy">
+          <h3 id="g-cost-h" class="g-h">כמה זה עולה, בלי אותיות קטנות</h3>
+          <p>העמלה היא 7.5% מכל צד, כולל מע״מ, ומוצגת לפני שמזמינים. השוכר משלם באתר רק את מקדמת השירות. את השאר הוא מעביר ישירות לבעל הפריט באיסוף. אנחנו לא מחזיקים את הכסף שלכם.</p>
+          <label class="range-label" for="price">מחיר ההשכרה: <output id="priceOut" for="price">₪600</output></label>
+          <input id="price" type="range" min="40" max="1800" step="10" value="600">
+          <div class="range-ends"><span>₪40</span><span>₪1,800</span></div>
+        </div>
+        <div class="receipt" aria-live="polite">
+          <div class="receipt-col">
+            <h4>השוכר משלם</h4>
+            <dl>
+              <div><dt>מקדמת שירות באתר</dt><dd id="rDeposit">₪90</dd></div>
+              <div class="sm"><dt>עמלת שוכר 7.5% + עמלת בעלים 7.5%, כולל מע״מ</dt><dd></dd></div>
+              <div><dt>יתרה לבעל הפריט באיסוף</dt><dd id="rRest">₪555</dd></div>
+              <div class="total"><dt>סה״כ</dt><dd id="rTotal">₪645</dd></div>
+            </dl>
+          </div>
+          <div class="receipt-col owner">
+            <h4>בעל הפריט מקבל</h4>
+            <dl>
+              <div><dt>מחיר ההשכרה</dt><dd id="oPrice">₪600</dd></div>
+              <div><dt>עמלת בעלים (7.5%)</dt><dd id="oFee">−₪45</dd></div>
+              <div class="total"><dt>נטו לכיס</dt><dd id="oNet">₪555</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="g-sec g-trust" id="g-trust" aria-labelledby="g-trust-h">
+      <h3 id="g-trust-h" class="g-h">משכירים לזרים? ככה זה נהיה פחות זר</h3>
+      <div class="trust-grid">
+        <ul class="layers">
+          <li><svg aria-hidden="true"><use href="#i-phone"/></svg><div><h4>אימות טלפון</h4><p>קוד חד-פעמי ב-SMS או וואטסאפ לכל משתמש. בלי חשבונות מזויפים.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#i-id"/></svg><div><h4>אימות זהות</h4><p>חובה למשכירים של פריטים יקרים, ומזכה בתג ״מאומת״.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#i-doc"/></svg><div><h4>הסכם השכרה דיגיטלי</h4><p>תיאור הפריט, המחיר והתאריכים, חתומים לפני האיסוף.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#i-camera"/></svg><div><h4>צ׳ק-ליסט מצב עם תמונות</h4><p>מצלמים במסירה ובהחזרה, כדי שלא יהיו ויכוחים אחר כך.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#i-star"/></svg><div><h4>דירוגים הדדיים</h4><p>אחרי כל השכרה. משכירים אמינים מקבלים תג ״משכיר אמין״.</p></div></li>
+        </ul>
+        <div class="promises">
+          <h4>ואם משהו משתבש</h4>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-clock"/></svg><p><b>בעל הפריט לא ענה?</b> הבקשה פגה אחרי 24 שעות, לא חויבתם, ותקבלו שלוש חלופות דומות באזור.</p></li>
+            <li><svg aria-hidden="true"><use href="#i-x"/></svg><p><b>בעל הפריט ביטל?</b> החזר מלא של מקדמת השירות, ועוד קרדיט להזמנה הבאה.</p></li>
+            <li><svg aria-hidden="true"><use href="#i-chat"/></svg><p><b>לא מצליחים ליצור קשר?</b> לוחצים ״יצרתי קשר״ או מדווחים, ואנחנו פונים לבעל הפריט בעצמנו.</p></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="g-sec" id="g-owners" aria-labelledby="g-owners-h">
+      <div class="owners-grid">
+        <div>
+          <h3 id="g-owners-h" class="g-h">מה שעומד אצלכם במחסן יכול להכניס כסף</h3>
+          <p class="g-sub">מפרסמים בחינם, בוחרים מחיר ותאריכים פנויים, ומאשרים כל בקשה בעצמכם. העמלה של 7.5% נגבית מראש במקדמה, כך שבאיסוף אתם מקבלים את הנטו ישירות.</p>
+          <ul class="ticks">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>יומן זמינות, כדי שלא יבקשו תאריכים תפוסים</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>התראה ב-SMS ובוואטסאפ על כל בקשה חדשה</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>הפריט נשאר אצלכם עד האיסוף</li>
+          </ul>
+          <button class="btn-primary" type="button" data-publish><svg aria-hidden="true"><use href="#i-plus"/></svg>פרסום פריט</button>
+        </div>
+        <div class="owner-card" aria-hidden="true">
+          <div class="oc-head"><span class="avatar">א</span><div><b>אורי מפתח תקווה</b><span>משכיר אמין · 31 השכרות</span></div></div>
+          <div class="oc-row"><span>אוהל משפחתי ל-6 אנשים</span><b>₪90 ליום</b></div>
+          <div class="oc-row"><span>מקדחה רוטטת וסט מקדחים</span><b>₪45 ליום</b></div>
+          <div class="oc-req"><svg><use href="#i-bell"/></svg><div><b>בקשה חדשה ל-12.12–14.12</b><span>דנה מבקשת את האוהל לטיול בגליל</span></div><span class="oc-btn">אישור</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<!-- Login required -->
+<dialog class="modal modal-sm" id="gateModal" aria-labelledby="gateTitle" aria-describedby="gateText">
+  <div class="gate">
+    <span class="gate-ic"><svg aria-hidden="true"><use href="#i-lock"/></svg></span>
+    <h2 id="gateTitle">יש להתחבר קודם</h2>
+    <p id="gateText">פריטים שאהבתם והתראות זמינים רק למשתמשים מחוברים.</p>
+    <div class="gate-actions">
+      <button class="btn-primary" type="button" id="gateLogin">התחברות</button>
+      <form method="dialog"><button class="btn-ghost">לא עכשיו</button></form>
+    </div>
+  </div>
+</dialog>
+
+<!-- Login -->
+<dialog class="modal modal-sm" id="loginModal" aria-labelledby="loginTitle">
+  <form method="dialog" class="modal-close-form"><button class="icon-btn modal-x" aria-label="סגירה"><svg><use href="#i-x"/></svg></button></form>
+  <div class="auth" id="authView">
+    <div class="auth-tabs" role="tablist" aria-label="כניסה או הרשמה">
+      <button type="button" role="tab" id="tabIn" aria-selected="true" aria-controls="signInForm">כניסה</button>
+      <button type="button" role="tab" id="tabUp" aria-selected="false" aria-controls="signUpForm" tabindex="-1">הרשמה</button>
+    </div>
+
+    <!-- Sign in: username + password -->
+    <form class="publish-form" id="signInForm" role="tabpanel" aria-labelledby="tabIn" novalidate>
+      <h2 id="loginTitle">כניסה לחשבון</h2>
+      <div class="f"><label for="inUser">שם משתמש</label><input id="inUser" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr"></div>
+      <div class="f"><label for="inPass">סיסמה</label>
+        <div class="pw"><input id="inPass" type="password" autocomplete="current-password" dir="ltr"><button type="button" class="pw-toggle" data-pw="inPass" aria-pressed="false">הצגה</button></div>
+      </div>
+      <p class="err" id="inErr" role="alert"></p>
+      <button class="btn-primary wide" type="submit">כניסה</button>
+      <div class="auth-links"><button type="button" class="link-btn" id="forgotBtn">שכחתי סיסמה</button><span>אין לכם חשבון? <button type="button" class="link-btn" data-go="up">להרשמה</button></span></div>
+    </form>
+
+    <!-- Sign up: names, username, password, phone verified by SMS -->
+    <form class="publish-form" id="signUpForm" role="tabpanel" aria-labelledby="tabUp" novalidate hidden>
+      <div class="up-step" id="upStep1">
+        <h2>פתיחת חשבון</h2>
+        <div class="f2">
+          <div class="f"><label for="upFirst">שם פרטי</label><input id="upFirst" autocomplete="given-name" maxlength="40"><p class="err" id="upFirstErr" role="alert"></p></div>
+          <div class="f"><label for="upLast">שם משפחה</label><input id="upLast" autocomplete="family-name" maxlength="40"><p class="err" id="upLastErr" role="alert"></p></div>
+        </div>
+        <div class="f"><label for="upUser">שם משתמש</label><input id="upUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" dir="ltr" aria-describedby="upUserHint">
+          <p class="hint-sm user-hint" id="upUserHint" aria-live="polite">3–20 תווים: אותיות באנגלית, ספרות, נקודה או קו תחתון.</p></div>
+        <div class="f"><label for="upPass">סיסמה</label>
+          <div class="pw"><input id="upPass" type="password" autocomplete="new-password" dir="ltr" aria-describedby="upPassHint"><button type="button" class="pw-toggle" data-pw="upPass" aria-pressed="false">הצגה</button></div>
+          <p class="hint-sm" id="upPassHint">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p><p class="err" id="upPassErr" role="alert"></p></div>
+        <div class="f"><label for="upPhone">טלפון נייד</label><input id="upPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="050-0000000" dir="ltr" aria-describedby="upPhoneHint">
+          <p class="hint-sm" id="upPhoneHint">נשלח קוד אימות ב-SMS. המספר נחשף לצד השני רק אחרי תשלום על הזמנה.</p><p class="err" id="upPhoneErr" role="alert"></p></div>
+        <button class="btn-primary wide" type="submit">שליחת קוד אימות ב-SMS</button>
+      </div>
+      <div class="up-step" id="upStep2" hidden>
+        <h2>אימות מספר הטלפון</h2>
+        <p class="g-sub" id="upCodeIntro"></p>
+        <div class="f"><label for="upCode">קוד בן 6 ספרות</label><input id="upCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" class="code-input">
+          <p class="hint-sm">גרסת הדגמה: כל קוד בן 6 ספרות יעבוד.</p><p class="err" id="upCodeErr" role="alert"></p></div>
+        <button class="btn-primary wide" type="submit">יצירת החשבון</button>
+        <div class="auth-links"><button type="button" class="link-btn" id="upBack">שינוי הפרטים</button><button type="button" class="link-btn" id="upResend" disabled>שליחה מחדש</button></div>
+      </div>
+    </form>
+
+    <!-- Forgot password: username → SMS code → new password -->
+    <form class="publish-form" id="resetForm" novalidate hidden>
+      <div class="up-step" id="rsStep1">
+        <h2>איפוס סיסמה</h2>
+        <p class="g-sub">נשלח קוד ב-SMS למספר שמחובר לחשבון.</p>
+        <div class="f"><label for="rsUser">שם משתמש</label><input id="rsUser" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr"><p class="err" id="rsUserErr" role="alert"></p></div>
+        <button class="btn-primary wide" type="submit">שליחת קוד</button>
+      </div>
+      <div class="up-step" id="rsStep2" hidden>
+        <h2>סיסמה חדשה</h2>
+        <p class="g-sub" id="rsIntro"></p>
+        <div class="f"><label for="rsCode">קוד בן 6 ספרות</label><input id="rsCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" class="code-input"><p class="err" id="rsCodeErr" role="alert"></p></div>
+        <div class="f"><label for="rsPass">סיסמה חדשה</label>
+          <div class="pw"><input id="rsPass" type="password" autocomplete="new-password" dir="ltr"><button type="button" class="pw-toggle" data-pw="rsPass" aria-pressed="false">הצגה</button></div>
+          <p class="hint-sm">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p><p class="err" id="rsPassErr" role="alert"></p></div>
+        <button class="btn-primary wide" type="submit">שמירת הסיסמה</button>
+      </div>
+      <div class="auth-links"><button type="button" class="link-btn" data-go="in">חזרה לכניסה</button></div>
+    </form>
+  </div>
+
+  <div class="modal-body publish-form" id="accountView" hidden>
+    <h2>החשבון שלי</h2>
+    <dl class="acc-details">
+      <div><dt>שם</dt><dd id="accName"></dd></div>
+      <div><dt>שם משתמש</dt><dd id="accUser" dir="ltr"></dd></div>
+      <div><dt>טלפון</dt><dd id="accPhone" dir="ltr"></dd></div>
+    </dl>
+    <button class="btn-ghost wide-ghost" type="button" id="logoutBtn"><svg aria-hidden="true"><use href="#i-logout"/></svg>התנתקות</button>
+  </div>
+</dialog>
+
+<!-- Side panel: favorites / notifications -->
+<dialog class="panel" id="panel" aria-labelledby="panelTitle">
+  <div class="panel-head">
+    <h2 id="panelTitle"></h2>
+    <form method="dialog"><button class="icon-btn" aria-label="סגירה"><svg><use href="#i-x"/></svg></button></form>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+</dialog>
+
+<!-- Item dialog -->
+<dialog class="modal" id="itemModal" aria-labelledby="mTitle">
+  <form method="dialog" class="modal-close-form"><button class="icon-btn modal-x" aria-label="סגירה"><svg><use href="#i-x"/></svg></button></form>
+  <div class="modal-body" id="modalBody"></div>
+</dialog>
+
+<!-- Publish dialog -->
+<dialog class="modal" id="publishModal" aria-labelledby="pTitle">
+  <form method="dialog" class="modal-close-form"><button class="icon-btn modal-x" aria-label="סגירה"><svg><use href="#i-x"/></svg></button></form>
+  <form class="modal-body publish-form" id="publishForm" novalidate>
+    <h2 id="pTitle">פרסום פריט להשכרה</h2>
+    <div class="f"><label for="pName">שם הפריט <span aria-hidden="true">*</span></label><input id="pName" required placeholder="לדוגמה: אוהל ל-4 אנשים"><p class="err" id="pNameErr" role="alert"></p></div>
+    <div class="f2">
+      <div class="f"><label for="pCat">קטגוריה</label><select id="pCat"></select></div>
+      <div class="f"><label for="pCity">עיר</label><select id="pCity"></select></div>
+    </div>
+    <div class="f2">
+      <div class="f"><label for="pPrice">מחיר <span aria-hidden="true">*</span></label><input id="pPrice" type="number" inputmode="numeric" min="20" required placeholder="₪"><p class="err" id="pPriceErr" role="alert"></p></div>
+      <div class="f"><label for="pUnit">לכל</label><select id="pUnit"><option>יום</option><option>סופ״ש</option><option>שבוע</option><option>אירוע</option></select></div>
+    </div>
+    <p class="hint" id="pNet">אחרי עמלה של 7.5% תקבלו ₪0 באיסוף.</p>
+    <button class="btn-primary wide" type="submit">פרסום הפריט</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="datepicker.js?v=12"></script>
+<script src="app.js?v=12"></script>
+</body>
+</html>

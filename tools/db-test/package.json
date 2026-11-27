@@ -1,0 +1,12 @@
+{
+  "name": "4rent-db-test",
+  "private": true,
+  "description": "Runs the Supabase migrations, seed and checks on a throwaway local Postgres",
+  "scripts": {
+    "test": "node run.js"
+  },
+  "dependencies": {
+    "embedded-postgres": "17.5.0-beta.15",
+    "pg": "8.13.1"
+  }
+}

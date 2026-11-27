@@ -1,0 +1,6 @@
+# Store text files with LF line endings (Netlify builds on Linux)
+* text=auto eol=lf
+*.jpeg binary
+*.jpg binary
+*.png binary
+*.pdf binary

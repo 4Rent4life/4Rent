@@ -1,0 +1,66 @@
+// Loading items: from Supabase when the project settings are present,
+// otherwise the demo items (same data as supabase/seed.sql).
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { DEMO_ITEMS, regionOfCity, type Item, type PriceUnit } from './data';
+
+const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export const hasSupabase = Boolean(URL && ANON);
+
+let client: SupabaseClient | null = null;
+export function supabase() {
+  if (!hasSupabase) return null;
+  client ??= createClient(URL!, ANON!, { auth: { persistSession: false } });
+  return client;
+}
+
+type Row = {
+  id: number; title: string; category_id: string; price_agorot: number; price_unit: PriceUnit;
+  city: string; region_id: string; lat: number; lon: number;
+  owner_first_name: string | null; owner_verified: boolean; owner_trusted: boolean;
+  rating_avg: number | null; rating_count: number; views: number; is_featured: boolean; created_at: string;
+};
+
+const toItem = (r: Row): Item => ({
+  id: r.id, title: r.title, categoryId: r.category_id, price: r.price_agorot / 100, unit: r.price_unit,
+  city: r.city, regionId: r.region_id, lat: r.lat, lon: r.lon,
+  ownerFirstName: r.owner_first_name ?? '', ownerVerified: r.owner_verified, ownerTrusted: r.owner_trusted,
+  rating: r.rating_avg === null ? null : Number(r.rating_avg), reviews: r.rating_count, views: r.views,
+  featured: r.is_featured, createdAt: r.created_at,
+});
+
+export async function loadItems(): Promise<{ items: Item[]; source: 'supabase' | 'demo' }> {
+  const sb = supabase();
+  if (!sb) return { items: DEMO_ITEMS, source: 'demo' };
+  const { data, error } = await sb.rpc('search_items', { p_limit: 100 });
+  if (error) {
+    console.error('loadItems: falling back to demo items:', error.message);
+    return { items: DEMO_ITEMS, source: 'demo' };
+  }
+  return { items: (data as Row[]).map(toItem), source: 'supabase' };
+}
+
+const dayIndex = (d: Date) => {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((d.getTime() - t.getTime()) / 864e5);
+};
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// Ids of items that are free for the whole date span.
+export async function freeOnDates(items: Item[], source: 'supabase' | 'demo', start: Date, end: Date): Promise<Set<number>> {
+  const sb = supabase();
+  if (source === 'supabase' && sb) {
+    const { data, error } = await sb.rpc('search_items', { p_start: iso(start), p_end: iso(end), p_limit: 100 });
+    if (!error) return new Set((data as Row[]).map(r => r.id));
+  }
+  const s = dayIndex(start), e = dayIndex(end);
+  return new Set(items.filter(it => !it.busy || e < it.busy[0] || s > it.busy[1]).map(it => it.id));
+}
+
+export function isFree(it: Item, start: Date | null, end: Date | null) {
+  if (!start || !it.busy) return true;
+  const s = dayIndex(start), e = dayIndex(end ?? start);
+  return e < it.busy[0] || s > it.busy[1];
+}
+
+export { regionOfCity };

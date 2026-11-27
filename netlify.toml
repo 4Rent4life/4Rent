@@ -1,0 +1,12 @@
+# Netlify build settings. Netlify detects Next.js and adds its Next.js adapter
+# automatically (App Router, ISR and server rendering are supported).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Next.js 16 needs Node 20.9+; 22 is the current LTS on Netlify.
+  NODE_VERSION = "22"
+
+# Each production deploy costs 15 credits on the credit-based plans
+# (Free = 300/month). Batch changes and push to `main` a few times a week.

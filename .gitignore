@@ -1,0 +1,24 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+.netlify/
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+
+# local preview config for this machine (absolute paths)
+.claude/launch.json
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/

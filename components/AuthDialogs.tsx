@@ -1,0 +1,287 @@
+'use client';
+// Sign up / sign in / reset (demo). Same rules as the database:
+// username 3–20 of a-z 0-9 _ . (not case-sensitive), password 8+ with a letter
+// and a digit, phone verified by a 6-digit SMS code. Accounts are kept in this
+// browser only, with the password stored as a hash. Real accounts arrive with
+// the sign-in server route and an SMS provider (see CLAUDE.md).
+import { useEffect, useRef, useState } from 'react';
+import { useStore, type AuthView, type DemoUser } from '@/lib/store';
+import { Icon } from './Icon';
+import { Modal } from './Modal';
+
+const USER_RE = /^[a-z0-9_.]{3,20}$/;
+const PASS_RE = /^(?=.*[A-Za-zא-ת])(?=.*\d).{8,}$/;
+const RESERVED = ['admin', 'support', '4rent', 'root'];
+const USER_HINT = '3–20 תווים: אותיות באנגלית, ספרות, נקודה או קו תחתון.';
+const PASS_MSG = 'הסיסמה צריכה לפחות 8 תווים, עם אות אחת וספרה אחת';
+
+type Account = DemoUser & { hash: string };
+const accounts = (): Account[] => { try { return JSON.parse(localStorage.getItem('4rent:accounts') || '[]'); } catch { return []; } };
+const saveAccounts = (a: Account[]) => { try { localStorage.setItem('4rent:accounts', JSON.stringify(a)); } catch { /* private mode */ } };
+const norm = (s: string) => s.trim().toLowerCase();
+const digits = (s: string) => s.replace(/\D/g, '');
+export const fmtPhone = (d: string) => `${d.slice(0, 3)}-${d.slice(3)}`;
+async function hashPass(username: string, pass: string) {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`4rent:${username}:${pass}`));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch { return 'plain:' + pass; }
+}
+
+function PasswordInput({ id, value, onChange, autoComplete, describedBy, invalid }: {
+  id: string; value: string; onChange: (v: string) => void; autoComplete: string; describedBy?: string; invalid?: boolean;
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="pw">
+      <input id={id} type={show ? 'text' : 'password'} autoComplete={autoComplete} dir="ltr" value={value}
+        aria-describedby={describedBy} aria-invalid={invalid || undefined} onChange={e => onChange(e.target.value)} />
+      <button type="button" className="pw-toggle" aria-pressed={show} onClick={() => setShow(v => !v)}>{show ? 'הסתרה' : 'הצגה'}</button>
+    </div>
+  );
+}
+
+export function GateDialog() {
+  const s = useStore();
+  return (
+    <Modal open={!!s.dialogs.gate} onClose={() => s.open('gate', null)} className="modal modal-sm" labelledBy="gateTitle" describedBy="gateText" closeButton={false}>
+      <div className="gate">
+        <span className="gate-ic"><Icon name="lock" /></span>
+        <h2 id="gateTitle">יש להתחבר קודם</h2>
+        <p id="gateText">{s.dialogs.gate}</p>
+        <div className="gate-actions">
+          <button className="btn-primary" type="button" onClick={() => { s.open('gate', null); s.open('auth', 'in'); }}>התחברות</button>
+          <button className="btn-ghost" type="button" onClick={() => s.open('gate', null)}>לא עכשיו</button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+export function AccountDialog() {
+  const s = useStore();
+  const u = s.user;
+  return (
+    <Modal open={s.dialogs.account && !!u} onClose={() => s.open('account', false)} className="modal modal-sm" labelledBy="accTitle">
+      {u && (
+        <div className="modal-body publish-form">
+          <h2 id="accTitle">החשבון שלי</h2>
+          <dl className="acc-details">
+            <div><dt>שם</dt><dd>{u.first} {u.last}</dd></div>
+            <div><dt>שם משתמש</dt><dd dir="ltr">{u.username}</dd></div>
+            <div><dt>טלפון</dt><dd dir="ltr">{fmtPhone(u.phone)}</dd></div>
+          </dl>
+          <button className="btn-ghost wide-ghost" type="button"
+            onClick={() => { s.setUser(null); s.open('account', false); s.toast('התנתקת מהחשבון'); }}>
+            <Icon name="logout" />התנתקות
+          </button>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export function AuthDialog() {
+  const s = useStore();
+  const view = s.dialogs.auth;
+  const setView = (v: AuthView) => s.open('auth', v);
+  const close = () => s.open('auth', null);
+  const signedIn = (a: Account, message: string) => {
+    s.setUser({ username: a.username, first: a.first, last: a.last, phone: a.phone });
+    close(); s.toast(message); s.runPending();
+  };
+  return (
+    <Modal open={!!view} onClose={close} className="modal modal-sm" labelledBy="authTitle">
+      <div className="auth">
+        {view !== 'reset' && (
+          <div className="auth-tabs" role="tablist" aria-label="כניסה או הרשמה"
+            onKeyDown={e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') setView(view === 'in' ? 'up' : 'in'); }}>
+            <button type="button" role="tab" aria-selected={view === 'in'} tabIndex={view === 'in' ? 0 : -1} onClick={() => setView('in')}>כניסה</button>
+            <button type="button" role="tab" aria-selected={view === 'up'} tabIndex={view === 'up' ? 0 : -1} onClick={() => setView('up')}>הרשמה</button>
+          </div>
+        )}
+        {view === 'in' && <SignIn onDone={signedIn} go={setView} />}
+        {view === 'up' && <SignUp onDone={signedIn} go={setView} />}
+        {view === 'reset' && <Reset onDone={signedIn} go={setView} />}
+      </div>
+    </Modal>
+  );
+}
+
+type StepProps = { onDone: (a: Account, msg: string) => void; go: (v: AuthView) => void };
+
+function SignIn({ onDone, go }: StepProps) {
+  const [u, setU] = useState(''), [p, setP] = useState(''), [err, setErr] = useState('');
+  return (
+    <form className="publish-form" role="tabpanel" noValidate onSubmit={async e => {
+      e.preventDefault();
+      const name = norm(u);
+      if (!name || !p) { setErr('כתבו שם משתמש וסיסמה'); return; }
+      const acc = accounts().find(a => a.username === name);
+      if (!acc || acc.hash !== await hashPass(name, p)) {
+        setErr('שם המשתמש או הסיסמה לא נכונים');   // never say which one
+        setP(''); document.getElementById('inPass')?.focus();
+        return;
+      }
+      onDone(acc, `שלום ${acc.first}, התחברת בהצלחה`);
+    }}>
+      <h2 id="authTitle">כניסה לחשבון</h2>
+      <div className="f"><label htmlFor="inUser">שם משתמש</label>
+        <input id="inUser" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" autoFocus value={u} onChange={e => setU(e.target.value)} /></div>
+      <div className="f"><label htmlFor="inPass">סיסמה</label>
+        <PasswordInput id="inPass" value={p} onChange={setP} autoComplete="current-password" /></div>
+      <p className="err" role="alert">{err}</p>
+      <button className="btn-primary wide" type="submit">כניסה</button>
+      <div className="auth-links">
+        <button type="button" className="link-btn" onClick={() => go('reset')}>שכחתי סיסמה</button>
+        <span>אין לכם חשבון? <button type="button" className="link-btn" onClick={() => go('up')}>להרשמה</button></span>
+      </div>
+    </form>
+  );
+}
+
+function SignUp({ onDone }: StepProps) {
+  const [f, setF] = useState({ first: '', last: '', user: '', pass: '', phone: '' });
+  const [errs, setErrs] = useState<Record<string, string>>({});
+  const [hint, setHint] = useState<{ text: string; tone: '' | 'good' | 'bad' }>({ text: USER_HINT, tone: '' });
+  const [step, setStep] = useState<1 | 2>(1);
+  const [code, setCode] = useState('');
+  const [resendIn, setResendIn] = useState(0);
+  const pendingAcc = useRef<Account | null>(null);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF(v => ({ ...v, [k]: e.target.value }));
+
+  // live username check
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const u = norm(f.user);
+      if (!u) return setHint({ text: USER_HINT, tone: '' });
+      if (!USER_RE.test(u)) return setHint({ text: 'רק אותיות באנגלית, ספרות, נקודה או קו תחתון, 3–20 תווים.', tone: 'bad' });
+      const taken = RESERVED.includes(u) || accounts().some(a => a.username === u);
+      setHint(taken ? { text: `השם ${u} תפוס. נסו שם אחר.`, tone: 'bad' } : { text: `השם ${u} פנוי.`, tone: 'good' });
+    }, 300);
+    return () => clearTimeout(t);
+  }, [f.user]);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn(n => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step === 1) {
+      const u = norm(f.user), ph = digits(f.phone), list = accounts();
+      const next: Record<string, string> = {};
+      if (!f.first.trim()) next.first = 'כתבו שם פרטי';
+      if (!f.last.trim()) next.last = 'כתבו שם משפחה';
+      if (!USER_RE.test(u)) next.user = 'שם משתמש: 3–20 תווים, אותיות באנגלית, ספרות, נקודה או קו תחתון';
+      else if (RESERVED.includes(u) || list.some(a => a.username === u)) next.user = 'שם המשתמש תפוס. נסו שם אחר.';
+      if (!PASS_RE.test(f.pass)) next.pass = PASS_MSG;
+      if (!/^05\d{8}$/.test(ph)) next.phone = 'כתבו מספר נייד ישראלי בן 10 ספרות, למשל 050-1234567';
+      else if (list.some(a => a.phone === ph)) next.phone = 'המספר כבר רשום. אפשר להיכנס, או לאפס סיסמה.';
+      setErrs(next);
+      if (next.user) setHint({ text: next.user, tone: 'bad' });
+      const firstBad = ['first', 'last', 'user', 'pass', 'phone'].find(k => next[k]);
+      if (firstBad) { document.getElementById({ first: 'upFirst', last: 'upLast', user: 'upUser', pass: 'upPass', phone: 'upPhone' }[firstBad]!)?.focus(); return; }
+      pendingAcc.current = { first: f.first.trim(), last: f.last.trim(), username: u, phone: ph, hash: await hashPass(u, f.pass) };
+      setStep(2); setCode(''); setResendIn(30);
+      setTimeout(() => document.getElementById('upCode')?.focus(), 30);
+      return;
+    }
+    if (!/^\d{6}$/.test(code.trim())) { setErrs({ code: 'הקוד צריך להיות 6 ספרות' }); document.getElementById('upCode')?.focus(); return; }
+    const acc = pendingAcc.current!;
+    saveAccounts([...accounts(), acc]);
+    onDone(acc, `החשבון נוצר. ברוכים הבאים, ${acc.first}!`);
+  };
+
+  return (
+    <form className="publish-form" role="tabpanel" noValidate onSubmit={submit}>
+      {step === 1 ? (
+        <div className="up-step">
+          <h2 id="authTitle">פתיחת חשבון</h2>
+          <div className="f2">
+            <div className="f"><label htmlFor="upFirst">שם פרטי</label><input id="upFirst" autoComplete="given-name" maxLength={40} autoFocus value={f.first} onChange={set('first')} aria-invalid={!!errs.first || undefined} /><p className="err" role="alert">{errs.first}</p></div>
+            <div className="f"><label htmlFor="upLast">שם משפחה</label><input id="upLast" autoComplete="family-name" maxLength={40} value={f.last} onChange={set('last')} aria-invalid={!!errs.last || undefined} /><p className="err" role="alert">{errs.last}</p></div>
+          </div>
+          <div className="f"><label htmlFor="upUser">שם משתמש</label>
+            <input id="upUser" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20} dir="ltr" value={f.user} onChange={set('user')} aria-describedby="upUserHint" aria-invalid={!!errs.user || undefined} />
+            <p className={`hint-sm user-hint ${hint.tone}`} id="upUserHint" aria-live="polite">{hint.text}</p></div>
+          <div className="f"><label htmlFor="upPass">סיסמה</label>
+            <PasswordInput id="upPass" value={f.pass} onChange={v => setF(x => ({ ...x, pass: v }))} autoComplete="new-password" describedBy="upPassHint" invalid={!!errs.pass} />
+            <p className="hint-sm" id="upPassHint">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p><p className="err" role="alert">{errs.pass}</p></div>
+          <div className="f"><label htmlFor="upPhone">טלפון נייד</label>
+            <input id="upPhone" type="tel" inputMode="tel" autoComplete="tel" placeholder="050-0000000" dir="ltr" value={f.phone} onChange={set('phone')} aria-describedby="upPhoneHint" aria-invalid={!!errs.phone || undefined} />
+            <p className="hint-sm" id="upPhoneHint">נשלח קוד אימות ב-SMS. המספר נחשף לצד השני רק אחרי תשלום על הזמנה.</p><p className="err" role="alert">{errs.phone}</p></div>
+          <button className="btn-primary wide" type="submit">שליחת קוד אימות ב-SMS</button>
+        </div>
+      ) : (
+        <div className="up-step">
+          <h2 id="authTitle">אימות מספר הטלפון</h2>
+          <p className="g-sub">שלחנו קוד ב-SMS למספר {fmtPhone(digits(f.phone))}.</p>
+          <div className="f"><label htmlFor="upCode">קוד בן 6 ספרות</label>
+            <input id="upCode" inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr" className="code-input" value={code} onChange={e => setCode(e.target.value)} aria-invalid={!!errs.code || undefined} />
+            <p className="hint-sm">גרסת הדגמה: כל קוד בן 6 ספרות יעבוד.</p><p className="err" role="alert">{errs.code}</p></div>
+          <button className="btn-primary wide" type="submit">יצירת החשבון</button>
+          <div className="auth-links">
+            <button type="button" className="link-btn" onClick={() => { setStep(1); setErrs({}); }}>שינוי הפרטים</button>
+            <button type="button" className="link-btn" disabled={resendIn > 0} onClick={() => setResendIn(30)}>{resendIn > 0 ? `שליחה מחדש (${resendIn})` : 'שליחה מחדש'}</button>
+          </div>
+        </div>
+      )}
+    </form>
+  );
+}
+
+function Reset({ onDone, go }: StepProps) {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [u, setU] = useState(''), [code, setCode] = useState(''), [p, setP] = useState('');
+  const [errs, setErrs] = useState<Record<string, string>>({});
+  const found = useRef<Account | null>(null);
+  return (
+    <form className="publish-form" noValidate onSubmit={async e => {
+      e.preventDefault();
+      if (step === 1) {
+        if (!norm(u)) { setErrs({ user: 'כתבו את שם המשתמש' }); return; }
+        found.current = accounts().find(a => a.username === norm(u)) ?? null;
+        setErrs({}); setStep(2); setTimeout(() => document.getElementById('rsCode')?.focus(), 30);
+        return;
+      }
+      const next: Record<string, string> = {};
+      if (!/^\d{6}$/.test(code.trim()) || !found.current) next.code = 'הקוד לא נכון';
+      if (!PASS_RE.test(p)) next.pass = PASS_MSG;
+      setErrs(next);
+      if (Object.keys(next).length) return;
+      const list = accounts();
+      const acc = list.find(a => a.username === found.current!.username)!;
+      acc.hash = await hashPass(acc.username, p);
+      saveAccounts(list);
+      onDone(acc, 'הסיסמה עודכנה והתחברת');
+    }}>
+      {step === 1 ? (
+        <div className="up-step">
+          <h2 id="authTitle">איפוס סיסמה</h2>
+          <p className="g-sub">נשלח קוד ב-SMS למספר שמחובר לחשבון.</p>
+          <div className="f"><label htmlFor="rsUser">שם משתמש</label>
+            <input id="rsUser" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" autoFocus value={u} onChange={e => setU(e.target.value)} />
+            <p className="err" role="alert">{errs.user}</p></div>
+          <button className="btn-primary wide" type="submit">שליחת קוד</button>
+        </div>
+      ) : (
+        <div className="up-step">
+          <h2 id="authTitle">סיסמה חדשה</h2>
+          {/* identical whether or not the username exists, so it can't be used to probe usernames */}
+          <p className="g-sub">אם שם המשתמש קיים, שלחנו קוד ב-SMS למספר הטלפון שמחובר אליו.</p>
+          <div className="f"><label htmlFor="rsCode">קוד בן 6 ספרות</label>
+            <input id="rsCode" inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr" className="code-input" value={code} onChange={e => setCode(e.target.value)} />
+            <p className="err" role="alert">{errs.code}</p></div>
+          <div className="f"><label htmlFor="rsPass">סיסמה חדשה</label>
+            <PasswordInput id="rsPass" value={p} onChange={setP} autoComplete="new-password" />
+            <p className="hint-sm">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p><p className="err" role="alert">{errs.pass}</p></div>
+          <button className="btn-primary wide" type="submit">שמירת הסיסמה</button>
+        </div>
+      )}
+      <div className="auth-links"><button type="button" className="link-btn" onClick={() => go('in')}>חזרה לכניסה</button></div>
+    </form>
+  );
+}

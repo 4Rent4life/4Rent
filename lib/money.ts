@@ -1,0 +1,29 @@
+// Fees: 7.5% from each side (15% total), VAT included — 4Rent absorbs it.
+// Same rounding as public.compute_fees() in the database (whole agorot).
+import type { PriceUnit } from './data';
+
+export const FEE = 0.075;
+
+export function split(price: number) {
+  const renterFee = Math.round(price * FEE * 100) / 100;
+  const ownerFee = renterFee;
+  const deposit = renterFee + ownerFee;     // paid on the site
+  const rest = price - ownerFee;            // paid to the owner at pickup
+  return { renterFee, ownerFee, deposit, rest, total: deposit + rest, net: rest };
+}
+
+// How many price units a date span costs (same as public.price_units()).
+export function priceUnits(unit: PriceUnit, days: number) {
+  if (unit === 'day') return Math.max(days, 1);
+  if (unit === 'week') return Math.max(Math.ceil(days / 7), 1);
+  return 1;
+}
+
+// Whole shekels stay whole (₪90); otherwise show agorot (₪67.50).
+export function ils(n: number) {
+  const v = Math.round(n * 100) / 100;
+  const whole = Number.isInteger(v);
+  return '₪' + v.toLocaleString('he-IL', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
+}
+
+export const kViews = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'K' : String(n));
