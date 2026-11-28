@@ -4,17 +4,19 @@
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useMemo, useState } from 'react';
-import { Circle, MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
+import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { CAT, CITY, REGIONS, UNIT_LABEL, type Item } from '@/lib/data';
 import { inIsrael, km, kmText, type LatLon } from '@/lib/geo';
+import { demoPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
 
-function fallbackUser(region: string): LatLon {
+function fallbackUser(region: string, place: LatLon | null): LatLon {
   const near = (c: LatLon): LatLon => [c[0] + 0.006, c[1] + 0.012];
-  if (region.startsWith('c:')) return near(CITY[region.slice(2)]);
+  if (place) return place;
+  if (region.startsWith('c:') && CITY[region.slice(2)]) return near(CITY[region.slice(2)]);
   if (region.startsWith('r:')) return near(CITY[REGIONS.find(r => r.id === region.slice(2))!.cities[0]]);
   return [32.075, 34.8];
 }
@@ -22,7 +24,7 @@ function fallbackUser(region: string): LatLon {
 // Ask the browser once per visit; fall back to an estimate when refused.
 let askedLocation = false;
 let knownLocation: LatLon | null = null;
-function useUserLocation(region: string) {
+function useUserLocation(region: string, place: LatLon | null) {
   const [exact, setExact] = useState<LatLon | null>(knownLocation);
   useEffect(() => {
     if (askedLocation || !navigator.geolocation) return;
@@ -32,7 +34,8 @@ function useUserLocation(region: string) {
       if (inIsrael(ll)) { knownLocation = ll; setExact(ll); }
     }, () => { /* refused or unavailable: keep the estimate */ }, { timeout: 5000, maximumAge: 600000 });
   }, []);
-  return { user: exact ?? fallbackUser(region), exact: !!exact };
+  // a chosen locality wins over the device location: that's where they're looking
+  return { user: place ?? exact ?? fallbackUser(region, null), exact: !place && !!exact, place: !!place };
 }
 
 function FitBounds({ points, reset }: { points: LatLon[]; reset: number }) {
@@ -57,9 +60,14 @@ function ZoomControls({ onReset }: { onReset: () => void }) {
   );
 }
 
-export default function MapView({ pool, region }: { pool: Item[]; region: string }) {
+function CloseOnMapClick({ onClose }: { onClose: () => void }) {
+  useMapEvents({ click: onClose });
+  return null;
+}
+
+export default function MapView({ pool, region, near }: { pool: Item[]; region: string; near: LatLon | null }) {
   const s = useStore();
-  const { user, exact } = useUserLocation(region);
+  const { user, exact, place } = useUserLocation(region, near);
   const [selected, setSelected] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const [reset, setReset] = useState(0);
@@ -74,14 +82,10 @@ export default function MapView({ pool, region }: { pool: Item[]; region: string
     return [...p, user];
   }, [withDist, region, user]);
 
-  // distance rings sized to the area on screen
-  const spanKm = useMemo(() => {
-    const lats = points.map(p => p[0]);
-    return Math.max((Math.max(...lats) - Math.min(...lats)) * 111, 4);
-  }, [points]);
-  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200].find(n => n >= spanKm / 4) ?? 200;
-
   const sel = withDist.find(x => x.it.id === selected);
+  const from = place ? `מ${region.slice(2)}` : 'ממך';
+  const selPhoto = sel ? demoPhoto(sel.it.title, 320) : null;
+  const selFav = !!sel && !!s.user && s.favs.has(sel.it.id);
 
   return (
     <div className="map-wrap">
@@ -90,16 +94,8 @@ export default function MapView({ pool, region }: { pool: Item[]; region: string
           <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="tiles-soft"
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
           <FitBounds points={points} reset={reset} />
+          <CloseOnMapClick onClose={() => setSelected(null)} />
           <ZoomControls onReset={() => { setSelected(null); setReset(n => n + 1); }} />
-
-          {[1, 2, 3].map(k => (
-            <Circle key={k} center={user} radius={step * k * 1000} interactive={false}
-              pathOptions={{ color: '#23806B', opacity: 0.45, weight: 1.25, dashArray: '2 6', lineCap: 'round', fill: k === 1, fillColor: '#23806B', fillOpacity: 0.04 }} />
-          ))}
-          {[1, 2, 3].map(k => (
-            <Marker key={`l${k}`} position={[user[0] + (step * k) / 111, user[1]]} interactive={false} keyboard={false}
-              icon={L.divIcon({ className: 'ring-icon', iconSize: [0, 0], html: `<span class="ring-label" style="transform:translate(-50%,-50%)">${step * k} ק״מ</span>` })} />
-          ))}
 
           {withDist.map(({ it }) => (
             <Marker key={it.id} position={[it.lat, it.lon]} keyboard
@@ -108,40 +104,52 @@ export default function MapView({ pool, region }: { pool: Item[]; region: string
               eventHandlers={{ click: () => setSelected(it.id) }}
               icon={L.divIcon({
                 className: 'pin-icon', iconSize: [0, 0],
-                html: `<span class="pin${selected === it.id ? ' is-on' : ''}${hovered === it.id ? ' is-hover' : ''}">` +
-                  `<span class="pin-ic ${CAT[it.categoryId].media}"><svg aria-hidden="true"><use href="#i-${CAT[it.categoryId].icon}"/></svg></span><b>₪${it.price}</b></span>`,
+                html: `<span class="pin${selected === it.id ? ' is-on' : ''}${hovered === it.id ? ' is-hover' : ''}"><b>₪${it.price}</b></span>`,
               })} />
           ))}
 
           <Marker position={user} interactive={false} keyboard={false} zIndexOffset={2000}
             icon={L.divIcon({ className: 'me-icon', iconSize: [0, 0],
-              html: `<span class="me" style="transform:translate(-50%,-10px)"><span class="me-dot"></span><span class="me-label">${esc(exact ? 'את/ה כאן' : 'מיקום משוער שלך')}</span></span>` })} />
+              html: `<span class="me" style="transform:translate(-50%,-10px)"><span class="me-dot"></span><span class="me-label">${esc(place ? region.slice(2) : exact ? 'את/ה כאן' : 'מיקום משוער שלך')}</span></span>` })} />
         </MapContainer>
 
         {sel && (
-          <div className="map-pop">
-            <div className={`pop-media ${CAT[sel.it.categoryId].media}`}><Icon name={CAT[sel.it.categoryId].icon} /></div>
-            <div className="pop-txt">
+          <div className="map-pop" role="group" aria-label={sel.it.title}>
+            <button type="button" className={`pop-media ${CAT[sel.it.categoryId].media}`} aria-label={`לפרטים על ${sel.it.title}`} onClick={() => s.open('item', sel.it.id)}>
+              {selPhoto
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={selPhoto} alt="" />
+                : <Icon name={CAT[sel.it.categoryId].icon} />}
+            </button>
+            <button type="button" className="pop-close" aria-label="סגירה" onClick={() => setSelected(null)}><Icon name="x" /></button>
+            <div className="pop-txt" onClick={() => s.open('item', sel.it.id)}>
               <b>{sel.it.title}</b>
-              <span>{sel.it.city} · {kmText(sel.d)} ממך</span>
-              <span className="pop-price">₪{sel.it.price} <small>{UNIT_LABEL[sel.it.unit]}</small></span>
+              <span>{sel.it.city} · {sel.it.ownerFirstName}</span>
+              <span>{kmText(sel.d)} {from}</span>
+              <span className="pop-foot">
+                <span className="pop-price">₪{sel.it.price} <small>{UNIT_LABEL[sel.it.unit]}</small></span>
+                {sel.it.rating !== null && <span className="pop-rating"><Icon name="star" />{sel.it.rating.toFixed(1)} ({sel.it.reviews})</span>}
+              </span>
             </div>
-            <button type="button" className="btn-primary pop-btn" onClick={() => s.open('item', sel.it.id)}>לפרטים</button>
+            <button type="button" className="pop-fav" aria-label={`שמירת ${sel.it.title}`} aria-pressed={selFav} onClick={() => s.toggleFav(sel.it.id)}><Icon name="heart" /></button>
           </div>
         )}
       </div>
 
       <aside className="map-list" aria-label="התוצאות לפי מרחק">
-        <p className="ml-head">{withDist.length} פריטים, מהקרוב לרחוק</p>
+        <p className="ml-head">{withDist.length} פריטים, מהקרוב לרחוק{place ? ` ל${region.slice(2)}` : ''}</p>
         <ul>
           {withDist.map(({ it, d }) => (
             <li key={it.id}>
-              <div className="ml-item" tabIndex={0} role="button" aria-label={`${it.title}, ${kmText(d)} ממך, ${it.price} שקלים ${UNIT_LABEL[it.unit]}`}
+              <div className="ml-item" tabIndex={0} role="button" aria-label={`${it.title}, ${kmText(d)} ${from}, ${it.price} שקלים ${UNIT_LABEL[it.unit]}`}
                 onClick={() => s.open('item', it.id)}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.open('item', it.id); } }}
                 onMouseEnter={() => setHovered(it.id)} onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(it.id)} onBlur={() => setHovered(null)}>
-                <span className={`ml-ic ${CAT[it.categoryId].media}`}><Icon name={CAT[it.categoryId].icon} /></span>
+                <span className={`ml-ic ${CAT[it.categoryId].media}`}>{demoPhoto(it.title)
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={demoPhoto(it.title, 120)!} alt="" loading="lazy" />
+                  : <Icon name={CAT[it.categoryId].icon} />}</span>
                 <span className="ml-txt"><b>{it.title}</b><span>{it.city}{it.rating !== null && <> · <Icon name="star" />{it.rating.toFixed(1)}</>}</span></span>
                 <span className="ml-side"><b>₪{it.price}</b><small>{UNIT_LABEL[it.unit]}</small><span className="ml-dist">{kmText(d)}</span></span>
               </div>

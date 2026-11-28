@@ -3,11 +3,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CAT, type Item } from './data';
 import { freeOnDates } from './items';
+import { km, type LatLon } from './geo';
+
+// a chosen locality shows the items within this distance of it
+export const NEAR_KM = 15;
 
 export type DateRange = { start: Date | null; end: Date | null };
 export type DemoUser = { username: string; first: string; last: string; phone: string; avatar?: string };
 export type GuideTab = 'steps' | 'cost' | 'trust' | 'owners';
 export type AuthView = 'in' | 'up' | 'reset';
+export type LegalDoc = 'terms' | 'privacy' | 'access' | 'contact';
 
 type Dialogs = {
   item: number | null;
@@ -17,6 +22,7 @@ type Dialogs = {
   gate: string | null;          // the message to show
   panel: 'favs' | 'notes' | null;
   publish: boolean;
+  legal: LegalDoc | null;
 };
 
 const read = <T,>(k: string, fallback: T): T => {
@@ -28,7 +34,8 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const [items] = useState(initialItems);
   const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
-  const [region, setRegion] = useState('');     // '' | 'r:<id>' | 'c:<city>'
+  const [region, setRegion] = useState('');     // '' | 'r:<id>' | 'c:<locality>'
+  const [near, setNear] = useState<LatLon | null>(null);   // the chosen locality's position
   const [dates, setDates] = useState<DateRange>({ start: null, end: null });
   const [view, setView] = useState<'list' | 'map'>('list');
   const [freeIds, setFreeIds] = useState<Set<number> | null>(null);   // items free on the chosen dates
@@ -36,7 +43,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const [user, setUserState] = useState<DemoUser | null>(null);
   const [favs, setFavs] = useState<Set<number>>(new Set());
   const [seenNotes, setSeenNotes] = useState(false);
-  const [dialogs, setDialogs] = useState<Dialogs>({ item: null, guide: null, auth: null, account: false, gate: null, panel: null, publish: false });
+  const [dialogs, setDialogs] = useState<Dialogs>({ item: null, guide: null, auth: null, account: false, gate: null, panel: null, publish: false, legal: null });
   const [toastMsg, setToastMsg] = useState<{ text: string; n: number } | null>(null);
   const pending = useRef<(() => void) | null>(null);
 
@@ -90,7 +97,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const pool = useMemo(() => items.filter(it => {
     if (cat !== 'all' && it.categoryId !== cat) return false;
     if (region.startsWith('r:') && it.regionId !== region.slice(2)) return false;
-    if (region.startsWith('c:') && it.city !== region.slice(2)) return false;
+    if (region.startsWith('c:') && (near ? km(near, [it.lat, it.lon]) > NEAR_KM : it.city !== region.slice(2))) return false;
     if (dates.start && freeIds && !freeIds.has(it.id)) return false;
     const words = q.trim().split(/\s+/).filter(Boolean);
     if (words.length) {
@@ -98,16 +105,17 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
       if (!words.every(w => hay.includes(w))) return false;
     }
     return true;
-  }), [items, cat, region, q, dates.start, freeIds]);
+  }), [items, cat, region, near, q, dates.start, freeIds]);
+  const setPlace = useCallback((p: { value: string; near: LatLon | null }) => { setRegion(p.value); setNear(p.near); }, []);
 
   const clearFilters = useCallback(() => {
-    setCat('all'); setQ(''); setRegion(''); setDates({ start: null, end: null }); setView('list');
+    setCat('all'); setQ(''); setRegion(''); setNear(null); setDates({ start: null, end: null }); setView('list');
   }, []);
 
   // Logo click: back to the home page as if freshly opened; the account stays signed in.
   const resetHome = useCallback(() => {
     clearFilters();
-    setDialogs({ item: null, guide: null, auth: null, account: false, gate: null, panel: null, publish: false });
+    setDialogs({ item: null, guide: null, auth: null, account: false, gate: null, panel: null, publish: false, legal: null });
     pending.current = null;
     // wait until the reset has rendered (the results shrink), then go to the top
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -118,7 +126,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
 
   return {
     source, items, pool, filtersActive, clearFilters, resetHome,
-    cat, setCat, q, setQ, region, setRegion, dates, setDates, view, setView, freeIds, setFreeIds,
+    cat, setCat, q, setQ, region, setRegion, near, setPlace, dates, setDates, view, setView, freeIds, setFreeIds,
     user, setUser, requireLogin, runPending, favs, toggleFav, seenNotes, markNotesSeen,
     dialogs, open, toast, toastMsg,
   };

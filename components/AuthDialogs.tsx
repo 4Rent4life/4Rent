@@ -15,7 +15,7 @@ const RESERVED = ['admin', 'support', '4rent', 'root'];
 const USER_HINT = '3–20 תווים: אותיות באנגלית, ספרות, נקודה או קו תחתון.';
 const PASS_MSG = 'הסיסמה צריכה לפחות 8 תווים, עם אות אחת וספרה אחת';
 
-type Account = DemoUser & { hash: string };
+type Account = DemoUser & { hash: string; termsAt?: string; marketing?: boolean };
 const accounts = (): Account[] => { try { return JSON.parse(localStorage.getItem('4rent:accounts') || '[]'); } catch { return []; } };
 const saveAccounts = (a: Account[]) => { try { localStorage.setItem('4rent:accounts', JSON.stringify(a)); } catch { /* private mode */ } };
 const norm = (s: string) => s.trim().toLowerCase();
@@ -165,18 +165,17 @@ function SignIn({ onDone, go }: StepProps) {
       if (!name || !p) { setErr('כתבו שם משתמש וסיסמה'); return; }
       const acc = accounts().find(a => a.username === name);
       if (!acc || acc.hash !== await hashPass(name, p)) {
-        setErr('שם המשתמש או הסיסמה לא נכונים');   // never say which one
-        setP(''); document.getElementById('inPass')?.focus();
+        setErr('שם המשתמש או הסיסמה לא נכונים');   // never say which one; keep both so a typo is easy to fix
         return;
       }
       onDone(acc, `שלום ${acc.first}, התחברת בהצלחה`);
     }}>
       <h2 id="authTitle">כניסה לחשבון</h2>
       <div className="f"><label htmlFor="inUser">שם משתמש</label>
-        <input id="inUser" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" autoFocus value={u} onChange={e => setU(e.target.value)} /></div>
+        <input id="inUser" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" autoFocus value={u} onChange={e => { setU(e.target.value); setErr(''); }} aria-invalid={!!err || undefined} /></div>
       <div className="f"><label htmlFor="inPass">סיסמה</label>
-        <PasswordInput id="inPass" value={p} onChange={setP} autoComplete="current-password" /></div>
-      <p className="err" role="alert">{err}</p>
+        <PasswordInput id="inPass" value={p} onChange={v => { setP(v); setErr(''); }} autoComplete="current-password" invalid={!!err} /></div>
+      <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
       <button className="btn-primary wide" type="submit">כניסה</button>
       <div className="auth-links">
         <button type="button" className="link-btn" onClick={() => go('reset')}>שכחתי סיסמה</button>
@@ -186,7 +185,9 @@ function SignIn({ onDone, go }: StepProps) {
 }
 
 function SignUp({ onDone }: StepProps) {
+  const s = useStore();
   const [f, setF] = useState({ first: '', last: '', user: '', pass: '', phone: '' });
+  const [terms, setTerms] = useState(false), [marketing, setMarketing] = useState(false);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [hint, setHint] = useState<{ text: string; tone: '' | 'good' | 'bad' }>({ text: USER_HINT, tone: '' });
   const [step, setStep] = useState<1 | 2>(1);
@@ -225,11 +226,12 @@ function SignUp({ onDone }: StepProps) {
       if (!PASS_RE.test(f.pass)) next.pass = PASS_MSG;
       if (!/^05\d{8}$/.test(ph)) next.phone = 'כתבו מספר נייד ישראלי בן 10 ספרות, למשל 050-1234567';
       else if (list.some(a => a.phone === ph)) next.phone = 'המספר כבר רשום. אפשר להיכנס, או לאפס סיסמה.';
+      if (!terms) next.terms = 'כדי לפתוח חשבון צריך לאשר את התקנון';
       setErrs(next);
       if (next.user) setHint({ text: next.user, tone: 'bad' });
-      const firstBad = ['first', 'last', 'user', 'pass', 'phone'].find(k => next[k]);
-      if (firstBad) { document.getElementById({ first: 'upFirst', last: 'upLast', user: 'upUser', pass: 'upPass', phone: 'upPhone' }[firstBad]!)?.focus(); return; }
-      pendingAcc.current = { first: f.first.trim(), last: f.last.trim(), username: u, phone: ph, hash: await hashPass(u, f.pass) };
+      const firstBad = ['first', 'last', 'user', 'pass', 'phone', 'terms'].find(k => next[k]);
+      if (firstBad) { document.getElementById({ first: 'upFirst', last: 'upLast', user: 'upUser', pass: 'upPass', phone: 'upPhone', terms: 'upTerms' }[firstBad]!)?.focus(); return; }
+      pendingAcc.current = { first: f.first.trim(), last: f.last.trim(), username: u, phone: ph, hash: await hashPass(u, f.pass), termsAt: new Date().toISOString(), marketing };
       setStep(2); setCode(''); setResendIn(30);
       setTimeout(() => document.getElementById('upCode')?.focus(), 30);
       return;
@@ -258,6 +260,17 @@ function SignUp({ onDone }: StepProps) {
           <div className="f"><label htmlFor="upPhone">טלפון נייד</label>
             <input id="upPhone" type="tel" inputMode="tel" autoComplete="tel" placeholder="050-0000000" dir="ltr" value={f.phone} onChange={set('phone')} aria-describedby="upPhoneHint" aria-invalid={!!errs.phone || undefined} />
             <p className="hint-sm" id="upPhoneHint">נשלח קוד אימות ב-SMS. המספר נחשף לצד השני רק אחרי תשלום על הזמנה.</p><p className="err" role="alert">{errs.phone}</p></div>
+          <div className="f checks">
+            <label className="check">
+              <input id="upTerms" type="checkbox" checked={terms} onChange={e => { setTerms(e.target.checked); setErrs(x => ({ ...x, terms: '' })); }} aria-invalid={!!errs.terms || undefined} aria-describedby="upTermsErr" />
+              <span>קראתי ואישרתי את <button type="button" className="link-btn" onClick={() => s.open('legal', 'terms')}>התקנון</button> ואת <button type="button" className="link-btn" onClick={() => s.open('legal', 'privacy')}>מדיניות הפרטיות</button></span>
+            </label>
+            <p className="err" id="upTermsErr" role="alert">{errs.terms}</p>
+            <label className="check">
+              <input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} />
+              <span>אשמח לקבל עדכונים והצעות מ-4Rent (לא חובה, אפשר להסיר בכל עת)</span>
+            </label>
+          </div>
           <button className="btn-primary wide" type="submit">שליחת קוד אימות ב-SMS</button>
         </div>
       ) : (

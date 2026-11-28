@@ -15,7 +15,7 @@ const MapView = dynamic(() => import('./MapView'), {
 
 export function regionLabel(v: string) {
   if (!v) return 'כל הארץ';
-  return v.startsWith('r:') ? REGIONS.find(r => r.id === v.slice(2))!.label : v.slice(2);
+  return v.startsWith('r:') ? REGIONS.find(r => r.id === v.slice(2))!.label : `${v.slice(2)} והסביבה`;
 }
 
 type Rail = { id: string; title: string; icon: string; meta?: 'views' | 'reviews'; pick: (l: Item[]) => Item[] };
@@ -72,7 +72,7 @@ export function Results() {
           </section>
         ))}
 
-        {any && view === 'map' && <div className="map-view"><MapView pool={s.pool} region={s.region} /></div>}
+        {any && view === 'map' && <div className="map-view"><MapView pool={s.pool} region={s.region} near={s.near} /></div>}
 
         {!any && (
           <div className="empty">

@@ -1,5 +1,6 @@
 'use client';
-import { useStore, type GuideTab } from '@/lib/store';
+import { useStore, type GuideTab, type LegalDoc } from '@/lib/store';
+import { LEGAL_TITLES } from './LegalDialog';
 import { scrollToItems } from './scroll';
 
 export function Footer() {
@@ -29,7 +30,9 @@ export function Footer() {
           <a href="#" onClick={guide('trust')}>אמון ובטיחות</a>
         </nav>
         <nav aria-label="מידע"><h3>4Rent</h3>
-          <a href="#">תנאי שימוש</a><a href="#">מדיניות פרטיות</a><a href="#">הצהרת נגישות</a><a href="#">צור קשר</a>
+          {(Object.keys(LEGAL_TITLES) as LegalDoc[]).map(d => (
+            <a key={d} href="#" onClick={e => { e.preventDefault(); s.open('legal', d); }}>{d === 'terms' ? 'תקנון' : LEGAL_TITLES[d]}</a>
+          ))}
         </nav>
       </div>
       <div className="wrap footer-bottom">© 2026 4Rent. כל הזכויות שמורות.</div>

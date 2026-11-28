@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CAT, UNIT_LABEL } from '@/lib/data';
 import { isFree, supabase } from '@/lib/items';
 import { ils, priceUnits, split } from '@/lib/money';
+import { demoPhoto, isDemoListing } from '@/lib/photos';
 import { useStore, type DateRange } from '@/lib/store';
 import { DatePicker, rangeDays } from './DatePicker';
 import { Icon } from './Icon';
@@ -47,6 +48,7 @@ export function ItemDialog() {
   if (!it) return <Modal open={false} onClose={close}><div /></Modal>;
 
   const c = CAT[it.categoryId];
+  const photo = demoPhoto(it.title, 700);
   const days = rangeDays(dates);
   const price = it.price * priceUnits(it.unit, days);
   const f = split(price);
@@ -65,9 +67,15 @@ export function ItemDialog() {
   return (
     <Modal open onClose={close} labelledBy="mTitle">
       <div className="modal-body">
-        <div className={`m-media ${c.media}`}><Icon name={c.icon} /></div>
+        <div className={`m-media ${c.media}${photo ? ' has-photo' : ''}`}>
+          {photo
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={photo} srcSet={`${photo} 1x, ${demoPhoto(it.title, 1400)} 2x`} alt={it.title} />
+            : <Icon name={c.icon} />}
+        </div>
         <div className="m-inner">
           <h2 id="mTitle">{it.title}</h2>
+          {isDemoListing(it.title) && <p className="demo-note"><Icon name="help" />פריט לדוגמה בלבד, להמחשת האתר. התמונה להמחשה.</p>}
           <div className="owner-line">
             <span className="avatar" aria-hidden="true">{it.ownerFirstName.slice(0, 1)}</span>
             {it.ownerFirstName} · {it.city}

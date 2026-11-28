@@ -662,3 +662,87 @@ details p{padding:0 20px 18px;color:var(--body-ink);max-width:62ch}
 .map .map-btn:hover{background:var(--peach)}
 .map .leaflet-control-attribution{background:rgba(255,255,255,.75);border-radius:8px 0 0 0;color:var(--muted)}
 .map-list{border:0;box-shadow:0 1px 2px rgba(30,51,84,.06),0 12px 32px rgba(120,60,20,.08)}
+
+/* ---- Photos on demo listings ---- */
+.card-media.has-photo,.m-media.has-photo{background:#EEE6DC;overflow:hidden}
+.card-media.has-photo > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.m-media.has-photo{position:relative;aspect-ratio:16/8}
+.m-media.has-photo > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.demo-note{display:flex;align-items:center;gap:6px;margin-top:-6px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.demo-note svg{width:15px;height:15px;flex:none}
+
+/* ---- "איפה?" location box ---- */
+.field:has(.loc){position:relative}
+.loc .input-wrap input{text-overflow:ellipsis}
+.loc-clear{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:var(--line);display:grid;place-items:center;color:var(--navy)}
+.loc-clear svg{width:14px!important;height:14px!important;color:var(--navy)!important;stroke-width:2.6}
+.loc-list{position:absolute;top:calc(100% + 10px);inset-inline-start:0;width:max(100%,340px);max-height:380px;overflow:auto;z-index:70;list-style:none;margin:0;padding:8px;background:#fff;border-radius:20px;box-shadow:0 18px 50px rgba(30,51,84,.22),0 0 0 1px var(--line)}
+.loc-head{font-size:13px;font-weight:700;color:var(--muted);padding:6px 10px 4px}
+.loc-opt{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;cursor:pointer}
+.loc-opt.is-active{background:var(--peach)}
+.loc-ic{width:42px;height:42px;border-radius:12px;background:var(--page);display:grid;place-items:center;flex:none;color:var(--navy)}
+.loc-ic svg{width:20px;height:20px}
+.loc-ic.all{background:var(--navy);color:#fff}
+.loc-txt{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.loc-txt b{font-size:15.5px;color:var(--navy)}
+.loc-txt small{font-size:13px;color:var(--muted)}
+.loc-none{padding:12px 10px;color:var(--muted);font-weight:600}
+@media (max-width:760px){.loc-list{width:100%;max-height:300px}}
+
+/* ---- Map: light tiles, white price chips, photo card (replaces the earlier map look) ---- */
+.map .leaflet-container{background:#EDF0EA}
+.map .tiles-soft{filter:saturate(.72) brightness(1.04) contrast(.96)}
+.map::after{box-shadow:inset 0 0 0 1px rgba(30,51,84,.08)}
+.pin-icon .pin{transform:translate(-50%,-50%);padding:6px 12px;gap:0;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06);font-size:14.5px;transition:transform .15s var(--ease),background .15s}
+.pin-icon .pin::after{display:none}
+.pin-icon .pin b{color:#1B1B1F}
+.pin-icon .pin:hover,.pin-icon .pin.is-hover{transform:translate(-50%,-50%) scale(1.08)}
+.pin-icon .pin.is-on{background:var(--navy);transform:translate(-50%,-50%) scale(1.1)}
+.pin-icon .pin.is-on b{color:#fff}
+.map .map-pop{left:16px;right:16px;bottom:28px;max-width:480px;margin-inline:auto;padding:0;gap:0;align-items:stretch;border-radius:18px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.2)}
+.map-pop .pop-media{width:150px;height:auto;min-height:124px;border:0;border-radius:0;padding:0;position:relative;overflow:hidden;cursor:pointer}
+.map-pop .pop-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pop-close{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2);z-index:2;color:#1B1B1F}
+.pop-close svg{width:15px;height:15px;stroke-width:2.6}
+.map-pop .pop-txt{padding:12px 14px 12px 46px;justify-content:center;gap:1px;cursor:pointer}
+.map-pop .pop-txt b{font-size:15.5px;line-height:1.3;color:#1B1B1F}
+.map-pop .pop-txt span{font-size:14px}
+.pop-foot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px}
+.map-pop .pop-txt .pop-price{font-size:1.1rem;color:#1B1B1F}
+.map-pop .pop-txt .pop-rating{display:inline-flex;align-items:center;gap:3px;color:#1B1B1F;font-weight:700;font-size:14px}
+.pop-rating svg{width:14px;height:14px;fill:#1B1B1F;stroke:#1B1B1F}
+.pop-fav{position:absolute;top:10px;left:10px;width:34px;height:34px;border:0;background:transparent;display:grid;place-items:center;color:#1B1B1F}
+.pop-fav svg{width:22px;height:22px;stroke-width:2}
+.pop-fav[aria-pressed="true"] svg{fill:var(--ember);stroke:var(--ember)}
+.ml-ic{overflow:hidden}
+.ml-ic img{width:100%;height:100%;object-fit:cover}
+@media (max-width:600px){.map-pop .pop-media{width:118px;min-height:118px}}
+
+/* ---- Sign-in alert, sign-up checkboxes ---- */
+.form-alert{display:flex;align-items:center;gap:8px;background:#FDECEA;color:#A3261B;border:1px solid #F5C2BC;border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px}
+.form-alert svg{width:18px;height:18px;flex:none;stroke-width:2.6}
+@media (prefers-reduced-motion:no-preference){.form-alert{animation:alert-in .25s var(--ease)}}
+@keyframes alert-in{0%{transform:translateX(6px)}33%{transform:translateX(-6px)}66%{transform:translateX(3px)}100%{transform:none}}
+.checks{gap:4px}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;font-weight:600;color:var(--navy);cursor:pointer;line-height:1.45}
+.check input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--ember);cursor:pointer}
+.check .link-btn{font-size:inherit;padding:0;min-height:0;vertical-align:baseline}
+
+/* ---- Legal documents ---- */
+.modal.legal{width:min(760px,calc(100vw - 24px));max-height:min(88vh,900px);display:flex;flex-direction:column;padding:0}
+.legal-top{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 12px;padding:18px 22px 0;border-bottom:1px solid var(--line)}
+.legal-top h2{font-size:1.5rem}
+.legal-tabs{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.legal-tabs button{border:0;background:none;padding:10px 12px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.legal-tabs button.is-on{color:var(--navy);border-bottom-color:var(--ember)}
+.legal-body{overflow:auto;padding:18px 22px 26px;line-height:1.7;color:var(--navy)}
+.legal-body section{margin-top:18px}
+.legal-body h3{font-size:1.08rem;margin-bottom:4px}
+.legal-body p{margin:6px 0;max-width:68ch}
+.legal-body ul{margin:6px 0;padding-inline-start:20px;max-width:68ch}
+.legal-body li{margin:4px 0}
+.legal-lead{font-size:1.05rem;color:var(--muted);font-weight:600}
+.legal-date{margin-top:26px!important;font-size:14px;color:var(--muted)}
+.legal-body .link-btn{font-size:inherit;padding:0;min-height:0}
+
+.hero-grid:has(.loc-list){z-index:10}   /* the open location list goes over the categories */
