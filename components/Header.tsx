@@ -12,7 +12,7 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="header-row">
-        <a href="#" className="brand" aria-label="4Rent – לעמוד הבית">
+        <a href="/" className="brand" aria-label="4Rent – לעמוד הבית" onClick={e => { e.preventDefault(); s.resetHome(); }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <span className="brand-crop"><img src="/logo.jpeg" alt="4Rent – השכרת פריטים בין אנשים" width={234} height={234} /></span>
         </a>
@@ -41,10 +41,14 @@ export function Header() {
             {on && !s.seenNotes && <span className="dot" />}
           </button>
           <button className="login-btn" type="button" onClick={() => (on ? s.open('account', true) : s.open('auth', 'in'))}>
-            {on ? <span className="avatar-sm">{s.user!.first.slice(0, 1)}</span> : <Icon name="user" />}
+            {on ? (s.user!.avatar
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img className="avatar-img" src={s.user!.avatar} alt="" />
+              : <span className="avatar-sm">{s.user!.first.slice(0, 1)}</span>) : <Icon name="user" />}
             <span id="loginLabel">{on ? 'החשבון שלי' : 'התחברות'}</span>
           </button>
-          <button className="publish-btn" type="button" onClick={() => s.open('publish', true)}>
+          <button className="publish-btn" type="button" aria-label="פרסום פריט"
+            onClick={() => s.requireLogin(() => s.open('publish', true), 'צריך להתחבר לפני פרסום פריט.')}>
             <Icon name="plus" /><span>פרסום פריט</span>
           </button>
         </div>

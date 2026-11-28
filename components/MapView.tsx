@@ -87,14 +87,14 @@ export default function MapView({ pool, region }: { pool: Item[]; region: string
     <div className="map-wrap">
       <div className="map" role="region" aria-label="מפת התוצאות">
         <MapContainer center={user} zoom={12} zoomControl={false} style={{ direction: 'ltr' }} attributionControl>
-          <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19}
+          <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="tiles-soft"
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
           <FitBounds points={points} reset={reset} />
           <ZoomControls onReset={() => { setSelected(null); setReset(n => n + 1); }} />
 
           {[1, 2, 3].map(k => (
             <Circle key={k} center={user} radius={step * k * 1000} interactive={false}
-              pathOptions={{ color: '#3B6FD8', opacity: 0.4, weight: 1.5, dashArray: '6 6', fill: false }} />
+              pathOptions={{ color: '#23806B', opacity: 0.45, weight: 1.25, dashArray: '2 6', lineCap: 'round', fill: k === 1, fillColor: '#23806B', fillOpacity: 0.04 }} />
           ))}
           {[1, 2, 3].map(k => (
             <Marker key={`l${k}`} position={[user[0] + (step * k) / 111, user[1]]} interactive={false} keyboard={false}
@@ -108,8 +108,8 @@ export default function MapView({ pool, region }: { pool: Item[]; region: string
               eventHandlers={{ click: () => setSelected(it.id) }}
               icon={L.divIcon({
                 className: 'pin-icon', iconSize: [0, 0],
-                html: `<span class="pin ${CAT[it.categoryId].media}${selected === it.id ? ' is-on' : ''}${hovered === it.id ? ' is-hover' : ''}">` +
-                  `<svg aria-hidden="true"><use href="#i-${CAT[it.categoryId].icon}"/></svg><b>₪${it.price}</b></span>`,
+                html: `<span class="pin${selected === it.id ? ' is-on' : ''}${hovered === it.id ? ' is-hover' : ''}">` +
+                  `<span class="pin-ic ${CAT[it.categoryId].media}"><svg aria-hidden="true"><use href="#i-${CAT[it.categoryId].icon}"/></svg></span><b>₪${it.price}</b></span>`,
               })} />
           ))}
 

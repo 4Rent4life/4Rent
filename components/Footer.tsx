@@ -10,8 +10,10 @@ export function Footer() {
     <footer className="site-footer">
       <div className="wrap footer-grid">
         <div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <span className="brand-crop"><img src="/logo.jpeg" alt="4Rent" width={234} height={234} /></span>
+          <a href="/" aria-label="4Rent – לעמוד הבית" onClick={e => { e.preventDefault(); s.resetHome(); }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <span className="brand-crop"><img src="/logo.jpeg" alt="4Rent" width={234} height={234} /></span>
+          </a>
           <p>שוק ישראלי להשכרת פריטים בין אנשים. מה שעומד בבית יכול לשמש מישהו אחר.</p>
         </div>
         <nav aria-label="שוכרים"><h3>שוכרים</h3>
@@ -22,6 +24,7 @@ export function Footer() {
         </nav>
         <nav aria-label="משכירים"><h3>משכירים</h3>
           <a href="#" onClick={guide('owners')}>להשכיר פריט</a>
+          <a href="#" onClick={e => { e.preventDefault(); s.requireLogin(() => s.open('publish', true), 'צריך להתחבר לפני פרסום פריט.'); }}>פרסום פריט</a>
           <a href="#" onClick={guide('cost')}>כמה זה עולה</a>
           <a href="#" onClick={guide('trust')}>אמון ובטיחות</a>
         </nav>

@@ -53,8 +53,53 @@ export function GateDialog() {
           <button className="btn-primary" type="button" onClick={() => { s.open('gate', null); s.open('auth', 'in'); }}>התחברות</button>
           <button className="btn-ghost" type="button" onClick={() => s.open('gate', null)}>לא עכשיו</button>
         </div>
+        <p className="gate-signup">עוד אין לכם חשבון? <button type="button" className="link-btn" onClick={() => { s.open('gate', null); s.open('auth', 'up'); }}>להרשמה</button></p>
       </div>
     </Modal>
+  );
+}
+
+// Square-crop and shrink a photo to 256×256 JPEG (keeps the saved account small).
+async function toAvatar(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const side = Math.min(img.naturalWidth, img.naturalHeight), size = 256;
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    c.getContext('2d')!.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+    return c.toDataURL('image/jpeg', 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+function AvatarPicker() {
+  const s = useStore();
+  const u = s.user!;
+  const [err, setErr] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  const pick = async (f: File | undefined) => {
+    if (!f) return;
+    if (!f.type.startsWith('image/')) return setErr('אפשר להעלות רק תמונה (JPG, PNG או WEBP)');
+    if (f.size > 8 * 1024 * 1024) return setErr('התמונה גדולה מדי. עד 8MB');
+    try { s.setUser({ ...u, avatar: await toAvatar(f) }); setErr(''); s.toast('תמונת הפרופיל עודכנה'); }
+    catch { setErr('לא הצלחנו לקרוא את התמונה. נסו קובץ אחר'); }
+  };
+  return (
+    <div className="avatar-picker">
+      {u.avatar
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img className="avatar-lg" src={u.avatar} alt="תמונת הפרופיל שלך" />
+        : <span className="avatar-lg avatar-empty" aria-hidden="true">{u.first.slice(0, 1)}</span>}
+      <div className="avatar-actions">
+        <b>תמונת פרופיל</b>
+        <span className="hint-sm">לא חובה. מוצגת לצד השם שלכם במודעות ובהזמנות.</span>
+        <div className="avatar-btns">
+          <button type="button" className="btn-ghost sm" onClick={() => input.current?.click()}>{u.avatar ? 'החלפת תמונה' : 'הוספת תמונה'}</button>
+          {u.avatar && <button type="button" className="link-btn" onClick={() => { s.setUser({ ...u, avatar: undefined }); s.toast('תמונת הפרופיל הוסרה'); }}>הסרה</button>}
+        </div>
+        <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+        <p className="err" role="alert">{err}</p>
+      </div>
+    </div>
   );
 }
 
@@ -66,6 +111,7 @@ export function AccountDialog() {
       {u && (
         <div className="modal-body publish-form">
           <h2 id="accTitle">החשבון שלי</h2>
+          <AvatarPicker />
           <dl className="acc-details">
             <div><dt>שם</dt><dd>{u.first} {u.last}</dd></div>
             <div><dt>שם משתמש</dt><dd dir="ltr">{u.username}</dd></div>
@@ -134,7 +180,6 @@ function SignIn({ onDone, go }: StepProps) {
       <button className="btn-primary wide" type="submit">כניסה</button>
       <div className="auth-links">
         <button type="button" className="link-btn" onClick={() => go('reset')}>שכחתי סיסמה</button>
-        <span>אין לכם חשבון? <button type="button" className="link-btn" onClick={() => go('up')}>להרשמה</button></span>
       </div>
     </form>
   );

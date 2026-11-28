@@ -58,7 +58,7 @@ export function GuideDialog() {
               ['הפרטים נחשפים', 'שם, טלפון וכתובת איסוף, יחד עם הסכם השכרה דיגיטלי.'],
               ['איסוף והחזרה', 'את יתרת המחיר משלמים ישירות לבעל הפריט, ואחר כך מדרגים זה את זה.'],
             ].map(([h, p], i) => (
-              <li key={h} className={i === 3 ? 'key-step' : undefined}><span className="n">{i + 1}</span><div><h4>{h}</h4><p>{p}</p></div></li>
+              <li key={h}><span className="n">{i + 1}</span><div><h4>{h}</h4><p>{p}</p></div></li>
             ))}
           </ol>
         </section>
@@ -127,7 +127,7 @@ export function GuideDialog() {
                 <li><Icon name="check" />התראה ב-SMS ובוואטסאפ על כל בקשה חדשה</li>
                 <li><Icon name="check" />הפריט נשאר אצלכם עד האיסוף</li>
               </ul>
-              <button className="btn-primary" type="button" onClick={() => { s.open('guide', null); s.open('publish', true); }}><Icon name="plus" />פרסום פריט</button>
+              <button className="btn-primary" type="button" onClick={() => { s.open('guide', null); s.requireLogin(() => s.open('publish', true), 'צריך להתחבר לפני פרסום פריט.'); }}><Icon name="plus" />פרסום פריט</button>
             </div>
             <div className="owner-card" aria-hidden="true">
               <div className="oc-head"><span className="avatar">א</span><div><b>אורי מפתח תקווה</b><span>משכיר אמין · 31 השכרות</span></div></div>

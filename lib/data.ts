@@ -62,7 +62,7 @@ export const CATS: Category[] = [
   { id: 'photo', label: 'צילום ורחפנים', icon: 'camera', media: 'm-sun', words: 'צילום מצלמה רחפן וידאו' },
   { id: 'tools', label: 'כלי עבודה', icon: 'drill', media: 'm-peach', words: 'כלי עבודה מקדחה שיפוץ בית' },
   { id: 'sport', label: 'ספורט ואופניים', icon: 'bike', media: 'm-mint', words: 'ספורט אופניים ים סאפ צלילה' },
-  { id: 'ski', label: 'סקי וחורף', icon: 'ski', media: 'm-ice', words: 'סקי שלג חורף מגפיים', pilot: true },
+  { id: 'ski', label: 'סקי וחורף', icon: 'ski', media: 'm-ice', words: 'סקי שלג חורף מגפיים' },
   { id: 'party', label: 'אירועים ומסיבות', icon: 'party', media: 'm-rose', words: 'אירוע מסיבה רמקול יום הולדת הגברה' },
   { id: 'kids', label: 'תינוקות וילדים', icon: 'stroller', media: 'm-lilac', words: 'תינוק ילדים עגלה' },
   { id: 'travel', label: 'נסיעות ומזוודות', icon: 'suitcase', media: 'm-sand', words: 'נסיעה מזוודה טיסה רכב' },

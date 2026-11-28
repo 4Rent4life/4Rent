@@ -17,9 +17,7 @@ export function Categories() {
               <button className={`cat${s.cat === c.id ? ' is-active' : ''}`} type="button" aria-pressed={s.cat === c.id}
                 onClick={() => s.setCat(c.id)}>
                 <span className={`cat-ic ${c.media}`}><Icon name={c.icon} /></span>
-                <span className="cat-name">{c.label}</span>
-                {c.pilot && <span className="pill-mini">פיילוט</span>}
-              </button>
+                <span className="cat-name">{c.label}</span>              </button>
             </li>
           ))}
         </ul>

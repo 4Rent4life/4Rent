@@ -5,7 +5,7 @@ import { CAT, type Item } from './data';
 import { freeOnDates } from './items';
 
 export type DateRange = { start: Date | null; end: Date | null };
-export type DemoUser = { username: string; first: string; last: string; phone: string };
+export type DemoUser = { username: string; first: string; last: string; phone: string; avatar?: string };
 export type GuideTab = 'steps' | 'cost' | 'trust' | 'owners';
 export type AuthView = 'in' | 'up' | 'reset';
 
@@ -104,8 +104,20 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     setCat('all'); setQ(''); setRegion(''); setDates({ start: null, end: null }); setView('list');
   }, []);
 
+  // Logo click: back to the home page as if freshly opened; the account stays signed in.
+  const resetHome = useCallback(() => {
+    clearFilters();
+    setDialogs({ item: null, guide: null, auth: null, account: false, gate: null, panel: null, publish: false });
+    pending.current = null;
+    // wait until the reset has rendered (the results shrink), then go to the top
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.querySelectorAll('.rail-track, .cat-row').forEach(el => { el.scrollLeft = 0; });
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }));
+  }, [clearFilters]);
+
   return {
-    source, items, pool, filtersActive, clearFilters,
+    source, items, pool, filtersActive, clearFilters, resetHome,
     cat, setCat, q, setQ, region, setRegion, dates, setDates, view, setView, freeIds, setFreeIds,
     user, setUser, requireLogin, runPending, favs, toggleFav, seenNotes, markNotesSeen,
     dialogs, open, toast, toastMsg,

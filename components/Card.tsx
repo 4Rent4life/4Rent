@@ -18,7 +18,6 @@ export function Card({ it, meta }: { it: Item; meta?: 'views' | 'reviews' }) {
           <button className="fav" type="button" aria-label={`שמירת ${it.title}`} aria-pressed={fav}
             onClick={e => { e.stopPropagation(); s.toggleFav(it.id); }}><Icon name="heart" /></button>
           <div className="badges">
-            {c.pilot && <span className="badge pilot">פיילוט חורף</span>}
             {it.ownerVerified && <span className="badge ok"><Icon name="shield" />מאומת</span>}
             {it.fast && <span className="badge fast"><Icon name="clock" />עונה תוך שעה</span>}
           </div>
