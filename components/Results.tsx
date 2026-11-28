@@ -4,13 +4,14 @@ import { CAT, REGIONS, type Item } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import { Card } from './Card';
 import { Icon } from './Icon';
+import { MoreFilters } from './MoreFilters';
 import { ScrollButton } from './ScrollButton';
 import { rangeText } from './DatePicker';
 
 // Leaflet touches `window`, so the map only loads in the browser.
 const MapView = dynamic(() => import('./MapView'), {
   ssr: false,
-  loading: () => <div className="map-wrap"><div className="map" aria-busy="true" /></div>,
+  loading: () => <div className="map-wrap"><div className="map sk" aria-busy="true" aria-label="טוען מפה" /><div className="map-list sk" /></div>,
 });
 
 export function regionLabel(v: string) {
@@ -49,6 +50,7 @@ export function Results() {
               <b>{parts.join(' · ')}</b> <span className="fs-count">{s.pool.length} פריטים</span>{' '}
               <button type="button" className="link-btn" onClick={s.clearFilters}>ניקוי</button>
             </p>
+            <MoreFilters variant="bar" />
             <div className="view-toggle" role="group" aria-label="תצוגת תוצאות">
               {(['list', 'map'] as const).map(v => (
                 <button key={v} type="button" className={`vt-btn${view === v ? ' is-on' : ''}`} aria-pressed={view === v} onClick={() => s.setView(v)}>
@@ -59,7 +61,14 @@ export function Results() {
           </div>
         )}
 
-        {any && view === 'list' && filled.map(r => (
+        {any && view === 'list' && s.filtersActive && (
+          <section className="rail" aria-labelledby="rail-all">
+            <div className="rail-head"><h2 id="rail-all"><Icon name="grid" className="rail-ic" />כל התוצאות</h2></div>
+            <ul className="results-grid">{s.pool.map(it => <Card key={it.id} it={it} />)}</ul>
+          </section>
+        )}
+
+        {any && view === 'list' && !s.filtersActive && filled.map(r => (
           <section key={r.id} className="rail" aria-labelledby={`rail-${r.id}`}>
             <div className="rail-head">
               <h2 id={`rail-${r.id}`}><Icon name={r.icon} className="rail-ic" />{r.title}</h2>

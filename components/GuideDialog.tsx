@@ -95,7 +95,8 @@ export function GuideDialog() {
         </section>
 
         <section className="g-sec g-trust" id="g-trust" aria-labelledby="g-trust-h">
-          <h3 id="g-trust-h" className="g-h">כך נבנה כאן אמון בין שוכרים למשכירים</h3>
+          <h3 id="g-trust-h" className="g-h">משכירים לזרים?</h3>
+          <p className="g-sub">כך זה קורה בצורה בטוחה ואמינה, מהבקשה הראשונה ועד שהפריט חוזר הביתה.</p>
           <div className="trust-grid">
             <ul className="layers">
               {[

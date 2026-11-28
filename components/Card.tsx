@@ -9,7 +9,7 @@ export function Card({ it, meta }: { it: Item; meta?: 'views' | 'reviews' }) {
   const s = useStore();
   const c = CAT[it.categoryId];
   const fav = !!s.user && s.favs.has(it.id);
-  const openIt = () => s.open('item', it.id);
+  const openIt = () => s.openItem(it.id);
   const photo = demoPhoto(it.title, 400);
   return (
     <li className="rail-item">

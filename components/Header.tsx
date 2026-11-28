@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
-import { scrollToItems } from './scroll';
 
 export function Header() {
   const s = useStore();
@@ -18,7 +17,7 @@ export function Header() {
         </a>
 
         <form className="top-search" role="search" aria-label="חיפוש מהיר"
-          onSubmit={e => { e.preventDefault(); s.setQ(text); scrollToItems(); }}>
+          onSubmit={e => { e.preventDefault(); s.setQ(text); s.toResults(); }}>
           <Icon name="search" />
           <label htmlFor="tq" className="sr-only">מה תרצו לשכור?</label>
           <input id="tq" type="search" placeholder="מה תרצו לשכור? מצלמה, אוהל, מקדחה…" autoComplete="off"

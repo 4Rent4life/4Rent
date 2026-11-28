@@ -1,11 +1,10 @@
 'use client';
 import { useStore, type GuideTab, type LegalDoc } from '@/lib/store';
 import { LEGAL_TITLES } from './LegalDialog';
-import { scrollToItems } from './scroll';
 
 export function Footer() {
   const s = useStore();
-  const cat = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); s.setCat(id); scrollToItems(); };
+  const cat = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); s.setCat(id); s.toResults(); };
   const guide = (tab: GuideTab) => (e: React.MouseEvent) => { e.preventDefault(); s.open('guide', tab); };
   return (
     <footer className="site-footer">

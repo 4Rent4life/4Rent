@@ -22,3 +22,6 @@ supabase/.temp/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# copied from node_modules by the postinstall script
+/public/vendor/

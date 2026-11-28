@@ -1,6 +1,7 @@
 'use client';
-// App-wide state: search filters, demo account, favorites, open dialogs, toast.
+// App-wide state: search filters, location, demo account, favorites, open dialogs, toast.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { CAT, type Item } from './data';
 import { freeOnDates } from './items';
 import { km, type LatLon } from './geo';
@@ -14,8 +15,16 @@ export type GuideTab = 'steps' | 'cost' | 'trust' | 'owners';
 export type AuthView = 'in' | 'up' | 'reset';
 export type LegalDoc = 'terms' | 'privacy' | 'access' | 'contact';
 
+// "מסננים נוספים"
+export type SortBy = 'best' | 'price-asc' | 'price-desc' | 'near' | 'rating';
+export type MoreFilters = { min: number | null; max: number | null; maxKm: number | null; verified: boolean; fast: boolean; minRating: number | null; sort: SortBy };
+export const NO_MORE: MoreFilters = { min: null, max: null, maxKm: null, verified: false, fast: false, minRating: null, sort: 'best' };
+export const moreCount = (m: MoreFilters) =>
+  [m.min !== null || m.max !== null, m.maxKm !== null, m.verified, m.fast, m.minRating !== null, m.sort !== 'best'].filter(Boolean).length;
+
+export type LocStatus = 'unknown' | 'asking' | 'granted' | 'denied' | 'dismissed';
+
 type Dialogs = {
-  item: number | null;
   guide: GuideTab | null;
   auth: AuthView | null;
   account: boolean;
@@ -23,7 +32,9 @@ type Dialogs = {
   panel: 'favs' | 'notes' | null;
   publish: boolean;
   legal: LegalDoc | null;
+  share: number | null;         // id of the item being shared
 };
+const NO_DIALOGS: Dialogs = { guide: null, auth: null, account: false, gate: null, panel: null, publish: false, legal: null, share: null };
 
 const read = <T,>(k: string, fallback: T): T => {
   try { const v = localStorage.getItem('4rent:' + k); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
@@ -31,6 +42,8 @@ const read = <T,>(k: string, fallback: T): T => {
 const write = (k: string, v: unknown) => { try { localStorage.setItem('4rent:' + k, JSON.stringify(v)); } catch { /* private mode */ } };
 
 function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
+  const router = useRouter();
+  const pathname = usePathname();
   const [items] = useState(initialItems);
   const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
@@ -39,21 +52,40 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const [dates, setDates] = useState<DateRange>({ start: null, end: null });
   const [view, setView] = useState<'list' | 'map'>('list');
   const [freeIds, setFreeIds] = useState<Set<number> | null>(null);   // items free on the chosen dates
+  const [more, setMore] = useState<MoreFilters>(NO_MORE);
+
+  const [me, setMe] = useState<LatLon | null>(null);       // the device location, once allowed
+  const [locStatus, setLocStatus] = useState<LocStatus>('unknown');
 
   const [user, setUserState] = useState<DemoUser | null>(null);
   const [favs, setFavs] = useState<Set<number>>(new Set());
   const [seenNotes, setSeenNotes] = useState(false);
-  const [dialogs, setDialogs] = useState<Dialogs>({ item: null, guide: null, auth: null, account: false, gate: null, panel: null, publish: false, legal: null });
+  const [dialogs, setDialogs] = useState<Dialogs>(NO_DIALOGS);
   const [toastMsg, setToastMsg] = useState<{ text: string; n: number } | null>(null);
   const pending = useRef<(() => void) | null>(null);
 
-  // restore the demo account and favorites after hydration
+  const locate = useCallback((quiet = false) => {
+    if (!navigator.geolocation) { setLocStatus('denied'); return; }
+    setLocStatus('asking');
+    navigator.geolocation.getCurrentPosition(
+      p => { setMe([p.coords.latitude, p.coords.longitude]); setLocStatus('granted'); },
+      () => setLocStatus(quiet ? 'unknown' : 'denied'),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
+  }, []);
+  const dismissLocation = useCallback(() => { setLocStatus('dismissed'); write('locDismissed', true); }, []);
+
+  // restore the demo account and favorites after hydration; reuse a location the browser already allows
   useEffect(() => {
     const u = read<DemoUser | null>('user', null);
     setUserState(u && u.username ? u : null);
     setFavs(new Set(read<number[]>('favs', [])));
     setSeenNotes(read('seenNotes', false));
-  }, []);
+    if (read('locDismissed', false)) setLocStatus('dismissed');
+    navigator.permissions?.query({ name: 'geolocation' }).then(p => {
+      if (p.state === 'granted') locate(true);
+      else if (p.state === 'denied') setLocStatus('denied');
+    }).catch(() => { /* older browsers: the banner asks */ });
+  }, [locate]);
 
   const toast = useCallback((text: string) => setToastMsg(t => ({ text, n: (t?.n ?? 0) + 1 })), []);
   const open = useCallback(<K extends keyof Dialogs>(k: K, v: Dialogs[K]) => setDialogs(d => ({ ...d, [k]: v })), []);
@@ -92,41 +124,75 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     return () => { cancelled = true; };
   }, [items, source, dates.start, dates.end]);
 
+  // distances are measured from the chosen locality, else from the device
+  const origin = near ?? me;
+  const distTo = useCallback((it: Item) => (origin ? km(origin, [it.lat, it.lon]) : null), [origin]);
+
   // filtering
-  const filtersActive = cat !== 'all' || q.trim() !== '' || region !== '' || !!dates.start;
-  const pool = useMemo(() => items.filter(it => {
-    if (cat !== 'all' && it.categoryId !== cat) return false;
-    if (region.startsWith('r:') && it.regionId !== region.slice(2)) return false;
-    if (region.startsWith('c:') && (near ? km(near, [it.lat, it.lon]) > NEAR_KM : it.city !== region.slice(2))) return false;
-    if (dates.start && freeIds && !freeIds.has(it.id)) return false;
-    const words = q.trim().split(/\s+/).filter(Boolean);
-    if (words.length) {
-      const hay = `${it.title} ${CAT[it.categoryId].label} ${CAT[it.categoryId].words}`;
-      if (!words.every(w => hay.includes(w))) return false;
-    }
-    return true;
-  }), [items, cat, region, near, q, dates.start, freeIds]);
+  const filtersActive = cat !== 'all' || q.trim() !== '' || region !== '' || !!dates.start || moreCount(more) > 0;
+  const pool = useMemo(() => {
+    const list = items.filter(it => {
+      if (cat !== 'all' && it.categoryId !== cat) return false;
+      if (region.startsWith('r:') && it.regionId !== region.slice(2)) return false;
+      if (region.startsWith('c:') && (near ? km(near, [it.lat, it.lon]) > NEAR_KM : it.city !== region.slice(2))) return false;
+      if (dates.start && freeIds && !freeIds.has(it.id)) return false;
+      if (more.min !== null && it.price < more.min) return false;
+      if (more.max !== null && it.price > more.max) return false;
+      if (more.verified && !it.ownerVerified) return false;
+      if (more.fast && !it.fast) return false;
+      if (more.minRating !== null && (it.rating ?? 0) < more.minRating) return false;
+      if (more.maxKm !== null && origin && km(origin, [it.lat, it.lon]) > more.maxKm) return false;
+      const words = q.trim().split(/\s+/).filter(Boolean);
+      if (words.length) {
+        const hay = `${it.title} ${CAT[it.categoryId].label} ${CAT[it.categoryId].words}`;
+        if (!words.every(w => hay.includes(w))) return false;
+      }
+      return true;
+    });
+    const d = (it: Item) => (origin ? km(origin, [it.lat, it.lon]) : 0);
+    const by: Record<SortBy, ((a: Item, b: Item) => number) | null> = {
+      best: null,
+      'price-asc': (a, b) => a.price - b.price,
+      'price-desc': (a, b) => b.price - a.price,
+      near: origin ? (a, b) => d(a) - d(b) : null,
+      rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews,
+    };
+    const cmp = by[more.sort];
+    return cmp ? [...list].sort(cmp) : list;
+  }, [items, cat, region, near, q, dates.start, freeIds, more, origin]);
   const setPlace = useCallback((p: { value: string; near: LatLon | null }) => { setRegion(p.value); setNear(p.near); }, []);
 
   const clearFilters = useCallback(() => {
-    setCat('all'); setQ(''); setRegion(''); setNear(null); setDates({ start: null, end: null }); setView('list');
+    setCat('all'); setQ(''); setRegion(''); setNear(null); setDates({ start: null, end: null }); setView('list'); setMore(NO_MORE);
   }, []);
+
+  const toTop = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll('.rail-track, .cat-row').forEach(el => { el.scrollLeft = 0; });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }));
 
   // Logo click: back to the home page as if freshly opened; the account stays signed in.
   const resetHome = useCallback(() => {
     clearFilters();
-    setDialogs({ item: null, guide: null, auth: null, account: false, gate: null, panel: null, publish: false, legal: null });
+    setDialogs(NO_DIALOGS);
     pending.current = null;
-    // wait until the reset has rendered (the results shrink), then go to the top
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      document.querySelectorAll('.rail-track, .cat-row').forEach(el => { el.scrollLeft = 0; });
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    }));
-  }, [clearFilters]);
+    if (pathname !== '/') router.push('/');
+    toTop();
+  }, [clearFilters, pathname, router]);
+
+  // after a search: show the results (from another page, go home first)
+  const toResults = useCallback(() => {
+    if (pathname !== '/') { router.push('/#items'); return; }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => document.getElementById('items')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }));
+  }, [pathname, router]);
+
+  const openItem = useCallback((id: number) => router.push(`/item/${id}`), [router]);
 
   return {
-    source, items, pool, filtersActive, clearFilters, resetHome,
+    source, items, pool, filtersActive, clearFilters, resetHome, toResults, openItem,
     cat, setCat, q, setQ, region, setRegion, near, setPlace, dates, setDates, view, setView, freeIds, setFreeIds,
+    more, setMore, me, origin, distTo, locStatus, locate, dismissLocation,
     user, setUser, requireLogin, runPending, favs, toggleFav, seenNotes, markNotesSeen,
     dialogs, open, toast, toastMsg,
   };

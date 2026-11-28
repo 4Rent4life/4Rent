@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import { Assistant, Secular_One } from 'next/font/google';
 import { IconSprite } from '@/components/Icon';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { Dialogs } from '@/components/Dialogs';
+import { Toast } from '@/components/Toast';
+import { LocationPrompt } from '@/components/LocationPrompt';
+import { loadItems } from '@/lib/items';
+import { StoreProvider } from '@/lib/store';
 import './globals.css';
 
 const assistant = Assistant({ subsets: ['hebrew', 'latin'], weight: ['400', '600', '700', '800'], variable: '--font-assistant', display: 'swap' });
@@ -16,13 +23,24 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFE3C4' };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Items change as people list and book: render fresh, at most once a minute.
+export const revalidate = 60;
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { items, source } = await loadItems();
   return (
     <html lang="he" dir="rtl" className={`${assistant.variable} ${secular.variable}`}>
       <body>
         <a className="skip" href="#main">דילוג לתוכן הראשי</a>
         <IconSprite />
-        {children}
+        <StoreProvider initialItems={items} source={source}>
+          <Header />
+          {children}
+          <Footer />
+          <Dialogs />
+          <Toast />
+          <LocationPrompt />
+        </StoreProvider>
       </body>
     </html>
   );

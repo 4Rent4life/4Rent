@@ -1,0 +1,31 @@
+import type { Metadata } from 'next';
+import { UNIT_LABEL } from '@/lib/data';
+import { loadItems } from '@/lib/items';
+import { demoPhoto } from '@/lib/photos';
+import { ItemPage } from '@/components/ItemPage';
+
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const { items } = await loadItems();
+  return items.map(it => ({ id: String(it.id) }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const { items } = await loadItems();
+  const it = items.find(x => x.id === Number(id));
+  if (!it) return { title: 'הפריט לא נמצא · 4Rent' };
+  const description = `${it.title} להשכרה ב${it.city}, ₪${it.price} ${UNIT_LABEL[it.unit]}. משלמים רק אחרי שבעל הפריט מאשר.`;
+  const image = demoPhoto(it.title, 1200);
+  return {
+    title: `${it.title} · להשכרה ב${it.city} · 4Rent`,
+    description,
+    openGraph: { title: `${it.title} · 4Rent`, description, locale: 'he_IL', type: 'website', ...(image ? { images: [{ url: image, width: 1200, height: 900 }] } : {}) },
+  };
+}
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <ItemPage id={Number(id)} />;
+}

@@ -4,7 +4,7 @@ import { useStore } from '@/lib/store';
 import { DatePicker } from './DatePicker';
 import { Icon } from './Icon';
 import { LocationBox, type Place } from './LocationBox';
-import { scrollToItems } from './scroll';
+import { MoreFilters } from './MoreFilters';
 
 export function Hero() {
   const s = useStore();
@@ -21,7 +21,7 @@ export function Hero() {
           <p className="lead">מקדחה לסופ״ש, אוהל לטיול או מצלמה לחתונה – שוכרים מאנשים באזור שלכם, לתאריכים שלכם, במחיר שמוצג מראש.</p>
 
           <form className="search" role="search" aria-label="חיפוש פריט להשכרה"
-            onSubmit={e => { e.preventDefault(); s.setQ(q); s.setPlace(place); scrollToItems(); }}>
+            onSubmit={e => { e.preventDefault(); s.setQ(q); s.setPlace(place); s.toResults(); }}>
             <div className="field field-what">
               <label htmlFor="q">מה מחפשים?</label>
               <div className="input-wrap"><Icon name="search" />
@@ -38,7 +38,10 @@ export function Hero() {
             </div>
             <button className="search-btn" type="submit"><Icon name="search" />חיפוש</button>
           </form>
-          <p className="hero-note"><Icon name="check" />משלמים רק אחרי שבעל הפריט אישר שהוא פנוי בתאריכים שלכם</p>
+          <div className="search-extras">
+            <MoreFilters variant="search" />
+            <p className="hero-note"><Icon name="check" />משלמים רק אחרי שבעל הפריט אישר שהוא פנוי בתאריכים שלכם</p>
+          </div>
         </div>
 
         <div className="mosaic" aria-hidden="true">

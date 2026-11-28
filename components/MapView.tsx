@@ -4,40 +4,70 @@
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useMemo, useState } from 'react';
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import * as maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import '@maplibre/maplibre-gl-leaflet';
+import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import { CAT, CITY, REGIONS, UNIT_LABEL, type Item } from '@/lib/data';
-import { inIsrael, km, kmText, type LatLon } from '@/lib/geo';
+import { km, kmText, type LatLon } from '@/lib/geo';
 import { demoPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
 
-function fallbackUser(region: string, place: LatLon | null): LatLon {
+function fallbackUser(region: string): LatLon {
   const near = (c: LatLon): LatLon => [c[0] + 0.006, c[1] + 0.012];
-  if (place) return place;
   if (region.startsWith('c:') && CITY[region.slice(2)]) return near(CITY[region.slice(2)]);
   if (region.startsWith('r:')) return near(CITY[REGIONS.find(r => r.id === region.slice(2))!.cities[0]]);
   return [32.075, 34.8];
 }
 
-// Ask the browser once per visit; fall back to an estimate when refused.
-let askedLocation = false;
-let knownLocation: LatLon | null = null;
-function useUserLocation(region: string, place: LatLon | null) {
-  const [exact, setExact] = useState<LatLon | null>(knownLocation);
-  useEffect(() => {
-    if (askedLocation || !navigator.geolocation) return;
-    askedLocation = true;
-    navigator.geolocation.getCurrentPosition(p => {
-      const ll: LatLon = [p.coords.latitude, p.coords.longitude];
-      if (inIsrael(ll)) { knownLocation = ll; setExact(ll); }
-    }, () => { /* refused or unavailable: keep the estimate */ }, { timeout: 5000, maximumAge: 600000 });
-  }, []);
-  // a chosen locality wins over the device location: that's where they're looking
-  return { user: place ?? exact ?? fallbackUser(region, null), exact: !place && !!exact, place: !!place };
+// Light vector basemap (OpenFreeMap "positron": free, commercial use allowed, no key),
+// recoloured to read like a modern phone map: blue water, green parks, white roads.
+const STYLE = 'https://tiles.openfreemap.org/styles/positron';
+type GL = maplibregl.Map;
+function recolour(gl: GL) {
+  const set = (id: string, prop: string, v: string | number) => { try { gl.setPaintProperty(id, prop as Parameters<GL['setPaintProperty']>[1], v); } catch { /* layer missing in this style version */ } };
+  for (const l of gl.getStyle().layers) {
+    const id = l.id;
+    if (l.type === 'background') set(id, 'background-color', '#F4F3EF');
+    else if (/water/.test(id) && l.type === 'fill') set(id, 'fill-color', '#AAD7F2');
+    else if (/waterway/.test(id) && l.type === 'line') set(id, 'line-color', '#AAD7F2');
+    else if (/park|wood|grass|forest|landcover|cemetery|pitch/.test(id) && l.type === 'fill') { set(id, 'fill-color', '#CFE9C4'); set(id, 'fill-opacity', 0.9); }
+    else if (/residential|landuse/.test(id) && l.type === 'fill') set(id, 'fill-color', '#EDEBE6');
+    else if (/building/.test(id) && l.type === 'fill') set(id, 'fill-color', '#E4E1DB');
+    else if (/motorway|trunk/.test(id) && l.type === 'line' && !/casing/.test(id)) set(id, 'line-color', '#FCE7A6');
+    else if (/road|highway|street|minor|primary|secondary|tertiary/.test(id) && l.type === 'line' && !/casing/.test(id)) set(id, 'line-color', '#FFFFFF');
+    else if (/casing/.test(id) && l.type === 'line') set(id, 'line-color', '#DEDBD4');
+    else if (l.type === 'symbol') {
+      set(id, 'text-color', '#5F6670'); set(id, 'text-halo-color', 'rgba(255,255,255,.9)');
+      // Hebrew names only (the style shows Latin + local by default)
+      if (gl.getLayoutProperty(id, 'text-field') !== undefined && !/shield|ref|housenumber/.test(id)) {
+        try { gl.setLayoutProperty(id, 'text-field', ['coalesce', ['get', 'name:he'], ['get', 'name']]); } catch { /* keep the default */ }
+      }
+    }
+  }
 }
 
+function VectorTiles() {
+  const map = useMap();
+  useEffect(() => {
+    // MapLibre's worker and the right-to-left text plugin are served from /public/vendor (copied on npm install)
+    if (maplibregl.getWorkerUrl() !== '/vendor/maplibre-gl-worker.mjs') maplibregl.setWorkerUrl('/vendor/maplibre-gl-worker.mjs');
+    // Hebrew labels need the right-to-left text plugin (served from /public/vendor)
+    if (maplibregl.getRTLTextPluginStatus() === 'unavailable') maplibregl.setRTLTextPlugin('/vendor/mapbox-gl-rtl-text.js', false).catch(() => {});
+    const layer = (L as unknown as { maplibreGL: (o: object) => L.Layer & { getMaplibreMap: () => maplibregl.Map } }).maplibreGL({
+      style: STYLE, interactive: false,
+      attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+    }).addTo(map);
+    const gl = layer.getMaplibreMap();
+    const apply = () => recolour(gl);
+    if (gl.isStyleLoaded()) apply(); else gl.once('style.load', apply);
+    return () => { map.removeLayer(layer); };
+  }, [map]);
+  return null;
+}
 function FitBounds({ points, reset }: { points: LatLon[]; reset: number }) {
   const map = useMap();
   useEffect(() => {
@@ -67,7 +97,9 @@ function CloseOnMapClick({ onClose }: { onClose: () => void }) {
 
 export default function MapView({ pool, region, near }: { pool: Item[]; region: string; near: LatLon | null }) {
   const s = useStore();
-  const { user, exact, place } = useUserLocation(region, near);
+  // a chosen locality wins over the device location: that's where they're looking
+  const user = near ?? s.me ?? fallbackUser(region);
+  const exact = !near && !!s.me, place = !!near;
   const [selected, setSelected] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const [reset, setReset] = useState(0);
@@ -91,8 +123,7 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
     <div className="map-wrap">
       <div className="map" role="region" aria-label="מפת התוצאות">
         <MapContainer center={user} zoom={12} zoomControl={false} style={{ direction: 'ltr' }} attributionControl>
-          <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="tiles-soft"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
+          <VectorTiles />
           <FitBounds points={points} reset={reset} />
           <CloseOnMapClick onClose={() => setSelected(null)} />
           <ZoomControls onReset={() => { setSelected(null); setReset(n => n + 1); }} />
@@ -115,14 +146,14 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
 
         {sel && (
           <div className="map-pop" role="group" aria-label={sel.it.title}>
-            <button type="button" className={`pop-media ${CAT[sel.it.categoryId].media}`} aria-label={`לפרטים על ${sel.it.title}`} onClick={() => s.open('item', sel.it.id)}>
+            <button type="button" className={`pop-media ${CAT[sel.it.categoryId].media}`} aria-label={`לפרטים על ${sel.it.title}`} onClick={() => s.openItem(sel.it.id)}>
               {selPhoto
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={selPhoto} alt="" />
                 : <Icon name={CAT[sel.it.categoryId].icon} />}
             </button>
             <button type="button" className="pop-close" aria-label="סגירה" onClick={() => setSelected(null)}><Icon name="x" /></button>
-            <div className="pop-txt" onClick={() => s.open('item', sel.it.id)}>
+            <div className="pop-txt" onClick={() => s.openItem(sel.it.id)}>
               <b>{sel.it.title}</b>
               <span>{sel.it.city} · {sel.it.ownerFirstName}</span>
               <span>{kmText(sel.d)} {from}</span>
@@ -142,8 +173,8 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
           {withDist.map(({ it, d }) => (
             <li key={it.id}>
               <div className="ml-item" tabIndex={0} role="button" aria-label={`${it.title}, ${kmText(d)} ${from}, ${it.price} שקלים ${UNIT_LABEL[it.unit]}`}
-                onClick={() => s.open('item', it.id)}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.open('item', it.id); } }}
+                onClick={() => s.openItem(it.id)}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.openItem(it.id); } }}
                 onMouseEnter={() => setHovered(it.id)} onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(it.id)} onBlur={() => setHovered(null)}>
                 <span className={`ml-ic ${CAT[it.categoryId].media}`}>{demoPhoto(it.title)

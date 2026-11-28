@@ -43,7 +43,7 @@ export function SidePanel() {
               <ul className="fav-list">
                 {favItems.map(it => (
                   <li key={it.id} className="fav-item">
-                    <button type="button" className="fav-item-open" onClick={() => { s.open('panel', null); s.open('item', it.id); }}>
+                    <button type="button" className="fav-item-open" onClick={() => { s.open('panel', null); s.openItem(it.id); }}>
                       <span className={`ml-ic ${CAT[it.categoryId].media}`}><Icon name={CAT[it.categoryId].icon} /></span>
                       <span className="ml-txt"><b>{it.title}</b><span>{it.city} · ₪{it.price} {UNIT_LABEL[it.unit]}</span></span>
                     </button>
