@@ -41,6 +41,7 @@ Israeli peer-to-peer rental marketplace. Hebrew, right-to-left. Business plan:
 ## Hosting
 - Netlify, Free plan for now (commercial use allowed; chosen 2026-11-27 over Vercel, whose Hobby plan is non-commercial only, and Cloudflare, whose free plan's 10 ms CPU limit doesn't fit Next.js rendering).
 - Free = 300 credits/month; each production deploy costs 15 credits, so batch changes and push to `main` a few times a week, not after every small fix. Bandwidth (20 credits/GB) and requests (2 per 10k) also count. Over the cap Netlify may pause the site until the next month: move to a paid plan (Personal $9 / Pro $20) before the public launch.
+- The "Powered by Netlify" badge on the live site can be hidden only on a paid plan (checked 2026-11-28). Turn it off in Project configuration → General after upgrading; don't hide it with CSS.
 - Keep the code host-neutral (no Netlify- or Vercel-specific APIs) so moving is easy.
 - `supabase/migrations/` — database schema as SQL migrations (source of truth; never edit the DB by hand).
 - `supabase/seed.sql` — demo data for development only (generated from the prototype's `app.js`: 35 demo owners, 36 items).

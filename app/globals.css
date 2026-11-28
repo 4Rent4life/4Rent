@@ -616,6 +616,10 @@ details p{padding:0 20px 18px;color:var(--body-ink);max-width:62ch}
 @media (max-width:600px){
   .header-actions{gap:8px}
   .header-actions .icon-btn,.header-actions .login-btn,.header-actions .publish-btn{width:42px!important;height:42px;padding:0;margin:0}
+  /* heart and bell have no circle: a narrower box keeps the icons visually as close as the round buttons */
+  .header-actions{gap:4px}
+  .header-actions .icon-btn{width:36px!important}
+  .header-actions .login-btn{margin-inline-start:4px}
 }
 
 /* ---------- profile photo ---------- */
