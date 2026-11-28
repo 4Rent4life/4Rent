@@ -37,11 +37,9 @@ export function Hero() {
               <DatePicker labelId="whenLbl" value={s.dates} onChange={s.setDates} />
             </div>
             <button className="search-btn" type="submit"><Icon name="search" />חיפוש</button>
+            <div className="search-foot"><MoreFilters variant="search" /></div>
           </form>
-          <div className="search-extras">
-            <MoreFilters variant="search" />
-            <p className="hero-note"><Icon name="check" />משלמים רק אחרי שבעל הפריט אישר שהוא פנוי בתאריכים שלכם</p>
-          </div>
+          <p className="hero-note"><Icon name="check" />משלמים רק אחרי שבעל הפריט אישר שהוא פנוי בתאריכים שלכם</p>
         </div>
 
         <div className="mosaic" aria-hidden="true">

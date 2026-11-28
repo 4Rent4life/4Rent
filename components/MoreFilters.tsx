@@ -34,7 +34,7 @@ export function MoreFilters({ variant }: { variant: 'search' | 'bar' }) {
   );
 
   return (
-    <div className={`more ${variant}`} ref={box}>
+    <div className={`more more-${variant}`} ref={box}>
       <button type="button" className={`more-trigger${n ? ' has' : ''}`} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(o => !o)}>
         <Icon name="sliders" /><span>מסננים נוספים</span>{n > 0 && <span className="more-n" aria-label={`${n} פעילים`}>{n}</span>}
       </button>
