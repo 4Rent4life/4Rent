@@ -1,7 +1,7 @@
 // New booking request, as the signed-in renter. The database checks everything
 // (create_booking: dates, availability, not your own item, verified account) and
 // writes the owner's in-site notification; here we add the email to the owner.
-import { asUser, mailNewRequest } from '@/lib/booking-server';
+import { asUser, mailNewRequest, originOf } from '@/lib/booking-server';
 import { clientIp, limited } from '@/lib/server';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -19,6 +19,6 @@ export async function POST(req: Request) {
   });
   if (error || !data) return Response.json({ error: error?.message || 'לא הצלחנו לשלוח את הבקשה. נסו שוב.' }, { status: 400 });
   const id = (data as { id: number }).id;
-  try { await mailNewRequest(id); } catch (e) { console.error('mailNewRequest', e); }
+  try { await mailNewRequest(id, originOf(req)); } catch (e) { console.error('mailNewRequest', e); }
   return Response.json({ id });
 }

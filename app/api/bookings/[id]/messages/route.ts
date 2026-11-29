@@ -2,7 +2,7 @@
 // open and hides phones/emails before payment; the other side sees it live
 // (Supabase Realtime) and may get a calm email (see mailNewMessage).
 import { after } from 'next/server';
-import { asUser, mailNewMessage } from '@/lib/booking-server';
+import { asUser, mailNewMessage, originOf } from '@/lib/booking-server';
 import { clientIp, limited } from '@/lib/server';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -21,6 +21,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     .select('id, booking_id, sender_id, body, created_at').single();
   if (error || !data) return Response.json({ error: error?.message || 'ההודעה לא נשלחה. נסו שוב.' }, { status: 400 });
   // the email must not hold up the chat: sent after the reply, errors only logged
-  after(() => mailNewMessage(id, user.id, data.body).catch(e => console.error('mailNewMessage', e)));
+  after(() => mailNewMessage(id, user.id, data.body, originOf(req)).catch(e => console.error('mailNewMessage', e)));
   return Response.json(data);
 }

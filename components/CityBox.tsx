@@ -52,7 +52,7 @@ export function CityBox({ value, onChange, inputId, invalid, describedBy }: {
   return (
     <div className="loc city-box" ref={box}>
       <div className="input-wrap"><Icon name="pin" />
-        <input id={inputId} type="text" role="combobox" autoComplete="off" spellCheck={false} placeholder="התחילו להקליד, למשל בני ברק"
+        <input id={inputId} type="text" role="combobox" autoComplete="off" spellCheck={false}
           aria-expanded={!!searching} aria-controls={listId} aria-autocomplete="list" aria-invalid={invalid || undefined} aria-describedby={describedBy}
           aria-activedescendant={searching && opts[active] ? `${listId}-${active}` : undefined}
           value={text}
