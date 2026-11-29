@@ -503,6 +503,11 @@ details p{padding:0 20px 18px;color:var(--body-ink);max-width:62ch}
 .guide .steps{margin-top:24px}
 .guide .steps h4{font-family:var(--display);font-weight:400;font-size:1.15rem;margin:0 0 2px}
 .guide .receipt h4,.guide .promises h4{font-family:var(--display);font-weight:400;font-size:1.2rem;margin:0 0 12px}
+/* price calculator: the guide is narrow, so the receipt goes under the slider at full width,
+   and amounts get a fixed width so moving the slider never re-wraps the labels */
+.guide .calc-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+.receipt dd{min-width:5.4em;text-align:left}  /* dd is direction:ltr: left = the receipt's outer edge */
+.range-label output{display:inline-block;min-width:5.2em;font-variant-numeric:tabular-nums}
 .guide .layers h4{font-family:var(--display);font-weight:400;font-size:1.1rem;margin:0}
 .g-trust{background:var(--navy);color:#fff;border-radius:var(--r-lg);padding:32px 28px;margin-block:28px;border-bottom:0}
 .g-trust .g-h{color:#fff;margin-bottom:20px}
