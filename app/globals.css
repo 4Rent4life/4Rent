@@ -753,7 +753,6 @@ details p{padding:0 20px 18px;color:var(--body-ink);max-width:62ch}
 .remember input:checked + .remember-box svg{stroke-dashoffset:0}
 .remember:active .remember-box{transform:scale(.92)}
 .remember input:focus-visible + .remember-box{box-shadow:0 0 0 3px var(--apricot);border-color:var(--ember)}
-.remember-hint{margin-top:-6px}
 .signin-row .link-btn{font-size:15px;white-space:nowrap}
 .remember{white-space:nowrap}
 @media (max-width:420px){

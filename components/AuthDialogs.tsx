@@ -185,7 +185,7 @@ function SignIn({ onDone, go }: StepProps) {
         <PasswordInput id="inPass" value={p} onChange={v => { setP(v); setErr(''); }} autoComplete="current-password" invalid={!!err} /></div>
       <div className="signin-row">
         <label className="remember">
-          <input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)} aria-describedby="keepHint" />
+          <input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)} />
           <span className="remember-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" style={{ width: 14, height: 14 }}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </span>
@@ -193,7 +193,6 @@ function SignIn({ onDone, go }: StepProps) {
         </label>
         <button type="button" className="link-btn" onClick={() => go('reset')}>שכחתי סיסמה</button>
       </div>
-      <p className="hint-sm remember-hint" id="keepHint">{keep ? 'לא תצטרכו להתחבר שוב במכשיר הזה. במחשב משותף כדאי לבטל.' : 'תנותקו כשתסגרו את הדפדפן.'}</p>
       <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
       <button className="btn-primary wide" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'מתחברים…' : 'כניסה'}</button>
     </form>
