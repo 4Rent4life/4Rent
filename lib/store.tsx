@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from 'next/navigation';
 import { CAT, type Item } from './data';
 import { freeOnDates, supabase } from './items';
-import { loadAccount, saveAvatar, signOut, type Account } from './account';
+import { loadAccount, removeProfilePhoto, setProfilePhoto, signOut, type Account } from './account';
 import { km, type LatLon } from './geo';
 
 // a chosen locality shows the items within this distance of it
@@ -112,8 +112,17 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const toast = useCallback((text: string) => setToastMsg(t => ({ text, n: (t?.n ?? 0) + 1 })), []);
   const open = useCallback(<K extends keyof Dialogs>(k: K, v: Dialogs[K]) => setDialogs(d => ({ ...d, [k]: v })), []);
 
-  const setAvatar = useCallback((dataUrl: string | undefined) => {
-    setUser(u => { if (!u) return u; saveAvatar(u.id, dataUrl); return { ...u, avatar: dataUrl }; });
+  // profile photo: stored in Supabase, so every visitor sees it on the owner's listings and profile
+  const userRef = useRef(user);
+  userRef.current = user;
+  const setAvatar = useCallback(async (photo: Blob | undefined) => {
+    const u = userRef.current;
+    if (!u) return;
+    let next: { path?: string; url?: string } = {};
+    if (photo) next = await setProfilePhoto(u.id, photo, u.avatarPath);
+    else await removeProfilePhoto(u.id, u.avatarPath);
+    setUser(cur => (cur ? { ...cur, avatar: next.url, avatarPath: next.path } : cur));
+    setItems(list => list.map(it => (it.ownerId === u.id ? { ...it, ownerAvatar: next.url } : it)));
   }, []);
   const logout = useCallback(async () => { await signOut(); setUser(null); }, []);
   const refreshUser = useCallback(async () => { setUser(await loadAccount()); }, []);

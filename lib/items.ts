@@ -18,8 +18,11 @@ export function supabase() {
   return client;
 }
 
+const publicUrl = (bucket: string, path: string) => `${URL}/storage/v1/object/public/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
 /** Public URL of a file in the item-photos bucket. */
-export const mediaUrl = (path: string) => `${URL}/storage/v1/object/public/item-photos/${path.split('/').map(encodeURIComponent).join('/')}`;
+export const mediaUrl = (path: string) => publicUrl('item-photos', path);
+/** Public URL of a profile photo (avatars bucket). */
+export const avatarUrl = (path: string) => publicUrl('avatars', path);
 
 type Row = {
   id: number; title: string; category_id: string; price_agorot: number; price_unit: PriceUnit;
@@ -27,6 +30,7 @@ type Row = {
   owner_first_name: string | null; owner_verified: boolean; owner_trusted: boolean;
   rating_avg: number | null; rating_count: number; views: number; is_featured: boolean; created_at: string;
   description?: string | null; media?: { path: string; type: 'image' | 'video' }[] | null;
+  owner_id?: string | null; owner_avatar_path?: string | null;
 };
 
 const toItem = (r: Row): Item => {
@@ -40,6 +44,8 @@ const toItem = (r: Row): Item => {
     description: r.description || undefined,
     photos: media.filter(m => m.type === 'image').map(m => mediaUrl(m.path)),
     videos: media.filter(m => m.type === 'video').map(m => mediaUrl(m.path)),
+    ownerId: r.owner_id ?? undefined,
+    ownerAvatar: r.owner_avatar_path ? avatarUrl(r.owner_avatar_path) : undefined,
   };
 };
 

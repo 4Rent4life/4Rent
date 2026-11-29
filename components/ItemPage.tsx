@@ -96,7 +96,10 @@ function ItemView({ it }: { it: Item }) {
           {it.description && <p className="item-desc">{it.description}</p>}
 
           <Link href={ownerHref(it)} className="owner-card-lg">
-            <span className="avatar" aria-hidden="true">{it.ownerFirstName.slice(0, 1)}</span>
+            <span className="avatar" aria-hidden="true">{it.ownerAvatar
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={it.ownerAvatar} alt="" />
+              : it.ownerFirstName.slice(0, 1)}</span>
             <div>
               <b>מושכר על ידי {it.ownerFirstName}</b>
               <span>

@@ -27,6 +27,8 @@ export type Item = {
   description?: string;
   photos?: string[];        // the owner's uploads (public URLs), main photo first
   videos?: string[];
+  ownerId?: string;
+  ownerAvatar?: string;     // public URL of the owner's profile photo
 };
 
 export const UNIT_LABEL: Record<PriceUnit, string> = {

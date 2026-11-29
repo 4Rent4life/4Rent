@@ -29,7 +29,10 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
       <div className="owner-grid">
         <aside className="owner-side">
           <div className="owner-id">
-            <span className="avatar avatar-xl" aria-hidden="true">{o.ownerFirstName.slice(0, 1)}</span>
+            <span className="avatar avatar-xl" aria-hidden="true">{o.ownerAvatar
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={o.ownerAvatar} alt="" />
+              : o.ownerFirstName.slice(0, 1)}</span>
             <h1>{o.ownerFirstName}</h1>
             <p><Icon name="pin" />{o.city}</p>
             <dl className="owner-stats">

@@ -178,6 +178,19 @@ update public.profiles set suspended_until = null where id = '44444444-4444-4444
 select tests.ok((select media -> 0 ->> 'type' = 'image' and cover_path like '%/0.jpg'
                  from public.search_items(p_q => 'אוהל בדיקה') limit 1), 'search returns the cover and all media');
 
+-- ---------------------------------------------------------------- profile photos (migration 8)
+select tests.login('11111111-1111-4111-8111-111111111111');
+update public.profiles set avatar_path = '11111111-1111-4111-8111-111111111111/a1.jpg'
+  where id = '11111111-1111-4111-8111-111111111111';
+select tests.fails($$update public.profiles set avatar_path = '22222222-2222-4222-8222-222222222222/x.jpg'
+  where id = '11111111-1111-4111-8111-111111111111'$$, 'a profile photo must sit in the user''s own folder');
+select tests.anon();
+select tests.ok((select owner_avatar_path = '11111111-1111-4111-8111-111111111111/a1.jpg'
+                        and owner_id = '11111111-1111-4111-8111-111111111111'
+                 from public.search_items(p_q => 'אוהל בדיקה') limit 1), 'everyone sees the owner''s profile photo');
+select tests.system();
+select tests.ok((select count(*) = 1 from storage.buckets where id = 'avatars' and public), 'avatars bucket is public');
+
 select tests.anon();
 select tests.ok((select count(*) = 1 from public.items where title = 'אוהל בדיקה'), 'anonymous visitors see active items');
 select tests.ok((select count(*) = 0 from public.item_private), 'anonymous visitors cannot see pickup addresses');

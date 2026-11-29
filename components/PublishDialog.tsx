@@ -134,6 +134,7 @@ export function PublishDialog() {
     const item: Item = {
       id, title: name.trim(), categoryId: cat, price: v, unit, city, regionId: regionOfCity(city)?.id ?? '',
       lat: row.lat, lon: row.lon, ownerFirstName: u.first, ownerVerified: false, ownerTrusted: false,
+      ownerId: u.id, ownerAvatar: u.avatar,
       rating: null, reviews: 0, views: 0, featured: false, createdAt: row.created_at,
       description: desc.trim() || undefined,
       photos: rows.filter(r => r.media_type === 'image').map(r => mediaUrl(r.storage_path)),
