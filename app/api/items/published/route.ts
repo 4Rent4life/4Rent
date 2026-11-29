@@ -15,10 +15,13 @@ export async function POST(req: Request) {
 
   const { data: { user } } = await a.auth.getUser(token);
   if (!user) return Response.json({ error: 'unauthorized' }, { status: 401 });
-  const { data: it } = await a.from('items')
+  const { data: it, error: itErr } = await a.from('items')
     .select('id, title, description, price_agorot, price_unit, status, owner_id, approved_at, category_id, categories(name_he), cities(name_he)')
     .eq('id', itemId).maybeSingle();
-  if (!it || it.owner_id !== user.id || it.status !== 'active') return Response.json({ error: 'not found' }, { status: 404 });
+  if (!it || it.owner_id !== user.id || it.status !== 'active') {
+    console.error('items/published: item not found or not live', itemId, itErr?.message ?? '', it ? `${it.status} owner-match=${it.owner_id === user.id}` : 'no row');
+    return Response.json({ error: 'not found' }, { status: 404 });
+  }
 
   revalidatePath('/', 'layout');
 
@@ -64,8 +67,10 @@ export async function POST(req: Request) {
     await mailStaff(
       `פריט חדש הועלה לאתר: ${it.title}`, body,
       `הועלה פריט חדש לאתר על ידי ${who}: ${it.title} (${category}, ${price}, ${city}). לבחינה: ${link}`,
-      { title: 'פריט חדש הועלה לאתר', cta: { label: 'לבחינת הפריט באתר', href: link } },
+      { title: 'פריט חדש הועלה לאתר', cta: { label: 'לבחינת הפריט באתר', href: link }, dedupe: `new-item:${it.id}` },
     );
+  } else {
+    console.warn('items/published: not fresh, no alert', it.id, it.approved_at);
   }
   return Response.json({ ok: true });
 }

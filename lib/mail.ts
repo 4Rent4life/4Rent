@@ -66,12 +66,27 @@ export async function mailUser(userId: string, event: MailEvent, dedupe: string,
   return r.ok;
 }
 
-/** Staff alert (ADMIN_EMAIL), no dedupe table. */
-export async function mailStaff(subject: string, bodyHtml: string, text: string, opts?: { title?: string; cta?: { label: string; href: string } }) {
-  const to = process.env.ADMIN_EMAIL;
-  if (!to) return false;
-  const r = await Promise.all(to.split(',').map(t => deliver({ to: t.trim(), subject, html: layout(opts?.title ?? subject, bodyHtml, opts?.cta, 'קיבלתם את המייל כי אתם מוגדרים כמנהלים של 4Rent (ADMIN_EMAIL).'), text })));
-  return r.every(x => x.ok);
+/**
+ * Staff alert to every address in ADMIN_EMAIL. Each send is written to
+ * notification_log (status + error), so a missing email can be traced.
+ */
+export async function mailStaff(subject: string, bodyHtml: string, text: string,
+  opts?: { title?: string; cta?: { label: string; href: string }; dedupe?: string }) {
+  const to = (process.env.ADMIN_EMAIL ?? '').split(',').map(t => t.trim()).filter(Boolean);
+  const a = admin();
+  const note = async (key: string, status: string, ref?: string, error?: string) => {
+    if (!a) return;
+    await a.from('notification_log').upsert({ user_id: null, event: 'listing_update', channel: 'email', status, dedupe_key: key, provider_ref: ref ?? null, error: error?.slice(0, 500) ?? null }, { onConflict: 'dedupe_key' });
+  };
+  if (!to.length) { console.error('mailStaff: ADMIN_EMAIL is not set'); await note(`${opts?.dedupe ?? 'staff'}:${Date.now()}`, 'failed', undefined, 'ADMIN_EMAIL is not set'); return false; }
+  const html = layout(opts?.title ?? subject, bodyHtml, opts?.cta, 'קיבלתם את המייל כי אתם מוגדרים כמנהלים של 4Rent (ADMIN_EMAIL).');
+  const results = await Promise.all(to.map(async (addr, i) => {
+    const r = await deliver({ to: addr, subject, html, text });
+    if (!r.ok) console.error('mailStaff failed:', r.error);
+    await note(`${opts?.dedupe ?? 'staff'}:${i}:${Date.now()}`, r.ok ? 'sent' : 'failed', r.ref, r.error);
+    return r.ok;
+  }));
+  return results.every(Boolean);
 }
 
 // ---------------------------------------------------------------------------

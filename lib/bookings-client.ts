@@ -23,6 +23,9 @@ async function call<T>(path: string, body: object): Promise<T> {
   return j as T;
 }
 
+// every listener gets its own channel: two listeners on one channel name make supabase-js throw
+const uniq = () => Math.random().toString(36).slice(2, 10);
+
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export const requestBooking = (itemId: number, start: Date, end: Date, message: string) =>
@@ -49,7 +52,7 @@ export const markRead = (id: number) => sb().rpc('mark_booking_read', { p_bookin
 export function watchBooking(id: number, on: { message: (m: ChatMessage) => void; booking: () => void }): () => void {
   const c = supabase();
   if (!c) return () => {};
-  const ch: RealtimeChannel = c.channel(`booking-${id}`)
+  const ch: RealtimeChannel = c.channel(`booking-${id}-${uniq()}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'booking_messages', filter: `booking_id=eq.${id}` },
       p => on.message(p.new as ChatMessage))
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${id}` }, () => on.booking())
@@ -63,7 +66,7 @@ export function watchMine(uid: string, refresh: () => void): () => void {
   if (!c) return () => {};
   let t: ReturnType<typeof setTimeout> | null = null;
   const soon = () => { if (t) clearTimeout(t); t = setTimeout(refresh, 400); };
-  const ch = c.channel(`mine-${uid}`)
+  const ch = c.channel(`mine-${uid}-${uniq()}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` }, soon)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings', filter: `owner_id=eq.${uid}` }, soon)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings', filter: `renter_id=eq.${uid}` }, soon)
