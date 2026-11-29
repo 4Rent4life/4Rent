@@ -1,18 +1,20 @@
 'use client';
-// "ההזמנות שלי": requests to me (as an owner) and my bookings (as a renter).
+// "ההזמנות שלי": requests to me (as an owner), my bookings (as a renter) and the items I published.
 // Each row says what's going on and what to do next; pending requests can be
 // answered right from the list.
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { isOpen, rangeShort, statusInfo, timeLeft, whenShort, type BookingRow } from '@/lib/booking';
-import { myBookings, setBookingStatus, watchMine } from '@/lib/bookings-client';
+import { myBookings, myItems, setBookingStatus, setItemStatus, watchMine, type MyItem } from '@/lib/bookings-client';
 import { avatarUrl, mediaUrl } from '@/lib/items';
 import { itemPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { ConfirmDialog, type Confirm } from './ConfirmDialog';
 import { Icon } from './Icon';
 
-type Tab = 'owner' | 'renter';
+type Tab = 'owner' | 'renter' | 'items';
+const TABS: Tab[] = ['owner', 'renter', 'items'];
+const TAB_LABEL: Record<Tab, string> = { owner: 'בקשות אליי', renter: 'השכרתי מאחרים', items: 'הפריטים שלי' };
 
 export function Avatar({ name, path, size = 40 }: { name: string | null; path: string | null; size?: number }) {
   return (
@@ -36,6 +38,7 @@ export function StatusPill({ r }: { r: Pick<BookingRow, 'status' | 'role'> }) {
 export function BookingsPage() {
   const s = useStore();
   const [rows, setRows] = useState<BookingRow[] | null>(null);
+  const [items, setItems] = useState<MyItem[] | null>(null);
   const [err, setErr] = useState('');
   const [tab, setTab] = useState<Tab | null>(null);
   const [acting, setActing] = useState<number | null>(null);
@@ -43,9 +46,11 @@ export function BookingsPage() {
   const uid = s.user?.id;
 
   const load = useCallback(async () => {
-    try { setRows(await myBookings()); setErr(''); }
-    catch (e) { setErr(e instanceof Error ? e.message : 'משהו השתבש'); }
-  }, []);
+    try {
+      const [b, i] = await Promise.all([myBookings(), uid ? myItems(uid) : Promise.resolve([])]);
+      setRows(b); setItems(i); setErr('');
+    } catch (e) { setErr(e instanceof Error ? e.message : 'משהו השתבש'); }
+  }, [uid]);
   useEffect(() => {
     if (!uid) return;
     load();
@@ -59,9 +64,9 @@ export function BookingsPage() {
   const pending = mine.owner.filter(r => r.status === 'requested').length;
   // first visit: open the tab that needs attention
   useEffect(() => {
-    if (tab || !rows) return;
-    setTab(pending || (mine.owner.length && !mine.renter.length) ? 'owner' : 'renter');
-  }, [rows, tab, pending, mine]);
+    if (tab || !rows || !items) return;
+    setTab(pending ? 'owner' : !rows.length && items.length ? 'items' : mine.owner.length && !mine.renter.length ? 'owner' : 'renter');
+  }, [rows, items, tab, pending, mine]);
 
   if (!s.user) return (
     <main id="main" className="wrap bk-page">
@@ -89,22 +94,41 @@ export function BookingsPage() {
     finally { setActing(null); }
   };
 
-  const list = tab ? mine[tab] : [];
+  const list = tab === 'owner' || tab === 'renter' ? mine[tab] : [];
   const active = list.filter(r => isOpen(r.status));
   const past = list.filter(r => !isOpen(r.status));
-  const unreadIn = (t: Tab) => mine[t].reduce((a, r) => a + (r.status === 'requested' ? 0 : r.unread), 0);
+  const unreadIn = (t: 'owner' | 'renter') => mine[t].reduce((a, r) => a + (r.status === 'requested' ? 0 : r.unread), 0);
+  const step = (dir: 1 | -1) => setTab(t => TABS[(TABS.indexOf(t ?? 'owner') + dir + TABS.length) % TABS.length]);
+
+  // pause / resume / remove one of my items
+  const itemAction = async (it: MyItem, to: 'active' | 'paused' | 'removed', sure = false) => {
+    const open = mine.owner.filter(r => r.item_id === it.id && isOpen(r.status)).length;
+    if (to === 'removed' && !sure) {
+      setConfirming({ title: `להסיר את ${it.title}?`, danger: true, ok: 'כן, להסיר', cancel: 'חזרה',
+        text: open ? `יש ${open} הזמנות פתוחות על הפריט. הן לא יבוטלו אוטומטית, כדאי לתאם קודם עם השוכרים. הפריט ייעלם מהאתר.` : 'הפריט ייעלם מהאתר ומהחיפוש. אי אפשר לבטל את ההסרה.',
+        run: () => itemAction(it, to, true) });
+      return;
+    }
+    setActing(-it.id);
+    try {
+      await setItemStatus(it.id, to);
+      s.toast(to === 'paused' ? 'הפריט הושהה ולא מופיע באתר' : to === 'active' ? 'הפריט חזר להופיע באתר' : 'הפריט הוסר');
+      await load();
+    } catch (e) { s.toast(e instanceof Error ? e.message : 'משהו השתבש. נסו שוב.'); }
+    finally { setActing(null); }
+  };
 
   return (
     <main id="main" className="wrap bk-page">
       <div className="bk-head">
         <h1>ההזמנות שלי</h1>
         <div className="bk-tabs" role="tablist" aria-label="סוג ההזמנות"
-          onKeyDown={e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') setTab(t => (t === 'owner' ? 'renter' : 'owner')); }}>
-          {(['owner', 'renter'] as Tab[]).map(t => {
-            const badge = t === 'owner' ? pending + unreadIn('owner') : unreadIn('renter');
+          onKeyDown={e => { if (e.key === 'ArrowLeft') step(1); if (e.key === 'ArrowRight') step(-1); }}>
+          {TABS.map(t => {
+            const badge = t === 'owner' ? pending + unreadIn('owner') : t === 'renter' ? unreadIn('renter') : 0;
             return (
               <button key={t} type="button" role="tab" id={`tab-${t}`} aria-controls="bk-panel" aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)}>
-                {t === 'owner' ? 'בקשות אליי' : 'השכרתי מאחרים'}
+                {TAB_LABEL[t]}{t === 'items' && items && items.length > 0 && <span className="tab-n">{items.length}</span>}
                 {badge > 0 && <span className="pill-count">{badge}<span className="sr-only"> חדשים</span></span>}
               </button>
             );
@@ -119,7 +143,8 @@ export function BookingsPage() {
             {[0, 1, 2].map(i => <li key={i} className="bk-row sk-row"><span className="sk bk-thumb" /><span className="sk sk-line" /></li>)}
           </ul>
         )}
-        {rows && !list.length && (
+        {tab === 'items' && items && <ItemsList items={items} bookings={mine.owner} acting={acting} onAction={itemAction} onPublish={() => s.open('publish', true)} />}
+        {rows && tab !== 'items' && !list.length && (
           <div className="bk-empty">
             <span className="bk-empty-ic"><Icon name={tab === 'owner' ? 'inbox' : 'search'} /></span>
             {tab === 'owner' ? (
@@ -183,6 +208,71 @@ function BkList({ title, rows, acting, onAnswer, muted }: {
                   <button type="button" className="btn-ghost sm" disabled={acting === r.id} onClick={() => onAnswer(r, 'declined')}>לא פנוי</button>
                 </div>
               )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+const ITEM_STATUS: Record<MyItem['status'], { label: string; tone: 'ok' | 'wait' | 'bad' }> = {
+  active: { label: 'מפורסם', tone: 'ok' }, paused: { label: 'מושהה', tone: 'wait' }, draft: { label: 'טיוטה', tone: 'wait' },
+  pending_review: { label: 'בבדיקה', tone: 'wait' }, rejected: { label: 'נדחה', tone: 'bad' }, removed: { label: 'הוסר', tone: 'bad' },
+};
+const UNIT_SHORT: Record<string, string> = { day: 'ליום', weekend: 'לסופ״ש', week: 'לשבוע', event: 'לאירוע' };
+
+function ItemsList({ items, bookings, acting, onAction, onPublish }: {
+  items: MyItem[]; bookings: BookingRow[]; acting: number | null;
+  onAction: (it: MyItem, to: 'active' | 'paused' | 'removed') => void; onPublish: () => void;
+}) {
+  if (!items.length) return (
+    <div className="bk-empty">
+      <span className="bk-empty-ic"><Icon name="key" /></span>
+      <h2>עוד לא פרסמת פריטים</h2>
+      <p>יש לך משהו שעומד בבית? פרסמו אותו, והוא יופיע כאן ובאתר.</p>
+      <button type="button" className="btn-primary" onClick={onPublish}><Icon name="plus" />פרסום פריט</button>
+    </div>
+  );
+  return (
+    <>
+      <div className="my-items-head">
+        <h2 className="bk-sub">{items.length} פריטים</h2>
+        <button type="button" className="btn-ghost sm" onClick={onPublish}><Icon name="plus" />פריט חדש</button>
+      </div>
+      <ul className="bk-list my-items">
+        {items.map(it => {
+          const st = ITEM_STATUS[it.status];
+          const reqs = bookings.filter(b => b.item_id === it.id);
+          const waiting = reqs.filter(b => b.status === 'requested').length;
+          const live = reqs.filter(b => ['approved', 'paid', 'picked_up'].includes(b.status)).length;
+          const photo = it.cover ?? itemPhoto({ title: it.title }, 160);
+          const busy = acting === -it.id;
+          return (
+            <li key={it.id} className={`bk-row${it.status !== 'active' ? ' dim' : ''}`}>
+              <Link href={`/item/${it.id}`} className="bk-main" aria-label={`${it.title}, ${st.label}, ₪${it.price_agorot / 100} ${UNIT_SHORT[it.price_unit] ?? ''}`}>
+                <span className="bk-thumb">
+                  {photo
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={photo} alt="" loading="lazy" />
+                    : <Icon name="key" />}
+                </span>
+                <span className="bk-txt">
+                  <span className="bk-top"><b>{it.title}</b><small>{whenShort(it.created_at)}</small></span>
+                  <span className="bk-item">₪{(it.price_agorot / 100).toLocaleString('he-IL')} {UNIT_SHORT[it.price_unit] ?? ''}{it.city ? ` · ${it.city}` : ''}</span>
+                  <span className="bk-meta">
+                    <span className={`bk-pill ${st.tone}`}>{st.label}</span>
+                    <span className="mi-stat"><Icon name="eye" />{it.views.toLocaleString('he-IL')} צפיות</span>
+                    {waiting > 0 && <span className="mi-stat hot"><Icon name="inbox" />{waiting} מחכות לתשובה</span>}
+                    {live > 0 && <span className="mi-stat"><Icon name="check" />{live} מאושרות</span>}
+                  </span>
+                </span>
+              </Link>
+              <div className="bk-actions">
+                {it.status === 'active' && <button type="button" className="btn-ghost sm" disabled={busy} onClick={() => onAction(it, 'paused')}>השהיה</button>}
+                {it.status === 'paused' && <button type="button" className="btn-primary sm" disabled={busy} onClick={() => onAction(it, 'active')}>החזרה לאתר</button>}
+                <button type="button" className="link-btn danger" disabled={busy} onClick={() => onAction(it, 'removed')}>הסרה</button>
+              </div>
             </li>
           );
         })}
