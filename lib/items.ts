@@ -7,13 +7,33 @@ const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const hasSupabase = Boolean(URL && ANON);
 
+// "השאר אותי מחובר": checked (the default) keeps the session in localStorage, so it
+// survives closing the browser; unchecked keeps it in sessionStorage, gone when the browser closes.
+const REMEMBER = '4rent:remember';
+const remembered = () => { try { return localStorage.getItem(REMEMBER) !== '0'; } catch { return true; } };
+export const setRemember = (on: boolean) => { try { localStorage.setItem(REMEMBER, on ? '1' : '0'); } catch { /* private mode */ } };
+const authStorage = {
+  getItem: (k: string) => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch { return null; } },
+  setItem: (k: string, v: string) => {
+    try {
+      const keep = remembered();
+      (keep ? localStorage : sessionStorage).setItem(k, v);
+      (keep ? sessionStorage : localStorage).removeItem(k);
+    } catch { /* private mode */ }
+  },
+  removeItem: (k: string) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { /* private mode */ } },
+};
+
 let client: SupabaseClient | null = null;
-/** In the browser the client keeps the signed-in session (localStorage); on the server it never does. */
+/** In the browser the client keeps the signed-in session (see above); on the server it never does. */
 export function supabase() {
   if (!hasSupabase) return null;
   const browser = typeof window !== 'undefined';
   client ??= createClient(URL!, ANON!, {
-    auth: { persistSession: browser, autoRefreshToken: browser, detectSessionInUrl: false, storageKey: '4rent-auth' },
+    auth: {
+      persistSession: browser, autoRefreshToken: browser, detectSessionInUrl: false, storageKey: '4rent-auth',
+      ...(browser ? { storage: authStorage } : {}),
+    },
   });
   return client;
 }

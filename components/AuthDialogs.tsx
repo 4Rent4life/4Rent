@@ -168,12 +168,13 @@ type StepProps = { onDone: (msg: string) => Promise<void>; go: (v: AuthView) => 
 
 function SignIn({ onDone, go }: StepProps) {
   const [u, setU] = useState(''), [p, setP] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
+  const [keep, setKeep] = useState(true);
   return (
     <form className="publish-form" role="tabpanel" noValidate onSubmit={async e => {
       e.preventDefault();
       if (!norm(u) || !p) { setErr('כתבו שם משתמש וסיסמה'); return; }
       setBusy(true);
-      try { await signIn(u, p); await onDone('התחברת בהצלחה'); }
+      try { await signIn(u, p, keep); await onDone('התחברת בהצלחה'); }
       catch (e2) { setErr(msg(e2)); }        // keep both fields so a typo is easy to fix
       finally { setBusy(false); }
     }}>
@@ -182,11 +183,19 @@ function SignIn({ onDone, go }: StepProps) {
         <input id="inUser" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" autoFocus value={u} onChange={e => { setU(e.target.value); setErr(''); }} aria-invalid={!!err || undefined} /></div>
       <div className="f"><label htmlFor="inPass">סיסמה</label>
         <PasswordInput id="inPass" value={p} onChange={v => { setP(v); setErr(''); }} autoComplete="current-password" invalid={!!err} /></div>
-      <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
-      <button className="btn-primary wide" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'מתחברים…' : 'כניסה'}</button>
-      <div className="auth-links">
+      <div className="signin-row">
+        <label className="remember">
+          <input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)} aria-describedby="keepHint" />
+          <span className="remember-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" style={{ width: 14, height: 14 }}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
+          <span>השאר אותי מחובר</span>
+        </label>
         <button type="button" className="link-btn" onClick={() => go('reset')}>שכחתי סיסמה</button>
       </div>
+      <p className="hint-sm remember-hint" id="keepHint">{keep ? 'לא תצטרכו להתחבר שוב במכשיר הזה. במחשב משותף כדאי לבטל.' : 'תנותקו כשתסגרו את הדפדפן.'}</p>
+      <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
+      <button className="btn-primary wide" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'מתחברים…' : 'כניסה'}</button>
     </form>
   );
 }

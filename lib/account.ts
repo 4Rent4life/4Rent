@@ -2,7 +2,7 @@
 // Sign-up verifies the email with a 6-digit code. Sign-in and password reset go
 // through our server routes, because only the server may turn a username into
 // an email address (email_for_username, service role).
-import { avatarUrl, supabase } from './items';
+import { avatarUrl, setRemember, supabase } from './items';
 
 export type Account = {
   id: string; username: string; first: string; last: string; phone: string; email: string;
@@ -122,8 +122,10 @@ const adoptSession = async (r: { access_token?: string; refresh_token?: string }
   if (error) throw new Error('משהו השתבש. נסו שוב.');
 };
 
-export async function signIn(username: string, password: string) {
+/** keep = "השאר אותי מחובר" (stay signed in after the browser closes). */
+export async function signIn(username: string, password: string, keep = true) {
   const r = await post('/api/auth/sign-in', { username: norm(username), password });
+  setRemember(keep);
   if (!r.ok) throw new Error(r.error || 'שם המשתמש או הסיסמה לא נכונים');
   await adoptSession(r);
 }

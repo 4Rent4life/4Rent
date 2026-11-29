@@ -741,6 +741,27 @@ details p{padding:0 20px 18px;color:var(--body-ink);max-width:62ch}
 .check input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--ember);cursor:pointer}
 .check .link-btn{font-size:inherit;padding:0;min-height:0;vertical-align:baseline}
 
+/* sign-in: "השאר אותי מחובר" + "שכחתי סיסמה" on one row */
+.signin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:-2px}
+.remember{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;user-select:none;font-size:15px;font-weight:600;color:var(--navy)}
+.remember input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.remember-box{width:22px;height:22px;flex:none;border-radius:7px;border:1.5px solid #C9B8A8;background:#fff;display:grid;place-items:center;
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .12s ease}
+.remember-box svg{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .24s ease .04s}
+.remember:hover .remember-box{border-color:var(--ember)}
+.remember input:checked + .remember-box{background:var(--ember);border-color:var(--ember);box-shadow:0 2px 6px rgba(194,80,26,.28)}
+.remember input:checked + .remember-box svg{stroke-dashoffset:0}
+.remember:active .remember-box{transform:scale(.92)}
+.remember input:focus-visible + .remember-box{box-shadow:0 0 0 3px var(--apricot);border-color:var(--ember)}
+.remember-hint{margin-top:-6px}
+.signin-row .link-btn{font-size:15px;white-space:nowrap}
+.remember{white-space:nowrap}
+@media (max-width:420px){
+  .signin-row{flex-wrap:nowrap;gap:8px}
+  .remember{gap:8px;font-size:14px}
+  .signin-row .link-btn{font-size:14px;padding-inline:4px}
+}
+
 /* ---- Legal documents ---- */
 .modal.legal{width:min(760px,calc(100vw - 24px));max-height:min(88vh,900px);display:flex;flex-direction:column;padding:0}
 .legal-top{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 12px;padding:18px 22px 0;border-bottom:1px solid var(--line)}
