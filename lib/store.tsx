@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { CAT, type Item } from './data';
 import { freeOnDates, supabase } from './items';
 import { loadAccount, removeProfilePhoto, setProfilePhoto, signOut, type Account } from './account';
+import { markNotesRead, myBookings, myNotes, watchMine, type Note } from './bookings-client';
 import { km, type LatLon } from './geo';
 
 // a chosen locality shows the items within this distance of it
@@ -68,7 +69,8 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
 
   const [user, setUser] = useState<Account | null>(null);
   const [favs, setFavs] = useState<Set<number>>(new Set());
-  const [seenNotes, setSeenNotes] = useState(false);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [chatUnread, setChatUnread] = useState(0);   // unread chat messages over all my bookings
   const [dialogs, setDialogs] = useState<Dialogs>(NO_DIALOGS);
   const [toastMsg, setToastMsg] = useState<{ text: string; n: number } | null>(null);
   const pending = useRef<(() => void) | null>(null);
@@ -101,7 +103,6 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   useEffect(() => {
     try { localStorage.removeItem('4rent:user'); localStorage.removeItem('4rent:accounts'); } catch { /* old demo accounts */ }
     setFavs(new Set(read<number[]>('favs', [])));
-    setSeenNotes(read('seenNotes', false));
     if (read('locDismissed', false)) setLocStatus('dismissed');
     navigator.permissions?.query({ name: 'geolocation' }).then(p => {
       if (p.state === 'granted') locate(true);
@@ -149,7 +150,27 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     }, 'כדי לשמור פריטים שאהבתם צריך להתחבר קודם.');
   }, [requireLogin, toast]);
 
-  const markNotesSeen = useCallback(() => { setSeenNotes(true); write('seenNotes', true); }, []);
+  // notifications (the bell) and unread chats, live while signed in
+  const uid = user?.id ?? null;
+  const refreshInbox = useCallback(async () => {
+    if (!uid) { setNotes([]); setChatUnread(0); return; }
+    try {
+      const [n, b] = await Promise.all([myNotes(), myBookings()]);
+      setNotes(n);
+      setChatUnread(b.filter(r => r.status !== 'requested').reduce((a, r) => a + r.unread, 0));
+    } catch { /* offline: keep what we have */ }
+  }, [uid]);
+  useEffect(() => {
+    if (!uid) { setNotes([]); setChatUnread(0); return; }
+    refreshInbox();
+    return watchMine(uid, refreshInbox);
+  }, [uid, refreshInbox]);
+  const unreadNotes = notes.filter(n => !n.read_at).length;
+  const seenNotes = unreadNotes === 0;
+  const markNotesSeen = useCallback(() => {
+    setNotes(list => list.map(n => (n.read_at ? n : { ...n, read_at: new Date().toISOString() })));
+    markNotesRead().catch(() => {});
+  }, []);
 
   // which items are free on the chosen dates
   useEffect(() => {
@@ -229,6 +250,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     cat, setCat, q, setQ, region, setRegion, near, setPlace, dates, setDates, view, setView, freeIds, setFreeIds,
     more, setMore, me, origin, distTo, locStatus, locate, dismissLocation,
     user, setAvatar, logout, refreshUser, requireLogin, runPending, favs, toggleFav, seenNotes, markNotesSeen,
+    notes, unreadNotes, chatUnread, refreshInbox,
     dialogs, open, toast, toastMsg,
   };
 }

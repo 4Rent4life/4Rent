@@ -12,6 +12,7 @@ import { useStore, type DateRange } from '@/lib/store';
 import { DatePicker, rangeDays } from './DatePicker';
 import { Gallery } from './Gallery';
 import { Icon } from './Icon';
+import { RequestDialog } from './RequestDialog';
 import { Reviews } from './Reviews';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -30,6 +31,7 @@ function ItemView({ it }: { it: Item }) {
   const [dates, setDates] = useState<DateRange>(s.dates);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [asking, setAsking] = useState(false);
   const c = CAT[it.categoryId];
   const demo = isDemoItem(it);
   const reviews = itemReviews(it);
@@ -65,7 +67,11 @@ function ItemView({ it }: { it: Item }) {
   const send = () => {
     if (!dates.start) { setErr('בחרו תאריכי השכרה כדי לשלוח בקשה'); document.querySelector<HTMLElement>('.book .date-trigger')?.focus(); return; }
     if (busy) return;
-    s.requireLogin(() => s.toast(`הבקשה נשלחה ל${it.ownerFirstName}. נעדכן אתכם כשתאושר`), 'כדי לשלוח בקשת הזמנה צריך להתחבר קודם.');
+    s.requireLogin(() => {
+      if (demo) { s.toast('זה פריט לדוגמה בלבד, אי אפשר להזמין אותו. נסו פריט אמיתי מהאתר.'); return; }
+      if (s.user && it.ownerId === s.user.id) { s.toast('זה פריט שלך. אפשר לראות בקשות עליו בהזמנות שלי.'); return; }
+      setAsking(true);
+    }, 'כדי לשלוח בקשת הזמנה צריך להתחבר קודם.');
   };
 
   return (
@@ -165,6 +171,8 @@ function ItemView({ it }: { it: Item }) {
           </div>
         </aside>
       </div>
+
+      <RequestDialog it={it} dates={dates} open={asking} onClose={() => setAsking(false)} />
 
       {/* phones: the booking box is far down, so keep a short bar at the bottom */}
       <div className="book-bar">

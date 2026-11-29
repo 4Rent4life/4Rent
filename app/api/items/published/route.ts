@@ -1,7 +1,8 @@
 // Called by the publish form once a listing is live: emails the staff and
 // refreshes the cached pages so the item shows in "חדש להשכרה" right away.
 import { revalidatePath } from 'next/cache';
-import { admin, emailStaff, esc } from '@/lib/server';
+import { mailStaff } from '@/lib/mail';
+import { admin, esc } from '@/lib/server';
 
 const UNIT: Record<string, string> = { day: 'ליום', weekend: 'לסופ״ש', week: 'לשבוע', event: 'לאירוע' };
 
@@ -31,14 +32,13 @@ export async function POST(req: Request) {
     const site = process.env.SITE_URL || new URL(req.url).origin;
     const city = (it.cities as unknown as { name_he: string } | null)?.name_he ?? '';
     const price = `₪${(it.price_agorot / 100).toLocaleString('he-IL')} ${UNIT[it.price_unit] ?? ''}`;
-    await emailStaff(`פריט חדש פורסם: ${it.title}`, `
-      <div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6">
-        <h2 style="margin:0 0 8px">פריט חדש פורסם ב-4Rent</h2>
+    await mailStaff(`פריט חדש פורסם: ${it.title}`, `
+      <div>
         <p style="margin:0"><b>${esc(it.title)}</b> · ${esc(price)} · ${esc(city)}</p>
         ${it.description ? `<p style="margin:8px 0;color:#555">${esc(it.description).slice(0, 400)}</p>` : ''}
         <p style="margin:8px 0">פורסם על ידי ${esc(p?.first_name ?? '')} ${esc(pp?.last_name ?? '')} (${esc(pp?.username ?? '')}, ${esc(pp?.email ?? '')})</p>
         <p><a href="${site}/item/${it.id}">לצפייה בפריט באתר</a></p>
-      </div>`);
+      </div>`, `פריט חדש: ${it.title}, ${price}, ${city}. ${site}/item/${it.id}`);
   }
   return Response.json({ ok: true });
 }

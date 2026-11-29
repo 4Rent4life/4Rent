@@ -234,10 +234,28 @@ select public.booking_transition((select v from t where k = 'b1'), 'approved');
 select tests.fails($$select public.booking_transition((select v from t where k = 'b2'), 'approved')$$,
                    'cannot approve a second booking on overlapping dates');
 
+-- chat (migration 9): opens after approval, masked before payment, read status
 select tests.login('33333333-3333-4333-8333-333333333333');
-insert into public.booking_messages (booking_id, body) select v, 'תתקשר אליי 054-765-4321' from t where k = 'b2';
-select tests.ok((select body not like '%4321%' from public.booking_messages where booking_id = (select v from t where k = 'b2')),
+select tests.fails($$insert into public.booking_messages (booking_id, body) select v, 'שלום' from t where k = 'b2'$$,
+                   'no chat before the owner approves');
+select tests.login('22222222-2222-4222-8222-222222222222');
+insert into public.booking_messages (booking_id, body) select v, 'תתקשר אליי 054-765-4321' from t where k = 'b1';
+select tests.ok((select body not like '%4321%' from public.booking_messages where booking_id = (select v from t where k = 'b1')),
                 'phone numbers are hidden in messages before payment');
+select tests.ok((select role = 'renter' and unread = 0 and last_message_mine and item_title = 'אוהל בדיקה'
+                 from public.my_bookings((select v from t where k = 'b1'))), 'my_bookings: the renter''s own message counts as read');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select tests.ok((select role = 'owner' and unread = 1 and not last_message_mine
+                 from public.my_bookings((select v from t where k = 'b1'))), 'the owner sees one unread message');
+select public.mark_booking_read((select v from t where k = 'b1'));
+select tests.ok((select unread = 0 from public.my_bookings((select v from t where k = 'b1'))), 'opening the chat clears unread');
+select tests.ok((select expires_at is null from public.bookings where id = (select v from t where k = 'b1')),
+                'an approved booking has no payment deadline until online payment exists');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.ok((select other_read_at is not null from public.my_bookings((select v from t where k = 'b1'))),
+                'the renter sees that the owner read the chat (✓✓)');
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.ok((select count(*) = 0 from public.my_bookings((select v from t where k = 'b1'))), 'strangers get nothing from my_bookings');
 select tests.fails($$select public.create_booking((select v from t where k = 'item'), public.israel_today() + 22, public.israel_today() + 22)$$,
                    'new request on dates that are already approved is refused');
 

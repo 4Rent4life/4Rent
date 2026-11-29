@@ -2,6 +2,7 @@
 // Sign up / sign in / reset with real accounts (Supabase Auth, see lib/account.ts).
 // Username 3–20 of a-z 0-9 _ . (not case-sensitive), password 8+ with a letter
 // and a digit, email verified by a 6-digit code. Sign-in is username + password.
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import {
   CODE_RE, EMAIL_RE, PASS_RE, USER_RE, confirmEmail, digits, finishReset, fmtPhone, norm,
@@ -121,6 +122,12 @@ export function AccountDialog() {
         <div className="modal-body publish-form">
           <h2 id="accTitle">החשבון שלי</h2>
           <AvatarPicker />
+          <Link href="/bookings" className="inbox-link" onClick={() => s.open('account', false)}>
+            <span className="note-ic"><Icon name="chat" /></span>
+            <span><b>ההזמנות שלי</b><small>{s.chatUnread ? `${s.chatUnread} הודעות שלא נקראו` : 'בקשות, אישורים וצ\'אט'}</small></span>
+            {s.chatUnread > 0 && <span className="pill-count" aria-hidden="true">{s.chatUnread}</span>}
+            <Icon name="chev-l" className="go" />
+          </Link>
           <dl className="acc-details">
             <div><dt>שם</dt><dd>{u.first} {u.last}</dd></div>
             <div><dt>שם משתמש</dt><dd dir="ltr">{u.username}</dd></div>

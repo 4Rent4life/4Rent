@@ -34,10 +34,11 @@ export function Header() {
             <Icon name="heart" />
             {on && s.favs.size > 0 && <span className="count">{s.favs.size}</span>}
           </button>
-          <button className="icon-btn" type="button" aria-haspopup="dialog" aria-label="התראות"
-            onClick={() => s.requireLogin(() => { s.open('panel', 'notes'); s.markNotesSeen(); }, 'כדי לראות התראות צריך להתחבר קודם.')}>
+          <button className="icon-btn" type="button" aria-haspopup="dialog"
+            aria-label={on && s.unreadNotes + s.chatUnread ? `התראות והודעות, ${s.unreadNotes + s.chatUnread} חדשות` : 'התראות והודעות'}
+            onClick={() => s.requireLogin(() => s.open('panel', 'notes'), 'כדי לראות התראות צריך להתחבר קודם.')}>
             <Icon name="bell" />
-            {on && !s.seenNotes && <span className="dot" />}
+            {on && s.unreadNotes + s.chatUnread > 0 && <span className="count" aria-hidden="true">{Math.min(99, s.unreadNotes + s.chatUnread)}</span>}
           </button>
           <button className="login-btn" type="button" onClick={() => (on ? s.open('account', true) : s.open('auth', 'in'))}>
             {on ? (s.user!.avatar
