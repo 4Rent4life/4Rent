@@ -7,10 +7,11 @@
 // item-photos bucket, then the item is switched to active. If anything fails
 // half way the draft stays hidden from everyone but its owner.
 import { useEffect, useRef, useState } from 'react';
-import { CATS, CITY, REGIONS, UNIT_LABEL, regionOfCity, type Item, type PriceUnit } from '@/lib/data';
+import { CATS, UNIT_LABEL, type Item, type PriceUnit } from '@/lib/data';
 import { mediaUrl, supabase } from '@/lib/items';
 import { FEE, ils } from '@/lib/money';
 import { useStore } from '@/lib/store';
+import { CityBox, type City } from './CityBox';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
 
@@ -41,11 +42,11 @@ export function PublishDialog() {
   const s = useStore();
   const [name, setName] = useState(''), [price, setPrice] = useState('');
   const [cat, setCat] = useState(CATS.find(c => c.id !== 'all')!.id);
-  const [city, setCity] = useState(REGIONS[0].cities[0]);
+  const [city, setCity] = useState<City | null>(null);
   const [unit, setUnit] = useState<PriceUnit>('day');
   const [desc, setDesc] = useState(''), [address, setAddress] = useState('');
   const [media, setMedia] = useState<Media[]>([]);
-  const [errs, setErrs] = useState<{ name?: string; price?: string; media?: string; address?: string }>({});
+  const [errs, setErrs] = useState<{ name?: string; price?: string; media?: string; address?: string; city?: string }>({});
   const [busy, setBusy] = useState(''), [failed, setFailed] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
   const open = s.dialogs.publish && !!s.user;
@@ -57,7 +58,7 @@ export function PublishDialog() {
 
   const reset = () => {
     media.forEach(m => URL.revokeObjectURL(m.url));
-    setName(''); setPrice(''); setDesc(''); setAddress(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day');
+    setName(''); setPrice(''); setDesc(''); setAddress(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day'); setCity(null);
   };
   const close = () => { if (busy) return; s.open('publish', false); reset(); };
   const v = +price || 0;
@@ -91,10 +92,11 @@ export function PublishDialog() {
     if (!session) throw new Error('פג תוקף ההתחברות. התחברו מחדש ונסו שוב.');
 
     setBusy('שומרים את הפרטים…');
-    const { data: cityRow } = await c.from('cities').select('id').eq('name_he', city).maybeSingle();
-    if (!cityRow) throw new Error('לא מצאנו את העיר. בחרו עיר אחרת.');
+    const place = city!;
+    const { data: cityRow } = await c.from('cities').select('id, region_id').eq('name_he', place.name).maybeSingle();
+    if (!cityRow) throw new Error('לא מצאנו את היישוב. בחרו יישוב אחר מהרשימה.');
     // the public map shows an approximate spot (a few hundred metres off); the address stays private
-    const [lat, lon] = CITY[city];
+    const { lat, lon } = place;
     const jitter = () => (Math.random() - 0.5) * 0.008;
     const { data: row, error } = await c.from('items').insert({
       category_id: cat, title: name.trim(), description: desc.trim(), price_agorot: Math.round(v * 100), price_unit: unit,
@@ -132,7 +134,7 @@ export function PublishDialog() {
     }).catch(() => {});
 
     const item: Item = {
-      id, title: name.trim(), categoryId: cat, price: v, unit, city, regionId: regionOfCity(city)?.id ?? '',
+      id, title: name.trim(), categoryId: cat, price: v, unit, city: place.name, regionId: cityRow.region_id as string,
       lat: row.lat, lon: row.lon, ownerFirstName: u.first, ownerVerified: false, ownerTrusted: false,
       ownerId: u.id, ownerAvatar: u.avatar,
       rating: null, reviews: 0, views: 0, featured: false, createdAt: row.created_at,
@@ -152,12 +154,14 @@ export function PublishDialog() {
           media: !hasPhoto ? 'צריך להוסיף לפחות תמונה אחת של הפריט' : undefined,
           name: name.trim().length < 3 ? 'כתבו שם לפריט, לפחות 3 תווים' : undefined,
           price: !(v >= 20) ? 'מחיר מינימלי הוא ₪20' : v > 100000 ? 'המחיר גבוה מדי' : undefined,
+          city: !city ? 'בחרו יישוב מהרשימה: התחילו להקליד ולחצו על השם' : undefined,
           address: address.trim().length < 4 ? 'כתבו כתובת לאיסוף (רחוב ומספר)' : undefined,
         };
         setErrs(next); setFailed('');
         if (next.media) return document.getElementById('pMediaBtn')?.focus();
         if (next.name) return document.getElementById('pName')?.focus();
         if (next.price) return document.getElementById('pPrice')?.focus();
+        if (next.city) return document.getElementById('pCity')?.focus();
         if (next.address) return document.getElementById('pAddr')?.focus();
         try {
           const item = await publish();
@@ -206,8 +210,9 @@ export function PublishDialog() {
         <div className="f2">
           <div className="f"><label htmlFor="pCat">קטגוריה</label>
             <select id="pCat" value={cat} onChange={e => setCat(e.target.value)}>{CATS.filter(c => c.id !== 'all').map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
-          <div className="f"><label htmlFor="pCity">עיר</label>
-            <select id="pCity" value={city} onChange={e => setCity(e.target.value)}>{REGIONS.map(r => <optgroup key={r.id} label={r.label}>{r.cities.map(c => <option key={c}>{c}</option>)}</optgroup>)}</select></div>
+          <div className="f"><label htmlFor="pCity">יישוב <span aria-hidden="true">*</span></label>
+            <CityBox inputId="pCity" value={city} onChange={c => { setCity(c); if (c) setErrs(x => ({ ...x, city: undefined })); }} invalid={!!errs.city} describedBy="pCityErr" />
+            <p className="err" id="pCityErr" role="alert">{errs.city}</p></div>
         </div>
         <div className="f2">
           <div className="f"><label htmlFor="pPrice">מחיר <span aria-hidden="true">*</span></label>

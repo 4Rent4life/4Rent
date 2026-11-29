@@ -67,10 +67,10 @@ export async function mailUser(userId: string, event: MailEvent, dedupe: string,
 }
 
 /** Staff alert (ADMIN_EMAIL), no dedupe table. */
-export async function mailStaff(subject: string, bodyHtml: string, text: string) {
+export async function mailStaff(subject: string, bodyHtml: string, text: string, opts?: { title?: string; cta?: { label: string; href: string } }) {
   const to = process.env.ADMIN_EMAIL;
   if (!to) return false;
-  const r = await Promise.all(to.split(',').map(t => deliver({ to: t.trim(), subject, html: layout(subject, bodyHtml), text })));
+  const r = await Promise.all(to.split(',').map(t => deliver({ to: t.trim(), subject, html: layout(opts?.title ?? subject, bodyHtml, opts?.cta, 'קיבלתם את המייל כי אתם מוגדרים כמנהלים של 4Rent (ADMIN_EMAIL).'), text })));
   return r.every(x => x.ok);
 }
 

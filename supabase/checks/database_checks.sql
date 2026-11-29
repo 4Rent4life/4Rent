@@ -311,6 +311,13 @@ select tests.system();
 select tests.ok((select reliability_strikes = 1 and suspended_until is null from public.profiles
                  where id = '11111111-1111-4111-8111-111111111111'), 'owner cancellation adds a strike');
 
+-- ---------------------------------------------------------------- all localities (migration 10)
+select tests.ok((select count(*) >= 1300 from public.cities), 'every locality in Israel is a city a listing can be in');
+select tests.ok((select count(*) = 3 from public.cities where name_he in ('בני דרום', 'בני דרור', 'בני ברק') and region_id is not null),
+                'small localities exist and each has a region');
+select tests.ok((select region_id = (select region_id from public.cities where name_he = 'בני ברק') from public.cities where name_he = 'גבעת שמואל'),
+                'a new locality gets the region of the nearest known city');
+
 -- ---------------------------------------------------------------- seed sanity (if seed.sql was loaded)
 select tests.ok((select count(*) = 0 or count(*) >= 36 from public.items where title <> 'אוהל בדיקה'), 'seed items present (or no seed)');
 

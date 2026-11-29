@@ -1233,3 +1233,7 @@ a.note-link:hover b{text-decoration:underline}
   .bk-actions > *{flex:1}
   .req-done-actions > *{min-width:0}
 }
+
+/* publish form: city type-ahead (CityBox) */
+.city-box{position:relative;z-index:6}
+.city-box .loc-list{z-index:40;max-height:320px;overflow-y:auto}
