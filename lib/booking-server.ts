@@ -43,11 +43,13 @@ async function info(id: number): Promise<Info | null> {
   } as Info;
 }
 
-const link = (id: number) => `${siteUrl()}/bookings/${id}`;
+/** Links point to the site the request came from (a test copy links to itself). */
+const link = (id: number, base = siteUrl()) => `${base}/bookings/${id}`;
+export const originOf = (req: Request) => { try { return new URL(req.url).origin; } catch { return siteUrl(); } };
 const hello = (n: string) => (n ? `שלום ${esc(n)},` : 'שלום,');
 
 /** New request → the owner. */
-export async function mailNewRequest(id: number) {
+export async function mailNewRequest(id: number, base = siteUrl()) {
   const b = await info(id);
   if (!b) return;
   await mailUser(b.owner_id, 'booking_request', `request:${id}`, first => {
@@ -57,14 +59,14 @@ export async function mailNewRequest(id: number) {
       ${b.request_message ? `<p style="margin:12px 0 0;padding:12px 14px;background:#F4F1EC;border-radius:12px">״${esc(b.request_message)}״</p>` : ''}
       <p>יש לך 24 שעות לאשר או לדחות. השוכר לא משלם כלום עד שתאשר.</p>`;
     return {
-      subject, html: layout(subject, body, { label: 'לאישור או דחייה', href: link(id) }),
-      text: `${b.renter_name} רוצה לשכור את ${b.item_title} (${rangeLong(b.first, b.last)}). לאישור או דחייה: ${link(id)}`,
+      subject, html: layout(subject, body, { label: 'לאישור או דחייה', href: link(id, base) }),
+      text: `${b.renter_name} רוצה לשכור את ${b.item_title} (${rangeLong(b.first, b.last)}). לאישור או דחייה: ${link(id, base)}`,
     };
   });
 }
 
 /** A status change → the other side. */
-export async function mailTransition(id: number, to: string) {
+export async function mailTransition(id: number, to: string, base = siteUrl()) {
   const b = await info(id);
   if (!b) return;
   const owner = b.owner_name || 'בעל הפריט', renter = b.renter_name || 'השוכר';
@@ -75,25 +77,25 @@ export async function mailTransition(id: number, to: string) {
       const body = `<p>${hello(first)}</p><p>חדשות טובות! <b>${esc(owner)}</b> אישר/ה שהפריט <b>${esc(b.item_title)}</b> פנוי ב${esc(dates)}.</p>
         <p>הצ'אט ביניכם פתוח עכשיו באתר, אפשר לתאם שם את האיסוף.</p>
         ${facts([['מחיר ההשכרה', shekels(b.price_agorot)], ['מקדמת שירות באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}`;
-      return { subject, html: layout(subject, body, { label: `לצ'אט עם ${owner}`, href: link(id) }), text: `${owner} אישר/ה את ${b.item_title} ל${dates}. לצ'אט: ${link(id)}` };
+      return { subject, html: layout(subject, body, { label: `לצ'אט עם ${owner}`, href: link(id, base) }), text: `${owner} אישר/ה את ${b.item_title} ל${dates}. לצ'אט: ${link(id, base)}` };
     });
   } else if (to === 'declined') {
     await mailUser(b.renter_id, 'booking_update', `declined:${id}`, first => {
       const subject = `${b.item_title} לא פנוי בתאריכים שביקשת`;
       const body = `<p>${hello(first)}</p><p>${esc(owner)} לא יכול/ה להשכיר את <b>${esc(b.item_title)}</b> ב${esc(dates)}. לא חויבת בכלום.</p><p>יש באתר עוד פריטים דומים, אולי אחד מהם פנוי.</p>`;
-      return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: siteUrl() + '/#items' }), text: `${b.item_title} לא פנוי ב${dates}. לא חויבת.` };
+      return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: base + '/#items' }), text: `${b.item_title} לא פנוי ב${dates}. לא חויבת.` };
     });
   } else if (to === 'cancelled_by_renter') {
     await mailUser(b.owner_id, 'booking_update', `cancel-r:${id}`, first => {
       const subject = `${renter} ביטל/ה את ההזמנה של ${b.item_title}`;
       const body = `<p>${hello(first)}</p><p>${esc(renter)} ביטל/ה את ההזמנה ל${esc(dates)}. התאריכים פנויים שוב להזמנות אחרות.</p>`;
-      return { subject, html: layout(subject, body, { label: 'להזמנות שלי', href: `${siteUrl()}/bookings` }), text: `${renter} ביטל/ה את ההזמנה של ${b.item_title} (${dates}).` };
+      return { subject, html: layout(subject, body, { label: 'להזמנות שלי', href: `${base}/bookings` }), text: `${renter} ביטל/ה את ההזמנה של ${b.item_title} (${dates}).` };
     });
   } else if (to === 'cancelled_by_owner') {
     await mailUser(b.renter_id, 'booking_update', `cancel-o:${id}`, first => {
       const subject = `${owner} ביטל/ה את ההזמנה של ${b.item_title}`;
       const body = `<p>${hello(first)}</p><p>מצטערים, ${esc(owner)} ביטל/ה את ההזמנה ל${esc(dates)}. אם שילמת מקדמת שירות, היא תוחזר במלואה.</p>`;
-      return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: siteUrl() + '/#items' }), text: `${owner} ביטל/ה את ההזמנה של ${b.item_title}.` };
+      return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: base + '/#items' }), text: `${owner} ביטל/ה את ההזמנה של ${b.item_title}.` };
     });
   }
 }
@@ -102,7 +104,7 @@ export async function mailTransition(id: number, to: string) {
  * New chat message → the other side, but calmly: not while they are looking at
  * the chat (read in the last 2 minutes), and at most one email per 30 minutes per chat.
  */
-export async function mailNewMessage(id: number, senderId: string, text: string) {
+export async function mailNewMessage(id: number, senderId: string, text: string, base = siteUrl()) {
   const b = await info(id);
   if (!b) return;
   const toOwner = senderId === b.renter_id;
@@ -115,7 +117,7 @@ export async function mailNewMessage(id: number, senderId: string, text: string)
     const subject = `הודעה חדשה מ${from} על ${b.item_title}`;
     const body = `<p>${hello(first)}</p><p><b>${esc(from)}</b> כתב/ה לך:</p>
       <p style="margin:8px 0;padding:12px 14px;background:#E7F6EC;border-radius:12px">${esc(text.slice(0, 400))}${text.length > 400 ? '…' : ''}</p>`;
-    return { subject, html: layout(subject, body, { label: 'לתשובה בצ\'אט', href: link(id) }), text: `${from}: ${text.slice(0, 400)}\n${link(id)}` };
+    return { subject, html: layout(subject, body, { label: 'לתשובה בצ\'אט', href: link(id, base) }), text: `${from}: ${text.slice(0, 400)}\n${link(id, base)}` };
   });
 }
 

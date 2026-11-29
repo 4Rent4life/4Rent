@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     const category = one<{ name_he: string }>(it.categories)?.name_he ?? it.category_id;
     const price = `₪${(it.price_agorot / 100).toLocaleString('he-IL')} ${UNIT[it.price_unit] ?? ''}`;
     const who = [p?.first_name, pp?.last_name].filter(Boolean).join(' ') || pp?.username || 'משתמש';
-    const link = `${siteUrl()}/item/${it.id}`;
+    const link = `${new URL(req.url).origin}/item/${it.id}`;   // the site it was published on
     const photos = (media ?? []).filter(m => m.media_type === 'image');
     const videos = (media ?? []).length - photos.length;
     const cover = photos[0]

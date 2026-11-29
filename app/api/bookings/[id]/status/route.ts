@@ -1,6 +1,6 @@
 // Approve / decline / cancel / picked up / completed, as the signed-in side.
 // booking_transition() decides who may do what; we email the other side.
-import { asUser, mailTransition } from '@/lib/booking-server';
+import { asUser, mailTransition, originOf } from '@/lib/booking-server';
 
 const ALLOWED = ['approved', 'declined', 'cancelled_by_renter', 'cancelled_by_owner', 'picked_up', 'completed'];
 
@@ -13,6 +13,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const { data, error } = await c.rpc('booking_transition', { p_booking_id: id, p_to: to });
   if (error || !data) return Response.json({ error: error?.message || 'לא הצלחנו לעדכן. נסו שוב.' }, { status: 400 });
-  try { await mailTransition(id, to); } catch (e) { console.error('mailTransition', e); }
+  try { await mailTransition(id, to, originOf(req)); } catch (e) { console.error('mailTransition', e); }
   return Response.json({ ok: true, status: (data as { status: string }).status });
 }
