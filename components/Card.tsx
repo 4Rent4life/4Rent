@@ -1,7 +1,7 @@
 'use client';
 import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
 import { kViews } from '@/lib/money';
-import { demoPhoto } from '@/lib/photos';
+import { itemPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
@@ -10,7 +10,8 @@ export function Card({ it, meta }: { it: Item; meta?: 'views' | 'reviews' }) {
   const c = CAT[it.categoryId];
   const fav = !!s.user && s.favs.has(it.id);
   const openIt = () => s.openItem(it.id);
-  const photo = demoPhoto(it.title, 400);
+  const photo = itemPhoto(it, 400);
+  const photo2x = itemPhoto(it, 800);
   return (
     <li className="rail-item">
       <article className="card" tabIndex={0} role="button" aria-label={`${it.title}, ${it.price} שקלים ${UNIT_LABEL[it.unit]}, ${it.city}`}
@@ -18,7 +19,7 @@ export function Card({ it, meta }: { it: Item; meta?: 'views' | 'reviews' }) {
         <div className={`card-media ${c.media}${photo ? ' has-photo' : ''}`}>
           {photo
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={photo} srcSet={`${photo} 1x, ${demoPhoto(it.title, 800)} 2x`} alt="" loading="lazy" decoding="async" />
+            ? <img src={photo} srcSet={photo2x !== photo ? `${photo} 1x, ${photo2x} 2x` : undefined} alt="" loading="lazy" decoding="async" />
             : <Icon name={c.icon} />}
           <button className="fav" type="button" aria-label={`שמירת ${it.title}`} aria-pressed={fav}
             onClick={e => { e.stopPropagation(); s.toggleFav(it.id); }}><Icon name="heart" /></button>

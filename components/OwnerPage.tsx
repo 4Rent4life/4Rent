@@ -3,7 +3,7 @@
 // review about them (as an owner and as a renter).
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { isDemoListing } from '@/lib/photos';
+import { isDemoItem } from '@/lib/photos';
 import { ownerKey, personReviews } from '@/lib/reviews';
 import { useStore } from '@/lib/store';
 import { Card } from './Card';
@@ -51,7 +51,7 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
             <h2 id="ownItems">הפריטים של {o.ownerFirstName} ({mine.length})</h2>
             <ul className="owner-items">{mine.map(it => <Card key={it.id} it={it} />)}</ul>
           </section>
-          <Reviews list={reviews} title={`ביקורות על ${o.ownerFirstName}`} showItem demo={mine.some(it => isDemoListing(it.title))} />
+          <Reviews list={reviews} title={`ביקורות על ${o.ownerFirstName}`} showItem demo={mine.some(isDemoItem)} />
         </div>
       </div>
     </main>

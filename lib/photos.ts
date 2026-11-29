@@ -52,3 +52,9 @@ export function demoPhoto(title: string, w = 480): string | null {
 /** All photos of a demo listing (main first). */
 export const demoPhotos = (title: string, w = 900): string[] => (ID[title] ?? []).map(id => url(id, w));
 export const isDemoListing = (title: string) => title in ID;
+
+// Any listing: the owner's uploads when there are some, else the demo photos.
+type WithPhotos = { title: string; photos?: string[] };
+export const itemPhotos = (it: WithPhotos, w = 900): string[] => (it.photos?.length ? it.photos : demoPhotos(it.title, w));
+export const itemPhoto = (it: WithPhotos, w = 480): string | null => itemPhotos(it, w)[0] ?? null;
+export const isDemoItem = (it: WithPhotos) => !it.photos?.length && isDemoListing(it.title);

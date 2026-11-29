@@ -6,7 +6,7 @@ import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
 import { kmText } from '@/lib/geo';
 import { isFree, supabase } from '@/lib/items';
 import { ils, priceUnits, split } from '@/lib/money';
-import { demoPhotos, isDemoListing } from '@/lib/photos';
+import { isDemoItem, itemPhoto, itemPhotos } from '@/lib/photos';
 import { itemReviews, ownerHref, ownerKey } from '@/lib/reviews';
 import { useStore, type DateRange } from '@/lib/store';
 import { DatePicker, rangeDays } from './DatePicker';
@@ -31,7 +31,7 @@ function ItemView({ it }: { it: Item }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const c = CAT[it.categoryId];
-  const demo = isDemoListing(it.title);
+  const demo = isDemoItem(it);
   const reviews = itemReviews(it);
   const others = s.items.filter(x => x.id !== it.id && ownerKey(x) === ownerKey(it));
   const fav = !!s.user && s.favs.has(it.id);
@@ -65,7 +65,7 @@ function ItemView({ it }: { it: Item }) {
   const send = () => {
     if (!dates.start) { setErr('בחרו תאריכי השכרה כדי לשלוח בקשה'); document.querySelector<HTMLElement>('.book .date-trigger')?.focus(); return; }
     if (busy) return;
-    s.requireLogin(() => s.toast(`הבקשה נשלחה ל${it.ownerFirstName}. נעדכן אתכם ב-SMS כשתאושר`), 'כדי לשלוח בקשת הזמנה צריך להתחבר קודם.');
+    s.requireLogin(() => s.toast(`הבקשה נשלחה ל${it.ownerFirstName}. נעדכן אתכם כשתאושר`), 'כדי לשלוח בקשת הזמנה צריך להתחבר קודם.');
   };
 
   return (
@@ -76,7 +76,7 @@ function ItemView({ it }: { it: Item }) {
         <span aria-current="page">{it.title}</span>
       </nav>
 
-      <Gallery photos={demoPhotos(it.title, 1100)} thumbs={demoPhotos(it.title, 180)} alt={it.title}
+      <Gallery photos={itemPhotos(it, 1100)} thumbs={itemPhotos(it, 180)} videos={it.videos} alt={it.title}
         fallback={<div className={`gal-fallback ${c.media}`}><Icon name={c.icon} /></div>}
         overlay={
           <div className="gal-actions">
@@ -93,6 +93,7 @@ function ItemView({ it }: { it: Item }) {
             <Icon name="pin" />{it.city}{d !== null && <> · {kmText(d)} {s.near ? `מ${s.region.slice(2)}` : 'ממך'}</>}
           </p>
           {demo && <p className="demo-note"><Icon name="help" />פריט לדוגמה בלבד, להמחשת האתר. התמונות להמחשה.</p>}
+          {it.description && <p className="item-desc">{it.description}</p>}
 
           <Link href={ownerHref(it)} className="owner-card-lg">
             <span className="avatar" aria-hidden="true">{it.ownerFirstName.slice(0, 1)}</span>
@@ -132,9 +133,9 @@ function ItemView({ it }: { it: Item }) {
               <h2 id="moreTitle">עוד פריטים של {it.ownerFirstName}</h2>
               <ul>
                 {others.map(o => (
-                  <li key={o.id}><Link href={`/item/${o.id}`}>{demoPhotos(o.title, 200)[0]
+                  <li key={o.id}><Link href={`/item/${o.id}`}>{itemPhoto(o, 200)
                     // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={demoPhotos(o.title, 200)[0]} alt="" loading="lazy" />
+                    ? <img src={itemPhoto(o, 200)!} alt="" loading="lazy" />
                     : <span className={`ph ${CAT[o.categoryId].media}`}><Icon name={CAT[o.categoryId].icon} /></span>}
                     <span><b>{o.title}</b><small>₪{o.price} {UNIT_LABEL[o.unit]}</small></span></Link></li>
                 ))}

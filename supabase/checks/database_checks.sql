@@ -51,7 +51,8 @@ insert into auth.users (id, aud, role, phone, phone_confirmed_at, email, email_c
   ('11111111-1111-4111-8111-111111111111', 'authenticated', 'authenticated', '972541110001', now(), null, null, now(), now()), -- owner
   ('22222222-2222-4222-8222-222222222222', 'authenticated', 'authenticated', '972541110002', now(), null, null, now(), now()), -- renter
   ('33333333-3333-4333-8333-333333333333', 'authenticated', 'authenticated', '972541110003', now(), null, null, now(), now()), -- stranger
-  ('44444444-4444-4444-8444-444444444444', 'authenticated', 'authenticated', null, null, 'u@4rent.test', now(), now(), now()); -- email only, phone not verified
+  ('44444444-4444-4444-8444-444444444444', 'authenticated', 'authenticated', null, null, 'u@4rent.test', now(), now(), now()), -- email only, phone not verified
+  ('77777777-7777-4777-8777-777777777777', 'authenticated', 'authenticated', null, null, 'n@4rent.test', null, now(), now()); -- nothing verified yet
 
 create temp table t (k text primary key, v bigint);
 grant all on t to anon, authenticated;
@@ -107,28 +108,75 @@ select tests.ok(public.phone_for_username('Dana.K') = '972541110005', 'the serve
 select tests.ok(public.phone_for_username('nobody_here') is null, 'unknown username gives nothing');
 update public.profile_private set last_name = 'לוי' where user_id = '11111111-1111-4111-8111-111111111111';
 
+-- ---------------------------------------------------------------- email accounts (migration 7)
+insert into auth.users (id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+  ('88888888-8888-4888-8888-888888888888', 'authenticated', 'authenticated', 'roni@4rent.test',
+   '{"first_name": "רוני", "last_name": "אבן", "username": "roni_e", "phone": "050-1234567", "terms_version": "2026-11", "marketing": "true"}',
+   now(), now());
+select tests.ok((select pp.phone = '972501234567' and pp.phone_verified_at is null and pp.email = 'roni@4rent.test'
+                        and pp.email_verified_at is null and pp.terms_version = '2026-11' and pp.terms_accepted_at is not null
+                        and pp.marketing_opt_in_at is not null
+                 from public.profile_private pp where pp.user_id = '88888888-8888-4888-8888-888888888888'),
+                'email sign-up saves phone (E.164), terms acceptance and marketing consent');
+select tests.ok((select channels = '{email}' from public.notification_prefs
+                 where user_id = '88888888-8888-4888-8888-888888888888' and event = 'booking_request'),
+                'email users default to email notifications');
+select tests.ok(public.email_for_username('roni_e') is null, 'no sign-in by username before the email is confirmed');
+update auth.users set email_confirmed_at = now() where id = '88888888-8888-4888-8888-888888888888';
+select tests.ok((select email_verified_at is not null and phone = '972501234567' from public.profile_private
+                 where user_id = '88888888-8888-4888-8888-888888888888'),
+                'confirming the email is copied to the profile and keeps the sign-up phone');
+select tests.ok(public.email_for_username('Roni_E') = 'roni@4rent.test', 'the server finds the email for a username');
+select tests.anon();
+select tests.fails($$select public.email_for_username('roni_e')$$, 'visitors cannot look up an email by username');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.fails($$select public.email_for_username('roni_e')$$, 'signed-in users cannot look up an email by username');
+select tests.system();
+update public.profiles set is_admin = true where id = '88888888-8888-4888-8888-888888888888';   -- staff member for the alerts below
+
 -- ---------------------------------------------------------------- items
 select tests.login('11111111-1111-4111-8111-111111111111');
 select tests.fails($$insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
-  values ('camping', 'אוהל בדיקה', 9000, 'day', 1, 32.08, 34.79, 'active')$$, 'owner cannot publish directly');
+  values ('camping', 'אוהל בדיקה', 9000, 'day', 1, 32.08, 34.79, 'pending_review')$$, 'new listings no longer wait for review');
+-- publishing: saved as a draft while photos upload, then goes live with no staff step
 insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
-  values ('camping', 'אוהל בדיקה', 9000, 'day', 1, 32.08, 34.79, 'pending_review');
+  values ('camping', 'אוהל בדיקה', 9000, 'day', 1, 32.08, 34.79, 'draft');
 insert into t select 'item', id from public.items where title = 'אוהל בדיקה';
 insert into public.item_private (item_id, pickup_address) select v, 'רחוב הבדיקה 1' from t where k = 'item';
+insert into public.item_photos (item_id, storage_path, sort, media_type)
+  select v, '11111111-1111-4111-8111-111111111111/' || v || '/0.jpg', 0, 'image' from t where k = 'item';
 select tests.fails($$update public.items set approved_at = now() where title = 'אוהל בדיקה'$$, 'owner cannot set approval');
 select tests.fails($$update public.items set views = 999 where title = 'אוהל בדיקה'$$, 'owner cannot inflate views');
-select tests.fails($$update public.items set status = 'active' where title = 'אוהל בדיקה'$$, 'owner cannot approve own item');
+update public.items set status = 'active' where title = 'אוהל בדיקה';
+select tests.ok((select status = 'active' and approved_at is not null from public.items where title = 'אוהל בדיקה'),
+                'owner publishes: the listing goes live at once and is stamped');
+insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
+  values ('tools', 'מקדחה ישר לאוויר', 5000, 'day', 1, 32.08, 34.79, 'active');
+select tests.ok((select status = 'active' from public.items where title = 'מקדחה ישר לאוויר'), 'a listing can also be created live');
 
-select tests.login('44444444-4444-4444-8444-444444444444');
+select tests.login('77777777-7777-4777-8777-777777777777');
 select tests.fails($$insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
-  values ('camping', 'בלי טלפון', 9000, 'day', 1, 32.08, 34.79, 'pending_review')$$, 'listing needs a verified phone');
+  values ('camping', 'בלי אימות', 9000, 'day', 1, 32.08, 34.79, 'active')$$, 'publishing needs a verified account');
 update public.items set title = 'נחטף' where title = 'אוהל בדיקה';   -- RLS: matches no rows
 
+select tests.login('44444444-4444-4444-8444-444444444444');
+insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
+  values ('camping', 'עם מייל מאומת', 9000, 'day', 1, 32.08, 34.79, 'active');
+
 select tests.system();
+select tests.ok((select count(*) = 1 from public.items where title = 'עם מייל מאומת'), 'a verified email is enough to publish');
 select tests.ok((select count(*) = 0 from public.items where title = 'נחטף'), 'cannot edit someone else''s item');
-update public.items set status = 'active' where id = (select v from t where k = 'item');   -- staff approves
-select tests.ok((select approved_at is not null from public.items where id = (select v from t where k = 'item')),
-                'approval stamps approved_at');
+select tests.ok((select count(*) = 1 from public.notifications n
+                 where n.user_id = '88888888-8888-4888-8888-888888888888' and n.link = '/item/' || (select v from t where k = 'item')),
+                'staff get one alert when a listing goes live');
+update public.profiles set suspended_until = now() + interval '30 days' where id = '44444444-4444-4444-8444-444444444444';
+select tests.login('44444444-4444-4444-8444-444444444444');
+select tests.fails($$insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
+  values ('camping', 'מושעה', 9000, 'day', 1, 32.08, 34.79, 'active')$$, 'suspended accounts cannot publish');
+select tests.system();
+update public.profiles set suspended_until = null where id = '44444444-4444-4444-8444-444444444444';
+select tests.ok((select media -> 0 ->> 'type' = 'image' and cover_path like '%/0.jpg'
+                 from public.search_items(p_q => 'אוהל בדיקה') limit 1), 'search returns the cover and all media');
 
 select tests.anon();
 select tests.ok((select count(*) = 1 from public.items where title = 'אוהל בדיקה'), 'anonymous visitors see active items');
@@ -153,9 +201,9 @@ select tests.fails($$select * from public.get_booking_contact((select v from t w
 select tests.fails($$select public.create_booking((select v from t where k = 'item'), public.israel_today() - 1, public.israel_today())$$,
                    'cannot book past dates');
 
-select tests.login('44444444-4444-4444-8444-444444444444');
+select tests.login('77777777-7777-4777-8777-777777777777');
 select tests.fails($$select public.create_booking((select v from t where k = 'item'), public.israel_today() + 40, public.israel_today() + 41)$$,
-                   'booking needs a verified phone');
+                   'booking needs a verified account');
 
 select tests.login('33333333-3333-4333-8333-333333333333');
 select tests.ok((select count(*) = 0 from public.bookings where id = (select v from t where k = 'b1')), 'strangers cannot see the booking');

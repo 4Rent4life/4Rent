@@ -10,7 +10,7 @@ import '@maplibre/maplibre-gl-leaflet';
 import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import { CAT, CITY, REGIONS, UNIT_LABEL, type Item } from '@/lib/data';
 import { km, kmText, type LatLon } from '@/lib/geo';
-import { demoPhoto } from '@/lib/photos';
+import { itemPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
@@ -116,7 +116,7 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
 
   const sel = withDist.find(x => x.it.id === selected);
   const from = place ? `מ${region.slice(2)}` : 'ממך';
-  const selPhoto = sel ? demoPhoto(sel.it.title, 320) : null;
+  const selPhoto = sel ? itemPhoto(sel.it, 320) : null;
   const selFav = !!sel && !!s.user && s.favs.has(sel.it.id);
 
   return (
@@ -177,9 +177,9 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.openItem(it.id); } }}
                 onMouseEnter={() => setHovered(it.id)} onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(it.id)} onBlur={() => setHovered(null)}>
-                <span className={`ml-ic ${CAT[it.categoryId].media}`}>{demoPhoto(it.title)
+                <span className={`ml-ic ${CAT[it.categoryId].media}`}>{itemPhoto(it, 120)
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={demoPhoto(it.title, 120)!} alt="" loading="lazy" />
+                  ? <img src={itemPhoto(it, 120)!} alt="" loading="lazy" />
                   : <Icon name={CAT[it.categoryId].icon} />}</span>
                 <span className="ml-txt"><b>{it.title}</b><span>{it.city}{it.rating !== null && <> · <Icon name="star" />{it.rating.toFixed(1)}</>}</span></span>
                 <span className="ml-side"><b>₪{it.price}</b><small>{UNIT_LABEL[it.unit]}</small><span className="ml-dist">{kmText(d)}</span></span>

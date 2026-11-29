@@ -1,16 +1,16 @@
 'use client';
-// App-wide state: search filters, location, demo account, favorites, open dialogs, toast.
+// App-wide state: search filters, location, the signed-in account, favorites, open dialogs, toast.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { CAT, type Item } from './data';
-import { freeOnDates } from './items';
+import { freeOnDates, supabase } from './items';
+import { loadAccount, saveAvatar, signOut, type Account } from './account';
 import { km, type LatLon } from './geo';
 
 // a chosen locality shows the items within this distance of it
 export const NEAR_KM = 15;
 
 export type DateRange = { start: Date | null; end: Date | null };
-export type DemoUser = { username: string; first: string; last: string; phone: string; avatar?: string };
 export type GuideTab = 'steps' | 'cost' | 'trust' | 'owners';
 export type AuthView = 'in' | 'up' | 'reset';
 export type LegalDoc = 'terms' | 'privacy' | 'access' | 'contact';
@@ -44,7 +44,16 @@ const write = (k: string, v: unknown) => { try { localStorage.setItem('4rent:' +
 function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const router = useRouter();
   const pathname = usePathname();
-  const [items] = useState(initialItems);
+  const [items, setItems] = useState(initialItems);
+  // items published in this browser show at once, before the cached list catches up
+  const added = useRef<Item[]>([]);
+  useEffect(() => {
+    setItems([...added.current.filter(a => !initialItems.some(i => i.id === a.id)), ...initialItems]);
+  }, [initialItems]);
+  const addItem = useCallback((it: Item) => {
+    added.current = [it, ...added.current.filter(a => a.id !== it.id)];
+    setItems(list => [it, ...list.filter(i => i.id !== it.id)]);
+  }, []);
   const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
   const [region, setRegion] = useState('');     // '' | 'r:<id>' | 'c:<locality>'
@@ -57,7 +66,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const [me, setMe] = useState<LatLon | null>(null);       // the device location, once allowed
   const [locStatus, setLocStatus] = useState<LocStatus>('unknown');
 
-  const [user, setUserState] = useState<DemoUser | null>(null);
+  const [user, setUser] = useState<Account | null>(null);
   const [favs, setFavs] = useState<Set<number>>(new Set());
   const [seenNotes, setSeenNotes] = useState(false);
   const [dialogs, setDialogs] = useState<Dialogs>(NO_DIALOGS);
@@ -74,10 +83,23 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   }, []);
   const dismissLocation = useCallback(() => { setLocStatus('dismissed'); write('locDismissed', true); }, []);
 
-  // restore the demo account and favorites after hydration; reuse a location the browser already allows
+  // the signed-in account (Supabase keeps the session in this browser)
   useEffect(() => {
-    const u = read<DemoUser | null>('user', null);
-    setUserState(u && u.username ? u : null);
+    const c = supabase();
+    if (!c) return;
+    let alive = true;
+    const refresh = () => loadAccount().then(a => { if (alive) setUser(a); }, () => { if (alive) setUser(null); });
+    refresh();
+    const { data } = c.auth.onAuthStateChange(ev => {
+      if (ev === 'SIGNED_OUT') setUser(null);
+      else if (ev === 'SIGNED_IN' || ev === 'USER_UPDATED') setTimeout(refresh, 0);   // not inside the auth callback
+    });
+    return () => { alive = false; data.subscription.unsubscribe(); };
+  }, []);
+
+  // restore favorites after hydration; reuse a location the browser already allows
+  useEffect(() => {
+    try { localStorage.removeItem('4rent:user'); localStorage.removeItem('4rent:accounts'); } catch { /* old demo accounts */ }
     setFavs(new Set(read<number[]>('favs', [])));
     setSeenNotes(read('seenNotes', false));
     if (read('locDismissed', false)) setLocStatus('dismissed');
@@ -90,7 +112,11 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const toast = useCallback((text: string) => setToastMsg(t => ({ text, n: (t?.n ?? 0) + 1 })), []);
   const open = useCallback(<K extends keyof Dialogs>(k: K, v: Dialogs[K]) => setDialogs(d => ({ ...d, [k]: v })), []);
 
-  const setUser = useCallback((u: DemoUser | null) => { setUserState(u); write('user', u); }, []);
+  const setAvatar = useCallback((dataUrl: string | undefined) => {
+    setUser(u => { if (!u) return u; saveAvatar(u.id, dataUrl); return { ...u, avatar: dataUrl }; });
+  }, []);
+  const logout = useCallback(async () => { await signOut(); setUser(null); }, []);
+  const refreshUser = useCallback(async () => { setUser(await loadAccount()); }, []);
   const requireLogin = useCallback((action: () => void, message: string) => {
     if (user) return action();
     pending.current = action;
@@ -190,10 +216,10 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const openItem = useCallback((id: number) => router.push(`/item/${id}`), [router]);
 
   return {
-    source, items, pool, filtersActive, clearFilters, resetHome, toResults, openItem,
+    source, items, addItem, pool, filtersActive, clearFilters, resetHome, toResults, openItem,
     cat, setCat, q, setQ, region, setRegion, near, setPlace, dates, setDates, view, setView, freeIds, setFreeIds,
     more, setMore, me, origin, distTo, locStatus, locate, dismissLocation,
-    user, setUser, requireLogin, runPending, favs, toggleFav, seenNotes, markNotesSeen,
+    user, setAvatar, logout, refreshUser, requireLogin, runPending, favs, toggleFav, seenNotes, markNotesSeen,
     dialogs, open, toast, toastMsg,
   };
 }

@@ -2,7 +2,7 @@
 // Share a listing: WhatsApp, SMS, email, copy link, or the phone's own share sheet.
 import { useEffect, useState } from 'react';
 import { UNIT_LABEL } from '@/lib/data';
-import { demoPhoto } from '@/lib/photos';
+import { itemPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
@@ -19,7 +19,7 @@ export function ShareDialog() {
   const url = `${location.origin}/item/${it.id}`;
   const text = `${it.title} להשכרה ב-4Rent, ₪${it.price} ${UNIT_LABEL[it.unit]} ב${it.city}`;
   const msg = `${text}\n${url}`;
-  const photo = demoPhoto(it.title, 160);
+  const photo = itemPhoto(it, 160);
   const copy = async () => {
     try { await navigator.clipboard.writeText(url); }
     catch { const t = document.createElement('textarea'); t.value = url; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }

@@ -24,6 +24,9 @@ export type Item = {
   createdAt: string;
   fast?: boolean;           // "answers within an hour" (demo only for now)
   busy?: [number, number];  // demo only: days from today that are taken
+  description?: string;
+  photos?: string[];        // the owner's uploads (public URLs), main photo first
+  videos?: string[];
 };
 
 export const UNIT_LABEL: Record<PriceUnit, string> = {

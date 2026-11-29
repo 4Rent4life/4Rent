@@ -8,26 +8,40 @@ const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const hasSupabase = Boolean(URL && ANON);
 
 let client: SupabaseClient | null = null;
+/** In the browser the client keeps the signed-in session (localStorage); on the server it never does. */
 export function supabase() {
   if (!hasSupabase) return null;
-  client ??= createClient(URL!, ANON!, { auth: { persistSession: false } });
+  const browser = typeof window !== 'undefined';
+  client ??= createClient(URL!, ANON!, {
+    auth: { persistSession: browser, autoRefreshToken: browser, detectSessionInUrl: false, storageKey: '4rent-auth' },
+  });
   return client;
 }
+
+/** Public URL of a file in the item-photos bucket. */
+export const mediaUrl = (path: string) => `${URL}/storage/v1/object/public/item-photos/${path.split('/').map(encodeURIComponent).join('/')}`;
 
 type Row = {
   id: number; title: string; category_id: string; price_agorot: number; price_unit: PriceUnit;
   city: string; region_id: string; lat: number; lon: number;
   owner_first_name: string | null; owner_verified: boolean; owner_trusted: boolean;
   rating_avg: number | null; rating_count: number; views: number; is_featured: boolean; created_at: string;
+  description?: string | null; media?: { path: string; type: 'image' | 'video' }[] | null;
 };
 
-const toItem = (r: Row): Item => ({
-  id: r.id, title: r.title, categoryId: r.category_id, price: r.price_agorot / 100, unit: r.price_unit,
-  city: r.city, regionId: r.region_id, lat: r.lat, lon: r.lon,
-  ownerFirstName: r.owner_first_name ?? '', ownerVerified: r.owner_verified, ownerTrusted: r.owner_trusted,
-  rating: r.rating_avg === null ? null : Number(r.rating_avg), reviews: r.rating_count, views: r.views,
-  featured: r.is_featured, createdAt: r.created_at,
-});
+const toItem = (r: Row): Item => {
+  const media = r.media ?? [];
+  return {
+    id: r.id, title: r.title, categoryId: r.category_id, price: r.price_agorot / 100, unit: r.price_unit,
+    city: r.city, regionId: r.region_id, lat: r.lat, lon: r.lon,
+    ownerFirstName: r.owner_first_name ?? '', ownerVerified: r.owner_verified, ownerTrusted: r.owner_trusted,
+    rating: r.rating_avg === null ? null : Number(r.rating_avg), reviews: r.rating_count, views: r.views,
+    featured: r.is_featured, createdAt: r.created_at,
+    description: r.description || undefined,
+    photos: media.filter(m => m.type === 'image').map(m => mediaUrl(m.path)),
+    videos: media.filter(m => m.type === 'video').map(m => mediaUrl(m.path)),
+  };
+};
 
 export async function loadItems(): Promise<{ items: Item[]; source: 'supabase' | 'demo' }> {
   const sb = supabase();
