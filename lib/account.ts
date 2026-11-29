@@ -134,7 +134,7 @@ export type SignUpData = { first: string; last: string; username: string; email:
 export async function signUp(d: SignUpData) {
   const { data, error } = await sb().auth.signUp({
     email: d.email.trim(), password: d.password,
-    options: { data: { first_name: d.first.trim(), last_name: d.last.trim(), username: norm(d.username), phone: digits(d.phone), terms_version: TERMS_VERSION, marketing: d.marketing } },
+    options: { data: { first_name: d.first.trim(), last_name: d.last.trim(), username: norm(d.username), display_name: norm(d.username), phone: digits(d.phone), terms_version: TERMS_VERSION, marketing: d.marketing } },
   });
   if (error) {
     if (/database error/i.test(error.message)) throw new Error('שם המשתמש תפוס. נסו שם אחר.');
