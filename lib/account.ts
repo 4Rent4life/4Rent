@@ -149,8 +149,11 @@ export async function signUp(d: SignUpData) {
 }
 
 export async function confirmEmail(email: string, code: string) {
-  const { error } = await sb().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
+  const { data, error } = await sb().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
   if (error) throw new Error(/expired/i.test(error.message) ? 'פג תוקף הקוד. שלחו קוד חדש.' : 'הקוד לא נכון');
+  // welcome email (once per account; the server checks the account is new)
+  const token = data.session?.access_token;
+  if (token) fetch('/api/auth/welcome', { method: 'POST', headers: { authorization: `Bearer ${token}` } }).catch(() => {});
 }
 
 export async function resendCode(email: string) {

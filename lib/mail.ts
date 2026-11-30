@@ -37,13 +37,14 @@ async function deliver(m: Mail): Promise<{ ok: boolean; ref?: string; error?: st
   return { ok: false, error: 'not configured' };
 }
 
-export type MailEvent = 'booking_request' | 'booking_update' | 'reminder' | 'listing_update';
+export type MailEvent = 'booking_request' | 'booking_update' | 'reminder' | 'listing_update' | 'account';
 
 /**
  * Sends one email to a user, at most once per dedupe key. Respects the user's
- * notification preferences (email must be among the channels for this event).
+ * notification preferences (email must be among the channels for this event),
+ * unless mandatory (security and account notices).
  */
-export async function mailUser(userId: string, event: MailEvent, dedupe: string, build: (firstName: string) => Mail | Omit<Mail, 'to'>) {
+export async function mailUser(userId: string, event: MailEvent, dedupe: string, build: (firstName: string) => Mail | Omit<Mail, 'to'>, opts?: { mandatory?: boolean }) {
   const a = admin();
   if (!a) return false;
   const [{ data: pp }, { data: p }, { data: pref }] = await Promise.all([
@@ -53,7 +54,7 @@ export async function mailUser(userId: string, event: MailEvent, dedupe: string,
   ]);
   const email = pp?.email as string | undefined;
   if (!email || !pp?.email_verified_at || /\.test$/i.test(email)) return false;
-  if (pref && Array.isArray(pref.channels) && !pref.channels.includes('email')) return false;
+  if (!opts?.mandatory && pref && Array.isArray(pref.channels) && !pref.channels.includes('email')) return false;
 
   // claim the dedupe key first: a second call with the same key stops here
   const { error: claim } = await a.from('notification_log').insert({ user_id: userId, event, channel: 'email', status: 'queued', dedupe_key: dedupe });
@@ -92,6 +93,9 @@ export async function mailStaff(subject: string, bodyHtml: string, text: string,
 // ---------------------------------------------------------------------------
 // Template: one simple, accessible RTL layout for every email
 // ---------------------------------------------------------------------------
+/** Where people can write to us (CONTACT_EMAIL, else the first ADMIN_EMAIL). */
+export const contactEmail = () => process.env.CONTACT_EMAIL || (process.env.ADMIN_EMAIL ?? '').split(',')[0].trim();
+
 export const siteUrl = () => (process.env.SITE_URL || process.env.URL || 'https://4rent-4dn5.netlify.app').replace(/\/$/, '');
 
 export function layout(title: string, body: string, cta?: { label: string; href: string }, foot?: string) {
