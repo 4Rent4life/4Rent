@@ -404,11 +404,8 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 .ov-chart .bars-now { font-size: 12.5px; min-height: 36px; }
 .ov-chart .bars { gap: 2px; padding-top: 14px; }
 .ov-chart .bars-x span { font-size: 10.5px; }
-.ov-recent .adm-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
-.ov-recent .adm-feed li + li { border-top: 0; }
-.ov-recent .adm-feed li { border-bottom: 1px solid var(--line); }
 @media (max-width: 1250px) { .ov-row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ov-chart { grid-column: 1 / -1; } }
-@media (max-width: 760px) { .ov-row2 { grid-template-columns: minmax(0, 1fr); } .ov-recent .adm-feed { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .ov-row2 { grid-template-columns: minmax(0, 1fr); } }
 /* admin: edit a user's city (the site's locality search, in the dark dialog) */
 .dd-edit { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .adm-city .input-wrap { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 11px; padding: 0 12px; height: 44px; color: var(--muted); }
@@ -421,3 +418,15 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 .adm-city .loc-none { padding: 10px; color: var(--muted); }
 .adm-city .loc-clear { background: none; border: 0; color: var(--muted); cursor: pointer; }
 .adm-dialog { overflow: visible; }
+/* middle row: the three columns end at the same height */
+.ov-row2 { align-items: stretch; }
+.ov-row2 > .adm-card, .ov-mid { height: 100%; }
+.ov-mid > .adm-card { flex: 1; display: flex; flex-direction: column; }
+.ov-mid .adm-spark { flex: 1; }
+.ov-mid .adm-spark > div { display: flex; flex-direction: column; }
+.ov-mid .adm-spark svg { margin-top: auto; }
+.ov-att { display: flex; flex-direction: column; }
+.ov-att .att { flex: 1; justify-content: space-between; }
+.ov-chart { display: flex; flex-direction: column; }
+.ov-chart .bars-fig { flex: 1; display: flex; flex-direction: column; }
+.ov-chart .bars { flex: 1; height: auto !important; min-height: 110px; }
