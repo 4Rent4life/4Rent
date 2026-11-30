@@ -1,4 +1,4 @@
-import { renterPrice } from './money';
+import { listPrice } from './money';
 
 // Reference data and demo items. The reference data mirrors
 // supabase/migrations/*_reference_data.sql; demo items mirror supabase/seed.sql
@@ -10,7 +10,7 @@ export type Item = {
   id: number;
   title: string;
   categoryId: string;
-  price: number;            // shekels per unit that RENTERS see and pay: the operating fee is inside (renterPrice)
+  price: number;            // shekels per unit that RENTERS see: the operating fee is inside, rounded up to a whole shekel (listPrice)
   ownerPrice: number;       // shekels per unit the owner set; the fees are computed from this
   unit: PriceUnit;
   city: string;
@@ -126,7 +126,7 @@ const RAW: Raw[] = [
 export const DEMO_ITEMS: Item[] = RAW.map(([id, categoryId, title, price, unit, city, owner, rating, reviews, views, verified, fast, featured]) => {
   const [la, lo] = CITY[city];
   return {
-    id, title, categoryId, price: renterPrice(price), ownerPrice: price, unit, city,
+    id, title, categoryId, price: listPrice(price), ownerPrice: price, unit, city,
     regionId: regionOfCity(city)!.id,
     lat: la + (((id * 37) % 11) - 5) * 0.0035,
     lon: lo + (((id * 53) % 11) - 2) * 0.0035,

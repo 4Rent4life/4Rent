@@ -5,10 +5,10 @@
 // 3. when both confirmed, the item counts as handed over and the rest of the price
 //    is paid directly to the owner. Adding or removing media asks both to confirm again.
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { rangeLong, shekels, type BookingRow } from '@/lib/booking';
 import {
-  addPickupMedia, confirmPickup, loadPickup, myBookings, removePickupMedia, watchBooking,
+  addPickupMedia, confirmPickup, loadPickup, markOwnerPayment, myBookings, removePickupMedia, watchBooking,
   type PickupMedia, type PickupState,
 } from '@/lib/bookings-client';
 import { MEDIA_ACCEPT, checkMedia, ext, shrink } from '@/lib/media';
@@ -55,7 +55,13 @@ export function PickupPage({ id }: { id: number }) {
       <Link href="/account/bookings" className="btn-primary">להזמנות שלי</Link>
     </div></main>
   );
+  return <PickupView b={b} p={p} uid={uid!} err={err} load={load} />;
+}
 
+/** The page itself, from data (demo: a preview with sample data, actions do nothing). */
+export function PickupView({ b, p, uid, err, load, demo }: {
+  b: BookingRow; p: PickupState | null; uid: string; err: string; load: () => void; demo?: boolean;
+}) {
   const other = b.other_first_name || (b.role === 'owner' ? 'השוכר' : 'בעל הפריט');
   const back = <Link href={`/bookings/${b.id}`} className="link-btn">חזרה להזמנה ולצ&apos;אט</Link>;
   const wait = (title: string, text: string) => (
@@ -92,39 +98,68 @@ export function PickupPage({ id }: { id: number }) {
       {err && <p className="form-alert" role="alert"><Icon name="x" />{err}</p>}
 
       <div className="pk-grid">
-        <MediaCard title="התמונות שלך" ok={!!myOk} media={mine} editable={open} bookingId={b.id} uid={uid!} onChange={load}
+        <MediaCard title="התמונות שלך" ok={!!myOk} media={mine} editable={open} bookingId={b.id} uid={uid} onChange={load} demo={demo}
           empty={open ? 'צלמו את הפריט מכל הצדדים, כולל פגמים קיימים אם יש. אפשר גם סרטון קצר.' : 'לא הועלו תמונות.'} />
-        <MediaCard title={`התמונות של ${other}`} ok={!!theirOk} media={theirs} bookingId={b.id} uid={uid!} onChange={load}
+        <MediaCard title={`התמונות של ${other}`} ok={!!theirOk} media={theirs} bookingId={b.id} uid={uid} onChange={load} demo={demo}
           empty={open ? `${other} עוד לא העלה תמונות. הן יופיעו כאן לבד.` : 'לא הועלו תמונות.'} />
       </div>
 
-      {open && <ConfirmBox b={b} other={other} canConfirm={mine.length > 0} myOk={myOk ?? null} theirOk={theirOk ?? null} onDone={load} />}
-      {handed && (
-        <section className="pk-card pk-pay" aria-labelledby="pkPay">
-          <h2 id="pkPay">{b.role === 'renter' ? `התשלום ל${other}` : 'התשלום אליך'}</h2>
-          <p className="amount">{shekels(b.pay_owner_agorot)}</p>
-          <p className="pk-none">
-            {b.role === 'renter'
-              ? `שני הצדדים אישרו את מצב הפריט. את הסכום הזה מעבירים ישירות ל${other}: במזומן, ב-Bit, ב-PayBox או בהעברה בנקאית, מה שנוח לשניכם.`
-              : `שני הצדדים אישרו את מצב הפריט. ${other} מעביר לך את הסכום הזה ישירות: במזומן, ב-Bit, ב-PayBox או בהעברה בנקאית.`}
-            {' '}4Rent לא מחזיקה את הכסף הזה. התמונות נשמרות כאן לשניכם עד סוף ההשכרה.
-          </p>
-          {back}
-        </section>
-      )}
+      {open && <ConfirmBox b={b} other={other} canConfirm={mine.length > 0} myOk={myOk ?? null} theirOk={theirOk ?? null} onDone={load} demo={demo} />}
+      {handed && <PayCard b={b} other={other} p={p} onDone={load} back={back} demo={demo} />}
     </main>
   );
 }
 
-function MediaCard({ title, ok, media, editable, bookingId, uid, onChange, empty }: {
+/** After the handover: the amount paid directly to the owner, and the two marks (העברתי / קיבלתי). */
+function PayCard({ b, other, p, onDone, back, demo }: {
+  b: BookingRow; other: string; p: PickupState | null; onDone: () => void; back: ReactNode; demo?: boolean;
+}) {
+  const s = useStore();
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const renter = b.role === 'renter';
+  const sent = p?.paySent ?? null, got = p?.payReceived ?? null;
+  const when = (iso: string) => new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const mark = async () => {
+    if (demo) { s.toast('זו תצוגה לדוגמה'); return; }
+    setBusy(true); setErr('');
+    try { await markOwnerPayment(b.id); s.toast(renter ? 'סימנת שהתשלום הועבר' : 'אישרת שהתשלום התקבל'); onDone(); }
+    catch (e) { setErr(e instanceof Error ? e.message : 'לא הצלחנו לשמור. נסו שוב.'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <section className="pk-card pk-pay" aria-labelledby="pkPay">
+      <h2 id="pkPay">{renter ? `התשלום ל${other}` : 'התשלום אליך'}
+        <span className={`pk-ok${got ? ' yes' : ''}`}>{got ? <><Icon name="check" />הוסדר</> : sent ? 'הועבר, מחכה לאישור' : 'עוד לא הוסדר'}</span>
+      </h2>
+      <p className="amount">{shekels(b.pay_owner_agorot)}</p>
+      <p className="pk-none">
+        {renter
+          ? `את הסכום הזה מעבירים ישירות ל${other}: במזומן, ב-Bit, ב-PayBox או בהעברה בנקאית, מה שנוח לשניכם.`
+          : `${other} מעביר לך את הסכום הזה ישירות: במזומן, ב-Bit, ב-PayBox או בהעברה בנקאית.`}
+        {' '}4Rent לא מחזיקה את הכסף הזה. הסימון כאן נשמר כתיעוד לשניכם.
+      </p>
+      <ol className="pk-marks">
+        <li className={sent ? 'done' : ''}><Icon name={sent ? 'check' : 'clock'} />{renter ? 'העברתי את התשלום' : `${other} סימן שהעביר`}{sent && <small> · {when(sent)}</small>}</li>
+        <li className={got ? 'done' : ''}><Icon name={got ? 'check' : 'clock'} />{renter ? `${other} אישר שקיבל` : 'קיבלתי את התשלום'}{got && <small> · {when(got)}</small>}</li>
+      </ol>
+      <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
+      {renter && !sent && !got && <button type="button" className="btn-primary" disabled={busy} aria-busy={busy} onClick={mark}><Icon name="check" />העברתי את התשלום</button>}
+      {!renter && !got && <button type="button" className="btn-primary" disabled={busy} aria-busy={busy} onClick={mark}><Icon name="check" />קיבלתי את התשלום</button>}
+      {back}
+    </section>
+  );
+}
+
+function MediaCard({ title, ok, media, editable, bookingId, uid, onChange, empty, demo }: {
   title: string; ok: boolean; media: PickupMedia[]; editable?: boolean; bookingId: number; uid: string;
-  onChange: () => void; empty: string;
+  onChange: () => void; empty: string; demo?: boolean;
 }) {
   const s = useStore();
   const camera = useRef<HTMLInputElement>(null), gallery = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(''), [err, setErr] = useState('');
   const add = async (files: FileList | null) => {
     if (!files?.length) return;
+    if (demo) { s.toast('זו תצוגה לדוגמה'); return; }
     setErr('');
     const list = [...files].slice(0, Math.max(0, MAX_PER_SIDE - media.length));
     if (list.length < files.length) setErr(`אפשר עד ${MAX_PER_SIDE} קבצים מכל צד`);
@@ -143,6 +178,7 @@ function MediaCard({ title, ok, media, editable, bookingId, uid, onChange, empty
     if (done) { s.toast(done === 1 ? 'הקובץ נשמר' : `${done} קבצים נשמרו`); onChange(); }
   };
   const drop = async (m: PickupMedia) => {
+    if (demo) { s.toast('זו תצוגה לדוגמה'); return; }
     setBusy('מסירים…');
     try { await removePickupMedia(m); onChange(); } catch (e) { setErr(e instanceof Error ? e.message : 'לא הצלחנו להסיר'); }
     finally { setBusy(''); }
@@ -183,8 +219,8 @@ function MediaCard({ title, ok, media, editable, bookingId, uid, onChange, empty
   );
 }
 
-function ConfirmBox({ b, other, canConfirm, myOk, theirOk, onDone }: {
-  b: BookingRow; other: string; canConfirm: boolean; myOk: string | null; theirOk: string | null; onDone: () => void;
+function ConfirmBox({ b, other, canConfirm, myOk, theirOk, onDone, demo }: {
+  b: BookingRow; other: string; canConfirm: boolean; myOk: string | null; theirOk: string | null; onDone: () => void; demo?: boolean;
 }) {
   const s = useStore();
   const [good, setGood] = useState(false), [shows, setShows] = useState(false);
@@ -197,6 +233,7 @@ function ConfirmBox({ b, other, canConfirm, myOk, theirOk, onDone }: {
     </section>
   );
   const confirm = async () => {
+    if (demo) { s.toast('זו תצוגה לדוגמה'); return; }
     setBusy(true); setErr('');
     try { await confirmPickup(b.id); s.toast(theirOk ? 'שניכם אישרתם. הפריט נמסר!' : 'האישור נשמר'); onDone(); s.refreshInbox(); }
     catch (e) { setErr(e instanceof Error ? e.message : 'לא הצלחנו לשמור. נסו שוב.'); }

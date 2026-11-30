@@ -67,7 +67,7 @@ export function GuideDialog() {
           <div className="calc-grid">
             <div className="calc-copy">
               <h3 id="g-cost-h" className="g-h">כמה זה עולה, בלי אותיות קטנות</h3>
-              <p>דמי התפעול הם 7.5% מכל צד, כולל מע״מ. המחיר שמוצג לשוכרים כבר כולל את החלק שלהם, כך שאין הפתעות בתשלום. באתר משלמים רק את דמי התפעול, ואת השאר מעבירים ישירות לבעל הפריט באיסוף. אנחנו לא מחזיקים את הכסף שלכם.</p>
+              <p>דמי התפעול הם 7.5% מכל צד, כולל מע״מ. המחיר שמוצג לשוכרים כבר כולל את החלק שלהם, מעוגל כלפי מעלה לשקל שלם, ובתשלום משלמים את הסכום המדויק. כך אין הפתעות, רק לטובתכם. באתר משלמים רק את דמי התפעול, ואת השאר מעבירים ישירות לבעל הפריט באיסוף. אנחנו לא מחזיקים את הכסף שלכם.</p>
               <label className="range-label" htmlFor="price">המחיר שבעל הפריט קובע: <output htmlFor="price">{ils(price)}</output></label>
               <input id="price" type="range" min={40} max={1800} step={10} value={price} onChange={e => setPrice(+e.target.value)} />
               <div className="range-ends"><span>₪40</span><span>₪1,800</span></div>
@@ -79,7 +79,7 @@ export function GuideDialog() {
                   <div><dt>דמי תפעול באתר</dt><dd>{ils(f.deposit)}</dd></div>
                   <div className="sm"><dt>7.5% מהשוכר ו-7.5% מבעל הפריט, כולל מע״מ</dt><dd /></div>
                   <div><dt>יתרה לבעל הפריט באיסוף</dt><dd>{ils(f.rest)}</dd></div>
-                  <div className="total"><dt>סה״כ, בדיוק המחיר שבאתר</dt><dd>{ils(f.total)}</dd></div>
+                  <div className="total"><dt>סה״כ לתשלום</dt><dd>{ils(f.total)}</dd></div>
                 </dl>
               </div>
               <div className="receipt-col owner">

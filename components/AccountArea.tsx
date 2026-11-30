@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { fmtPhone, marketingConsent, saveDetails, setMarketingConsent } from '@/lib/account';
-import { chatOpen, isOpen, rangeShort, whenShort, type BookingRow } from '@/lib/booking';
+import { chatOpen, dayMid, daysIn, daysText, isOpen, type BookingRow } from '@/lib/booking';
 import { useStore } from '@/lib/store';
 import { AvatarPicker } from './AuthDialogs';
-import { Avatar, BkList, MineCtx, coverOf, useMine, useMineCtx } from './BookingsPage';
+import { Avatar, BkList, MineCtx, StatusPill, coverOf, useMine, useMineCtx } from './BookingsPage';
 import { Card } from './Card';
 import { Icon } from './Icon';
 
@@ -180,35 +180,57 @@ export function AccountChats() {
         </div>
       )}
       {chats.length > 0 && (
-        <ul className="bk-list chat-list">
-          {chats.map(r => <ChatRow key={r.id} r={r} />)}
-        </ul>
+        <>
+          <ChatGroup title="הפריטים שלך, בהשכרה לאחרים" tone="owner" rows={chats.filter(r => r.role === 'owner')} />
+          <ChatGroup title="פריטים ששכרת מאחרים" tone="renter" rows={chats.filter(r => r.role === 'renter')} />
+        </>
       )}
     </>
   );
 }
 
-function ChatRow({ r }: { r: BookingRow }) {
-  const photo = coverOf(r, 96);
-  const preview = r.last_message ? `${r.last_message_mine ? 'אני: ' : ''}${r.last_message}` : 'הצ\'אט פתוח. אפשר לכתוב ולתאם את האיסוף.';
-  const side = r.role === 'owner' ? 'שוכר ממך' : 'משכיר לך';
+function ChatGroup({ title, tone, rows }: { title: string; tone: 'owner' | 'renter'; rows: BookingRow[] }) {
+  if (!rows.length) return null;
   return (
-    <li className={`bk-row${r.unread ? ' unread' : ''}`}>
-      <Link href={`/bookings/${r.id}`} className="bk-main" aria-label={`צ'אט עם ${r.other_first_name ?? ''} על ${r.item_title}${r.unread ? `, ${r.unread} הודעות חדשות` : ''}`}>
-        <span className="chat-av">
-          <Avatar name={r.other_first_name} path={r.other_avatar_path} size={52} />
-          {photo && (
+    <section className="cg" aria-label={title}>
+      <h2 className={`cg-title ${tone}`}><Icon name={tone === 'owner' ? 'key' : 'bag'} />{title}<span className="tab-n"> {rows.length}</span></h2>
+      <ul className="cg-list">{rows.map(r => <ChatRow key={r.id} r={r} />)}</ul>
+    </section>
+  );
+}
+
+/** One conversation: the item first, then who it is with, the dates and whether anything new arrived. */
+function ChatRow({ r }: { r: BookingRow }) {
+  const photo = coverOf(r, 200);
+  const owner = r.role === 'owner';
+  const name = r.other_first_name ?? (owner ? 'השוכר' : 'בעל הפריט');
+  const n = daysIn(r.first_day, r.last_day);
+  const dates = r.first_day === r.last_day ? dayMid(r.first_day) : `${dayMid(r.first_day)} – ${dayMid(r.last_day)}`;
+  return (
+    <li>
+      <Link href={`/bookings/${r.id}`} className={`cr ${owner ? 'owner' : 'renter'}${r.unread ? ' unread' : ''}`}
+        aria-label={`${r.item_title}, ${owner ? `בהשכרה ל${name}` : `שכירה מ${name}`}, ${dates}, ${r.unread ? `${r.unread} הודעות חדשות` : 'אין הודעות חדשות'}`}>
+        <span className="cr-photo">
+          {photo
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt="" loading="lazy" />
-          )}
+            ? <img src={photo} alt="" loading="lazy" />
+            : <Icon name="key" />}
         </span>
-        <span className="bk-txt">
-          <span className="bk-top"><b>{r.other_first_name ?? '—'}</b><small>{whenShort(r.last_message_at ?? r.created_at)}</small></span>
-          <span className="bk-item">{r.item_title} · {rangeShort(r.first_day, r.last_day)} · {side}</span>
-          <span className="bk-bottom">
-            <span className="bk-preview">{preview}</span>
-            {r.unread > 0 && <span className="pill-count" aria-hidden="true">{r.unread}</span>}
+        <span className="cr-body">
+          <span className="cr-role">{owner ? 'הפריט שלך' : 'שכירה שלך'}</span>
+          <b className="cr-title">{r.item_title}</b>
+          <span className="cr-who">
+            <Avatar name={r.other_first_name} path={r.other_avatar_path} size={22} />
+            {owner ? `בהשכרה ל${name}` : `שוכרים מ${name}`}
           </span>
+          <span className="cr-dates"><Icon name="cal" />{dates}<small> · {daysText(n)}</small></span>
+        </span>
+        <span className="cr-side">
+          {r.unread > 0
+            ? <span className="cr-new">{r.unread === 1 ? 'הודעה חדשה' : `${r.unread} הודעות חדשות`}</span>
+            : <span className="cr-none">אין הודעות חדשות</span>}
+          <StatusPill r={r} />
+          <Icon name="chev-l" className="cr-go" />
         </span>
       </Link>
     </li>

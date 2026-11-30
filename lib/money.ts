@@ -16,6 +16,10 @@ export function split(price: number) {
  *  so the price on the card is the price they pay (₪600 → ₪645). */
 export const renterPrice = (ownerPrice: number) => ownerPrice + Math.round(ownerPrice * FEE * 100) / 100;
 
+/** The price on cards and filters: renterPrice rounded UP to a whole shekel (₪48.38 → ₪49).
+ *  The renter pays the exact amount, so the difference shows as "עיגול לטובתך" at checkout. */
+export const listPrice = (ownerPrice: number) => Math.ceil(Math.round(renterPrice(ownerPrice) * 100) / 100 - 1e-9);
+
 // How many price units a date span costs (same as public.price_units()).
 export function priceUnits(unit: PriceUnit, days: number) {
   if (unit === 'day') return Math.max(days, 1);

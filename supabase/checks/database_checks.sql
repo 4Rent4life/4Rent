@@ -326,6 +326,19 @@ select tests.fails($$insert into public.booking_media (booking_id, storage_path)
                      select v, v || '/11111111-1111-4111-8111-111111111111/late.jpg' from t where k = 'b1'$$,
                    'no new pickup media after the handover');
 
+-- direct payment marks (migration 13)
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.fails($$select public.mark_owner_payment((select v from t where k = 'b1'))$$, 'strangers cannot mark the payment');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select public.mark_owner_payment((select v from t where k = 'b1'));
+select tests.ok((select owner_payment_sent_at is not null and owner_payment_received_at is null
+                 from public.bookings where id = (select v from t where k = 'b1')), 'renter marks "I paid", owner has not confirmed yet');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select public.mark_owner_payment((select v from t where k = 'b1'));
+select tests.ok((select owner_payment_received_at is not null from public.bookings where id = (select v from t where k = 'b1')),
+                'owner confirms "I received it"');
+select tests.fails($$select public.mark_owner_payment((select v from t where k = 'b2'))$$, 'no payment marks before the handover');
+
 -- return, reviews
 select public.booking_transition((select v from t where k = 'b1'), 'completed');
 select tests.login('22222222-2222-4222-8222-222222222222');

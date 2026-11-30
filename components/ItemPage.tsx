@@ -62,6 +62,9 @@ function ItemView({ it }: { it: Item }) {
   const days = rangeDays(dates);
   // fees come from the owner's price; renters see totals with their 7.5% already inside
   const f = split(it.ownerPrice * priceUnits(it.unit, days));
+  // the card price is rounded up to whole shekels; the renter pays the exact (lower) amount
+  const listed = it.price * priceUnits(it.unit, days);
+  const saved = Math.round((listed - f.total) * 100) / 100;
   const basis = it.unit === 'day' && days > 1 ? `${ils(it.price)} × ${days} ימים` : `מחיר ההשכרה (${UNIT_LABEL[it.unit]})`;
   const shownErr = err || (busy ? 'הפריט תפוס בחלק מהתאריכים האלה. בחרו תאריכים אחרים.' : '');
   const send = () => {
@@ -162,7 +165,9 @@ function ItemView({ it }: { it: Item }) {
               <p className="err" id="bDatesErr" role="alert">{shownErr}</p>
             </div>
             <div className="breakdown">
-              <div><span>{basis}</span><span>{ils(f.total)}</span></div>
+              <div><span>{basis}</span><span>{ils(listed)}</span></div>
+              {saved > 0 && <div className="round"><span>עיגול לטובתך</span><span>−{ils(saved)}</span></div>}
+              {saved > 0 && <div className="sum"><span>סך הכול לתשלום</span><span>{ils(f.total)}</span></div>}
               <div className="now"><span>דמי תפעול באתר, רק אחרי אישור</span><span>{ils(f.deposit)}</span></div>
               <div><span>משלמים ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
             </div>
