@@ -4,7 +4,7 @@
 // you can hover, and what happened lately / what is coming up.
 import Link from 'next/link';
 import { useState } from 'react';
-import { ago, change, dayLong, dayName, ils, ilsShort, useAdmin, useNow } from '@/lib/admin-client';
+import { ago, change, dateTime, dayLong, dayName, ils, ilsShort, useAdmin, useNow } from '@/lib/admin-client';
 import type { Attention, Overview, Range } from '@/lib/admin-types';
 import { bookingHref } from '@/lib/admin-types';
 import { Icon } from '../Icon';
@@ -151,7 +151,7 @@ export function AdminOverview() {
                 o.recent.length ? <ul className="adm-feed">{o.recent.map((r, i) => (
                   <li key={i}><Link href={r.href}>
                     <span className={`k ${kindTone[r.kind]}`} aria-hidden="true"><Icon name={kindIcon[r.kind]} /></span>
-                    <span className="t"><b>{r.title}</b><small>{r.sub} · {ago(r.at, now)}</small></span>
+                    <span className="t"><b>{r.title}</b><small>{r.sub} · {ago(r.at, now)} ({dateTime(r.at)})</small></span>
                     {r.amount !== undefined && <span className="amt" title="כמה השוכר ישלם בסך הכול">{ilsShort(r.amount)}</span>}
                   </Link></li>
                 ))}</ul> : <p className="adm-empty">עוד אין פעילות.</p>
