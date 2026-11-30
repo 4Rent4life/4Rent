@@ -217,7 +217,6 @@ function ChatRow({ r }: { r: BookingRow }) {
             : <Icon name="key" />}
         </span>
         <span className="cr-body">
-          <span className="cr-role">{owner ? 'הפריט שלך' : 'שכירה שלך'}</span>
           <b className="cr-title">{r.item_title}</b>
           <span className="cr-who">
             <Avatar name={r.other_first_name} path={r.other_avatar_path} size={22} />
