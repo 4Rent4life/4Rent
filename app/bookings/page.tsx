@@ -1,8 +1,6 @@
-import type { Metadata } from 'next';
-import { BookingsPage } from '@/components/BookingsPage';
-
-export const metadata: Metadata = { title: 'ההזמנות שלי · 4Rent', robots: { index: false } };
+// The bookings list moved into the personal area; old links (emails, bookmarks) still work.
+import { redirect } from 'next/navigation';
 
 export default function Page() {
-  return <BookingsPage />;
+  redirect('/account/bookings');
 }

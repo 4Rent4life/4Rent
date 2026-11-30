@@ -1,5 +1,5 @@
 'use client';
-import { AccountDialog, AuthDialog, GateDialog } from './AuthDialogs';
+import { AuthDialog, GateDialog } from './AuthDialogs';
 import { GuideDialog } from './GuideDialog';
 import { LegalDialog } from './LegalDialog';
 import { ShareDialog } from './ShareDialog';
@@ -12,7 +12,6 @@ export function Dialogs() {
       <GuideDialog />
       <PublishDialog />
       <SidePanel />
-      <AccountDialog />
       <AuthDialog />
       <GateDialog />
       <ShareDialog />

@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { CAT, type Item } from './data';
 import { freeOnDates, supabase } from './items';
 import { loadAccount, removeProfilePhoto, setProfilePhoto, signOut, type Account } from './account';
-import { markNotesRead, myBookings, myNotes, watchMine, type Note } from './bookings-client';
+import { addFav, loadFavs, markNotesRead, myBookings, myNotes, removeFav, watchMine, type Note } from './bookings-client';
 import { km, type LatLon } from './geo';
 
 // a chosen locality shows the items within this distance of it
@@ -28,14 +28,13 @@ export type LocStatus = 'unknown' | 'asking' | 'granted' | 'denied' | 'dismissed
 type Dialogs = {
   guide: GuideTab | null;
   auth: AuthView | null;
-  account: boolean;
   gate: string | null;          // the message to show
   panel: 'favs' | 'notes' | null;
   publish: boolean;
   legal: LegalDoc | null;
   share: number | null;         // id of the item being shared
 };
-const NO_DIALOGS: Dialogs = { guide: null, auth: null, account: false, gate: null, panel: null, publish: false, legal: null, share: null };
+const NO_DIALOGS: Dialogs = { guide: null, auth: null, gate: null, panel: null, publish: false, legal: null, share: null };
 
 const read = <T,>(k: string, fallback: T): T => {
   try { const v = localStorage.getItem('4rent:' + k); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
@@ -68,6 +67,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const [locStatus, setLocStatus] = useState<LocStatus>('unknown');
 
   const [user, setUser] = useState<Account | null>(null);
+  const [authReady, setAuthReady] = useState(false);   // the first account check finished
   const [favs, setFavs] = useState<Set<number>>(new Set());
   const [notes, setNotes] = useState<Note[]>([]);
   const [chatUnread, setChatUnread] = useState(0);   // unread chat messages over all my bookings
@@ -88,9 +88,10 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   // the signed-in account (Supabase keeps the session in this browser)
   useEffect(() => {
     const c = supabase();
-    if (!c) return;
+    if (!c) { setAuthReady(true); return; }
     let alive = true;
-    const refresh = () => loadAccount().then(a => { if (alive) setUser(a); }, () => { if (alive) setUser(null); });
+    const refresh = () => loadAccount().then(a => { if (alive) setUser(a); }, () => { if (alive) setUser(null); })
+      .finally(() => { if (alive) setAuthReady(true); });
     refresh();
     const { data } = c.auth.onAuthStateChange(ev => {
       if (ev === 'SIGNED_OUT') setUser(null);
@@ -99,10 +100,9 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, []);
 
-  // restore favorites after hydration; reuse a location the browser already allows
+  // reuse a location the browser already allows
   useEffect(() => {
     try { localStorage.removeItem('4rent:user'); localStorage.removeItem('4rent:accounts'); } catch { /* old demo accounts */ }
-    setFavs(new Set(read<number[]>('favs', [])));
     if (read('locDismissed', false)) setLocStatus('dismissed');
     navigator.permissions?.query({ name: 'geolocation' }).then(p => {
       if (p.state === 'granted') locate(true);
@@ -137,16 +137,41 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     if (a) setTimeout(a, 150);
   }, []);
 
+  // favorites live in the database (they follow the account to every device);
+  // the browser keeps a copy so the hearts show at once
+  const favUid = user?.id ?? null;
+  useEffect(() => {
+    if (!favUid) { setFavs(new Set()); return; }
+    let alive = true;
+    const local = [...new Set([...read<number[]>(`favs:${favUid}`, []), ...read<number[]>('favs', [])])];
+    setFavs(new Set(local));
+    loadFavs().then(async db => {
+      // hearts saved in this browser before favorites moved to the database
+      const missing = local.filter(id => !db.includes(id));
+      const moved = (await Promise.all(missing.map(id => addFav(id).then(() => id, () => null)))).filter((x): x is number => x !== null);
+      try { localStorage.removeItem('4rent:favs'); } catch { /* private mode */ }
+      const all = [...db, ...moved];
+      write(`favs:${favUid}`, all);
+      if (alive) setFavs(new Set(all));
+    }, () => { /* offline: keep the local copy */ });
+    return () => { alive = false; };
+  }, [favUid]);
+
   const favsRef = useRef(favs);
   favsRef.current = favs;
   const toggleFav = useCallback((id: number) => {
     requireLogin(() => {
+      const uid = userRef.current?.id;
       const next = new Set(favsRef.current);
       const added = !next.has(id);
       if (added) next.add(id); else next.delete(id);
-      write('favs', [...next]);
       setFavs(next);
+      if (uid) write(`favs:${uid}`, [...next]);
       toast(added ? 'נשמר בפריטים שאהבתי' : 'הוסר מהפריטים שאהבתי');
+      (added ? addFav(id) : removeFav(id)).catch(() => {
+        setFavs(cur => { const back = new Set(cur); if (added) back.delete(id); else back.add(id); if (uid) write(`favs:${uid}`, [...back]); return back; });
+        toast('לא הצלחנו לשמור. נסו שוב.');
+      });
     }, 'כדי לשמור פריטים שאהבתם צריך להתחבר קודם.');
   }, [requireLogin, toast]);
 
@@ -249,7 +274,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     source, items, addItem, pool, filtersActive, clearFilters, resetHome, toResults, openItem,
     cat, setCat, q, setQ, region, setRegion, near, setPlace, dates, setDates, view, setView, freeIds, setFreeIds,
     more, setMore, me, origin, distTo, locStatus, locate, dismissLocation,
-    user, setAvatar, logout, refreshUser, requireLogin, runPending, favs, toggleFav, seenNotes, markNotesSeen,
+    user, authReady, setAvatar, logout, refreshUser, requireLogin, runPending, favs, toggleFav, seenNotes, markNotesSeen,
     notes, unreadNotes, chatUnread, refreshInbox,
     dialogs, open, toast, toastMsg,
   };

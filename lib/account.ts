@@ -29,7 +29,7 @@ const sb = () => {
   return c;
 };
 
-// Profile photos live in the public vatars bucket at "<uid>/<time>.jpg";
+// Profile photos live in the public avatars bucket at "<uid>/<time>.jpg";
 // profiles.avatar_path points at the current one, so everyone sees the same photo.
 // Before 2026-11-29 photos were kept in the browser only: those are moved up once.
 const oldLocalKey = (id: string) => `4rent:avatar:${id}`;
@@ -47,7 +47,7 @@ async function refreshPages() {
 /** Uploads a ready 256×256 JPEG and makes it the profile photo. Returns its path and public URL. */
 export async function setProfilePhoto(uid: string, photo: Blob, oldPath?: string | null): Promise<{ path: string; url: string }> {
   const c = sb();
-  const path = `/${Date.now()}.jpg`;
+  const path = `${uid}/${Date.now()}.jpg`;
   const up = await c.storage.from('avatars').upload(path, photo, { contentType: 'image/jpeg', upsert: false });
   if (up.error) throw new Error('ההעלאה נכשלה. נסו שוב.');
   const { error } = await c.from('profiles').update({ avatar_path: path }).eq('id', uid);
@@ -71,7 +71,7 @@ async function moveOldLocalPhoto(uid: string): Promise<string | null> {
   if (!data) return null;
   try {
     const blob = await (await fetch(data)).blob();
-    const path = `/${Date.now()}.jpg`;
+    const path = `${uid}/${Date.now()}.jpg`;
     const c = sb();
     if ((await c.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg' })).error) return null;
     if ((await c.from('profiles').update({ avatar_path: path }).eq('id', uid)).error) return null;
@@ -170,6 +170,34 @@ export async function finishReset(username: string, code: string, password: stri
   const r = await post('/api/auth/reset/confirm', { username: norm(username), code: code.trim(), password });
   if (!r.ok) throw new Error(r.error || 'הקוד לא נכון או שפג תוקפו');
   await adoptSession(r);
+}
+
+// ---------------------------------------------------------------------------
+// Personal area: details, password, marketing consent
+// ---------------------------------------------------------------------------
+async function postAuthed(path: string, body: object) {
+  const h = await bearer();
+  if (!h) throw new Error('צריך להתחבר מחדש');
+  const r = await fetch(path, { method: 'POST', headers: { ...h, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})) as { error?: string; field?: string };
+  // field: which form field the error is about
+  if (!r.ok) throw Object.assign(new Error(j.error || 'משהו השתבש. נסו שוב.'), { field: j.field });
+}
+
+/** Name and mobile phone (the phone is what the other side gets after payment). */
+export const saveDetails = (d: { first: string; last: string; phone: string }) =>
+  postAuthed('/api/account/details', { first: d.first.trim(), last: d.last.trim(), phone: digits(d.phone) });
+
+export const changePassword = (current: string, next: string) =>
+  postAuthed('/api/account/password', { current, next });
+
+export async function marketingConsent(uid: string): Promise<boolean> {
+  const { data } = await sb().from('profile_private').select('marketing_opt_in_at').eq('user_id', uid).maybeSingle();
+  return !!data?.marketing_opt_in_at;
+}
+export async function setMarketingConsent(uid: string, on: boolean) {
+  const { error } = await sb().from('profile_private').update({ marketing_opt_in_at: on ? new Date().toISOString() : null }).eq('user_id', uid);
+  if (error) throw new Error('לא הצלחנו לשמור. נסו שוב.');
 }
 
 export async function signOut() {

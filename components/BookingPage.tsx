@@ -79,7 +79,7 @@ export function BookingPage({ id }: { id: number }) {
         <span className="bk-empty-ic"><Icon name="help" /></span>
         <h1>ההזמנה לא נמצאה</h1>
         <p>ייתכן שהקישור שגוי, או שההזמנה שייכת לחשבון אחר.</p>
-        <Link href="/bookings" className="btn-primary">להזמנות שלי</Link>
+        <Link href="/account/bookings" className="btn-primary">להזמנות שלי</Link>
       </div>
     </main>
   );
@@ -96,12 +96,12 @@ export function BookingPage({ id }: { id: number }) {
   return (
     <main id="main" className="wrap bk-page bk-one">
       <nav className="crumbs" aria-label="מיקום בעמוד">
-        <Link href="/bookings">ההזמנות שלי</Link><Icon name="chev-l" /><span aria-current="page">{b.item_title}</span>
+        <Link href="/account/bookings">ההזמנות שלי</Link><Icon name="chev-l" /><span aria-current="page">{b.item_title}</span>
       </nav>
       <div className="bk-grid">
         <section className="chat-shell" aria-label={`ההזמנה עם ${other}`}>
           <header className="chat-head">
-            <Link href="/bookings" className="icon-btn chat-back" aria-label="חזרה להזמנות שלי"><Icon name="chev-r" /></Link>
+            <Link href="/account/bookings" className="icon-btn chat-back" aria-label="חזרה להזמנות שלי"><Icon name="chev-r" /></Link>
             <Avatar name={b.other_first_name} path={b.other_avatar_path} size={42} />
             <div className="chat-who">
               <b>{other}</b>

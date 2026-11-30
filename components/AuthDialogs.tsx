@@ -2,10 +2,9 @@
 // Sign up / sign in / reset with real accounts (Supabase Auth, see lib/account.ts).
 // Username 3–20 of a-z 0-9 _ . (not case-sensitive), password 8+ with a letter
 // and a digit, email verified by a 6-digit code. Sign-in is username + password.
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import {
-  CODE_RE, EMAIL_RE, PASS_RE, USER_RE, confirmEmail, digits, finishReset, fmtPhone, norm,
+  CODE_RE, EMAIL_RE, PASS_RE, USER_RE, confirmEmail, digits, finishReset, norm,
   requestReset, resendCode, signIn, signUp, usernameFree,
 } from '@/lib/account';
 import { useStore, type AuthView } from '@/lib/store';
@@ -17,7 +16,7 @@ const USER_HINT = '3–20 תווים: אותיות באנגלית, ספרות, �
 const PASS_MSG = 'הסיסמה צריכה לפחות 8 תווים, עם אות אחת וספרה אחת';
 const msg = (e: unknown) => (e instanceof Error ? e.message : 'משהו השתבש. נסו שוב.');
 
-function PasswordInput({ id, value, onChange, autoComplete, describedBy, invalid }: {
+export function PasswordInput({ id, value, onChange, autoComplete, describedBy, invalid }: {
   id: string; value: string; onChange: (v: string) => void; autoComplete: string; describedBy?: string; invalid?: boolean;
 }) {
   const [show, setShow] = useState(false);
@@ -70,7 +69,7 @@ async function toAvatar(file: File): Promise<Blob> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-function AvatarPicker() {
+export function AvatarPicker() {
   const s = useStore();
   const u = s.user!;
   const [err, setErr] = useState('');
@@ -110,37 +109,6 @@ function AvatarPicker() {
         <p className="err" role="alert">{err}</p>
       </div>
     </div>
-  );
-}
-
-export function AccountDialog() {
-  const s = useStore();
-  const u = s.user;
-  return (
-    <Modal open={s.dialogs.account && !!u} onClose={() => s.open('account', false)} className="modal modal-sm" labelledBy="accTitle">
-      {u && (
-        <div className="modal-body publish-form">
-          <h2 id="accTitle">החשבון שלי</h2>
-          <AvatarPicker />
-          <Link href="/bookings" className="inbox-link" onClick={() => s.open('account', false)}>
-            <span className="note-ic"><Icon name="chat" /></span>
-            <span><b>ההזמנות שלי</b><small>{s.chatUnread ? `${s.chatUnread} הודעות שלא נקראו` : 'בקשות, אישורים וצ\'אט'}</small></span>
-            {s.chatUnread > 0 && <span className="pill-count" aria-hidden="true">{s.chatUnread}</span>}
-            <Icon name="chev-l" className="go" />
-          </Link>
-          <dl className="acc-details">
-            <div><dt>שם</dt><dd>{u.first} {u.last}</dd></div>
-            <div><dt>שם משתמש</dt><dd dir="ltr">{u.username}</dd></div>
-            <div><dt>מייל</dt><dd dir="ltr">{u.email}</dd></div>
-            {u.phone && <div><dt>טלפון</dt><dd dir="ltr">{fmtPhone(u.phone)}</dd></div>}
-          </dl>
-          <button className="btn-ghost wide-ghost" type="button"
-            onClick={async () => { await s.logout(); s.open('account', false); s.toast('התנתקת מהחשבון'); }}>
-            <Icon name="logout" />התנתקות
-          </button>
-        </div>
-      )}
-    </Modal>
   );
 }
 
