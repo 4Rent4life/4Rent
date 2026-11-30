@@ -1422,3 +1422,4 @@ a.note-link:hover b{text-decoration:underline}
 @media (min-width:901px){ .item-main .gal-track{aspect-ratio:16/10} .item-main .item-title{margin-top:0} .item-main .item-sub{margin-bottom:14px} .item-grid{margin-top:16px} .book{top:110px} }
 /* medium windows (761–980px): keep the booking box beside the gallery, a bit narrower */
 @media (min-width:761px) and (max-width:980px){ .item-grid{grid-template-columns:minmax(0,1fr) 300px;gap:22px;margin-top:16px} .book{position:sticky;top:110px;display:block} .book-card{padding:16px} .book-bar{display:none} .item-page:has(.book-bar){padding-bottom:60px} .item-main .gal-track{aspect-ratio:4/3} }
+.breakdown .bd-note{font-size:inherit;color:var(--muted)}
