@@ -57,7 +57,10 @@ function Frame({ first, avatar, sample, children }: { first: string; avatar?: st
     <div className="adm" dir="rtl">
       <a className="adm-skip" href="#adm-main">דילוג לתוכן</a>
       <aside className="adm-rail" aria-label="ניווט ניהול">
-        <span className="adm-logo" aria-hidden="true">4R</span>
+        <Link href="/admin" className="adm-logo" aria-label="4Rent, לסקירה הכללית" title="4Rent">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <span className="adm-logo-crop"><img src="/logo.jpeg" alt="" width={118} height={118} /></span>
+        </Link>
         <nav>
           {NAV.map(n => {
             const here = n.href === '/admin' ? path === '/admin' : path.startsWith(n.href);

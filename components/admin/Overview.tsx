@@ -4,11 +4,11 @@
 // you can hover, and what happened lately / what is coming up.
 import Link from 'next/link';
 import { useState } from 'react';
-import { ago, change, dateTime, dayLong, dayName, ils, ilsShort, useAdmin, useNow } from '@/lib/admin-client';
+import { adminCall, ago, change, dateTime, dayLong, dayName, ils, ilsShort, invalidateAdmin, useAdmin, useNow } from '@/lib/admin-client';
 import type { Attention, Overview, Range } from '@/lib/admin-types';
 import { bookingHref } from '@/lib/admin-types';
 import { Icon } from '../Icon';
-import { Bars, BookingPill, Err, Help, Spark } from './ui';
+import { Bars, BookingPill, Err, Help, Lines, Spark } from './ui';
 
 const RANGES: [Range, string][] = [[7, '7 ימים'], [30, '30 יום'], [90, '90 יום'], [0, 'מההתחלה']];
 const span = (a: string, b: string) => `${dayName(a)} – ${dayName(b)}`;
@@ -38,7 +38,7 @@ function Kpi({ id, icon, tone, label, value, help, cmp, sub }: {
 export function AdminOverview() {
   const [range, setRange] = useState<Range>(30);
   const [tab, setTab] = useState<'recent' | 'upcoming'>('recent');
-  const [chart, setChart] = useState<'bookings' | 'users' | 'items'>('bookings');
+  const [chart, setChart] = useState<'bookings' | 'users' | 'items' | 'all'>('bookings');
   const { data: o, err, loading, refreshing, reload } = useAdmin<Overview>('overview', { range });
   const now = useNow();
 
@@ -104,7 +104,7 @@ export function AdminOverview() {
             <span className={`pill ${needs.length ? 'ember' : 'mint'}`}>{needs.length ? `${needs.reduce((s, a) => s + a.count, 0)} פריטים` : 'הכל תקין'}</span>
           </div>
           <ul className="att">
-            {o.attention.map(a => <AttentionRow key={a.key} a={a} />)}
+            {o.attention.map(a => <AttentionRow key={a.key} a={a} onHandled={reload} />)}
           </ul>
         </section>
           <div className="ov-mid">
@@ -131,13 +131,24 @@ export function AdminOverview() {
           </div>
           <section className="adm-card ov-chart" aria-labelledby="admAct">
             <div className="adm-card-head">
-              <h2 id="admAct">{CHART[chart].label} לפי יום{!o.range && <small className="muted-s"> (90 הימים האחרונים)</small>}</h2>
+              <h2 id="admAct">{chart === 'all' ? 'הזמנות, הרשמות ומודעות' : CHART[chart].label} לפי יום{!o.range && <small className="muted-s"> (90 הימים האחרונים)</small>}</h2>
               <div className="adm-range" role="group" aria-label="מה להציג בגרף">
-                {(Object.keys(CHART) as (keyof typeof CHART)[]).map(k => <button key={k} type="button" aria-pressed={chart === k} onClick={() => setChart(k)}>{k === 'bookings' ? 'הזמנות' : k === 'users' ? 'הרשמות' : 'מודעות'}</button>)}
+                {([['bookings', 'הזמנות'], ['users', 'הרשמות'], ['items', 'מודעות'], ['all', 'משולב']] as const).map(([k, l]) =>
+                  <button key={k} type="button" aria-pressed={chart === k} onClick={() => setChart(k)}>{l}</button>)}
               </div>
             </div>
-            <p className="chart-total"><b>{num(o.series.reduce((s, d) => s + d[chart], 0))}</b> {CHART[chart].label} · {span(o.series[0].day, o.series.at(-1)!.day)}</p>
-            <Bars height={110} data={o.series.map(d => ({ day: d.day, v: d[chart] }))} color={CHART[chart].color} unit={CHART[chart].unit} label={`גרף ${CHART[chart].label} לפי יום`} />
+            {chart === 'all' ? (
+              <>
+                <p className="chart-total">{span(o.series[0].day, o.series.at(-1)!.day)}</p>
+                <Lines height={110} days={o.series.map(d => d.day)} label="גרף משולב של הזמנות, הרשמות ומודעות לפי יום"
+                  series={(['bookings', 'users', 'items'] as const).map(k => ({ name: k === 'bookings' ? 'הזמנות' : k === 'users' ? 'הרשמות' : 'מודעות', color: CHART[k].color, values: o.series.map(d => d[k]), unit: CHART[k].unit }))} />
+              </>
+            ) : (
+              <>
+                <p className="chart-total"><b>{num(o.series.reduce((s, d) => s + d[chart], 0))}</b> {CHART[chart].label} · {span(o.series[0].day, o.series.at(-1)!.day)}</p>
+                <Bars height={110} data={o.series.map(d => ({ day: d.day, v: d[chart] }))} color={CHART[chart].color} unit={CHART[chart].unit} label={`גרף ${CHART[chart].label} לפי יום`} />
+              </>
+            )}
           </section>
         </div>
 
@@ -174,8 +185,15 @@ const ATT_ICON: Record<Attention['key'], [string, string]> = {
   waiting: ['clock', 'k-sun'], unpaid: ['doc', 'k-sky'], ownerCancels: ['x', 'k-ember'], failedMails: ['mail', 'k-rose'], suspended: ['lock', 'k-violet'],
 };
 
-function AttentionRow({ a }: { a: Attention }) {
+function AttentionRow({ a, onHandled }: { a: Attention; onHandled: () => void }) {
   const [open, setOpen] = useState(false);
+  const [done, setDone] = useState<string[]>([]), [busy, setBusy] = useState(false);
+  // "טופל": the case stops counting right away; the overview reloads to confirm
+  const handle = async (keys: string[]) => {
+    setBusy(true);
+    try { await adminCall('handle', { keys }); setDone(d => [...d, ...keys]); invalidateAdmin(); onHandled(); }
+    finally { setBusy(false); }
+  };
   const [icon, tone] = ATT_ICON[a.key];
   if (!a.count) return (
     <li className="att-row zero"><span className="att-ic k-mint" aria-hidden="true"><Icon name="check" /></span><span className="att-l">{a.label}</span><span className="att-n">0</span></li>
@@ -191,11 +209,17 @@ function AttentionRow({ a }: { a: Attention }) {
       <div id={`att-${a.key}`} hidden={!open} className="att-body">
         <p>{a.explain}</p>
         <ul>
-          {a.items.map((x, i) => (
-            <li key={i}><Link href={x.href}><span><b>{x.title}</b><small>{x.sub}</small></span>{x.tag && <span className="pill sun">{x.tag}</span>}</Link></li>
+          {a.items.filter(x => !x.key || !done.includes(x.key)).map((x, i) => (
+            <li key={x.key ?? i} className="att-item">
+              <Link href={x.href}><span><b>{x.title}</b><small>{x.sub}</small></span>{x.tag && <span className="pill sun">{x.tag}</span>}</Link>
+              {x.key && <button type="button" className="att-done" disabled={busy} onClick={() => handle([x.key!])} aria-label={`סימון "${x.title}" כטופל`} title="הבעיה טופלה: להוריד מהרשימה"><Icon name="check" />טופל</button>}
+            </li>
           ))}
         </ul>
-        <Link href={a.href} className="adm-link att-all">{a.count > a.items.length ? `לכל ה-${a.count}` : 'לרשימה המלאה'} <Icon name="chev-l" /></Link>
+        <div className="att-foot">
+          <Link href={a.href} className="adm-link att-all">{a.count > a.items.length ? `לכל ה-${a.count}` : 'לרשימה המלאה'} <Icon name="chev-l" /></Link>
+          {a.keys.length > 1 && <button type="button" className="adm-btn sm" disabled={busy} onClick={() => handle(a.keys)}><Icon name="check" />סימון כל ה-{a.keys.length} כטופלו</button>}
+        </div>
       </div>
     </li>
   );

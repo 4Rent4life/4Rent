@@ -19,6 +19,7 @@ export async function POST(req: Request) {
       case 'users': return ok(await S.users(a));
       case 'user': return ok(await S.userDetail(a, uid, str(b.id)));
       case 'userAction': await S.userAction(a, uid, str(b.id), str(b.action) as UserAction, str(b.reason)); return ok({ done: true });
+      case 'handle': await S.markHandled(a, uid, Array.isArray(b.keys) ? (b.keys as unknown[]).map(String) : [], str(b.note)); return ok({ done: true });
       case 'userCity': await S.setUserCity(a, uid, str(b.id), str(b.city), str(b.reason)); return ok({ done: true });
       case 'message': await S.messageUser(a, uid, str(b.id), str(b.subject), str(b.body)); return ok({ done: true });
       case 'items': return ok(await S.items(a));
