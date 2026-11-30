@@ -339,6 +339,10 @@ select tests.ok((select owner_payment_received_at is not null from public.bookin
                 'owner confirms "I received it"');
 select tests.fails($$select public.mark_owner_payment((select v from t where k = 'b2'))$$, 'no payment marks before the handover');
 
+-- admin tables (migration 14): never reachable from the site
+select tests.fails($$select count(*) from public.admin_log$$, 'site users cannot read the admin log');
+select tests.fails($$insert into public.admin_notes (target_type, target_id, body) values ('user', 'x', 'hi')$$, 'site users cannot write admin notes');
+
 -- return, reviews
 select public.booking_transition((select v from t where k = 'b1'), 'completed');
 select tests.login('22222222-2222-4222-8222-222222222222');
