@@ -54,6 +54,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
     { href: '/account/items', label: 'המודעות שלי', icon: 'key', count: data.items?.length },
     { href: '/account/favorites', label: 'פריטים שאהבתי', icon: 'heart', count: s.favs.size },
     { href: '/account/details', label: 'עדכון פרטים', icon: 'user' },
+    ...(u.admin ? [{ href: '/admin', label: 'ניהול האתר', icon: 'shield' }] : []),
   ];
   return (
     <MineCtx.Provider value={data}>

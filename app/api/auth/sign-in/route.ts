@@ -1,5 +1,6 @@
 // Sign in with username + password. The browser never learns the email behind a
 // username: we look it up here and sign in on the user's behalf, then hand back the session.
+import { contactEmail } from '@/lib/mail';
 import { anon, clientIp, emailForUsername, limited } from '@/lib/server';
 
 const WRONG = 'שם המשתמש או הסיסמה לא נכונים';   // never say which part was wrong
@@ -21,6 +22,9 @@ export async function POST(req: Request) {
     if (error || !data.session) {
       // the reason goes to the server log only (never the password or the email)
       console.warn('sign-in failed:', error?.code ?? 'no session', error?.status ?? '', error?.message ?? '');
+      // suspended by staff (Supabase ban): say so, the password was right
+      if (error?.code === 'user_banned' || /banned/i.test(error?.message ?? ''))
+        return Response.json({ error: `החשבון הושעה. לבירור אפשר לכתוב לנו: ${contactEmail()}` }, { status: 403 });
       return Response.json({ error: WRONG }, { status: 401 });
     }
     return Response.json({ access_token: data.session.access_token, refresh_token: data.session.refresh_token });
