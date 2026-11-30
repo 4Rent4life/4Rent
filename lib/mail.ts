@@ -102,20 +102,23 @@ export const contactEmail = () => process.env.CONTACT_EMAIL || (process.env.ADMI
 export const siteUrl = () => (process.env.SITE_URL || process.env.URL || 'https://4rent-4dn5.netlify.app').replace(/\/$/, '');
 
 export function layout(title: string, body: string, cta?: { label: string; href: string }, foot?: string) {
+  // Gmail and other clients drop the <html dir>, so right-to-left is set on every
+  // block as well (dir attribute + direction/text-align styles).
+  const R = 'direction:rtl;text-align:right;';
   return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
-<body style="margin:0;background:#FFFAF5;font-family:Arial,Helvetica,sans-serif;color:#1F2A44">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFAF5;padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;border:1px solid #EFE2D4">
-<tr><td style="padding:22px 26px 6px;font-size:22px;font-weight:bold;color:#1F2A44">4Rent</td></tr>
-<tr><td style="padding:6px 26px 4px;font-size:20px;font-weight:bold;line-height:1.4">${esc(title)}</td></tr>
-<tr><td style="padding:4px 26px 8px;font-size:16px;line-height:1.7;color:#4A3A2E">${body}</td></tr>
-${cta ? `<tr><td style="padding:12px 26px 22px"><a href="${cta.href}" style="display:inline-block;background:#C2501A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:12px">${esc(cta.label)}</a></td></tr>` : ''}
-<tr><td style="padding:14px 26px 20px;border-top:1px solid #EFE2D4;font-size:13px;line-height:1.6;color:#6B5A4E">${foot ?? 'קיבלתם את המייל כי יש לכם חשבון ב-4Rent. אפשר לשנות את ההעדפות בחשבון שלכם.'}</td></tr>
-</table></td></tr></table></body></html>`;
+<body dir="rtl" style="margin:0;background:#FFFAF5;font-family:Arial,Helvetica,sans-serif;color:#1F2A44;${R}">
+<div dir="rtl" style="${R}">
+<table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFAF5;padding:24px 12px;${R}"><tr><td align="center" dir="rtl">
+<table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;border:1px solid #EFE2D4;${R}">
+<tr><td dir="rtl" align="right" style="padding:22px 26px 6px;font-size:22px;font-weight:bold;color:#1F2A44;${R}">4Rent</td></tr>
+<tr><td dir="rtl" align="right" style="padding:6px 26px 4px;font-size:20px;font-weight:bold;line-height:1.4;${R}">${esc(title)}</td></tr>
+<tr><td dir="rtl" align="right" style="padding:4px 26px 8px;font-size:16px;line-height:1.7;color:#4A3A2E;${R}">${body}</td></tr>
+${cta ? `<tr><td dir="rtl" align="right" style="padding:12px 26px 22px;${R}"><a href="${cta.href}" style="display:inline-block;background:#C2501A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:12px">${esc(cta.label)}</a></td></tr>` : ''}
+<tr><td dir="rtl" align="right" style="padding:14px 26px 20px;border-top:1px solid #EFE2D4;font-size:13px;line-height:1.6;color:#6B5A4E;${R}">${foot ?? 'קיבלתם את המייל כי יש לכם חשבון ב-4Rent. אפשר לשנות את ההעדפות בחשבון שלכם.'}</td></tr>
+</table></td></tr></table></div></body></html>`;
 }
-
 /** A small details table (label: value) inside an email. */
 export const facts = (rows: [string, string][]) =>
-  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px 0;background:#FFF4EA;border-radius:12px;width:100%">${rows
-    .map(([k, v]) => `<tr><td style="padding:8px 14px;color:#6B5A4E;font-size:14px;white-space:nowrap">${esc(k)}</td><td style="padding:8px 14px;font-weight:bold;font-size:15px">${esc(v)}</td></tr>`)
+  `<table role="presentation" dir="rtl" cellpadding="0" cellspacing="0" style="margin:10px 0;background:#FFF4EA;border-radius:12px;width:100%;direction:rtl;text-align:right">${rows
+    .map(([k, v]) => `<tr><td dir="rtl" align="right" style="padding:8px 14px;color:#6B5A4E;font-size:14px;white-space:nowrap;direction:rtl;text-align:right">${esc(k)}</td><td dir="rtl" align="right" style="padding:8px 14px;font-weight:bold;font-size:15px;direction:rtl;text-align:right">${esc(v)}</td></tr>`)
     .join('')}</table>`;
