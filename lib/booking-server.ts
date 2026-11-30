@@ -59,7 +59,18 @@ export async function mailTransition(id: number, to: string, base = siteUrl()) {
   else if (to === 'declined') await mailUser(b.renter_id, 'booking_update', `declined:${id}`, first => T.declined(b, first, base));
   else if (to === 'cancelled_by_renter') await mailUser(b.owner_id, 'booking_update', `cancel-r:${id}`, first => T.cancelledByRenter(b, first, base));
   else if (to === 'cancelled_by_owner') await mailUser(b.renter_id, 'booking_update', `cancel-o:${id}`, first => T.cancelledByOwner(b, first, base));
+  else if (to === 'paid') {
+    await mailUser(b.renter_id, 'booking_update', `paid:${id}`, first => T.paidToRenter(b, first, base));
+    await mailUser(b.owner_id, 'booking_update', `paid-owner:${id}`, first => T.paidToOwner(b, first, base));
+  }
 }
+
+/**
+ * How the operating fees are paid online. 'test': a pretend payment (no money moves),
+ * on local dev and Netlify deploy previews. 'off': not available yet (the live site).
+ * Set at build time in next.config.ts (PAYMENTS_MODE overrides).
+ */
+export const paymentsMode = () => (process.env.NEXT_PUBLIC_PAYMENTS_MODE ?? 'off') as 'test' | 'off';
 
 /**
  * New chat message → the other side, but calmly: not while they are looking at

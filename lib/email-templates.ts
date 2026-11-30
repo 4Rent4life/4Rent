@@ -43,6 +43,30 @@ export function approved(b: BookingData, first: string, base: string): Mail {
     text: `הבקשה לשכור את ${b.item_title} ב${dates} אושרה. לצ'אט עם ${owner}: ${bookingLink(base, b.id)}` };
 }
 
+/** Operating fees paid → the renter: contact details are on the booking page now. */
+export function paidToRenter(b: BookingData, first: string, base: string): Mail {
+  const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
+  const subject = `התשלום התקבל: ${b.item_title}`;
+  const body = `<p>${hello(first)}</p><p>דמי התפעול על <b>${esc(b.item_title)}</b> ל${esc(dates)} שולמו. ההזמנה סגורה.</p>
+    <p>הטלפון של ${esc(owner)} וכתובת האיסוף מחכים בעמוד ההזמנה.</p>
+    ${facts([['שולם באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}
+    <p>ביום האיסוף נפתח בעמוד ההזמנה שלב קצר: מצלמים את הפריט, ושני הצדדים מאשרים שהוא במצב טוב.</p>`;
+  return { subject, html: layout(subject, body, { label: 'לפרטי האיסוף', href: bookingLink(base, b.id) }),
+    text: `דמי התפעול על ${b.item_title} (${dates}) שולמו. פרטי האיסוף: ${bookingLink(base, b.id)}` };
+}
+
+/** Operating fees paid → the owner: the booking is final. */
+export function paidToOwner(b: BookingData, first: string, base: string): Mail {
+  const renter = b.renter_name || 'השוכר', dates = rangeLong(b.first, b.last);
+  const subject = `ההזמנה סגורה: ${b.item_title}, ${dates}`;
+  const body = `<p>${hello(first)}</p><p>${esc(renter)} שילם את דמי התפעול, וההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} סגורה.</p>
+    <p>פרטי הקשר של ${esc(renter)} מחכים בעמוד ההזמנה.</p>
+    ${facts([['תקבלו באיסוף', shekels(b.pay_owner_agorot)]])}
+    <p>ביום האיסוף מצלמים את הפריט יחד ומאשרים את מצבו בעמוד ההזמנה, ואז מעבירים את התשלום.</p>`;
+  return { subject, html: layout(subject, body, { label: 'לעמוד ההזמנה', href: bookingLink(base, b.id) }),
+    text: `${renter} שילם את דמי התפעול על ${b.item_title} (${dates}). ${bookingLink(base, b.id)}` };
+}
+
 export function declined(b: BookingData, first: string, base: string): Mail {
   const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
   const subject = `${b.item_title} לא פנוי בתאריכים שביקשת`;

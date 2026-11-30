@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CATS, UNIT_LABEL, type Item, type PriceUnit } from '@/lib/data';
 import { mediaUrl, supabase } from '@/lib/items';
+import { MAX_IMAGE_MB, MAX_VIDEO_MB, ext, shrink } from '@/lib/media';
 import { FEE, ils, renterPrice } from '@/lib/money';
 import { useStore } from '@/lib/store';
 import { CityBox, type City } from './CityBox';
@@ -16,27 +17,9 @@ import { Icon } from './Icon';
 import { Modal } from './Modal';
 
 const MAX_FILES = 10;
-const MAX_IMAGE_MB = 8;
-const MAX_VIDEO_MB = 50;
 type Media = { id: number; file: File; url: string; kind: 'image' | 'video' };
 let nextId = 1;
 const UNITS: PriceUnit[] = ['day', 'weekend', 'week', 'event'];
-
-// Photos are shrunk to at most 1600 px (JPEG) before upload: faster on phones, and
-// well under the bucket's size limit. Videos are uploaded as they are.
-async function shrink(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-    return await new Promise<Blob>((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.84));
-  } finally { URL.revokeObjectURL(url); }
-}
-
-const ext = (f: File) => (f.type === 'video/quicktime' ? 'mov' : f.type.split('/')[1] || 'bin');
 
 export function PublishDialog() {
   const s = useStore();

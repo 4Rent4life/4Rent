@@ -126,7 +126,13 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     setItems(list => list.map(it => (it.ownerId === u.id ? { ...it, ownerAvatar: next.url } : it)));
   }, []);
   const logout = useCallback(async () => { await signOut(); setUser(null); }, []);
-  const refreshUser = useCallback(async () => { setUser(await loadAccount()); }, []);
+  const refreshUser = useCallback(async () => {
+    const a = await loadAccount();
+    setUser(a);
+    // a changed first name shows on my own listings at once (other visitors get it from the
+    // rebuilt pages; chats and profiles read the name live from the database)
+    if (a) setItems(list => list.map(it => (it.ownerId === a.id && it.ownerFirstName !== a.first ? { ...it, ownerFirstName: a.first } : it)));
+  }, []);
   const requireLogin = useCallback((action: () => void, message: string) => {
     if (user) return action();
     pending.current = action;

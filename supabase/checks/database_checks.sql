@@ -284,9 +284,49 @@ select tests.fails($$select public.expire_overdue_bookings()$$, 'clients cannot 
 select tests.ok((select count(*) >= 1 from public.item_busy_ranges((select v from t where k = 'item'))),
                 'calendar shows taken dates to visitors, without booking details');
 
--- pickup, return, reviews
+-- pickup day (migration 12): both sides add photos, both confirm, then picked_up
 select tests.login('11111111-1111-4111-8111-111111111111');
-select public.booking_transition((select v from t where k = 'b1'), 'picked_up');
+select tests.fails($$select public.booking_transition((select v from t where k = 'b1'), 'picked_up')$$,
+                   'no handover without both pickup confirmations');
+select tests.fails($$select public.confirm_pickup((select v from t where k = 'b1'))$$,
+                   'pickup confirmation opens on the first rental day');
+select tests.system();
+update public.bookings set during = daterange(public.israel_today(), public.israel_today() + 3) where id = (select v from t where k = 'b1');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select tests.fails($$select public.confirm_pickup((select v from t where k = 'b1'))$$,
+                   'confirming needs at least one photo or video of your own');
+insert into public.booking_media (booking_id, storage_path)
+  select v, v || '/11111111-1111-4111-8111-111111111111/a.jpg' from t where k = 'b1';
+select public.confirm_pickup((select v from t where k = 'b1'));
+select tests.ok((select pickup_ok_owner_at is not null and pickup_ok_renter_at is null and status = 'paid'
+                 from public.bookings where id = (select v from t where k = 'b1')), 'owner confirmed, waiting for the renter');
+select tests.fails($$insert into public.booking_media (booking_id, storage_path)
+                     select v, v || '/22222222-2222-4222-8222-222222222222/x.jpg' from t where k = 'b1'$$,
+                   'media path must be in your own folder');
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.fails($$insert into public.booking_media (booking_id, uploader_id, storage_path)
+                     select v, '33333333-3333-4333-8333-333333333333', v || '/33333333-3333-4333-8333-333333333333/x.jpg' from t where k = 'b1'$$,
+                   'strangers cannot add pickup media');
+select tests.ok((select count(*) = 0 from public.booking_media where booking_id = (select v from t where k = 'b1')),
+                'strangers cannot see pickup media');
+select tests.fails($$select public.confirm_pickup((select v from t where k = 'b1'))$$, 'strangers cannot confirm');
+select tests.login('22222222-2222-4222-8222-222222222222');
+insert into public.booking_media (booking_id, storage_path, media_type)
+  select v, v || '/22222222-2222-4222-8222-222222222222/b.mp4', 'video' from t where k = 'b1';
+select tests.ok((select pickup_ok_owner_at is null from public.bookings where id = (select v from t where k = 'b1')),
+                'new media clears earlier confirmations');
+select tests.ok((select count(*) = 2 from public.booking_media where booking_id = (select v from t where k = 'b1')),
+                'both sides see all pickup media');
+select public.confirm_pickup((select v from t where k = 'b1'));
+select tests.login('11111111-1111-4111-8111-111111111111');
+select public.confirm_pickup((select v from t where k = 'b1'));
+select tests.ok((select status = 'picked_up' and picked_up_at is not null from public.bookings where id = (select v from t where k = 'b1')),
+                'both confirmed: the item is handed over');
+select tests.fails($$insert into public.booking_media (booking_id, storage_path)
+                     select v, v || '/11111111-1111-4111-8111-111111111111/late.jpg' from t where k = 'b1'$$,
+                   'no new pickup media after the handover');
+
+-- return, reviews
 select public.booking_transition((select v from t where k = 'b1'), 'completed');
 select tests.login('22222222-2222-4222-8222-222222222222');
 insert into public.reviews (booking_id, rating, body) select v, 5, 'מעולה' from t where k = 'b1';

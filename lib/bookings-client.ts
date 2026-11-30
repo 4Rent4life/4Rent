@@ -130,3 +130,60 @@ export async function removeFav(id: number) {
   const { error } = await sb().from('favorites').delete().eq('item_id', id);
   if (error) throw error;
 }
+
+// ---------------------------------------------------------------------------
+// Paying the operating fees (test mode until a payment provider is connected)
+// ---------------------------------------------------------------------------
+export const paymentsMode = () => (process.env.NEXT_PUBLIC_PAYMENTS_MODE ?? 'off') as 'test' | 'off';
+export const payBooking = (id: number) => call<{ ok: boolean; status: string }>(`/api/bookings/${id}/pay`, {});
+
+export type Contact = { role: 'owner' | 'renter'; first_name: string | null; last_name: string | null; phone: string | null; pickup_address: string | null; pickup_notes: string | null };
+/** The other side's details, once the operating fees are paid. */
+export async function bookingContact(id: number): Promise<Contact | null> {
+  const { data, error } = await sb().rpc('get_booking_contact', { p_booking_id: id });
+  if (error) return null;
+  return ((data as Contact[]) ?? [])[0] ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Pickup day: photos / videos of the item and the two confirmations
+// ---------------------------------------------------------------------------
+export type PickupMedia = { id: number; uploader_id: string; storage_path: string; media_type: 'image' | 'video'; created_at: string; url: string };
+export type PickupState = { ownerOk: string | null; renterOk: string | null; media: PickupMedia[] };
+
+export async function loadPickup(id: number): Promise<PickupState> {
+  const c = sb();
+  const [{ data: b, error: e1 }, { data: rows, error: e2 }] = await Promise.all([
+    c.from('bookings').select('pickup_ok_owner_at, pickup_ok_renter_at').eq('id', id).maybeSingle(),
+    c.from('booking_media').select('id, uploader_id, storage_path, media_type, created_at').eq('booking_id', id).eq('stage', 'pickup').order('created_at'),
+  ]);
+  if (e1 || e2) throw new Error('לא הצלחנו לטעון. נסו לרענן.');
+  const list = (rows ?? []) as Omit<PickupMedia, 'url'>[];
+  // private bucket: short-lived links, only the two sides can get them
+  const { data: signed } = list.length
+    ? await c.storage.from('handover').createSignedUrls(list.map(m => m.storage_path), 3600)
+    : { data: [] as { path: string | null; signedUrl: string }[] };
+  const urlOf = (p: string) => signed?.find(x => x.path === p)?.signedUrl ?? '';
+  return { ownerOk: b?.pickup_ok_owner_at ?? null, renterOk: b?.pickup_ok_renter_at ?? null, media: list.map(m => ({ ...m, url: urlOf(m.storage_path) })) };
+}
+
+export async function addPickupMedia(id: number, uid: string, file: Blob, kind: 'image' | 'video', extension: string) {
+  const c = sb();
+  const path = `${id}/${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extension}`;
+  const up = await c.storage.from('handover').upload(path, file, { contentType: kind === 'image' ? 'image/jpeg' : (file as File).type || 'video/mp4', upsert: false });
+  if (up.error) throw new Error('ההעלאה נכשלה. בדקו את החיבור ונסו שוב.');
+  const { error } = await c.from('booking_media').insert({ booking_id: id, storage_path: path, media_type: kind });
+  if (error) { await c.storage.from('handover').remove([path]); throw new Error('לא הצלחנו לשמור את הקובץ. נסו שוב.'); }
+}
+
+export async function removePickupMedia(m: Pick<PickupMedia, 'id' | 'storage_path'>) {
+  const c = sb();
+  const { error } = await c.from('booking_media').delete().eq('id', m.id);
+  if (error) throw new Error('לא הצלחנו להסיר. נסו שוב.');
+  await c.storage.from('handover').remove([m.storage_path]);
+}
+
+export async function confirmPickup(id: number) {
+  const { error } = await sb().rpc('confirm_pickup', { p_booking_id: id });
+  if (error) throw new Error(error.message || 'לא הצלחנו לשמור את האישור. נסו שוב.');
+}

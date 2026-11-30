@@ -4,7 +4,7 @@
 // answered right from the list.
 import Link from 'next/link';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { didNotHappen, isOpen, isUpcoming, rangeShort, tookPlace, statusInfo, timeLeft, whenShort, type BookingRow } from '@/lib/booking';
+import { chatOpen, didNotHappen, isOpen, isUpcoming, rangeShort, tookPlace, statusInfo, timeLeft, whenShort, type BookingRow } from '@/lib/booking';
 import { myBookings, myItems, setBookingStatus, setItemStatus, watchMine, type MyItem } from '@/lib/bookings-client';
 import { avatarUrl, mediaUrl } from '@/lib/items';
 import { itemPhoto } from '@/lib/photos';
@@ -193,9 +193,12 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty }: {
           const ask = !!onAnswer && r.role === 'owner' && r.status === 'requested';
           const left = r.status === 'requested' ? timeLeft(r.expires_at) : null;
           const photo = coverOf(r);
-          const preview = r.last_message
-            ? `${r.last_message_mine ? 'את/ה: ' : ''}${r.last_message}`
+          const chat = chatOpen(r.status);
+          // before the chat opens: the request note; afterwards a button into the chat (no message preview)
+          const preview = chat ? null
             : r.request_message ? `״${r.request_message}״` : r.role === 'owner' ? 'בקשה חדשה להשכרה' : 'בקשה נשלחה';
+          const pickupDay = r.status === 'paid' && r.first_day.slice(0, 10) <= new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+          const payNow = r.role === 'renter' && r.status === 'approved';
           return (
             <li key={r.id} className={`bk-row${r.unread ? ' unread' : ''}${ask ? ' ask' : ''}`}>
               <Link href={`/bookings/${r.id}`} className="bk-main" aria-label={`${r.item_title}, ${r.other_first_name ?? ''}, ${rangeShort(r.first_day, r.last_day)}, ${statusInfo(r.status, r.role).label}${r.unread ? `, ${r.unread} חדשות` : ''}`}>
@@ -212,10 +215,12 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty }: {
                     <small>{whenShort(r.last_message_at ?? r.created_at)}</small>
                   </span>
                   <span className="bk-item">{r.item_title} · {rangeShort(r.first_day, r.last_day)}</span>
-                  <span className="bk-bottom">
-                    <span className="bk-preview">{preview}</span>
-                    {r.unread > 0 && <span className="pill-count" aria-hidden="true">{r.unread}</span>}
-                  </span>
+                  {preview && (
+                    <span className="bk-bottom">
+                      <span className="bk-preview">{preview}</span>
+                      {r.unread > 0 && <span className="pill-count" aria-hidden="true">{r.unread}</span>}
+                    </span>
+                  )}
                   <span className="bk-meta"><StatusPill r={r} />{left && <span className="bk-left"><Icon name="clock" />{left} לענות</span>}</span>
                 </span>
               </Link>
@@ -223,6 +228,16 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty }: {
                 <div className="bk-actions">
                   <button type="button" className="btn-primary sm" disabled={acting === r.id} onClick={() => onAnswer?.(r, 'approved')}><Icon name="check" />פנוי, מאשר/ת</button>
                   <button type="button" className="btn-ghost sm" disabled={acting === r.id} onClick={() => onAnswer?.(r, 'declined')}>לא פנוי</button>
+                </div>
+              )}
+              {chat && (
+                <div className="bk-actions">
+                  {pickupDay && <Link href={`/bookings/${r.id}/pickup`} className="btn-primary sm"><Icon name="camera" />יום האיסוף</Link>}
+                  {payNow && <Link href={`/bookings/${r.id}`} className="btn-primary sm"><Icon name="lock" />לתשלום דמי התפעול</Link>}
+                  <Link href={`/bookings/${r.id}`} className={`${pickupDay || payNow ? 'btn-ghost' : 'btn-primary'} sm bk-chat-btn`}
+                    aria-label={`כניסה לצ'אט עם ${r.other_first_name ?? ''}${r.unread ? `, ${r.unread} הודעות חדשות` : ''}`}>
+                    <Icon name="chat" />כניסה לצ&apos;אט{r.unread > 0 && <span className="pill-count" aria-hidden="true">{r.unread}</span>}
+                  </Link>
                 </div>
               )}
             </li>
