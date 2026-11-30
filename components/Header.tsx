@@ -1,10 +1,13 @@
 'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
 export function Header() {
   const s = useStore();
+  const path = usePathname();
   const [text, setText] = useState(s.q);
   useEffect(() => setText(s.q), [s.q]);
   const on = !!s.user;
@@ -40,13 +43,19 @@ export function Header() {
             <Icon name="bell" />
             {on && s.unreadNotes + s.chatUnread > 0 && <span className="count" aria-hidden="true">{Math.min(99, s.unreadNotes + s.chatUnread)}</span>}
           </button>
-          <button className="login-btn" type="button" onClick={() => (on ? s.open('account', true) : s.open('auth', 'in'))}>
-            {on ? (s.user!.avatar
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img className="avatar-img" src={s.user!.avatar} alt="" />
-              : <span className="avatar-sm">{s.user!.first.slice(0, 1)}</span>) : <Icon name="user" />}
-            <span id="loginLabel">{on ? 'החשבון שלי' : 'התחברות'}</span>
-          </button>
+          {on ? (
+            <Link href="/account" className="login-btn" aria-current={path.startsWith('/account') ? 'page' : undefined}>
+              {s.user!.avatar
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img className="avatar-img" src={s.user!.avatar} alt="" />
+                : <span className="avatar-sm">{s.user!.first.slice(0, 1)}</span>}
+              <span id="loginLabel">אזור אישי</span>
+            </Link>
+          ) : (
+            <button className="login-btn" type="button" onClick={() => s.open('auth', 'in')}>
+              <Icon name="user" /><span id="loginLabel">התחברות</span>
+            </button>
+          )}
           <button className="publish-btn" type="button" aria-label="פרסום פריט"
             onClick={() => s.requireLogin(() => s.open('publish', true), 'צריך להתחבר לפני פרסום פריט.')}>
             <Icon name="plus" /><span>פרסום פריט</span>

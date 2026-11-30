@@ -62,7 +62,7 @@ export function SidePanel() {
             ))}
             {kind === 'notes' && (
               <>
-                <Link href="/bookings" className="inbox-link" onClick={close}>
+                <Link href="/account/bookings" className="inbox-link" onClick={close}>
                   <span className="note-ic"><Icon name="chat" /></span>
                   <span><b>ההזמנות וההודעות שלי</b><small>{s.chatUnread ? `${s.chatUnread} הודעות שלא נקראו` : 'בקשות, אישורים וצ\'אט'}</small></span>
                   {s.chatUnread > 0 && <span className="pill-count" aria-hidden="true">{s.chatUnread}</span>}

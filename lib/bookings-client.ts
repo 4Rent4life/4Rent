@@ -113,3 +113,20 @@ export const markNotesRead = async () => {
   if (!session) return;
   await sb().from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).eq('user_id', session.user.id);
 };
+
+// ---------------------------------------------------------------------------
+// Favorites ("פריטים שאהבתי"), kept in the database so they follow the account
+// ---------------------------------------------------------------------------
+export async function loadFavs(): Promise<number[]> {
+  const { data, error } = await sb().from('favorites').select('item_id').order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(r => Number(r.item_id));
+}
+export async function addFav(id: number) {
+  const { error } = await sb().from('favorites').upsert({ item_id: id }, { onConflict: 'user_id,item_id', ignoreDuplicates: true });
+  if (error) throw error;
+}
+export async function removeFav(id: number) {
+  const { error } = await sb().from('favorites').delete().eq('item_id', id);
+  if (error) throw error;
+}
