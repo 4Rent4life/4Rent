@@ -392,3 +392,20 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 .row-menu-list { position: fixed !important; top: auto; inset-inline-end: auto; }
 .dt-menu { position: fixed !important; inset-inline-start: auto; }
 .dt-menu, .row-menu-list { max-width: calc(100vw - 16px); }
+
+/* overview in three rows (2026-12-01): KPIs with the funnel in the middle / needs attention · health + trends · small chart / recent & upcoming */
+.ov3 { display: flex; flex-direction: column; gap: 20px; }
+.ov3 > .adm-page-head { margin-bottom: 0; }
+.ov3 > .adm-kpis { margin-bottom: 0; }
+.ov-row2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr) minmax(0, 1.15fr); gap: 18px; align-items: start; }
+.ov-mid { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.ov-chart .adm-card-head { flex-wrap: wrap; }
+.ov-chart .chart-total b { font-size: 1.3rem; }
+.ov-chart .bars-now { font-size: 12.5px; min-height: 36px; }
+.ov-chart .bars { gap: 2px; padding-top: 14px; }
+.ov-chart .bars-x span { font-size: 10.5px; }
+.ov-recent .adm-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.ov-recent .adm-feed li + li { border-top: 0; }
+.ov-recent .adm-feed li { border-bottom: 1px solid var(--line); }
+@media (max-width: 1250px) { .ov-row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ov-chart { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .ov-row2 { grid-template-columns: minmax(0, 1fr); } .ov-recent .adm-feed { grid-template-columns: minmax(0, 1fr); } }

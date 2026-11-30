@@ -61,8 +61,7 @@ export function AdminOverview() {
   const needs = o.attention.filter(a => a.count > 0);
 
   return (
-    <div className="adm-ov">
-      <div style={{ minWidth: 0 }}>
+    <div className="ov3">
         <div className="adm-page-head ov-head">
           <div>
             <h1>סקירה כללית</h1>
@@ -98,8 +97,39 @@ export function AdminOverview() {
             help="כמה פריטים פורסמו בתקופה. פריטי הדוגמה של האתר לא נספרים." cmp={cmp(o.kpi.items.value, o.kpi.items.prev, num)} sub={`${num(o.kpi.items.active)} מודעות באוויר עכשיו`} />
         </div>
 
-        <div className="adm-grid2">
-          <section className="adm-card" aria-labelledby="admAct">
+        <div className="ov-row2">
+          <section className="adm-card ov-att" aria-labelledby="admAtt">
+          <div className="adm-card-head">
+            <h2 id="admAtt">דורש טיפול</h2>
+            <span className={`pill ${needs.length ? 'ember' : 'mint'}`}>{needs.length ? `${needs.reduce((s, a) => s + a.count, 0)} פריטים` : 'הכל תקין'}</span>
+          </div>
+          <ul className="att">
+            {o.attention.map(a => <AttentionRow key={a.key} a={a} />)}
+          </ul>
+        </section>
+          <div className="ov-mid">
+            <section className="adm-card" aria-labelledby="admHealth">
+          <div className="adm-card-head"><h2 id="admHealth">תקינות המערכת<Help id="h-health">שני דברים שרצים ברקע: הבדיקה האוטומטית (כל 5 דקות, מסמנת בקשות שפגו ושולחת תזכורות לבעלי פריטים) ושליחת המיילים.</Help></h2></div>
+          <ul className="health">
+            <li>
+              <i className={`dot ${o.health.jobOk === false ? 'bad' : o.health.jobAt && now - Date.parse(o.health.jobAt) < 20 * 6e4 ? 'ok' : 'bad'}`} aria-hidden="true" />
+              <span><b>בדיקה אוטומטית</b><small>{o.health.jobAt ? `רצה ${ago(o.health.jobAt, now)}${o.health.jobOk === false ? ', נכשלה' : ', תקין'}` : 'עוד לא רצה'}</small></span>
+            </li>
+            <li>
+              <i className={`dot ${o.health.mailsFailed24h ? 'bad' : 'ok'}`} aria-hidden="true" />
+              <span><b>מיילים ב-24 השעות האחרונות</b><small>{o.health.mailsSent24h} נשלחו · {o.health.mailsFailed24h ? <Link className="adm-link" href="/admin/emails?status=failed">{o.health.mailsFailed24h} לא נשלחו, לפירוט</Link> : 'אין תקלות'}</small></span>
+            </li>
+          </ul>
+        </section>
+            <section className="adm-card" aria-labelledby="admTrend">
+          <div className="adm-card-head"><h2 id="admTrend">מגמות בתקופה</h2></div>
+          <div className="adm-spark">
+            <div><small>הרשמות</small><b>{num(o.series.reduce((s, d) => s + d.users, 0))}</b><Spark values={o.series.map(d => d.users)} color="var(--sun)" /></div>
+            <div><small>מודעות חדשות</small><b>{num(o.series.reduce((s, d) => s + d.items, 0))}</b><Spark values={o.series.map(d => d.items)} color="var(--violet)" /></div>
+          </div>
+        </section>
+          </div>
+          <section className="adm-card ov-chart" aria-labelledby="admAct">
             <div className="adm-card-head">
               <h2 id="admAct">{CHART[chart].label} לפי יום{!o.range && <small className="muted-s"> (90 הימים האחרונים)</small>}</h2>
               <div className="adm-range" role="group" aria-label="מה להציג בגרף">
@@ -107,10 +137,11 @@ export function AdminOverview() {
               </div>
             </div>
             <p className="chart-total"><b>{num(o.series.reduce((s, d) => s + d[chart], 0))}</b> {CHART[chart].label} · {span(o.series[0].day, o.series.at(-1)!.day)}</p>
-            <Bars data={o.series.map(d => ({ day: d.day, v: d[chart] }))} color={CHART[chart].color} unit={CHART[chart].unit} label={`גרף ${CHART[chart].label} לפי יום`} />
+            <Bars height={110} data={o.series.map(d => ({ day: d.day, v: d[chart] }))} color={CHART[chart].color} unit={CHART[chart].unit} label={`גרף ${CHART[chart].label} לפי יום`} />
           </section>
+        </div>
 
-          <section className="adm-card" aria-label="פעילות">
+        <section className="adm-card ov-recent" aria-label="פעילות">
             <div className="adm-tabs" role="tablist">
               <button type="button" role="tab" aria-selected={tab === 'recent'} onClick={() => setTab('recent')}>מה קרה לאחרונה</button>
               <button type="button" role="tab" aria-selected={tab === 'upcoming'} onClick={() => setTab('upcoming')}>איסופים קרובים{o.upcoming.length ? ` (${o.upcoming.length})` : ''}</button>
@@ -135,42 +166,6 @@ export function AdminOverview() {
               )}
             </div>
           </section>
-        </div>
-      </div>
-
-      <aside className="adm-side" aria-label="מה דורש טיפול">
-        <section className="adm-card" aria-labelledby="admAtt">
-          <div className="adm-card-head">
-            <h2 id="admAtt">דורש טיפול</h2>
-            <span className={`pill ${needs.length ? 'ember' : 'mint'}`}>{needs.length ? `${needs.reduce((s, a) => s + a.count, 0)} פריטים` : 'הכל תקין'}</span>
-          </div>
-          <ul className="att">
-            {o.attention.map(a => <AttentionRow key={a.key} a={a} />)}
-          </ul>
-        </section>
-
-        <section className="adm-card" aria-labelledby="admHealth">
-          <div className="adm-card-head"><h2 id="admHealth">תקינות המערכת<Help id="h-health">שני דברים שרצים ברקע: הבדיקה האוטומטית (כל 5 דקות, מסמנת בקשות שפגו ושולחת תזכורות לבעלי פריטים) ושליחת המיילים.</Help></h2></div>
-          <ul className="health">
-            <li>
-              <i className={`dot ${o.health.jobOk === false ? 'bad' : o.health.jobAt && now - Date.parse(o.health.jobAt) < 20 * 6e4 ? 'ok' : 'bad'}`} aria-hidden="true" />
-              <span><b>בדיקה אוטומטית</b><small>{o.health.jobAt ? `רצה ${ago(o.health.jobAt, now)}${o.health.jobOk === false ? ', נכשלה' : ', תקין'}` : 'עוד לא רצה'}</small></span>
-            </li>
-            <li>
-              <i className={`dot ${o.health.mailsFailed24h ? 'bad' : 'ok'}`} aria-hidden="true" />
-              <span><b>מיילים ב-24 השעות האחרונות</b><small>{o.health.mailsSent24h} נשלחו · {o.health.mailsFailed24h ? <Link className="adm-link" href="/admin/emails?status=failed">{o.health.mailsFailed24h} לא נשלחו, לפירוט</Link> : 'אין תקלות'}</small></span>
-            </li>
-          </ul>
-        </section>
-
-        <section className="adm-card" aria-labelledby="admTrend">
-          <div className="adm-card-head"><h2 id="admTrend">מגמות בתקופה</h2></div>
-          <div className="adm-spark">
-            <div><small>הרשמות</small><b>{num(o.series.reduce((s, d) => s + d.users, 0))}</b><Spark values={o.series.map(d => d.users)} color="var(--sun)" /></div>
-            <div><small>מודעות חדשות</small><b>{num(o.series.reduce((s, d) => s + d.items, 0))}</b><Spark values={o.series.map(d => d.items)} color="var(--violet)" /></div>
-          </div>
-        </section>
-      </aside>
     </div>
   );
 }
