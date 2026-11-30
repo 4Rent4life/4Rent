@@ -7,7 +7,7 @@ Israeli peer-to-peer rental marketplace. Hebrew, right-to-left. Business plan:
 - Commission 7.5% from the renter and 7.5% from the owner (15% total), VAT included: 4Rent absorbs the VAT out of the 15%.
 - On the site the renter pays only the "service deposit" = both fees (₪600 → ₪90, of which ₪13.73 is VAT). The renter pays ₪645 in total.
 - Prices shown to renters already include their 7.5% (owner sets ₪600 → cards, filters, sort and the item page show ₪645; `Item.price` = shown, `Item.ownerPrice` = what the owner set, fees from `ownerPrice`). User decision 2026-11-30. The owner's own screens (publish form, my items, owner emails) show the price they set.
-- Shown prices are rounded UP to a whole shekel (`listPrice`); the renter pays the exact amount and the item page / request show the difference as "עיגול לטובתך" (never call it "הנחה"). User decision 2026-11-30.
+- Shown prices are rounded UP to a whole shekel (`listPrice`); the item page and request show the exact (unrounded) amount the renter pays, with no rounding line (never call the difference "הנחה"). User decision 2026-11-30.
 - The rest of the price is paid directly between the sides; after the handover the renter can mark "העברתי" and the owner "קיבלתי" (migration 13, record only).
 - Wording: always "דמי תפעול" (operating fees), never "עמלה" or "מקדמת שירות" (user decision 2026-11-30).
 - The rest (price minus the owner fee) is paid by the renter directly to the owner at pickup. We never hold that money.
