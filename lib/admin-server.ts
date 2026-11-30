@@ -124,11 +124,12 @@ export async function emails(a: A, days: number): Promise<EmailRow[]> {
 // ---------------------------------------------------------------------------
 export async function overview(a: A, range: Range): Promise<Overview> {
   const now = Date.now(), today = day(new Date());
-  const [U, I, B, payRes, mailRes, jobs] = await Promise.all([
+  const [U, I, B, payRes, mailRes, jobs, handledRes] = await Promise.all([
     allUsers(a), allItems(a), allBookings(a),
     a.from('payments').select('kind, status, amount_agorot, provider, created_at').eq('status', 'succeeded'),
     a.from('notification_log').select('id, created_at, status, dedupe_key, error, user_id').eq('channel', 'email').gte('created_at', new Date(now - 7 * 864e5).toISOString()).order('created_at', { ascending: false }),
     a.rpc('admin_jobs').then(r => (r.data ?? []) as { started_at: string; status: string }[], () => []),
+    a.from('admin_handled').select('key'),
   ]);
   const users = U.filter(u => !u.test), itemsR = I.filter(i => !i.test), books = B.filter(b => !b.test);
   const pays = payRes.data ?? [], mails = mailRes.data ?? [];
@@ -166,26 +167,29 @@ export async function overview(a: A, range: Range): Promise<Overview> {
     .map(b => ({ id: b.id, first_day: b.first_day, item: b.item, renter: b.renter, owner: b.owner, status: b.status, amount: b.deposit + b.pay_owner }));
 
   const hoursLeft = (iso: string | null) => { if (!iso) return ''; const h = Math.max(0, Math.round((Date.parse(iso) - now) / 36e5)); return h < 1 ? 'פגה בתוך שעה' : `פגה בעוד ${h} שע׳`; };
-  const waiting = books.filter(b => b.status === 'requested').sort((x, y) => (x.expires_at ?? '').localeCompare(y.expires_at ?? ''));
-  const unpaid = books.filter(b => b.status === 'approved' && b.responded_at && now - Date.parse(b.responded_at) > 864e5);
-  const ownerCancels = books.filter(b => b.status === 'cancelled_by_owner' && b.cancelled_at && now - Date.parse(b.cancelled_at) < 7 * 864e5);
-  const failed = mails.filter(m => m.status === 'failed');
+  // cases an admin marked as handled ("טופל") stop counting
+  const handled = new Set((handledRes.data ?? []).map(r => r.key as string));
+  const open = (k: string) => !handled.has(k);
+  const waiting = books.filter(b => b.status === 'requested' && open(`waiting:${b.id}`)).sort((x, y) => (x.expires_at ?? '').localeCompare(y.expires_at ?? ''));
+  const unpaid = books.filter(b => b.status === 'approved' && b.responded_at && now - Date.parse(b.responded_at) > 864e5 && open(`unpaid:${b.id}`));
+  const ownerCancels = books.filter(b => b.status === 'cancelled_by_owner' && b.cancelled_at && now - Date.parse(b.cancelled_at) < 7 * 864e5 && open(`cancel:${b.id}`));
+  const failed = mails.filter(m => m.status === 'failed' && open(`mail:${m.id}`));
   const suspended = U.filter(u => u.suspended);
   const nameOf = new Map(U.map(u => [u.id, u.first]));
   const attention: Attention[] = [
-    { key: 'waiting', label: 'בקשות שמחכות לתשובה', count: waiting.length, href: '/admin/bookings?f.status=requested',
+    { key: 'waiting', label: 'בקשות שמחכות לתשובה', count: waiting.length, href: '/admin/bookings?f.status=requested', keys: waiting.map(b => `waiting:${b.id}`),
       explain: 'בעל הפריט עוד לא ענה. אחרי 24 שעות בלי תשובה הבקשה פגה והשוכר הולך למקום אחר, אז כדאי לתת דחיפה קטנה.',
-      items: waiting.slice(0, 5).map(b => ({ title: b.item, sub: `${b.renter} מחכה לתשובה מ${b.owner}`, href: bookingHref(b.id), tag: hoursLeft(b.expires_at) })) },
-    { key: 'unpaid', label: 'אושרו ולא שולמו (יותר מיום)', count: unpaid.length, href: '/admin/bookings?f.status=approved',
+      items: waiting.slice(0, 5).map(b => ({ key: `waiting:${b.id}`, title: b.item, sub: `${b.renter} מחכה לתשובה מ${b.owner}`, href: bookingHref(b.id), tag: hoursLeft(b.expires_at) })) },
+    { key: 'unpaid', label: 'אושרו ולא שולמו (יותר מיום)', count: unpaid.length, href: '/admin/bookings?f.status=approved', keys: unpaid.map(b => `unpaid:${b.id}`),
       explain: 'בעל הפריט אישר, אבל השוכר עוד לא שילם את דמי התפעול. כל עוד התשלום באתר במצב בדיקה, זה צפוי.',
-      items: unpaid.slice(0, 5).map(b => ({ title: b.item, sub: `${b.renter} ← ${b.owner}`, href: bookingHref(b.id) })) },
-    { key: 'ownerCancels', label: 'ביטולים של בעלי פריטים (7 ימים)', count: ownerCancels.length, href: '/admin/bookings?f.status=cancelled_by_owner',
+      items: unpaid.slice(0, 5).map(b => ({ key: `unpaid:${b.id}`, title: b.item, sub: `${b.renter} ← ${b.owner}`, href: bookingHref(b.id) })) },
+    { key: 'ownerCancels', label: 'ביטולים של בעלי פריטים (7 ימים)', count: ownerCancels.length, href: '/admin/bookings?f.status=cancelled_by_owner', keys: ownerCancels.map(b => `cancel:${b.id}`),
       explain: 'בעל הפריט ביטל אחרי שאישר. השוכר נשאר בלי הפריט, ולבעל הפריט נרשמה נקודת אמינות. כדאי לבדוק מה קרה.',
-      items: ownerCancels.slice(0, 5).map(b => ({ title: b.item, sub: `${b.owner} ביטל ל${b.renter}`, href: bookingHref(b.id) })) },
-    { key: 'failedMails', label: 'מיילים שלא נשלחו (7 ימים)', count: failed.length, href: '/admin/emails?status=failed',
+      items: ownerCancels.slice(0, 5).map(b => ({ key: `cancel:${b.id}`, title: b.item, sub: `${b.owner} ביטל ל${b.renter}`, href: bookingHref(b.id) })) },
+    { key: 'failedMails', label: 'מיילים שלא נשלחו (7 ימים)', count: failed.length, href: '/admin/emails?status=failed', keys: failed.map(m => `mail:${m.id}`),
       explain: 'מיילים שהאתר ניסה לשלוח ולא הצליח, כך שהמשתמש לא קיבל את ההודעה. ליד כל אחד כתובה הסיבה.',
-      items: failed.slice(0, 5).map(m => ({ title: mailKind(m.dedupe_key), sub: `${m.user_id ? nameOf.get(m.user_id) ?? 'משתמש' : 'צוות 4Rent'} · ${explainMailError(m.error)}`, href: '/admin/emails?status=failed' })) },
-    { key: 'suspended', label: 'משתמשים מושעים', count: suspended.length, href: '/admin/users?f.status=suspended',
+      items: failed.slice(0, 5).map(m => ({ key: `mail:${m.id}`, title: mailKind(m.dedupe_key), sub: `${m.user_id ? nameOf.get(m.user_id) ?? 'משתמש' : 'צוות 4Rent'} · ${explainMailError(m.error)}`, href: '/admin/emails?status=failed' })) },
+    { key: 'suspended', label: 'משתמשים מושעים', count: suspended.length, href: '/admin/users?f.status=suspended', keys: [],
       explain: 'לא יכולים להתחבר, והמודעות שלהם מוסתרות. אפשר לבטל השעיה מכרטיס המשתמש.',
       items: suspended.slice(0, 5).map(u => ({ title: `${u.first} ${u.last}`.trim(), sub: u.email, href: userHref(u.id) })) },
   ];
@@ -267,6 +271,15 @@ export async function userAction(a: A, adminId: string, id: string, action: User
   await log(a, adminId, `user.${action}`, 'user', id, reason, details);
   forget();
   revalidatePath('/', 'layout');
+}
+
+/** "טופל": the cases stop counting in "דורש טיפול" (kept, with who and when). */
+export async function markHandled(a: A, adminId: string, keys: string[], note: string) {
+  const list = [...new Set(keys.filter(k => /^(waiting|unpaid|cancel|mail):\d{1,18}$/.test(k)))].slice(0, 200);
+  if (!list.length) throw new AdminError('אין מה לסמן');
+  const { error } = await a.from('admin_handled').upsert(list.map(key => ({ key, admin_id: adminId, note: note.slice(0, 500) })), { onConflict: 'key' });
+  if (error) throw new AdminError(error.message);
+  await log(a, adminId, 'attention.handled', 'system', null, note, { keys: list });
 }
 
 /** Set a user's city (profiles.city_id) by locality name; logged with the old and new city. */

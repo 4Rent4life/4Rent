@@ -430,3 +430,30 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 .ov-chart { display: flex; flex-direction: column; }
 .ov-chart .bars-fig { flex: 1; display: flex; flex-direction: column; }
 .ov-chart .bars { flex: 1; height: auto !important; min-height: 110px; }
+/* "טופל" in needs-attention */
+.att-item { display: flex; align-items: stretch; gap: 6px; }
+.att-item > a { flex: 1; min-width: 0; }
+.att-done { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card); color: var(--mint); font-weight: 700; font-size: 13px; cursor: pointer; }
+.att-done:hover { background: var(--mint-soft); border-color: var(--mint); }
+.att-done svg { width: 14px !important; height: 14px !important; }
+.att-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.att-foot .att-all { margin-top: 0; }
+/* combined chart ("משולב"): three lines */
+.lines { display: block; }
+.lines-area { position: absolute; inset: 18px 0 0 0; }
+.lines-svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; overflow: visible; }
+.lines-hit { position: absolute; inset: 0; display: flex; }
+.lines-hit span { flex: 1; cursor: crosshair; }
+.lines-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(50%, -50%); box-shadow: 0 0 0 2px var(--card); pointer-events: none; }
+.lines-legend { list-style: none; margin: 0 0 4px; padding: 0; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.lines-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.lines-legend i { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.lines-legend b { color: var(--text); }
+.lines-val i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-inline-end: 4px; vertical-align: 1px; }
+.ov-chart .lines { flex: 1; height: auto !important; min-height: 110px; }
+/* 4Rent logo at the top of the menu (white tile, white margins of the image cropped away) */
+.adm-rail a.adm-logo { width: 84px; min-height: 0; height: 46px; padding: 0; margin-bottom: 12px; background: #fff; border-radius: 12px; display: grid; place-items: center; color: inherit; }
+.adm-rail a.adm-logo:hover { background: #fff; box-shadow: 0 0 0 2px var(--mint); }
+.adm-rail a.adm-logo::before { display: none; }
+.adm-logo-crop { position: relative; display: block; width: 76px; height: 30px; overflow: hidden; }
+.adm-logo-crop img { position: absolute; width: 118px !important; height: 118px !important; left: -21px; top: -44px; max-width: none; }

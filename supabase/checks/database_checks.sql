@@ -345,6 +345,7 @@ select tests.ok((select city_id is not null from public.profiles where id = '111
 
 -- admin tables (migration 14): never reachable from the site
 select tests.fails($$select count(*) from public.admin_log$$, 'site users cannot read the admin log');
+select tests.fails($$insert into public.admin_handled (key) values ('mail:1')$$, 'site users cannot mark alerts as handled');
 select tests.fails($$insert into public.admin_notes (target_type, target_id, body) values ('user', 'x', 'hi')$$, 'site users cannot write admin notes');
 select tests.fails($$select * from public.admin_users()$$, 'site users cannot list all accounts');
 select tests.fails($$select * from public.admin_bookings()$$, 'site users cannot list all bookings');

@@ -74,6 +74,65 @@ export function Bars({ data, color = 'var(--mint)', unit, label, height = 180 }:
   );
 }
 
+/**
+ * "משולב": several daily series as lines in different colours (right to left: oldest
+ * on the right). Hover, tap or the arrow keys show every series' value for that day.
+ */
+export function Lines({ days, series, height = 180, label }: {
+  days: string[]; series: { name: string; color: string; values: number[]; unit: (n: number) => string }[]; height?: number; label: string;
+}) {
+  const [sel, setSel] = useState<number | null>(null);
+  const n = days.length;
+  const max = Math.max(1, ...series.flatMap(s => s.values));
+  const every = Math.max(1, Math.ceil(n / 7));
+  const x = (i: number) => 100 - ((i + 0.5) / n) * 100;
+  const y = (v: number) => 100 - (v / max) * 94;
+  const key = (e: KeyboardEvent) => {
+    if (!n) return;
+    const i = sel ?? n - 1;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setSel(Math.min(n - 1, i + 1)); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); setSel(Math.max(0, i - 1)); }
+    if (e.key === 'Home') { e.preventDefault(); setSel(0); }
+    if (e.key === 'End') { e.preventDefault(); setSel(n - 1); }
+    if (e.key === 'Escape') setSel(null);
+  };
+  return (
+    <figure className="bars-fig">
+      <ul className="lines-legend" aria-hidden="true">
+        {series.map(s => <li key={s.name}><i style={{ background: s.color }} />{s.name} <b>{s.values.reduce((a, v) => a + v, 0)}</b></li>)}
+      </ul>
+      <p className="bars-now" aria-live="polite">
+        {sel !== null
+          ? <>ב{dayLong(days[sel])}: {series.map((s, k) => <span key={s.name} className="lines-val">{k ? ' · ' : ''}<i style={{ background: s.color }} aria-hidden="true" /><b>{s.unit(s.values[sel])}</b></span>)}</>
+          : <>העבירו את העכבר על הגרף (או חצים במקלדת) לערכים של כל יום</>}
+      </p>
+      <div className="bars lines" style={{ height }} role="group" tabIndex={0} aria-label={`${label}. חצים ימינה ושמאלה עוברים בין הימים`} onKeyDown={key}
+        onMouseLeave={() => setSel(null)} onBlur={() => setSel(null)}>
+        <span className="bars-max" aria-hidden="true">{max}</span>
+        <div className="lines-area">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="lines-svg" aria-hidden="true">
+          {[25, 50, 75].map(g => <line key={g} x1="0" x2="100" y1={g} y2={g} stroke="rgba(255,255,255,.06)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
+          {sel !== null && <line x1={x(sel)} x2={x(sel)} y1="0" y2="100" stroke="rgba(255,255,255,.25)" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
+          {series.map(s => (
+            <polyline key={s.name} points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke={s.color}
+              strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          ))}
+        </svg>
+        {sel !== null && series.map(s => (
+          <span key={s.name} className="lines-dot" style={{ right: `${100 - x(sel)}%`, top: `${y(s.values[sel])}%`, background: s.color }} aria-hidden="true" />
+        ))}
+        <div className="lines-hit" aria-hidden="true">
+          {days.map((d, i) => <span key={d} onMouseEnter={() => setSel(i)} onClick={() => setSel(i)} />)}
+        </div>
+        </div>
+      </div>
+      <figcaption className="bars-x" aria-hidden="true">
+        {days.map((d, i) => <span key={d}>{i % every === 0 || i === n - 1 ? dayName(d) : ''}</span>)}
+      </figcaption>
+    </figure>
+  );
+}
+
 /** "פעולות ▾": one compact menu per table row instead of a row of buttons. */
 export function RowMenu({ label, items }: { label: string; items: { text: string; danger?: boolean; onClick: () => void }[] }) {
   const [open, setOpen] = useState(false);

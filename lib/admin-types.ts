@@ -7,7 +7,8 @@ export type Range = 7 | 30 | 90 | 0;   // days, 0 = all time
 export type Attention = {
   key: 'waiting' | 'unpaid' | 'ownerCancels' | 'failedMails' | 'suspended';
   label: string; explain: string; count: number; href: string;
-  items: { title: string; sub: string; href: string; tag?: string }[];
+  keys: string[];                       // every open case in the group (for 'סימון הכל כטופל'); empty = cannot be marked
+  items: { key?: string; title: string; sub: string; href: string; tag?: string }[];
 };
 
 export type Overview = {
@@ -93,7 +94,7 @@ export const ACTION_LABEL: Record<string, string> = {
   ...Object.fromEntries(Object.entries(USER_ACTIONS).map(([k, v]) => [`user.${k}`, v])),
   ...Object.fromEntries(Object.entries(ITEM_ACTIONS).map(([k, v]) => [`item.${k}`, v])),
   'booking.cancel': 'ביטול הזמנה', 'booking.view_chat': 'צפייה בצ\'אט ובתמונות', 'user.message': 'שליחת מייל למשתמש',
-  'user.view_private': 'צפייה בכרטיס משתמש', 'user.setCity': 'עדכון עיר', 'note.add': 'הוספת הערה', 'export.finance': 'ייצוא כספים לאקסל',
+  'user.view_private': 'צפייה בכרטיס משתמש', 'attention.handled': 'סימון כטופל', 'user.setCity': 'עדכון עיר', 'note.add': 'הוספת הערה', 'export.finance': 'ייצוא כספים לאקסל',
 };
 
 /** Admin links: details open on the list page (?id=), so moving between pages needs no server round trip. */
