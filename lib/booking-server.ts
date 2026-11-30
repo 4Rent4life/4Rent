@@ -2,10 +2,9 @@
 // that go with each step. Every email has a dedupe key (see lib/mail.ts).
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
-import { esc } from './server';
 import { admin } from './server';
-import { facts, layout, mailUser, siteUrl } from './mail';
-import { rangeLong, shekels } from './booking';
+import * as T from './email-templates';
+import { mailUser, siteUrl } from './mail';
 
 const UNIT: Record<string, string> = { day: 'ליום', weekend: 'לסופ״ש', week: 'לשבוע', event: 'לאירוע' };
 
@@ -43,61 +42,23 @@ async function info(id: number): Promise<Info | null> {
   } as Info;
 }
 
-/** Links point to the site the request came from (a test copy links to itself). */
-const link = (id: number, base = siteUrl()) => `${base}/bookings/${id}`;
 export const originOf = (req: Request) => { try { return new URL(req.url).origin; } catch { return siteUrl(); } };
-const hello = (n: string) => (n ? `שלום ${esc(n)},` : 'שלום,');
 
 /** New request → the owner. */
 export async function mailNewRequest(id: number, base = siteUrl()) {
   const b = await info(id);
   if (!b) return;
-  await mailUser(b.owner_id, 'booking_request', `request:${id}`, first => {
-    const subject = `בקשה חדשה: ${b.item_title}`;
-    const body = `<p>${hello(first)}</p><p><b>${esc(b.renter_name)}</b> רוצה לשכור ממך את <b>${esc(b.item_title)}</b>. הפריט פנוי בתאריכים האלה?</p>
-      ${facts([['תאריכים', rangeLong(b.first, b.last)], ['מחיר ההשכרה', shekels(b.price_agorot)], ['תקבלו באיסוף', shekels(b.pay_owner_agorot)]])}
-      ${b.request_message ? `<p style="margin:12px 0 0;padding:12px 14px;background:#F4F1EC;border-radius:12px">״${esc(b.request_message)}״</p>` : ''}
-      <p>יש לך 24 שעות לאשר או לדחות. השוכר לא משלם כלום עד שתאשר.</p>`;
-    return {
-      subject, html: layout(subject, body, { label: 'לאישור או דחייה', href: link(id, base) }),
-      text: `${b.renter_name} רוצה לשכור את ${b.item_title} (${rangeLong(b.first, b.last)}). לאישור או דחייה: ${link(id, base)}`,
-    };
-  });
+  await mailUser(b.owner_id, 'booking_request', `request:${id}`, first => T.newRequest(b, first, base));
 }
 
-/** A status change → the other side. */
+/** A status change → the other side. (Links point to the site the request came from.) */
 export async function mailTransition(id: number, to: string, base = siteUrl()) {
   const b = await info(id);
   if (!b) return;
-  const owner = b.owner_name || 'בעל הפריט', renter = b.renter_name || 'השוכר';
-  const dates = rangeLong(b.first, b.last);
-  if (to === 'approved') {
-    await mailUser(b.renter_id, 'booking_update', `approved:${id}`, first => {
-      const subject = `${owner} אישר/ה: ${b.item_title} פנוי בתאריכים שביקשת`;
-      const body = `<p>${hello(first)}</p><p>חדשות טובות! <b>${esc(owner)}</b> אישר/ה שהפריט <b>${esc(b.item_title)}</b> פנוי ב${esc(dates)}.</p>
-        <p>הצ'אט ביניכם פתוח עכשיו באתר, אפשר לתאם שם את האיסוף.</p>
-        ${facts([['מחיר ההשכרה', shekels(b.price_agorot)], ['מקדמת שירות באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}`;
-      return { subject, html: layout(subject, body, { label: `לצ'אט עם ${owner}`, href: link(id, base) }), text: `${owner} אישר/ה את ${b.item_title} ל${dates}. לצ'אט: ${link(id, base)}` };
-    });
-  } else if (to === 'declined') {
-    await mailUser(b.renter_id, 'booking_update', `declined:${id}`, first => {
-      const subject = `${b.item_title} לא פנוי בתאריכים שביקשת`;
-      const body = `<p>${hello(first)}</p><p>${esc(owner)} לא יכול/ה להשכיר את <b>${esc(b.item_title)}</b> ב${esc(dates)}. לא חויבת בכלום.</p><p>יש באתר עוד פריטים דומים, אולי אחד מהם פנוי.</p>`;
-      return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: base + '/#items' }), text: `${b.item_title} לא פנוי ב${dates}. לא חויבת.` };
-    });
-  } else if (to === 'cancelled_by_renter') {
-    await mailUser(b.owner_id, 'booking_update', `cancel-r:${id}`, first => {
-      const subject = `${renter} ביטל/ה את ההזמנה של ${b.item_title}`;
-      const body = `<p>${hello(first)}</p><p>${esc(renter)} ביטל/ה את ההזמנה ל${esc(dates)}. התאריכים פנויים שוב להזמנות אחרות.</p>`;
-      return { subject, html: layout(subject, body, { label: 'להזמנות שלי', href: `${base}/bookings` }), text: `${renter} ביטל/ה את ההזמנה של ${b.item_title} (${dates}).` };
-    });
-  } else if (to === 'cancelled_by_owner') {
-    await mailUser(b.renter_id, 'booking_update', `cancel-o:${id}`, first => {
-      const subject = `${owner} ביטל/ה את ההזמנה של ${b.item_title}`;
-      const body = `<p>${hello(first)}</p><p>מצטערים, ${esc(owner)} ביטל/ה את ההזמנה ל${esc(dates)}. אם שילמת מקדמת שירות, היא תוחזר במלואה.</p>`;
-      return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: base + '/#items' }), text: `${owner} ביטל/ה את ההזמנה של ${b.item_title}.` };
-    });
-  }
+  if (to === 'approved') await mailUser(b.renter_id, 'booking_update', `approved:${id}`, first => T.approved(b, first, base));
+  else if (to === 'declined') await mailUser(b.renter_id, 'booking_update', `declined:${id}`, first => T.declined(b, first, base));
+  else if (to === 'cancelled_by_renter') await mailUser(b.owner_id, 'booking_update', `cancel-r:${id}`, first => T.cancelledByRenter(b, first, base));
+  else if (to === 'cancelled_by_owner') await mailUser(b.renter_id, 'booking_update', `cancel-o:${id}`, first => T.cancelledByOwner(b, first, base));
 }
 
 /**
@@ -113,23 +74,19 @@ export async function mailNewMessage(id: number, senderId: string, text: string,
   if (theirRead && Date.now() - Date.parse(theirRead) < 2 * 60e3) return;
   const from = (toOwner ? b.renter_name : b.owner_name) || 'הצד השני';
   const slot = Math.floor(Date.now() / (30 * 60e3));
-  await mailUser(to, 'booking_update', `msg:${id}:${to}:${slot}`, first => {
-    const subject = `הודעה חדשה מ${from} על ${b.item_title}`;
-    const body = `<p>${hello(first)}</p><p><b>${esc(from)}</b> כתב/ה לך:</p>
-      <p style="margin:8px 0;padding:12px 14px;background:#E7F6EC;border-radius:12px">${esc(text.slice(0, 400))}${text.length > 400 ? '…' : ''}</p>`;
-    return { subject, html: layout(subject, body, { label: 'לתשובה בצ\'אט', href: link(id, base) }), text: `${from}: ${text.slice(0, 400)}\n${link(id, base)}` };
-  });
+  await mailUser(to, 'booking_update', `msg:${id}:${to}:${slot}`, first => T.newMessage(b, first, base, from, text));
 }
 
 /**
  * Scheduled job (every 5 minutes): reminders to owners who have not answered
- * (after 1, 6 and 18 hours), expire requests after 24 hours and tell the renter.
+ * (after 1, 6 and 18 hours), expire requests after 24 hours and tell both sides.
  */
 export async function runBookingJobs() {
   const a = admin();
   if (!a) return { reminders: 0, expired: 0 };
   await a.rpc('expire_overdue_bookings');
   let reminders = 0, expired = 0;
+  const base = siteUrl();
 
   const { data: waiting } = await a.from('bookings').select('id, created_at, reminders_sent, owner_id').eq('status', 'requested');
   for (const w of waiting ?? []) {
@@ -139,11 +96,7 @@ export async function runBookingJobs() {
     const b = await info(w.id);
     if (!b) continue;
     const left = Math.max(1, Math.round(24 - hours));
-    const sent = await mailUser(w.owner_id, 'reminder', `remind:${w.id}:${due}`, first => {
-      const subject = `תזכורת: ${b.renter_name || 'שוכר'} מחכה לתשובה על ${b.item_title}`;
-      const body = `<p>${hello(first)}</p><p>הבקשה ל${esc(rangeLong(b.first, b.last))} עדיין מחכה לך. נשארו כ-${left} שעות לפני שהיא פגה.</p>`;
-      return { subject, html: layout(subject, body, { label: 'לאישור או דחייה', href: link(w.id) }), text: `${b.item_title}: הבקשה מחכה לתשובה. ${link(w.id)}` };
-    });
+    const sent = await mailUser(w.owner_id, 'reminder', `remind:${w.id}:${due}`, first => T.reminder(b, first, base, left));
     await a.from('bookings').update({ reminders_sent: due }).eq('id', w.id);
     if (sent) reminders++;
   }
@@ -153,23 +106,9 @@ export async function runBookingJobs() {
   for (const g of gone ?? []) {
     const b = await info(g.id);
     if (!b) continue;
-    const ok = await mailUser(g.renter_id, 'booking_update', `expired:${g.id}`, first => {
-      const subject = `לא התקבלה תשובה על ${b.item_title}`;
-      const body = `<p>${hello(first)}</p><p>${esc(b.owner_name || 'בעל הפריט')} לא ענה/תה תוך 24 שעות, אז הבקשה פגה. לא חויבת בכלום.</p><p>אולי פריט דומה באזור פנוי בתאריכים שלך?</p>`;
-      return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: siteUrl() + '/#items' }), text: `הבקשה על ${b.item_title} פגה. לא חויבת.` };
-    });
-    if (ok) expired++;
-    // and the owner: a missed request, kindly
-    await mailUser(g.owner_id, 'booking_update', `expired-owner:${g.id}`, first => {
-      const renter = b.renter_name || 'שוכר';
-      const subject = `פספסת בקשה מ${renter} על ${b.item_title}`;
-      const body = `<p>${hello(first)}</p><p>${esc(renter)} רצה לשכור את <b>${esc(b.item_title)}</b> ל${esc(rangeLong(b.first, b.last))}, אבל הבקשה פגה כי לא התקבלה תשובה תוך 24 שעות.</p>
-        <p>שוכרים בוחרים בעלי פריטים שעונים מהר. בפעם הבאה שתגיע בקשה, אפשר לאשר או לדחות בלחיצה אחת, גם מהטלפון.</p>
-        <p style="font-size:14px;color:#6B5A4E">הפריט כבר לא זמין לתקופה? אפשר להשהות אותו ב״ההזמנות שלי״ ← ״הפריטים שלי״, ואז לא יגיעו בקשות.</p>`;
-      return { subject, html: layout(subject, body, { label: 'להזמנות שלי', href: `${siteUrl()}/bookings` }), text: `הבקשה של ${renter} על ${b.item_title} פגה בלי תשובה. ${siteUrl()}/bookings` };
-    });
+    if (await mailUser(g.renter_id, 'booking_update', `expired:${g.id}`, first => T.expiredToRenter(b, first, base))) expired++;
+    await mailUser(g.owner_id, 'booking_update', `expired-owner:${g.id}`, first => T.expiredToOwner(b, first, base));
   }
   return { reminders, expired };
 }
-
 export { UNIT };

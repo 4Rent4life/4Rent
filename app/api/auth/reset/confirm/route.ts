@@ -1,7 +1,8 @@
 // Forgot password, step 2: check the emailed code, set the new password, sign in.
 import { after } from 'next/server';
-import { contactEmail, layout, mailUser } from '@/lib/mail';
-import { anon, clientIp, emailForUsername, esc, limited } from '@/lib/server';
+import { passwordChanged } from '@/lib/email-templates';
+import { mailUser } from '@/lib/mail';
+import { anon, clientIp, emailForUsername, limited } from '@/lib/server';
 
 const PASS_RE = /^(?=.*[A-Za-zא-ת])(?=.*\d).{8,}$/;
 const BAD = 'הקוד לא נכון או שפג תוקפו';
@@ -27,17 +28,8 @@ export async function POST(req: Request) {
     const session = s.session ?? data.session;
     // security notice: always sent, the user cannot turn it off
     const uid = session.user.id, base = new URL(req.url).origin, when = new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'long', timeStyle: 'short' });
-    after(() => mailUser(uid, 'account', `pwd:${uid}:${Date.now()}`, first => {
-      const subject = 'הסיסמה שלך ב-4Rent שונתה';
-      const contact = contactEmail();
-      const html = layout('הסיסמה שלך שונתה', `
-        <p>${first ? `שלום ${esc(first)},` : 'שלום,'}</p>
-        <p>הסיסמה של החשבון שלך ב-4Rent שונתה עכשיו (${esc(when)}).</p>
-        <p>אם זה היית את/ה, אין צורך לעשות כלום.</p>
-        <p style="padding:12px 14px;background:#FDECEA;border-radius:12px;color:#7A1F17"><b>לא שינית את הסיסמה?</b> ייתכן שמישהו אחר נכנס לחשבון. אפסו את הסיסמה מיד (״כניסה״ ← ״שכחתי סיסמה״)${contact ? ` וכתבו לנו ל-<a href="mailto:${contact}">${contact}</a>` : ''}.</p>`,
-        { label: 'לאתר 4Rent', href: base }, 'מייל אבטחה. נשלח לכל שינוי סיסמה, ואי אפשר לבטל אותו.');
-      return { subject, html, text: `הסיסמה שלך ב-4Rent שונתה (${when}). לא אתה? אפס סיסמה מיד${contact ? ` וכתוב ל-${contact}` : ''}.` };
-    }, { mandatory: true }).catch(e => console.error('password mail', e)));
+    after(() => mailUser(uid, 'account', `pwd:${uid}:${Date.now()}`, first => passwordChanged(first, base, when), { mandatory: true })
+      .catch(e => console.error('password mail', e)));
     return Response.json({ access_token: session.access_token, refresh_token: session.refresh_token });
   } catch (e) {
     console.error('reset confirm:', e);
