@@ -16,7 +16,7 @@ const USER_HINT = '3–20 תווים: אותיות באנגלית, ספרות, �
 const PASS_MSG = 'הסיסמה צריכה לפחות 8 תווים, עם אות אחת וספרה אחת';
 const msg = (e: unknown) => (e instanceof Error ? e.message : 'משהו השתבש. נסו שוב.');
 
-export function PasswordInput({ id, value, onChange, autoComplete, describedBy, invalid }: {
+function PasswordInput({ id, value, onChange, autoComplete, describedBy, invalid }: {
   id: string; value: string; onChange: (v: string) => void; autoComplete: string; describedBy?: string; invalid?: boolean;
 }) {
   const [show, setShow] = useState(false);

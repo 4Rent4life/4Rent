@@ -9,6 +9,7 @@ import {
 } from '@/lib/booking';
 import { loadMessages, markRead, myBookings, sendMessage, setBookingStatus, watchBooking } from '@/lib/bookings-client';
 import { UNIT_LABEL } from '@/lib/data';
+import { profileHref } from '@/lib/reviews';
 import { useStore } from '@/lib/store';
 import { Avatar, StatusPill, coverOf } from './BookingsPage';
 import { ConfirmDialog, type Confirm } from './ConfirmDialog';
@@ -102,11 +103,13 @@ export function BookingPage({ id }: { id: number }) {
         <section className="chat-shell" aria-label={`ההזמנה עם ${other}`}>
           <header className="chat-head">
             <Link href="/account/bookings" className="icon-btn chat-back" aria-label="חזרה להזמנות שלי"><Icon name="chev-r" /></Link>
-            <Avatar name={b.other_first_name} path={b.other_avatar_path} size={42} />
-            <div className="chat-who">
-              <b>{other}</b>
-              <span>{b.item_title}</span>
-            </div>
+            <Link href={profileHref(b.other_id)} className="chat-who" aria-label={`הפרופיל של ${other}`}>
+              <Avatar name={b.other_first_name} path={b.other_avatar_path} size={42} />
+              <span className="chat-who-txt">
+                <b>{other}</b>
+                <span>{b.item_title}</span>
+              </span>
+            </Link>
             <StatusPill r={b} />
           </header>
 
@@ -173,11 +176,11 @@ export function NextStep({ b, other, busy, act, ask }: {
   );
   if (b.status === 'approved') return (
     <div className="next-step ok" role="status">
-      <Icon name="check" /><p><b>{b.role === 'owner' ? 'אישרת את ההזמנה.' : `${other} אישר/ה! הפריט פנוי בשבילך.`}</b> תאמו כאן את האיסוף. בקרוב: תשלום מקדמת השירות באתר, ואחריו נחשפים טלפון וכתובת.</p>
+      <Icon name="check" /><p><b>{b.role === 'owner' ? 'אישרת את ההזמנה.' : `${other} אישר/ה! הפריט פנוי בשבילך.`}</b> תאמו כאן את האיסוף. בקרוב: תשלום דמי התפעול באתר, ואחריו נחשפים טלפון וכתובת.</p>
     </div>
   );
   if (b.status === 'paid' || b.status === 'picked_up') return (
-    <div className="next-step ok" role="status"><Icon name="check" /><p><b>{b.status === 'paid' ? 'המקדמה שולמה.' : 'הפריט נמסר.'}</b> בהצלחה עם ההשכרה!</p></div>
+    <div className="next-step ok" role="status"><Icon name="check" /><p><b>{b.status === 'paid' ? 'דמי התפעול שולמו.' : 'הפריט נמסר.'}</b> בהצלחה עם ההשכרה!</p></div>
   );
   const st = statusInfo(b.status, b.role);
   const why = b.status === 'declined' ? `${other} לא יכול/ה בתאריכים האלה. לא חויבת בכלום.`
@@ -319,7 +322,7 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
   const steps = [
     { label: 'נשלחה בקשה', done: true },
     { label: 'בעל הפריט אישר', done: !!b.responded_at && b.status !== 'declined' },
-    { label: 'תשלום מקדמת השירות', done: !!b.paid_at, soon: !b.paid_at },
+    { label: 'תשלום דמי התפעול', done: !!b.paid_at, soon: !b.paid_at },
     { label: 'איסוף', done: !!b.picked_up_at },
     { label: 'החזרה', done: !!b.completed_at },
   ];
@@ -336,12 +339,12 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
       <dl className="req-facts">
         <div><dt><Icon name="cal" />תאריכים</dt><dd>{rangeLong(b.first_day, b.last_day)}</dd></div>
         <div><dt>{b.role === 'owner' ? 'שוכר/ת' : 'בעל/ת הפריט'}</dt><dd>{other}</dd></div>
-        <div><dt>מחיר ההשכרה</dt><dd>{shekels(b.price_agorot)} <small>({b.units} × {UNIT_LABEL[b.price_unit].replace(/^ל/, '')})</small></dd></div>
+        <div><dt>{b.role === 'renter' ? 'מחיר ההשכרה' : 'המחיר שקבעת'}</dt><dd>{shekels(b.role === 'renter' ? b.deposit_agorot + b.pay_owner_agorot : b.price_agorot)} <small>({b.units} × {UNIT_LABEL[b.price_unit].replace(/^ל/, '')})</small></dd></div>
         {b.role === 'renter' ? (<>
-          <div className="sub"><dt>מקדמת שירות באתר</dt><dd>{shekels(b.deposit_agorot)}</dd></div>
+          <div className="sub"><dt>דמי תפעול באתר</dt><dd>{shekels(b.deposit_agorot)}</dd></div>
           <div className="sub"><dt>ל{other} באיסוף</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
         </>) : (<>
-          <div className="sub"><dt>עמלה (7.5%)</dt><dd>−{shekels(b.owner_fee_agorot)}</dd></div>
+          <div className="sub"><dt>דמי תפעול (7.5%)</dt><dd>−{shekels(b.owner_fee_agorot)}</dd></div>
           <div className="sub total"><dt>תקבל/י באיסוף</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
         </>)}
       </dl>

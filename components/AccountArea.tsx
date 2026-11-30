@@ -4,10 +4,10 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { changePassword, fmtPhone, marketingConsent, saveDetails, setMarketingConsent, PASS_RE } from '@/lib/account';
+import { fmtPhone, marketingConsent, saveDetails, setMarketingConsent } from '@/lib/account';
 import { chatOpen, isOpen, rangeShort, whenShort, type BookingRow } from '@/lib/booking';
 import { useStore } from '@/lib/store';
-import { AvatarPicker, PasswordInput } from './AuthDialogs';
+import { AvatarPicker } from './AuthDialogs';
 import { Avatar, BkList, MineCtx, coverOf, useMine, useMineCtx } from './BookingsPage';
 import { Card } from './Card';
 import { Icon } from './Icon';
@@ -243,7 +243,7 @@ export function AccountFavorites() {
 }
 
 // ---------------------------------------------------------------------------
-// Details: photo, name and phone, password, marketing consent
+// Details: photo, name and phone, marketing consent (the password is changed through "שכחתי סיסמה")
 // ---------------------------------------------------------------------------
 export function AccountDetails() {
   const s = useStore();
@@ -256,7 +256,6 @@ export function AccountDetails() {
           <AvatarPicker />
         </section>
         <DetailsForm key={`${u.first}|${u.last}|${u.phone}`} />
-        <PasswordForm />
         <MarketingForm />
       </div>
     </>
@@ -292,7 +291,7 @@ function DetailsForm() {
       </div>
       <div className="f"><label htmlFor="dPhone">טלפון נייד</label>
         <input id="dPhone" type="tel" inputMode="tel" autoComplete="tel-national" dir="ltr" value={f.phone} onChange={set('phone')} {...bad('phone')} /></div>
-      <p className="hint-sm">אחרים רואים רק את השם הפרטי. שם המשפחה והטלפון נמסרים לצד השני רק אחרי תשלום דמי השירות.</p>
+      <p className="hint-sm">אחרים רואים רק את השם הפרטי. שם המשפחה והטלפון נמסרים לצד השני רק אחרי תשלום דמי התפעול.</p>
       <dl className="acc-details">
         <div><dt>שם משתמש</dt><dd dir="ltr">{u.username}</dd></div>
         <div><dt>מייל</dt><dd dir="ltr">{u.email}</dd></div>
@@ -300,35 +299,6 @@ function DetailsForm() {
       <p className="hint-sm">אי אפשר לשנות כאן שם משתמש או מייל. צריך לשנות? כתבו לנו דרך &quot;צור קשר&quot; בתחתית האתר.</p>
       <div role="alert" id="dErr">{err && <p className="form-alert"><Icon name="x" />{err.text}</p>}</div>
       <button className="btn-primary" type="submit" disabled={busy || !dirty} aria-busy={busy}>{busy ? 'שומרים…' : 'שמירת השינויים'}</button>
-    </form>
-  );
-}
-
-function PasswordForm() {
-  const s = useStore();
-  const [cur, setCur] = useState(''), [next, setNext] = useState('');
-  const [err, setErr] = useState(''), [busy, setBusy] = useState(false);
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!cur) return setErr('כתבו את הסיסמה הנוכחית');
-    if (!PASS_RE.test(next)) return setErr('הסיסמה החדשה צריכה לפחות 8 תווים, עם אות אחת וספרה אחת');
-    setBusy(true);
-    try { await changePassword(cur, next); setCur(''); setNext(''); setErr(''); s.toast('הסיסמה עודכנה. שלחנו על כך מייל.'); }
-    catch (e2) { setErr(msg(e2)); }
-    finally { setBusy(false); }
-  };
-  return (
-    <form className="acc-card publish-form" aria-labelledby="dPass" noValidate onSubmit={submit}>
-      <h2 id="dPass">שינוי סיסמה</h2>
-      {/* lets password managers attach the new password to the right account */}
-      <input type="text" name="username" autoComplete="username" value={s.user!.username} readOnly hidden />
-      <div className="f"><label htmlFor="pCur">סיסמה נוכחית</label>
-        <PasswordInput id="pCur" value={cur} onChange={v => { setCur(v); setErr(''); }} autoComplete="current-password" invalid={!!err && !cur} /></div>
-      <div className="f"><label htmlFor="pNew">סיסמה חדשה</label>
-        <PasswordInput id="pNew" value={next} onChange={v => { setNext(v); setErr(''); }} autoComplete="new-password" describedBy="pHint" /></div>
-      <p className="hint-sm" id="pHint">לפחות 8 תווים, עם אות אחת וספרה אחת. שכחת את הסיסמה הנוכחית? <button type="button" className="link-btn" onClick={() => s.open('auth', 'reset')}>איפוס בקוד למייל</button></p>
-      <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
-      <button className="btn-primary" type="submit" disabled={busy || !cur || !next} aria-busy={busy}>{busy ? 'מעדכנים…' : 'עדכון סיסמה'}</button>
     </form>
   );
 }

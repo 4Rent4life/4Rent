@@ -26,8 +26,7 @@ export function RequestDialog({ it, dates, open, onClose }: { it: Item; dates: D
   if (!dates.start) return null;
   const start = dates.start, end = dates.end ?? dates.start;
   const days = rangeDays(dates);
-  const price = it.price * priceUnits(it.unit, days);
-  const f = split(price);
+  const f = split(it.ownerPrice * priceUnits(it.unit, days));   // f.total = what the renter pays in all
   const owner = it.ownerFirstName || 'בעל הפריט';
   const photo = itemPhoto(it, 160);
 
@@ -55,8 +54,8 @@ export function RequestDialog({ it, dates, open, onClose }: { it: Item; dates: D
           </div>
           <dl className="req-facts">
             <div><dt><Icon name="cal" />תאריכים</dt><dd>{rangeLong(iso(start), iso(end))}</dd></div>
-            <div><dt>מחיר ההשכרה</dt><dd>{ils(price)}</dd></div>
-            <div className="sub"><dt>באתר, רק אחרי שהבקשה מאושרת</dt><dd>{ils(f.deposit)}</dd></div>
+            <div><dt>מחיר ההשכרה</dt><dd>{ils(f.total)}</dd></div>
+            <div className="sub"><dt>דמי תפעול באתר, רק אחרי שהבקשה מאושרת</dt><dd>{ils(f.deposit)}</dd></div>
             <div className="sub"><dt>ל{owner} באיסוף</dt><dd>{ils(f.rest)}</dd></div>
           </dl>
           <div className="f">

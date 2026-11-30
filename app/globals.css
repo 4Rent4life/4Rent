@@ -165,7 +165,8 @@ button:disabled{cursor:default}
 .rail-head h2{display:flex;align-items:center;gap:10px;font-size:clamp(1.35rem,1.1rem + 1vw,1.8rem)}
 .rail-ic{width:28px;height:28px;color:var(--ember)}
 .rail-ctrl{display:flex;gap:8px}
-.rail-track{list-style:none;margin:0;padding:4px 2px 14px;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3*20px)/4);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.rail-track{list-style:none;margin:0;padding:4px 2px 14px;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3*20px)/4);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail-track::-webkit-scrollbar{display:none}
 .rail-item{scroll-snap-align:start;display:flex}
 .card{background:var(--surface);border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;cursor:pointer;transition:box-shadow .2s,border-color .2s;width:100%}
 .card:hover{box-shadow:var(--shadow-2);border-color:transparent}
@@ -1136,9 +1137,11 @@ a.note-link:hover b{text-decoration:underline}
 .chat-shell.sk{height:520px}
 .chat-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff}
 .chat-back{display:none}
-.chat-who{flex:1;min-width:0;display:flex;flex-direction:column}
+.chat-who{flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;border-radius:12px;padding:2px 4px;margin:-2px -4px}
+.chat-who:hover b{text-decoration:underline;text-underline-offset:3px}
+.chat-who-txt{min-width:0;display:flex;flex-direction:column}
 .chat-who b{font-size:17px}
-.chat-who span{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-who-txt span{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .next-step{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.55}
 .next-step > svg{width:20px;height:20px;flex:none;margin-top:2px}
@@ -1317,3 +1320,17 @@ a.note-link:hover b{text-decoration:underline}
 }.acc-card .avatar-picker{background:none;padding:0}
 .acc-card .avatar-actions b{font-family:var(--display);font-weight:400;font-size:1.3rem}
 .acc-card .btn-primary:disabled:not([aria-busy="true"]){opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+
+/* home: the icon mosaic drifts gently (columns float, icons sway), off for reduced motion */
+@media (prefers-reduced-motion:no-preference){
+  .mosaic .col{animation:drift 9s ease-in-out infinite}
+  .mosaic .col.mid{animation-name:drift-mid;animation-delay:-3s}
+  .mosaic .col:nth-child(3){animation-delay:-6s}
+  .mosaic .tile svg{animation:sway 7s ease-in-out infinite;transform-origin:50% 60%}
+  .mosaic .col .tile:nth-child(2) svg{animation-duration:8s;animation-delay:-2.5s}
+  .mosaic .col .tile:nth-child(3) svg{animation-duration:6.5s;animation-delay:-4s}
+  .mosaic .col.mid .tile svg{animation-direction:reverse}
+}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes drift-mid{0%,100%{transform:translateY(34px)}50%{transform:translateY(24px)}}
+@keyframes sway{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-5deg)}}.bk-none{margin:0 4px 6px;padding:14px 16px;border:1.5px dashed var(--line);border-radius:var(--r-md);color:var(--muted);font-size:15px}

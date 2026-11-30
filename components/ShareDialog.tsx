@@ -2,6 +2,7 @@
 // Share a listing: WhatsApp, SMS, email, copy link, or the phone's own share sheet.
 import { useEffect, useState } from 'react';
 import { UNIT_LABEL } from '@/lib/data';
+import { ils } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
@@ -17,7 +18,7 @@ export function ShareDialog() {
   if (!it) return <Modal open={false} onClose={close}><div /></Modal>;
 
   const url = `${location.origin}/item/${it.id}`;
-  const text = `${it.title} להשכרה ב-4Rent, ₪${it.price} ${UNIT_LABEL[it.unit]} ב${it.city}`;
+  const text = `${it.title} להשכרה ב-4Rent, ${ils(it.price)} ${UNIT_LABEL[it.unit]} ב${it.city}`;
   const msg = `${text}\n${url}`;
   const photo = itemPhoto(it, 160);
   const copy = async () => {
@@ -40,7 +41,7 @@ export function ShareDialog() {
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={photo} alt="" />
             : <span className="share-ph"><Icon name="key" /></span>}
-          <div><b>{it.title}</b><span>₪{it.price} {UNIT_LABEL[it.unit]} · {it.city}</span></div>
+          <div><b>{it.title}</b><span>{ils(it.price)} {UNIT_LABEL[it.unit]} · {it.city}</span></div>
         </div>
         <ul className="share-list">
           {opts.map(o => (

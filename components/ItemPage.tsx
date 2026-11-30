@@ -60,9 +60,9 @@ function ItemView({ it }: { it: Item }) {
   }, [it, dates, s.source]);
 
   const days = rangeDays(dates);
-  const price = it.price * priceUnits(it.unit, days);
-  const f = split(price);
-  const basis = it.unit === 'day' && days > 1 ? `₪${it.price} × ${days} ימים` : `מחיר ההשכרה (${UNIT_LABEL[it.unit]})`;
+  // fees come from the owner's price; renters see totals with their 7.5% already inside
+  const f = split(it.ownerPrice * priceUnits(it.unit, days));
+  const basis = it.unit === 'day' && days > 1 ? `${ils(it.price)} × ${days} ימים` : `מחיר ההשכרה (${UNIT_LABEL[it.unit]})`;
   const shownErr = err || (busy ? 'הפריט תפוס בחלק מהתאריכים האלה. בחרו תאריכים אחרים.' : '');
   const send = () => {
     if (!dates.start) { setErr('בחרו תאריכי השכרה כדי לשלוח בקשה'); document.querySelector<HTMLElement>('.book .date-trigger')?.focus(); return; }
@@ -120,7 +120,7 @@ function ItemView({ it }: { it: Item }) {
 
           <section className="item-facts" aria-label="פרטי הפריט">
             <div><Icon name={c.icon} /><span>קטגוריה</span><b>{c.label}</b></div>
-            <div><Icon name="cal" /><span>מחיר</span><b>₪{it.price} {UNIT_LABEL[it.unit]}</b></div>
+            <div><Icon name="cal" /><span>מחיר</span><b>{ils(it.price)} {UNIT_LABEL[it.unit]}</b></div>
             <div><Icon name="pin" /><span>איסוף</span><b>{it.city}</b></div>
             <div><Icon name="eye" /><span>צפיות</span><b>{it.views.toLocaleString('he-IL')}</b></div>
           </section>
@@ -130,7 +130,7 @@ function ItemView({ it }: { it: Item }) {
             <ol>
               <li>בוחרים תאריכים ושולחים בקשה. לא משלמים כלום עדיין.</li>
               <li>{it.ownerFirstName} מאשר/ת שהפריט פנוי, בדרך כלל תוך כמה שעות.</li>
-              <li>משלמים באתר את מקדמת השירות, ומקבלים טלפון וכתובת איסוף.</li>
+              <li>משלמים באתר את דמי התפעול, ומקבלים טלפון וכתובת איסוף.</li>
               <li>את היתרה משלמים ל{it.ownerFirstName} באיסוף.</li>
             </ol>
           </section>
@@ -146,7 +146,7 @@ function ItemView({ it }: { it: Item }) {
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={itemPhoto(o, 200)!} alt="" loading="lazy" />
                     : <span className={`ph ${CAT[o.categoryId].media}`}><Icon name={CAT[o.categoryId].icon} /></span>}
-                    <span><b>{o.title}</b><small>₪{o.price} {UNIT_LABEL[o.unit]}</small></span></Link></li>
+                    <span><b>{o.title}</b><small>{ils(o.price)} {UNIT_LABEL[o.unit]}</small></span></Link></li>
                 ))}
               </ul>
             </section>
@@ -155,15 +155,15 @@ function ItemView({ it }: { it: Item }) {
 
         <aside className="book" aria-label="הזמנה">
           <div className="book-card">
-            <p className="book-price"><b>₪{it.price}</b> {UNIT_LABEL[it.unit]}</p>
+            <p className="book-price"><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}</p>
             <div className="f">
               <span className="field-label" id="bDatesLbl">תאריכי השכרה</span>
               <DatePicker labelId="bDatesLbl" boxed describedBy="bDatesErr" value={dates} onChange={v => { setDates(v); setErr(''); }} />
               <p className="err" id="bDatesErr" role="alert">{shownErr}</p>
             </div>
             <div className="breakdown">
-              <div><span>{basis}</span><span>{ils(price)}</span></div>
-              <div className="now"><span>משלמים עכשיו באתר, רק אחרי אישור</span><span>{ils(f.deposit)}</span></div>
+              <div><span>{basis}</span><span>{ils(f.total)}</span></div>
+              <div className="now"><span>דמי תפעול באתר, רק אחרי אישור</span><span>{ils(f.deposit)}</span></div>
               <div><span>משלמים ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
             </div>
             <button className="btn-primary wide" type="button" onClick={send}>שליחת בקשת הזמנה</button>
@@ -176,7 +176,7 @@ function ItemView({ it }: { it: Item }) {
 
       {/* phones: the booking box is far down, so keep a short bar at the bottom */}
       <div className="book-bar">
-        <p><b>₪{it.price}</b> {UNIT_LABEL[it.unit]}{dates.start && <span>{ils(f.deposit)} עכשיו, השאר באיסוף</span>}</p>
+        <p><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}{dates.start && <span>{ils(f.deposit)} עכשיו, השאר באיסוף</span>}</p>
         <button type="button" className="btn-primary sm" onClick={() => {
           const box = document.querySelector('.book');
           box?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
