@@ -149,7 +149,7 @@ export async function runBookingJobs() {
   }
 
   const since = new Date(Date.now() - 2 * 864e5).toISOString();
-  const { data: gone } = await a.from('bookings').select('id, renter_id').eq('status', 'expired').gte('created_at', since);
+  const { data: gone } = await a.from('bookings').select('id, renter_id, owner_id').eq('status', 'expired').gte('created_at', since);
   for (const g of gone ?? []) {
     const b = await info(g.id);
     if (!b) continue;
@@ -159,6 +159,15 @@ export async function runBookingJobs() {
       return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: siteUrl() + '/#items' }), text: `הבקשה על ${b.item_title} פגה. לא חויבת.` };
     });
     if (ok) expired++;
+    // and the owner: a missed request, kindly
+    await mailUser(g.owner_id, 'booking_update', `expired-owner:${g.id}`, first => {
+      const renter = b.renter_name || 'שוכר';
+      const subject = `פספסת בקשה מ${renter} על ${b.item_title}`;
+      const body = `<p>${hello(first)}</p><p>${esc(renter)} רצה לשכור את <b>${esc(b.item_title)}</b> ל${esc(rangeLong(b.first, b.last))}, אבל הבקשה פגה כי לא התקבלה תשובה תוך 24 שעות.</p>
+        <p>שוכרים בוחרים בעלי פריטים שעונים מהר. בפעם הבאה שתגיע בקשה, אפשר לאשר או לדחות בלחיצה אחת, גם מהטלפון.</p>
+        <p style="font-size:14px;color:#6B5A4E">הפריט כבר לא זמין לתקופה? אפשר להשהות אותו ב״ההזמנות שלי״ ← ״הפריטים שלי״, ואז לא יגיעו בקשות.</p>`;
+      return { subject, html: layout(subject, body, { label: 'להזמנות שלי', href: `${siteUrl()}/bookings` }), text: `הבקשה של ${renter} על ${b.item_title} פגה בלי תשובה. ${siteUrl()}/bookings` };
+    });
   }
   return { reminders, expired };
 }
