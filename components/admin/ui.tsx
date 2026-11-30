@@ -1,6 +1,6 @@
 'use client';
 // Building blocks shared by the admin pages.
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { adminCall, dateTime, dayLong, dayName } from '@/lib/admin-client';
 import type { Note } from '@/lib/admin-types';
 import type { BookingStatus } from '@/lib/booking';
@@ -137,21 +137,22 @@ export function ReasonDialog({ open, title, text, ok, danger, extra, onClose, on
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const uid = useId(), reasonId = `r${uid}`, titleId = `t${uid}`;
   useEffect(() => {
     const d = ref.current; if (!d) return;
     if (open && !d.open) { setReason(''); setErr(''); d.showModal(); }
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className="adm-dialog" onClose={onClose} aria-labelledby="admDlgT">
+    <dialog ref={ref} className="adm-dialog" onClose={onClose} aria-labelledby={titleId}>
       <div>
-        <h2 id="admDlgT">{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         <p>{text}</p>
         {extra}
         {!noReason && (
           <div className="adm-field">
-            <label htmlFor="admReason">סיבה (נשמרת ביומן הפעולות)</label>
-            <textarea id="admReason" rows={3} value={reason} onChange={e => setReason(e.target.value)} autoFocus />
+            <label htmlFor={reasonId}>סיבה (נשמרת ביומן הפעולות)</label>
+            <textarea id={reasonId} rows={3} value={reason} onChange={e => setReason(e.target.value)} autoFocus />
           </div>
         )}
         {err && <p className="adm-err" role="alert">{err}</p>}

@@ -269,6 +269,23 @@ export async function userAction(a: A, adminId: string, id: string, action: User
   revalidatePath('/', 'layout');
 }
 
+/** Set a user's city (profiles.city_id) by locality name; logged with the old and new city. */
+export async function setUserCity(a: A, adminId: string, id: string, city: string, reason: string) {
+  if (!reason.trim()) throw new AdminError('צריך לכתוב סיבה');
+  const name = city.trim();
+  const [{ data: c }, { data: before }] = await Promise.all([
+    name ? a.from('cities').select('id, name_he').eq('name_he', name).maybeSingle() : Promise.resolve({ data: null }),
+    a.from('profiles').select('city_id, cities(name_he)').eq('id', id).maybeSingle(),
+  ]);
+  if (name && !c) throw new AdminError('היישוב לא נמצא. בחרו יישוב מהרשימה.');
+  if (!before) throw new AdminError('המשתמש לא נמצא', 404);
+  const { error } = await a.from('profiles').update({ city_id: c?.id ?? null }).eq('id', id);
+  if (error) throw new AdminError(error.message);
+  const from = (before.cities as unknown as { name_he: string } | null)?.name_he ?? null;
+  await log(a, adminId, 'user.setCity', 'user', id, reason, { from, to: c?.name_he ?? null });
+  forget();
+}
+
 export async function messageUser(a: A, adminId: string, id: string, subject: string, body: string) {
   if (!subject.trim() || !body.trim()) throw new AdminError('צריך נושא ותוכן');
   const { data: pp } = await a.from('profile_private').select('email').eq('user_id', id).maybeSingle();
