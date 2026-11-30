@@ -1428,3 +1428,7 @@ a.note-link:hover b{text-decoration:underline}
 @media (min-width:1280px){ .wrap{max-width:1520px} }
 @media (min-width:1500px){ .rail-track{grid-auto-columns:calc((100% - 4*20px)/5)} }
 @media (min-width:1700px){ .wrap,.header-row{max-width:1720px} }
+/* fit the user's screen: the page width follows the window (92% of it) instead of a fixed cap; more cards per row on wide screens */
+@media (min-width:1280px){ .wrap,.header-row{max-width:min(92vw,2200px)} }
+@media (min-width:2000px){ .rail-track{grid-auto-columns:calc((100% - 5*20px)/6)} }
+@media (min-width:2400px){ html{zoom:1.15} }
