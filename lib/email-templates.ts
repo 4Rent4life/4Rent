@@ -143,12 +143,12 @@ export function passwordChanged(first: string, base: string, when: string): Mail
 
 export function welcome(first: string, base: string): Mail {
   const step = (n: number, title: string, text: string) =>
-    `<tr><td style="vertical-align:top;padding:6px 0 6px 12px"><span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#C2501A;color:#fff;font-weight:bold">${n}</span></td>
-     <td style="padding:6px 0"><b>${title}</b><br><span style="color:#6B5A4E">${text}</span></td></tr>`;
+    `<tr><td dir="rtl" align="right" style="vertical-align:top;padding:6px 0 6px 12px;direction:rtl"><span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#C2501A;color:#fff;font-weight:bold">${n}</span></td>
+     <td dir="rtl" align="right" style="padding:6px 0;direction:rtl;text-align:right"><b>${title}</b><br><span style="color:#6B5A4E">${text}</span></td></tr>`;
   const html = layout(first ? `ברוך/ה הבא/ה, ${first}!` : 'ברוכים הבאים ל-4Rent!', `
     <p>${hello(first)}</p>
     <p>החשבון שלך ב-4Rent מוכן. כאן שוכרים מאנשים באזור שלכם דברים שצריך לפעם-פעמיים, ומרוויחים מדברים שעומדים בבית.</p>
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px 0">
+    <table role="presentation" dir="rtl" cellpadding="0" cellspacing="0" style="margin:10px 0;direction:rtl;text-align:right">
       ${step(1, 'מחפשים', 'לפי מה שצריך, איפה ומתי.')}
       ${step(2, 'שולחים בקשה', 'בעל הפריט מאשר שהוא פנוי. עד אז לא משלמים כלום.')}
       ${step(3, 'מתאמים בצ\'אט ואוספים', 'את רוב המחיר משלמים ישירות לבעל הפריט באיסוף.')}
