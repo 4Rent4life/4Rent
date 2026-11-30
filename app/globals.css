@@ -1425,10 +1425,7 @@ a.note-link:hover b{text-decoration:underline}
 .breakdown .bd-note{margin:4px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;line-height:1.5;color:var(--muted)}
 
 /* wider screens: the content uses more of the width (same as the header), 5 cards per carousel row */
-@media (min-width:1280px){ .wrap{max-width:1520px} }
 @media (min-width:1500px){ .rail-track{grid-auto-columns:calc((100% - 4*20px)/5)} }
-@media (min-width:1700px){ .wrap,.header-row{max-width:1720px} }
 /* fit the user's screen: the page width follows the window (92% of it) instead of a fixed cap; more cards per row on wide screens */
-@media (min-width:1280px){ .wrap,.header-row{max-width:min(92vw,2200px)} }
-@media (min-width:2000px){ .rail-track{grid-auto-columns:calc((100% - 5*20px)/6)} }
-@media (min-width:2400px){ html{zoom:1.15} }
+/* balanced widths, like Airbnb / Etsy: content grows with the window up to 1440px, then centres */
+@media (min-width:1280px){ .wrap,.header-row{max-width:min(90vw,1440px)} }
