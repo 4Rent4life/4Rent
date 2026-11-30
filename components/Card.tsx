@@ -5,7 +5,8 @@ import { itemPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
-export function Card({ it, meta }: { it: Item; meta?: 'views' | 'reviews' }) {
+// clone: a copy in an endless carousel, hidden from screen readers and skipped by Tab
+export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' | 'reviews'; clone?: boolean; copyMark?: number }) {
   const s = useStore();
   const c = CAT[it.categoryId];
   const fav = !!s.user && s.favs.has(it.id);
@@ -13,15 +14,15 @@ export function Card({ it, meta }: { it: Item; meta?: 'views' | 'reviews' }) {
   const photo = itemPhoto(it, 400);
   const photo2x = itemPhoto(it, 800);
   return (
-    <li className="rail-item">
-      <article className="card" tabIndex={0} role="button" aria-label={`${it.title}, ${it.price} שקלים ${UNIT_LABEL[it.unit]}, ${it.city}`}
+    <li className="rail-item" data-copy={copyMark} aria-hidden={clone || undefined}>
+      <article className="card" tabIndex={clone ? -1 : 0} role="button" aria-label={`${it.title}, ${it.price} שקלים ${UNIT_LABEL[it.unit]}, ${it.city}`}
         onClick={openIt} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); openIt(); } }}>
         <div className={`card-media ${c.media}${photo ? ' has-photo' : ''}`}>
           {photo
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={photo} srcSet={photo2x !== photo ? `${photo} 1x, ${photo2x} 2x` : undefined} alt="" loading="lazy" decoding="async" />
             : <Icon name={c.icon} />}
-          <button className="fav" type="button" aria-label={`שמירת ${it.title}`} aria-pressed={fav}
+          <button className="fav" type="button" tabIndex={clone ? -1 : undefined} aria-label={`שמירת ${it.title}`} aria-pressed={fav}
             onClick={e => { e.stopPropagation(); s.toggleFav(it.id); }}><Icon name="heart" /></button>
           <div className="badges">
             {it.ownerVerified && <span className="badge ok"><Icon name="shield" />מאומת</span>}

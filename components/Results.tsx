@@ -1,7 +1,9 @@
 'use client';
 import dynamic from 'next/dynamic';
+import { useRef } from 'react';
 import { CAT, REGIONS, type Item } from '@/lib/data';
 import { useStore } from '@/lib/store';
+import { copiesOf, useLoop } from '@/lib/useLoop';
 import { Card } from './Card';
 import { Icon } from './Icon';
 import { MoreFilters } from './MoreFilters';
@@ -77,7 +79,7 @@ export function Results() {
                 <ScrollButton target={`track-${r.id}`} dir={1} label={`הבא ב${r.title}`} />
               </div>
             </div>
-            <ul className="rail-track" id={`track-${r.id}`}>{r.list.map(it => <Card key={it.id} it={it} meta={r.meta} />)}</ul>
+            <RailTrack id={`track-${r.id}`} list={r.list} meta={r.meta} />
           </section>
         ))}
 
@@ -91,5 +93,18 @@ export function Results() {
         )}
       </div>
     </section>
+  );
+}
+
+/** One rail of cards, endless when it's longer than the screen. */
+function RailTrack({ id, list, meta }: { id: string; list: Item[]; meta?: 'views' | 'reviews' }) {
+  const row = useRef<HTMLUListElement>(null);
+  const loop = useLoop(row, list.length, 4);
+  return (
+    <ul className="rail-track" id={id} ref={row}>
+      {copiesOf(loop).map(copy => list.map((it, i) => (
+        <Card key={`${copy}-${it.id}`} it={it} meta={meta} clone={copy !== 1} copyMark={i === 0 && copy > 0 ? copy : undefined} />
+      )))}
+    </ul>
   );
 }
