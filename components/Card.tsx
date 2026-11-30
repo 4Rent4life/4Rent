@@ -1,6 +1,6 @@
 'use client';
 import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
-import { kViews } from '@/lib/money';
+import { ils, kViews } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
@@ -15,7 +15,7 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
   const photo2x = itemPhoto(it, 800);
   return (
     <li className="rail-item" data-copy={copyMark} aria-hidden={clone || undefined}>
-      <article className="card" tabIndex={clone ? -1 : 0} role="button" aria-label={`${it.title}, ${it.price} שקלים ${UNIT_LABEL[it.unit]}, ${it.city}`}
+      <article className="card" tabIndex={clone ? -1 : 0} role="button" aria-label={`${it.title}, ${ils(it.price)} ${UNIT_LABEL[it.unit]}, ${it.city}`}
         onClick={openIt} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); openIt(); } }}>
         <div className={`card-media ${c.media}${photo ? ' has-photo' : ''}`}>
           {photo
@@ -33,7 +33,7 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
           <h3 className="card-title">{it.title}</h3>
           <div className="card-meta"><Icon name="pin" />{it.city} · {it.ownerFirstName}</div>
           <div className="card-foot">
-            <span className="price">₪{it.price} <small>{UNIT_LABEL[it.unit]}</small></span>
+            <span className="price">{ils(it.price)} <small>{UNIT_LABEL[it.unit]}</small></span>
             <span className="rating">
               {it.rating !== null && <><Icon name="star" />{it.rating.toFixed(1)}</>}
               {meta === 'views' && <small><Icon name="eye" />{kViews(it.views)} צפיות</small>}

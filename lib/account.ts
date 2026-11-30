@@ -173,7 +173,7 @@ export async function finishReset(username: string, code: string, password: stri
 }
 
 // ---------------------------------------------------------------------------
-// Personal area: details, password, marketing consent
+// Personal area: details, marketing consent
 // ---------------------------------------------------------------------------
 async function postAuthed(path: string, body: object) {
   const h = await bearer();
@@ -187,9 +187,6 @@ async function postAuthed(path: string, body: object) {
 /** Name and mobile phone (the phone is what the other side gets after payment). */
 export const saveDetails = (d: { first: string; last: string; phone: string }) =>
   postAuthed('/api/account/details', { first: d.first.trim(), last: d.last.trim(), phone: digits(d.phone) });
-
-export const changePassword = (current: string, next: string) =>
-  postAuthed('/api/account/password', { current, next });
 
 export async function marketingConsent(uid: string): Promise<boolean> {
   const { data } = await sb().from('profile_private').select('marketing_opt_in_at').eq('user_id', uid).maybeSingle();

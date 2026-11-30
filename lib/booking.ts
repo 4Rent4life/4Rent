@@ -37,6 +37,16 @@ export function statusInfo(s: BookingStatus, role: 'owner' | 'renter'): { label:
 export const isOpen = (s: BookingStatus) => ['requested', 'approved', 'paid', 'picked_up'].includes(s);
 export const chatOpen = (s: BookingStatus) => ['approved', 'paid', 'picked_up'].includes(s);
 
+// "הזמנות עתידיות" / "הזמנות קודמות": by status and by the last rental day (Israel time)
+const todayIso = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+type Dated = { status: BookingStatus; last_day: string };
+/** Still ahead: open and the last day has not passed. */
+export const isUpcoming = (r: Dated) => isOpen(r.status) && r.last_day.slice(0, 10) >= todayIso();
+/** Took place: completed, or approved/paid/picked up and the dates are over. */
+export const tookPlace = (r: Dated) => r.status === 'completed' || (chatOpen(r.status) && r.last_day.slice(0, 10) < todayIso());
+/** Cancelled, declined, expired (or a request whose dates passed with no answer). */
+export const didNotHappen = (r: Dated) => !isUpcoming(r) && !tookPlace(r);
+
 const D = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`);
 export const dayShort = (iso: string) => D(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
 export const dayLong = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });

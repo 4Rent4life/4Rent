@@ -9,6 +9,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import '@maplibre/maplibre-gl-leaflet';
 import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import { CAT, CITY, REGIONS, UNIT_LABEL, type Item } from '@/lib/data';
+import { ils } from '@/lib/money';
 import { km, kmText, type LatLon } from '@/lib/geo';
 import { itemPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
@@ -130,12 +131,12 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
 
           {withDist.map(({ it }) => (
             <Marker key={it.id} position={[it.lat, it.lon]} keyboard
-              title={`${it.title}, ₪${it.price} ${UNIT_LABEL[it.unit]}`}
+              title={`${it.title}, ${ils(it.price)} ${UNIT_LABEL[it.unit]}`}
               zIndexOffset={selected === it.id ? 1000 : hovered === it.id ? 500 : 0}
               eventHandlers={{ click: () => setSelected(it.id) }}
               icon={L.divIcon({
                 className: 'pin-icon', iconSize: [0, 0],
-                html: `<span class="pin${selected === it.id ? ' is-on' : ''}${hovered === it.id ? ' is-hover' : ''}"><b>₪${it.price}</b></span>`,
+                html: `<span class="pin${selected === it.id ? ' is-on' : ''}${hovered === it.id ? ' is-hover' : ''}"><b>${ils(it.price)}</b></span>`,
               })} />
           ))}
 
@@ -158,7 +159,7 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
               <span>{sel.it.city} · {sel.it.ownerFirstName}</span>
               <span>{kmText(sel.d)} {from}</span>
               <span className="pop-foot">
-                <span className="pop-price">₪{sel.it.price} <small>{UNIT_LABEL[sel.it.unit]}</small></span>
+                <span className="pop-price">{ils(sel.it.price)} <small>{UNIT_LABEL[sel.it.unit]}</small></span>
                 {sel.it.rating !== null && <span className="pop-rating"><Icon name="star" />{sel.it.rating.toFixed(1)} ({sel.it.reviews})</span>}
               </span>
             </div>
@@ -172,7 +173,7 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
         <ul>
           {withDist.map(({ it, d }) => (
             <li key={it.id}>
-              <div className="ml-item" tabIndex={0} role="button" aria-label={`${it.title}, ${kmText(d)} ${from}, ${it.price} שקלים ${UNIT_LABEL[it.unit]}`}
+              <div className="ml-item" tabIndex={0} role="button" aria-label={`${it.title}, ${kmText(d)} ${from}, ${ils(it.price)} ${UNIT_LABEL[it.unit]}`}
                 onClick={() => s.openItem(it.id)}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.openItem(it.id); } }}
                 onMouseEnter={() => setHovered(it.id)} onMouseLeave={() => setHovered(null)}
@@ -182,7 +183,7 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
                   ? <img src={itemPhoto(it, 120)!} alt="" loading="lazy" />
                   : <Icon name={CAT[it.categoryId].icon} />}</span>
                 <span className="ml-txt"><b>{it.title}</b><span>{it.city}{it.rating !== null && <> · <Icon name="star" />{it.rating.toFixed(1)}</>}</span></span>
-                <span className="ml-side"><b>₪{it.price}</b><small>{UNIT_LABEL[it.unit]}</small><span className="ml-dist">{kmText(d)}</span></span>
+                <span className="ml-side"><b>{ils(it.price)}</b><small>{UNIT_LABEL[it.unit]}</small><span className="ml-dist">{kmText(d)}</span></span>
               </div>
             </li>
           ))}

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { whenShort } from '@/lib/booking';
 import { CAT, UNIT_LABEL } from '@/lib/data';
+import { ils } from '@/lib/money';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
@@ -51,7 +52,7 @@ export function SidePanel() {
                   <li key={it.id} className="fav-item">
                     <button type="button" className="fav-item-open" onClick={() => { close(); s.openItem(it.id); }}>
                       <span className={`ml-ic ${CAT[it.categoryId].media}`}><Icon name={CAT[it.categoryId].icon} /></span>
-                      <span className="ml-txt"><b>{it.title}</b><span>{it.city} · ₪{it.price} {UNIT_LABEL[it.unit]}</span></span>
+                      <span className="ml-txt"><b>{it.title}</b><span>{it.city} · {ils(it.price)} {UNIT_LABEL[it.unit]}</span></span>
                     </button>
                     <button type="button" className="icon-btn" aria-label={`הסרת ${it.title} מהפריטים שאהבתי`} onClick={() => s.toggleFav(it.id)}><Icon name="x" /></button>
                   </li>

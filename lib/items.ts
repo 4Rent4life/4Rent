@@ -2,6 +2,7 @@
 // otherwise the demo items (same data as supabase/seed.sql).
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { DEMO_ITEMS, regionOfCity, type Item, type PriceUnit } from './data';
+import { renterPrice } from './money';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -56,7 +57,7 @@ type Row = {
 const toItem = (r: Row): Item => {
   const media = r.media ?? [];
   return {
-    id: r.id, title: r.title, categoryId: r.category_id, price: r.price_agorot / 100, unit: r.price_unit,
+    id: r.id, title: r.title, categoryId: r.category_id, price: renterPrice(r.price_agorot / 100), ownerPrice: r.price_agorot / 100, unit: r.price_unit,
     city: r.city, regionId: r.region_id, lat: r.lat, lon: r.lon,
     ownerFirstName: r.owner_first_name ?? '', ownerVerified: r.owner_verified, ownerTrusted: r.owner_trusted,
     rating: r.rating_avg === null ? null : Number(r.rating_avg), reviews: r.rating_count, views: r.views,

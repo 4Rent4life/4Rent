@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CATS, UNIT_LABEL, type Item, type PriceUnit } from '@/lib/data';
 import { mediaUrl, supabase } from '@/lib/items';
-import { FEE, ils } from '@/lib/money';
+import { FEE, ils, renterPrice } from '@/lib/money';
 import { useStore } from '@/lib/store';
 import { CityBox, type City } from './CityBox';
 import { Icon } from './Icon';
@@ -134,7 +134,7 @@ export function PublishDialog() {
     }).catch(() => {});
 
     const item: Item = {
-      id, title: name.trim(), categoryId: cat, price: v, unit, city: place.name, regionId: cityRow.region_id as string,
+      id, title: name.trim(), categoryId: cat, price: renterPrice(v), ownerPrice: v, unit, city: place.name, regionId: cityRow.region_id as string,
       lat: row.lat, lon: row.lon, ownerFirstName: u.first, ownerVerified: false, ownerTrusted: false,
       ownerId: u.id, ownerAvatar: u.avatar,
       rating: null, reviews: 0, views: 0, featured: false, createdAt: row.created_at,
@@ -221,7 +221,11 @@ export function PublishDialog() {
           <div className="f"><label htmlFor="pUnit">לכל</label>
             <select id="pUnit" value={unit} onChange={e => setUnit(e.target.value as PriceUnit)}>{UNITS.map(un => <option key={un} value={un}>{UNIT_LABEL[un].replace(/^ל/, '')}</option>)}</select></div>
         </div>
-        <p className="hint">אחרי עמלה של 7.5% תקבלו {ils(v - Math.round(v * FEE * 100) / 100)} באיסוף.</p>
+        <p className="hint" aria-live="polite">
+          {v >= 20
+            ? <>באתר יוצג {ils(renterPrice(v))} {UNIT_LABEL[unit]}, כולל דמי התפעול של השוכר. באיסוף תקבלו {ils(v - Math.round(v * FEE * 100) / 100)}, אחרי דמי תפעול של 7.5%.</>
+            : <>השוכרים יראו את המחיר שתקבעו יחד עם דמי התפעול שלהם (7.5%).</>}
+        </p>
         <div className="f"><label htmlFor="pDesc">תיאור <span className="opt">(לא חובה)</span></label>
           <textarea id="pDesc" rows={3} maxLength={2000} placeholder="מצב הפריט, מה כלול, דגשים לשימוש" value={desc} onChange={e => setDesc(e.target.value)} /></div>
         <div className="f"><label htmlFor="pAddr">כתובת לאיסוף <span aria-hidden="true">*</span></label>

@@ -26,7 +26,7 @@ const bookingLink = (base: string, id: number) => `${base}/bookings/${id}`;
 export function newRequest(b: BookingData, first: string, base: string): Mail {
   const subject = `בקשה חדשה: ${b.item_title}`;
   const body = `<p>${hello(first)}</p><p><b>${esc(b.renter_name)}</b> רוצה לשכור ממך את <b>${esc(b.item_title)}</b>. הפריט פנוי בתאריכים האלה?</p>
-    ${facts([['תאריכים', rangeLong(b.first, b.last)], ['מחיר ההשכרה', shekels(b.price_agorot)], ['תקבלו באיסוף', shekels(b.pay_owner_agorot)]])}
+    ${facts([['תאריכים', rangeLong(b.first, b.last)], ['המחיר שקבעת', shekels(b.price_agorot)], ['תקבלו באיסוף', shekels(b.pay_owner_agorot)]])}
     ${b.request_message ? `<p style="margin:12px 0 0;padding:12px 14px;background:#F4F1EC;border-radius:12px">״${esc(b.request_message)}״</p>` : ''}
     <p>יש 24 שעות לאשר או לדחות את הבקשה. עד האישור לא מתבצע שום תשלום.</p>`;
   return { subject, html: layout(subject, body, { label: 'לאישור או דחייה', href: bookingLink(base, b.id) }),
@@ -38,7 +38,7 @@ export function approved(b: BookingData, first: string, base: string): Mail {
   const subject = `הבקשה אושרה: ${b.item_title} פנוי בתאריכים שביקשת`;
   const body = `<p>${hello(first)}</p><p>חדשות טובות! הבקשה לשכור את <b>${esc(b.item_title)}</b> ב${esc(dates)} אושרה, והפריט פנוי.</p>
     <p>הצ'אט עם ${esc(owner)} פתוח עכשיו באתר, ושם אפשר לתאם את האיסוף.</p>
-    ${facts([['מחיר ההשכרה', shekels(b.price_agorot)], ['מקדמת שירות באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}`;
+    ${facts([['מחיר ההשכרה', shekels(b.deposit_agorot + b.pay_owner_agorot)], ['דמי תפעול באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}`;
   return { subject, html: layout(subject, body, { label: `לצ'אט עם ${owner}`, href: bookingLink(base, b.id) }),
     text: `הבקשה לשכור את ${b.item_title} ב${dates} אושרה. לצ'אט עם ${owner}: ${bookingLink(base, b.id)}` };
 }
@@ -60,7 +60,7 @@ export function cancelledByRenter(b: BookingData, first: string, base: string): 
 export function cancelledByOwner(b: BookingData, first: string, base: string): Mail {
   const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
   const subject = `ההזמנה של ${b.item_title} בוטלה`;
-  const body = `<p>${hello(first)}</p><p>מצטערים, ההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} בוטלה על ידי ${esc(owner)}. אם שילמת מקדמת שירות, היא תוחזר במלואה.</p>`;
+  const body = `<p>${hello(first)}</p><p>מצטערים, ההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} בוטלה על ידי ${esc(owner)}. אם שילמת דמי תפעול, הם יוחזרו במלואם.</p>`;
   return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: `${base}/#items` }), text: `ההזמנה של ${b.item_title} בוטלה על ידי ${owner}.` };
 }
 

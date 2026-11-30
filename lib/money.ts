@@ -12,6 +12,10 @@ export function split(price: number) {
   return { renterFee, ownerFee, deposit, rest, total: deposit + rest, net: rest };
 }
 
+/** What renters see per unit: the owner's price with the renter's 7.5% operating fee already inside,
+ *  so the price on the card is the price they pay (₪600 → ₪645). */
+export const renterPrice = (ownerPrice: number) => ownerPrice + Math.round(ownerPrice * FEE * 100) / 100;
+
 // How many price units a date span costs (same as public.price_units()).
 export function priceUnits(unit: PriceUnit, days: number) {
   if (unit === 'day') return Math.max(days, 1);

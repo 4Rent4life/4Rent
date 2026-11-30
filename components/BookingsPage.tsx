@@ -3,8 +3,8 @@
 // Each row says what's going on and what to do next; pending requests can be
 // answered right from the list.
 import Link from 'next/link';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { isOpen, rangeShort, statusInfo, timeLeft, whenShort, type BookingRow } from '@/lib/booking';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { didNotHappen, isOpen, isUpcoming, rangeShort, tookPlace, statusInfo, timeLeft, whenShort, type BookingRow } from '@/lib/booking';
 import { myBookings, myItems, setBookingStatus, setItemStatus, watchMine, type MyItem } from '@/lib/bookings-client';
 import { avatarUrl, mediaUrl } from '@/lib/items';
 import { itemPhoto } from '@/lib/photos';
@@ -12,9 +12,9 @@ import { useStore } from '@/lib/store';
 import { ConfirmDialog, type Confirm } from './ConfirmDialog';
 import { Icon } from './Icon';
 
-type Tab = 'owner' | 'renter';
-const TABS: Tab[] = ['owner', 'renter'];
-const TAB_LABEL: Record<Tab, string> = { owner: 'בקשות אליי', renter: 'השכרתי מאחרים' };
+type Tab = 'upcoming' | 'past';
+const TABS: Tab[] = ['upcoming', 'past'];
+const TAB_LABEL: Record<Tab, string> = { upcoming: 'הזמנות עתידיות', past: 'הזמנות קודמות' };
 
 /** My bookings (both sides) and the items I published, kept live. */
 export function useMine() {
@@ -72,16 +72,11 @@ export function StatusPill({ r }: { r: Pick<BookingRow, 'status' | 'role'> }) {
 export function BookingsPage({ view = 'bookings' }: { view?: 'bookings' | 'items' }) {
   const s = useStore();
   const { rows, items, err, load, mine } = useMineCtx();
-  const [tab, setTab] = useState<Tab | null>(null);
+  const [tab, setTab] = useState<Tab>('upcoming');
   const [acting, setActing] = useState<number | null>(null);
   const [confirming, setConfirming] = useState<Confirm | null>(null);
 
   const pending = mine.owner.filter(r => r.status === 'requested').length;
-  // first visit: open the tab that needs attention
-  useEffect(() => {
-    if (tab || !rows) return;
-    setTab(pending || (mine.owner.length && !mine.renter.length) ? 'owner' : 'renter');
-  }, [rows, tab, pending, mine]);
 
   const answer = async (r: BookingRow, to: 'approved' | 'declined', sure = false) => {
     if (to === 'declined' && !sure) {
@@ -98,11 +93,15 @@ export function BookingsPage({ view = 'bookings' }: { view?: 'bookings' | 'items
     finally { setActing(null); }
   };
 
-  const list = tab ? mine[tab] : [];
-  const active = list.filter(r => isOpen(r.status));
-  const past = list.filter(r => !isOpen(r.status));
-  const unreadIn = (t: 'owner' | 'renter') => mine[t].reduce((a, r) => a + (r.status === 'requested' ? 0 : r.unread), 0);
-  const step = (dir: 1 | -1) => setTab(t => TABS[(TABS.indexOf(t ?? 'owner') + dir + TABS.length) % TABS.length]);
+  const byStart = (a: BookingRow, b: BookingRow) => a.first_day.localeCompare(b.first_day);
+  const byEndDesc = (a: BookingRow, b: BookingRow) => b.last_day.localeCompare(a.last_day);
+  const all = rows ?? [];
+  const toMe = all.filter(r => r.role === 'owner' && isUpcoming(r)).sort(byStart);
+  const fromMe = all.filter(r => r.role === 'renter' && isUpcoming(r)).sort(byStart);
+  const done = all.filter(tookPlace).sort(byEndDesc);
+  const gone = all.filter(didNotHappen).sort(byEndDesc);
+  const upcomingBadge = pending + [...toMe, ...fromMe].reduce((a, r) => a + (r.status === 'requested' ? 0 : r.unread), 0);
+  const step = (dir: 1 | -1) => setTab(t => TABS[(TABS.indexOf(t) + dir + TABS.length) % TABS.length]);
 
   // pause / resume / remove one of my items
   const itemAction = async (it: MyItem, to: 'active' | 'paused' | 'removed', sure = false) => {
@@ -147,7 +146,7 @@ export function BookingsPage({ view = 'bookings' }: { view?: 'bookings' | 'items
         <div className="bk-tabs" role="tablist" aria-label="סוג ההזמנות"
           onKeyDown={e => { if (e.key === 'ArrowLeft') step(1); if (e.key === 'ArrowRight') step(-1); }}>
           {TABS.map(t => {
-            const badge = t === 'owner' ? pending + unreadIn('owner') : unreadIn('renter');
+            const badge = t === 'upcoming' ? upcomingBadge : 0;
             return (
               <button key={t} type="button" role="tab" id={`tab-${t}`} aria-controls="bk-panel" aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)}>
                 {TAB_LABEL[t]}
@@ -158,35 +157,37 @@ export function BookingsPage({ view = 'bookings' }: { view?: 'bookings' | 'items
         </div>
       </div>
 
-      <section id="bk-panel" role="tabpanel" aria-labelledby={tab ? `tab-${tab}` : undefined} className="bk-panel">
+      <section id="bk-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="bk-panel">
         {failed}{loading}
-        {rows && !list.length && (
-          <div className="bk-empty">
-            <span className="bk-empty-ic"><Icon name={tab === 'owner' ? 'inbox' : 'search'} /></span>
-            {tab === 'owner' ? (
-              <><h2>עוד אין בקשות על הפריטים שלך</h2><p>כשמישהו ירצה לשכור ממך, הבקשה תופיע כאן ותקבל/י מייל.</p>
-                <button type="button" className="btn-primary" onClick={() => s.open('publish', true)}><Icon name="plus" />פרסום פריט</button></>
-            ) : (
-              <><h2>עוד לא ביקשת לשכור כלום</h2><p>מצאו פריט, בחרו תאריכים ושלחו בקשה. התשובה תגיע לכאן.</p>
-                <Link href="/#items" className="btn-primary"><Icon name="search" />לחיפוש פריטים</Link></>
-            )}
-          </div>
+        {rows && tab === 'upcoming' && (
+          <>
+            <BkList title="בקשות להשכרה אליי" rows={toMe} acting={acting} onAnswer={answer}
+              empty={<>כשמישהו יבקש לשכור פריט שלך, הבקשה תופיע כאן ויישלח מייל. <button type="button" className="link-btn" onClick={() => s.open('publish', true)}>לפרסום פריט</button></>} />
+            <BkList title="בקשות שהגשתי" rows={fromMe}
+              empty={<>מוצאים פריט, בוחרים תאריכים ושולחים בקשה. התשובה תגיע לכאן. <Link href="/#items" className="link-btn">לחיפוש פריטים</Link></>} />
+          </>
         )}
-        {active.length > 0 && <BkList title="פעילות" rows={active} acting={acting} onAnswer={answer} />}
-        {past.length > 0 && <BkList title="קודמות" rows={past} acting={acting} onAnswer={answer} muted />}
+        {rows && tab === 'past' && (
+          <>
+            <BkList title="הסתיימו בהצלחה" rows={done} muted empty="השכרות שהתקיימו יופיעו כאן אחרי התאריכים שלהן." />
+            <BkList title="בוטלו או לא יצאו לפועל" rows={gone} muted empty="אין הזמנות שבוטלו." />
+          </>
+        )}
       </section>
       <ConfirmDialog c={confirming} onClose={() => setConfirming(null)} />
     </>
   );
 }
 
-export function BkList({ title, rows, acting, onAnswer, muted }: {
+export function BkList({ title, rows, acting, onAnswer, muted, empty }: {
   title: string; rows: BookingRow[]; acting?: number | null; muted?: boolean;
   onAnswer?: (r: BookingRow, to: 'approved' | 'declined') => void;   // without it: rows only, no answer buttons
+  empty?: ReactNode;                                                   // shown under the title when there are no rows
 }) {
+  if (!rows.length) return empty ? <><h2 className="bk-sub">{title}</h2><p className="bk-none">{empty}</p></> : null;
   return (
     <>
-      <h2 className="bk-sub">{title}</h2>
+      <h2 className="bk-sub">{title}{rows.length > 1 && <span className="tab-n"> {rows.length}</span>}</h2>
       <ul className={`bk-list${muted ? ' muted' : ''}`}>
         {rows.map(r => {
           const ask = !!onAnswer && r.role === 'owner' && r.status === 'requested';
