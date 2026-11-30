@@ -164,8 +164,8 @@ function ItemView({ it }: { it: Item }) {
             </div>
             <div className="breakdown">
               <div><span>{basis}</span><span>{ils(f.total)}</span></div>
-              <div className="now"><span>דמי תפעול באתר, רק אחרי אישור</span><span>{ils(f.deposit)}</span></div>
-              <div><span>משלמים ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
+              <div><span>דמי תפעול <small className="bd-note">(רק לאחר אישור זמינות מ{it.ownerFirstName} ושריון התאריכים)</small></span><span>{ils(f.deposit)}</span></div>
+              <div><span>תשלום ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
             </div>
             <button className="btn-primary wide" type="button" onClick={send}>שליחת בקשת הזמנה</button>
             <p className="m-note"><Icon name="shield" />לא תחויבו עד שבעל הפריט יאשר שהוא פנוי. אם אין תשובה תוך 24 שעות, הבקשה פגה. שם, טלפון וכתובת איסוף נחשפים אחרי התשלום.</p>
