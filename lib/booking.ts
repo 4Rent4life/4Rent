@@ -53,7 +53,12 @@ export const dayLong = (iso: string) => D(iso).toLocaleDateString('he-IL', { wee
 /** "12.12–14.12" or a single day */
 export const rangeShort = (a: string, b: string) => (a === b ? dayShort(a) : `${dayShort(a)}–${dayShort(b)}`);
 export const rangeLong = (a: string, b: string) => (a === b ? dayLong(a) : `${dayLong(a)} – ${dayLong(b)}`);
-export const shekels = (agorot: number) => `₪${(agorot / 100).toLocaleString('he-IL', { minimumFractionDigits: agorot % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+/** "יום ד׳, 31 בדצמבר" */
+export const dayMid = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'long' });
+/** How many rental days (both ends included). */
+export const daysIn = (a: string, b: string) => Math.round((D(b).getTime() - D(a).getTime()) / 864e5) + 1;
+export const daysText = (n: number) => (n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : `${n} ימים`);
+export const shekels =(agorot: number) => `₪${(agorot / 100).toLocaleString('he-IL', { minimumFractionDigits: agorot % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
 /** "עוד 5 שעות" / "עוד 40 דקות" until a deadline, or null when passed. */
 export function timeLeft(iso: string | null, now = Date.now()): string | null {

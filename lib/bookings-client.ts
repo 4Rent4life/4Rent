@@ -149,12 +149,12 @@ export async function bookingContact(id: number): Promise<Contact | null> {
 // Pickup day: photos / videos of the item and the two confirmations
 // ---------------------------------------------------------------------------
 export type PickupMedia = { id: number; uploader_id: string; storage_path: string; media_type: 'image' | 'video'; created_at: string; url: string };
-export type PickupState = { ownerOk: string | null; renterOk: string | null; media: PickupMedia[] };
+export type PickupState = { ownerOk: string | null; renterOk: string | null; paySent: string | null; payReceived: string | null; media: PickupMedia[] };
 
 export async function loadPickup(id: number): Promise<PickupState> {
   const c = sb();
   const [{ data: b, error: e1 }, { data: rows, error: e2 }] = await Promise.all([
-    c.from('bookings').select('pickup_ok_owner_at, pickup_ok_renter_at').eq('id', id).maybeSingle(),
+    c.from('bookings').select('pickup_ok_owner_at, pickup_ok_renter_at, owner_payment_sent_at, owner_payment_received_at').eq('id', id).maybeSingle(),
     c.from('booking_media').select('id, uploader_id, storage_path, media_type, created_at').eq('booking_id', id).eq('stage', 'pickup').order('created_at'),
   ]);
   if (e1 || e2) throw new Error('לא הצלחנו לטעון. נסו לרענן.');
@@ -164,7 +164,8 @@ export async function loadPickup(id: number): Promise<PickupState> {
     ? await c.storage.from('handover').createSignedUrls(list.map(m => m.storage_path), 3600)
     : { data: [] as { path: string | null; signedUrl: string }[] };
   const urlOf = (p: string) => signed?.find(x => x.path === p)?.signedUrl ?? '';
-  return { ownerOk: b?.pickup_ok_owner_at ?? null, renterOk: b?.pickup_ok_renter_at ?? null, media: list.map(m => ({ ...m, url: urlOf(m.storage_path) })) };
+  return { ownerOk: b?.pickup_ok_owner_at ?? null, renterOk: b?.pickup_ok_renter_at ?? null,
+    paySent: b?.owner_payment_sent_at ?? null, payReceived: b?.owner_payment_received_at ?? null, media: list.map(m => ({ ...m, url: urlOf(m.storage_path) })) };
 }
 
 export async function addPickupMedia(id: number, uid: string, file: Blob, kind: 'image' | 'video', extension: string) {
@@ -186,4 +187,9 @@ export async function removePickupMedia(m: Pick<PickupMedia, 'id' | 'storage_pat
 export async function confirmPickup(id: number) {
   const { error } = await sb().rpc('confirm_pickup', { p_booking_id: id });
   if (error) throw new Error(error.message || 'לא הצלחנו לשמור את האישור. נסו שוב.');
+}
+/** Renter: "I paid the owner". Owner: "I received it". (The rest of the price never goes through us.) */
+export async function markOwnerPayment(id: number) {
+  const { error } = await sb().rpc('mark_owner_payment', { p_booking_id: id });
+  if (error) throw new Error(error.message || 'לא הצלחנו לשמור. נסו שוב.');
 }
