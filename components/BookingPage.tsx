@@ -7,13 +7,18 @@ import {
   chatOpen, clock, dayLabel, isOpen, rangeLong, shekels, statusInfo, timeLeft,
   type BookingRow, type ChatMessage,
 } from '@/lib/booking';
-import { loadMessages, markRead, myBookings, sendMessage, setBookingStatus, watchBooking } from '@/lib/bookings-client';
+import { fmtPhone } from '@/lib/account';
+import {
+  bookingContact, loadMessages, markRead, myBookings, payBooking, paymentsMode, sendMessage, setBookingStatus, watchBooking,
+  type Contact,
+} from '@/lib/bookings-client';
 import { UNIT_LABEL } from '@/lib/data';
 import { profileHref } from '@/lib/reviews';
 import { useStore } from '@/lib/store';
 import { Avatar, StatusPill, coverOf } from './BookingsPage';
 import { ConfirmDialog, type Confirm } from './ConfirmDialog';
 import { Icon } from './Icon';
+import { Modal } from './Modal';
 
 type Line =
   | { kind: 'day'; key: string; label: string }
@@ -29,6 +34,7 @@ export function BookingPage({ id }: { id: number }) {
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<Confirm | null>(null);
+  const [paying, setPaying] = useState(false);
   // details: open beside the chat on wide screens, folded above it on phones
   const [wide, setWide] = useState(true);
   useEffect(() => { setWide(matchMedia('(min-width: 901px)').matches); }, []);
@@ -113,7 +119,7 @@ export function BookingPage({ id }: { id: number }) {
             <StatusPill r={b} />
           </header>
 
-          <NextStep b={b} other={other} busy={busy} act={act} ask={ask} />
+          <NextStep b={b} other={other} busy={busy} act={act} ask={ask} onPay={() => setPaying(true)} />
           <Chat b={b} msgs={msgs} setMsgs={setMsgs} other={other} me={uid!} />
         </section>
 
@@ -143,14 +149,70 @@ export function BookingPage({ id }: { id: number }) {
         </aside>
       </div>
       <ConfirmDialog c={confirming} onClose={() => setConfirming(null)} />
+      <PayDialog b={b} other={other} open={paying} onClose={() => setPaying(false)} onPaid={() => { setPaying(false); loadBooking(); s.refreshInbox(); }} />
     </main>
   );
 }
 
+/** Paying the operating fees. Test mode: nothing is charged (see app/api/bookings/[id]/pay). */
+function PayDialog({ b, other, open, onClose, onPaid }: { b: BookingRow; other: string; open: boolean; onClose: () => void; onPaid: () => void }) {
+  const s = useStore();
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const mode = paymentsMode();
+  const pay = async () => {
+    setBusy(true); setErr('');
+    try { await payBooking(b.id); s.toast('התשלום התקבל. פרטי האיסוף מחכים לך בעמוד ההזמנה'); onPaid(); }
+    catch (e) { setErr(e instanceof Error ? e.message : 'התשלום לא עבר. נסו שוב.'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Modal open={open} onClose={() => { if (!busy) onClose(); }} className="modal modal-sm" labelledBy="payTitle">
+      <div className="modal-body publish-form req">
+        <h2 id="payTitle">תשלום דמי התפעול</h2>
+        <dl className="req-facts">
+          <div><dt>משלמים עכשיו באתר</dt><dd>{shekels(b.deposit_agorot)}</dd></div>
+          <div className="sub"><dt>ל{other} באיסוף, ישירות</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
+          <div className="sub total"><dt>סך הכול להשכרה</dt><dd>{shekels(b.deposit_agorot + b.pay_owner_agorot)}</dd></div>
+        </dl>
+        <p className="hint-sm">אחרי התשלום מקבלים את השם המלא והטלפון של {other} ואת כתובת האיסוף. אם {other} יבטל, דמי התפעול יוחזרו במלואם.</p>
+        {mode === 'test'
+          ? <p className="pay-test"><Icon name="help" /><span><b>מצב בדיקה:</b> לא יחויב כסף אמיתי. באתר החי ייפתח כאן דף תשלום מאובטח (כרטיס אשראי, Bit, Apple Pay או Google Pay).</span></p>
+          : <p className="pay-test"><Icon name="clock" /><span>התשלום באתר ייפתח בקרוב. בינתיים אפשר להמשיך לתאם בצ&apos;אט.</span></p>}
+        <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
+        <button type="button" className="btn-primary wide" disabled={busy || mode !== 'test'} aria-busy={busy} onClick={pay}>
+          {busy ? 'מעבדים…' : mode === 'test' ? `אישור תשלום (בדיקה) ${shekels(b.deposit_agorot)}` : 'בקרוב'}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Name, phone and pickup address of the other side (after payment). */
+function ContactCard({ b }: { b: BookingRow }) {
+  const [c, setC] = useState<Contact | null | undefined>(undefined);
+  useEffect(() => { bookingContact(b.id).then(setC); }, [b.id, b.status]);
+  if (c === undefined) return <div className="contact-card sk" aria-busy="true" />;
+  if (!c) return null;
+  const phone = c.phone ? fmtPhone(c.phone) : '';
+  const intl = c.phone ? c.phone.replace(/\D/g, '') : '';
+  return (
+    <div className="contact-card">
+      <b>{b.role === 'renter' ? 'בעל הפריט' : 'השוכר'}: {c.first_name} {c.last_name}</b>
+      {phone && (
+        <span className="cc-row">
+          <a href={`tel:+${intl}`} dir="ltr"><Icon name="phone" />{phone}</a>
+          <a href={`https://wa.me/${intl}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" />וואטסאפ</a>
+        </span>
+      )}
+      {c.pickup_address && <span className="cc-row"><Icon name="pin" />{c.pickup_address}{c.pickup_notes ? ` · ${c.pickup_notes}` : ''}</span>}
+    </div>
+  );
+}
+
 /** The banner under the chat header: where things stand and the one thing to do now. */
-export function NextStep({ b, other, busy, act, ask }: {
+export function NextStep({ b, other, busy, act, ask, onPay }: {
   b: BookingRow; other: string; busy: boolean;
-  act: (to: string, done: string) => void; ask: (c: Confirm) => void;
+  act: (to: string, done: string) => void; ask: (c: Confirm) => void; onPay?: () => void;
 }) {
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick(n => n + 1), 60e3); return () => clearInterval(t); }, []);
@@ -174,13 +236,41 @@ export function NextStep({ b, other, busy, act, ask }: {
       <Icon name="clock" /><p><b>מחכים לאישור של {other}.</b> שלחנו לו/ה מייל. {left ? `נשאר ${left.replace('עוד ', '')} לענות.` : ''} לא תחויבו עד שיאשר/תאשר.</p>
     </div>
   );
-  if (b.status === 'approved') return (
-    <div className="next-step ok" role="status">
-      <Icon name="check" /><p><b>{b.role === 'owner' ? 'אישרת את ההזמנה.' : `${other} אישר/ה! הפריט פנוי בשבילך.`}</b> תאמו כאן את האיסוף. בקרוב: תשלום דמי התפעול באתר, ואחריו נחשפים טלפון וכתובת.</p>
+  if (b.status === 'approved' && b.role === 'renter') return (
+    <div className="next-step ask" role="region" aria-label="תשלום דמי התפעול">
+      <p><b>{other} אישר שהפריט פנוי בשבילך.</b> כדי לסגור את ההזמנה משלמים עכשיו את דמי התפעול, ואז מקבלים את הטלפון וכתובת האיסוף.</p>
+      <div className="ns-actions">
+        <button type="button" className="btn-primary" disabled={busy} onClick={onPay}><Icon name="lock" />תשלום דמי התפעול {shekels(b.deposit_agorot)}</button>
+      </div>
     </div>
   );
-  if (b.status === 'paid' || b.status === 'picked_up') return (
-    <div className="next-step ok" role="status"><Icon name="check" /><p><b>{b.status === 'paid' ? 'דמי התפעול שולמו.' : 'הפריט נמסר.'}</b> בהצלחה עם ההשכרה!</p></div>
+  if (b.status === 'approved') return (
+    <div className="next-step ok" role="status">
+      <Icon name="check" /><p><b>אישרת את ההזמנה.</b> מחכים ש{other} ישלם את דמי התפעול. אחרי התשלום תקבלו כאן את פרטי הקשר. בינתיים אפשר לתאם בצ&apos;אט.</p>
+    </div>
+  );
+  if (b.status === 'paid') {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+    const pickupDay = b.first_day.slice(0, 10) <= today;
+    return (
+      <div className={`next-step ${pickupDay ? 'ask' : 'ok'}`} role="region" aria-label="ההזמנה סגורה">
+        {pickupDay ? (
+          <>
+            <p><b>היום יום האיסוף.</b> לפני המסירה מצלמים את הפריט, ושני הצדדים מאשרים שהוא במצב טוב. אחר כך מעבירים את התשלום.</p>
+            <div className="ns-actions"><Link href={`/bookings/${b.id}/pickup`} className="btn-primary"><Icon name="camera" />צילום ואישור מצב הפריט</Link></div>
+          </>
+        ) : (
+          <p><Icon name="check" /><b>ההזמנה סגורה, דמי התפעול שולמו.</b> האיסוף: {new Date(`${b.first_day.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}. באותו יום ייפתח כאן שלב קצר של צילום ואישור מצב הפריט.</p>
+        )}
+        <ContactCard b={b} />
+      </div>
+    );
+  }
+  if (b.status === 'picked_up') return (
+    <div className="next-step ok" role="region" aria-label="הפריט נמסר">
+      <p><Icon name="check" /><b>הפריט נמסר, ושני הצדדים אישרו את מצבו.</b> {b.role === 'renter' ? `את ${shekels(b.pay_owner_agorot)} מעבירים ישירות ל${other}.` : `${other} מעביר לך ${shekels(b.pay_owner_agorot)} ישירות.`} <Link href={`/bookings/${b.id}/pickup`} className="link-btn">לתמונות מהמסירה</Link></p>
+      <ContactCard b={b} />
+    </div>
   );
   const st = statusInfo(b.status, b.role);
   const why = b.status === 'declined' ? `${other} לא יכול/ה בתאריכים האלה. לא חויבת בכלום.`
@@ -322,8 +412,8 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
   const steps = [
     { label: 'נשלחה בקשה', done: true },
     { label: 'בעל הפריט אישר', done: !!b.responded_at && b.status !== 'declined' },
-    { label: 'תשלום דמי התפעול', done: !!b.paid_at, soon: !b.paid_at },
-    { label: 'איסוף', done: !!b.picked_up_at },
+    { label: 'תשלום דמי התפעול', done: !!b.paid_at, soon: !b.paid_at && paymentsMode() === 'off' },
+    { label: 'איסוף: צילום ואישור מצב הפריט', done: !!b.picked_up_at },
     { label: 'החזרה', done: !!b.completed_at },
   ];
   const closed = !isOpen(b.status) && b.status !== 'completed';
