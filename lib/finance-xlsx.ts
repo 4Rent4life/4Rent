@@ -6,6 +6,11 @@
 // loads the data, tools can call this directly.
 import ExcelJS from 'exceljs';
 
+// exceljs writes totalsRowResult as the cached value of a totals cell (shown before Excel recalculates,
+// e.g. in Protected View); its type definitions just do not list it.
+type Col = ExcelJS.TableColumnProperties & { totalsRowResult?: number };
+const cols = (c: Col[]) => c as ExcelJS.TableColumnProperties[];
+
 export type FinPayment = { id: number; booking_id: number; kind: string; status: string; amount_agorot: number; provider: string; created_at: string };
 export type FinBooking = {
   id: number; status: string; during: string; price_agorot: number; renter_fee_agorot: number; owner_fee_agorot: number;
@@ -69,7 +74,7 @@ export async function buildFinanceXlsx(input: { from: string; to: string; adminN
     ['החזרים', refunds, ILS, 'דמי תפעול שהוחזרו לשוכרים, למשל כשבעל הפריט ביטל. מופיע במינוס.'],
     ['דמי תפעול נטו (כולל מע״מ)', { formula: `B${KPI_START + 1}+B${KPI_START + 2}`, result: net }, ILS, 'מה שנשאר ל-4Rent: ברוטו פחות החזרים.'],
     ['מתוכם מע״מ (18%)', { formula: `ROUND(B${KPI_START + 3}-B${KPI_START + 3}/1.18,2)`, result: Math.round((net - net / 1.18) * 100) / 100 }, ILS, 'החלק של המע״מ בתוך דמי התפעול (4Rent סופגת את המע״מ מתוך ה-15%).'],
-    ['הכנסה לפני מע״מ', { formula: `B${KPI_START + 3}-B${KPI_START + 4}`, result: Math.round(net / 1.18 * 100) / 100 }, ILS, 'ההכנסה של 4Rent בלי המע״מ.'],
+    ['הכנסה ללא מע״מ (נטו)', { formula: `B${KPI_START + 3}-B${KPI_START + 4}`, result: Math.round(net / 1.18 * 100) / 100 }, ILS, 'ההכנסה של 4Rent אחרי שמורידים ממנה את המע״מ: מה שנשאר לה בפועל.'],
     ['הזמנות ששולמו', paidBookings.length, '0', 'מספר ההזמנות שדמי התפעול שלהן שולמו בתקופה.'],
     ['שווי ההשכרות', gmv, ILS, 'כמה שילמו השוכרים בסך הכול על ההזמנות האלה: דמי התפעול ועוד התשלום לבעל הפריט.'],
     ['שולם ישירות לבעלי הפריטים', direct, ILS, 'עבר ישירות מהשוכר לבעל הפריט באיסוף. לא עובר דרך 4Rent ואינו הכנסה שלה.'],
@@ -92,17 +97,18 @@ export async function buildFinanceXlsx(input: { from: string; to: string; adminN
     return [new Date(`${m}-01T12:00:00`).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }), list.filter(r => r.charge).length,
       g, rf, n, Math.round((n - n / 1.18) * 100) / 100, Math.round(n / 1.18 * 100) / 100];
   });
+  const msum = (i: number) => Math.round(monthRows.reduce((x, r) => x + (r[i] as number), 0) * 100) / 100;
   const MONTH_HEAD = MONTH_TITLE + 1;
   s.addTable({ name: 'טבלת_חודשים', ref: `A${MONTH_HEAD}`, headerRow: true, totalsRow: true, style: table,
-    columns: [
-      { name: 'חודש', totalsRowLabel: 'סה״כ' }, { name: 'מספר חיובים', totalsRowFunction: 'sum' }, { name: 'דמי תפעול ברוטו', totalsRowFunction: 'sum' },
-      { name: 'החזרים', totalsRowFunction: 'sum' }, { name: 'נטו כולל מע״מ', totalsRowFunction: 'sum' }, { name: 'מע״מ', totalsRowFunction: 'sum' }, { name: 'לפני מע״מ', totalsRowFunction: 'sum' },
-    ],
+    columns: cols([
+      { name: 'חודש', totalsRowLabel: 'סה״כ' }, { name: 'מספר חיובים', totalsRowFunction: 'sum', totalsRowResult: msum(1) }, { name: 'דמי תפעול ברוטו', totalsRowFunction: 'sum', totalsRowResult: msum(2) },
+      { name: 'החזרים', totalsRowFunction: 'sum', totalsRowResult: msum(3) }, { name: 'נטו כולל מע״מ', totalsRowFunction: 'sum', totalsRowResult: msum(4) }, { name: 'מע״מ', totalsRowFunction: 'sum', totalsRowResult: msum(5) }, { name: 'ללא מע״מ', totalsRowFunction: 'sum', totalsRowResult: msum(6) },
+    ]),
     rows: monthRows });
   for (let r = MONTH_HEAD + 1; r <= MONTH_HEAD + monthRows.length + 1; r++) for (const c of ['C', 'D', 'E', 'F', 'G']) s.getCell(`${c}${r}`).numFmt = ILS;
 
   // 2 + 3. one row per payment: real, then test ------------------------------
-  const HEAD = ['תאריך ושעה', 'מספר תשלום', 'מספר הזמנה', 'פריט', 'שוכר', 'בעל הפריט', 'סוג', 'מצב התשלום', 'סכום', 'מתוכו מע״מ', 'לפני מע״מ',
+  const HEAD = ['תאריך ושעה', 'מספר תשלום', 'מספר הזמנה', 'פריט', 'שוכר', 'בעל הפריט', 'סוג', 'מצב התשלום', 'סכום', 'מתוכו מע״מ', 'ללא מע״מ',
     'דמי תפעול מהשוכר', 'דמי תפעול מבעל הפריט', 'המחיר שקבע בעל הפריט', 'שולם ישירות לבעל הפריט', 'תאריכי השכרה', 'סטטוס הזמנה'];
   const WIDTH = [18, 12, 12, 30, 18, 18, 9, 12, 13, 13, 13, 17, 19, 20, 22, 26, 15];
   const ledger = (title: string, tname: string, list: typeof rows, note: string) => {
@@ -110,7 +116,7 @@ export async function buildFinanceXlsx(input: { from: string; to: string; adminN
     w.getCell('A1').value = note; w.getCell('A1').font = font({ color: { argb: MUTED } });
     const data = list.length ? list.map(r => r.cells) : [HEAD.map((_, i) => (i === 3 ? 'אין תשלומים בתקופה' : i >= 8 && i <= 14 ? 0 : ''))];
     w.addTable({ name: tname, ref: 'A3', headerRow: true, totalsRow: true, style: table,
-      columns: HEAD.map((h, i) => ({ name: h, filterButton: true, ...(i === 0 ? { totalsRowLabel: 'סה״כ' } : i >= 8 && i <= 14 ? { totalsRowFunction: 'sum' as const } : {}) })),
+      columns: cols(HEAD.map((h, i): Col => ({ name: h, filterButton: true, ...(i === 0 ? { totalsRowLabel: 'סה״כ' } : i >= 8 && i <= 14 ? { totalsRowFunction: 'sum' as const, totalsRowResult: Math.round(data.reduce((x, r) => x + (Number(r[i]) || 0), 0) * 100) / 100 } : {}) }))),
       rows: data });
     WIDTH.forEach((wd, i) => { w.getColumn(i + 1).width = wd; });
     for (let r = 4; r <= 4 + data.length; r++) {
@@ -130,7 +136,7 @@ export async function buildFinanceXlsx(input: { from: string; to: string; adminN
     ['דמי תפעול', 'העמלה של 4Rent: 7.5% מהשוכר ועוד 7.5% מבעל הפריט, 15% בסך הכול. כוללת מע״מ (4Rent סופגת אותו). נגבית באתר אחרי שבעל הפריט מאשר.'],
     ['סכום', 'מה שנגבה או הוחזר בתשלום הזה. החזר מופיע במינוס.'],
     ['מתוכו מע״מ', 'החלק של המע״מ (18%) בתוך הסכום.'],
-    ['לפני מע״מ', 'הסכום בלי המע״מ: ההכנסה של 4Rent מהתשלום הזה.'],
+    ['ללא מע״מ', 'הסכום אחרי שמורידים ממנו את המע״מ: ההכנסה נטו של 4Rent מהתשלום הזה.'],
     ['המחיר שקבע בעל הפריט', 'המחיר שבעל הפריט ביקש על כל תקופת ההשכרה, לפני דמי התפעול.'],
     ['שולם ישירות לבעל הפריט', 'המחיר פחות דמי התפעול של בעל הפריט. השוכר משלם אותו ישירות באיסוף, והכסף לא עובר דרך 4Rent.'],
     ['שווי ההשכרות', 'כל מה שהשוכרים שילמו על ההזמנות: דמי התפעול באתר ועוד התשלום הישיר לבעלי הפריטים.'],

@@ -35,7 +35,7 @@ export function Avatar({ name, src, size = 34 }: { name: string; src?: string | 
  * tapping or moving with the arrow keys shows that day's value above the chart
  * and in a bubble over the bar; screen readers hear it too (live region).
  */
-export function Bars({ data, color = 'var(--mint)', unit, label }: { data: { day: string; v: number }[]; color?: string; unit: (n: number) => string; label: string }) {
+export function Bars({ data, color = 'var(--mint)', unit, label, height = 180 }: { data: { day: string; v: number }[]; color?: string; unit: (n: number) => string; label: string; height?: number }) {
   const [sel, setSel] = useState<number | null>(null);
   const max = Math.max(1, ...data.map(d => d.v));
   const every = Math.max(1, Math.ceil(data.length / 7));
@@ -56,7 +56,7 @@ export function Bars({ data, color = 'var(--mint)', unit, label }: { data: { day
       <p className="bars-now" aria-live="polite">
         {cur ? <><b>{unit(cur.v)}</b> ב{dayLong(cur.day)}</> : <>ממוצע <b>{avg.toLocaleString('he-IL', { maximumFractionDigits: 1 })}</b> ביום · העבירו את העכבר על עמודה (או חצים במקלדת) לערך של כל יום</>}
       </p>
-      <div className="bars" role="group" tabIndex={0} aria-label={`${label}. חצים ימינה ושמאלה עוברים בין הימים`} onKeyDown={key}
+      <div className="bars" style={{ height }} role="group" tabIndex={0} aria-label={`${label}. חצים ימינה ושמאלה עוברים בין הימים`} onKeyDown={key}
         onMouseLeave={() => setSel(null)} onBlur={() => setSel(null)}>
         <span className="bars-max" aria-hidden="true">{max}</span>
         <span className="bars-avg" style={{ bottom: `${(avg / max) * 100}%` }} aria-hidden="true" />
