@@ -779,6 +779,7 @@ details p{padding:0 20px 18px;color:var(--body-ink);max-width:62ch}
 .legal-body .link-btn{font-size:inherit;padding:0;min-height:0}
 
 .hero-grid:has(.loc-list){z-index:10}   /* the open location list goes over the categories */
+.hero-grid:has(.dp){z-index:10}         /* so does the open date picker */
 
 /* ================= Round 3: item page, gallery, share, reviews, filters, location, skeletons ================= */
 
