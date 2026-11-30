@@ -342,6 +342,13 @@ select tests.fails($$select public.mark_owner_payment((select v from t where k =
 -- admin tables (migration 14): never reachable from the site
 select tests.fails($$select count(*) from public.admin_log$$, 'site users cannot read the admin log');
 select tests.fails($$insert into public.admin_notes (target_type, target_id, body) values ('user', 'x', 'hi')$$, 'site users cannot write admin notes');
+select tests.fails($$select * from public.admin_users()$$, 'site users cannot list all accounts');
+select tests.fails($$select * from public.admin_bookings()$$, 'site users cannot list all bookings');
+select tests.system();
+select tests.ok((select count(*) >= 3 from public.admin_users()), 'admin_users lists accounts (server)');
+select tests.ok((select bool_and(item_title is not null) from public.admin_bookings()), 'admin_bookings carries item titles');
+select tests.ok((select count(*) >= 1 from public.admin_items() where not is_test), 'admin_items marks real listings');
+select tests.login('11111111-1111-4111-8111-111111111111');
 
 -- return, reviews
 select public.booking_transition((select v from t where k = 'b1'), 'completed');

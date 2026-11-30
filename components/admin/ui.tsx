@@ -1,7 +1,7 @@
 'use client';
 // Building blocks shared by the admin pages.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { adminCall, dateTime, dayName } from '@/lib/admin-client';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { adminCall, dateTime, dayLong, dayName } from '@/lib/admin-client';
 import type { Note } from '@/lib/admin-types';
 import type { BookingStatus } from '@/lib/booking';
 import { Icon } from '../Icon';
@@ -30,24 +30,93 @@ export function Avatar({ name, src, size = 34 }: { name: string; src?: string | 
   );
 }
 
-/** Vertical bars (RTL: newest on the left), with day labels every few bars. */
-export function Bars({ data, color = 'var(--mint)', height = 170, label }: { data: { day: string; v: number }[]; color?: string; height?: number; label: string }) {
+/**
+ * Daily bars (right to left: oldest on the right, today on the left). Hovering,
+ * tapping or moving with the arrow keys shows that day's value above the chart
+ * and in a bubble over the bar; screen readers hear it too (live region).
+ */
+export function Bars({ data, color = 'var(--mint)', unit, label }: { data: { day: string; v: number }[]; color?: string; unit: (n: number) => string; label: string }) {
+  const [sel, setSel] = useState<number | null>(null);
   const max = Math.max(1, ...data.map(d => d.v));
-  const w = 100 / Math.max(data.length, 1);
-  const every = Math.ceil(data.length / 7);
+  const every = Math.max(1, Math.ceil(data.length / 7));
+  const total = data.reduce((s, d) => s + d.v, 0);
+  const avg = data.length ? total / data.length : 0;
+  const cur = sel !== null ? data[sel] : null;
+  const key = (e: KeyboardEvent) => {
+    if (!data.length) return;
+    const i = sel ?? data.length - 1;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setSel(Math.min(data.length - 1, i + 1)); }      // later day (RTL)
+    if (e.key === 'ArrowRight') { e.preventDefault(); setSel(Math.max(0, i - 1)); }                    // earlier day
+    if (e.key === 'Home') { e.preventDefault(); setSel(0); }
+    if (e.key === 'End') { e.preventDefault(); setSel(data.length - 1); }
+    if (e.key === 'Escape') setSel(null);
+  };
   return (
-    <figure style={{ margin: 0 }}>
-      <svg viewBox={`0 0 100 ${height / 3}`} preserveAspectRatio="none" style={{ width: '100%', height, stroke: 'none' }} role="img" aria-label={label}>
-        {[0.25, 0.5, 0.75].map(f => <line key={f} x1="0" x2="100" y1={(height / 3) * f} y2={(height / 3) * f} stroke="rgba(255,255,255,.06)" strokeWidth=".3" />)}
-        {data.map((d, i) => {
-          const h = (d.v / max) * (height / 3 - 2);
-          return <rect key={d.day} x={100 - (i + 1) * w + w * 0.18} width={w * 0.64} y={height / 3 - h} height={Math.max(h, 0.4)} rx={Math.min(1.2, w * 0.25)} fill={color} opacity={i === data.length - 1 ? 1 : 0.75}><title>{`${dayName(d.day)}: ${d.v}`}</title></rect>;
-        })}
-      </svg>
-      <figcaption style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--dim)', fontSize: 11.5, marginTop: 6 }}>
-        {data.filter((_, i) => i % every === 0).map(d => <span key={d.day}>{dayName(d.day)}</span>)}
+    <figure className="bars-fig">
+      <p className="bars-now" aria-live="polite">
+        {cur ? <><b>{unit(cur.v)}</b> ב{dayLong(cur.day)}</> : <>ממוצע <b>{avg.toLocaleString('he-IL', { maximumFractionDigits: 1 })}</b> ביום · העבירו את העכבר על עמודה (או חצים במקלדת) לערך של כל יום</>}
+      </p>
+      <div className="bars" role="group" tabIndex={0} aria-label={`${label}. חצים ימינה ושמאלה עוברים בין הימים`} onKeyDown={key}
+        onMouseLeave={() => setSel(null)} onBlur={() => setSel(null)}>
+        <span className="bars-max" aria-hidden="true">{max}</span>
+        <span className="bars-avg" style={{ bottom: `${(avg / max) * 100}%` }} aria-hidden="true" />
+        {data.map((d, i) => (
+          <span key={d.day} className={`cbar${sel === i ? ' on' : ''}`} onMouseEnter={() => setSel(i)} onClick={() => setSel(i)} aria-hidden="true">
+            <i style={{ height: `${Math.max((d.v / max) * 100, d.v ? 3 : 1)}%`, background: color }} />
+            {sel === i && <span className="bar-tip">{dayName(d.day)} · {unit(d.v)}</span>}
+          </span>
+        ))}
+      </div>
+      <figcaption className="bars-x" aria-hidden="true">
+        {data.map((d, i) => <span key={d.day}>{i % every === 0 || i === data.length - 1 ? dayName(d.day) : ''}</span>)}
       </figcaption>
     </figure>
+  );
+}
+
+/** "פעולות ▾": one compact menu per table row instead of a row of buttons. */
+export function RowMenu({ label, items }: { label: string; items: { text: string; danger?: boolean; onClick: () => void }[] }) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
+  const btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false); };
+    const shut = () => setOpen(false);
+    document.addEventListener('mousedown', out); window.addEventListener('scroll', shut, true); window.addEventListener('resize', shut);
+    box.current?.querySelector<HTMLElement>('button')?.focus();
+    return () => { document.removeEventListener('mousedown', out); window.removeEventListener('scroll', shut, true); window.removeEventListener('resize', shut); };
+  }, [open]);
+  const toggle = () => { const r = btn.current?.getBoundingClientRect(); if (r) setPos({ top: r.bottom + 4, right: Math.max(8, Math.min(window.innerWidth - r.right, window.innerWidth - 206)) }); setOpen(o => !o); };
+  return (
+    <span className="row-menu">
+      <button ref={btn} type="button" className="adm-btn sm" aria-haspopup="menu" aria-expanded={open} aria-label={`פעולות: ${label}`} onClick={toggle}>
+        פעולות<svg viewBox="0 0 10 6" style={{ width: 10, height: 6 }} aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+      </button>
+      {open && (
+        <div ref={box} className="row-menu-list" role="menu" style={pos ? { top: pos.top, right: pos.right } : undefined} onKeyDown={e => {
+          if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); }
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const all = [...(box.current?.querySelectorAll<HTMLElement>('button') ?? [])], i = all.indexOf(document.activeElement as HTMLElement);
+            all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus();
+          }
+        }}>
+          {items.map(it => <button key={it.text} type="button" role="menuitem" className={it.danger ? 'danger' : undefined} onClick={() => { setOpen(false); it.onClick(); }}>{it.text}</button>)}
+        </div>
+      )}
+    </span>
+  );
+}
+
+/** A small "?" that opens a plain-language explanation under it. */
+export function Help({ id, children }: { id: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="help-btn" aria-expanded={open} aria-controls={id} aria-label="מה זה אומר?" title="מה זה אומר?" onClick={() => setOpen(o => !o)}>?</button>
+      <span id={id} className="help-text" hidden={!open}>{children}</span>
+    </>
   );
 }
 

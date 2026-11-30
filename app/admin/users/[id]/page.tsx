@@ -1,5 +1,5 @@
-import { AdminUser } from '@/components/admin/Users';
+import { redirect } from 'next/navigation';
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  return <AdminUser id={(await params).id} />;
+  redirect(`/admin/users?id=${(await params).id}`);
 }

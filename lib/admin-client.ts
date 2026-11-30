@@ -1,8 +1,11 @@
 'use client';
-// Browser side of the admin area: every call goes to POST /api/admin with the
-// signed-in session. In local development only, ?sample=1 on any admin page
-// switches to made-up data (lib/admin-sample.ts) for design work and screenshots.
-import { useCallback, useEffect, useState } from 'react';
+// Browser side of the admin area. Every call goes to POST /api/admin with the
+// signed-in session. Results are kept in memory, so moving between admin pages
+// shows the last data at once and refreshes it quietly in the background; the
+// main lists are loaded in advance when the admin area opens.
+// In local development only, ?sample=1 on any admin page switches to made-up
+// data (lib/admin-sample.ts) for design work and screenshots.
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { supabase } from './items';
 
 export const sampleMode = () => {
@@ -14,7 +17,7 @@ export const sampleMode = () => {
 export async function adminCall<T>(op: string, args: Record<string, unknown> = {}): Promise<T> {
   if (sampleMode()) {
     const { sample } = await import('./admin-sample');
-    await new Promise(r => setTimeout(r, 150));
+    await new Promise(r => setTimeout(r, 120));
     return sample(op, args) as T;
   }
   const { data: { session } } = await supabase()!.auth.getSession();
@@ -28,32 +31,69 @@ export async function adminCall<T>(op: string, args: Record<string, unknown> = {
   return j.data as T;
 }
 
-/** Load once (and again when deps change); reload() after an action. */
-export function useAdmin<T>(op: string, args: Record<string, unknown>, deps: unknown[]) {
-  const [data, setData] = useState<T | null>(null);
-  const [err, setErr] = useState('');
-  const [loading, setLoading] = useState(true);
-  const key = JSON.stringify(args);
-  const reload = useCallback(async () => {
-    setLoading(true);
-    try { setData(await adminCall<T>(op, JSON.parse(key))); setErr(''); }
-    catch (e) { setErr(e instanceof Error ? e.message : 'משהו השתבש'); }
-    finally { setLoading(false); }
-  }, [op, key]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { reload(); }, [reload, ...deps]);
-  return { data, err, loading, reload, setData };
+// ---------------------------------------------------------------- cache
+type Entry = { data?: unknown; at: number; err?: string; loading: boolean };
+const store = new Map<string, Entry>();
+const subs = new Set<() => void>();
+const emit = () => subs.forEach(f => f());
+const keyOf = (op: string, args: Record<string, unknown>) => `${op}:${JSON.stringify(args)}`;
+const FRESH_MS = 20_000;
+
+function load(op: string, args: Record<string, unknown>, force = false) {
+  const k = keyOf(op, args), e = store.get(k);
+  if (e?.loading) return;
+  if (!force && e?.data !== undefined && Date.now() - e.at < FRESH_MS) return;
+  store.set(k, { ...(e ?? { at: 0 }), loading: true });
+  emit();
+  adminCall(op, args).then(
+    data => { store.set(k, { data, at: Date.now(), loading: false }); emit(); },
+    err => { store.set(k, { ...(store.get(k) ?? { at: 0 }), err: err instanceof Error ? err.message : 'משהו השתבש', loading: false }); emit(); },
+  );
+}
+/** Load in the background so the page is ready when opened. */
+export const prefetchAdmin = (op: string, args: Record<string, unknown> = {}) => load(op, args);
+/** After a change: everything is reloaded the next time it is shown. */
+export const invalidateAdmin = () => { for (const [k, e] of store) store.set(k, { ...e, at: 0 }); emit(); };
+
+/** Data for one call: cached data at once (if any), refreshed when older than 20 seconds. */
+export function useAdmin<T>(op: string, args: Record<string, unknown> = {}) {
+  const k = keyOf(op, args);
+  const entry = useSyncExternalStore(
+    cb => { subs.add(cb); return () => subs.delete(cb); },
+    () => store.get(k), () => undefined,
+  );
+  const argsJson = JSON.stringify(args);
+  useEffect(() => { load(op, JSON.parse(argsJson)); }, [op, argsJson]);
+  const reload = useCallback(() => load(op, JSON.parse(argsJson), true), [op, argsJson]);
+  return {
+    data: (entry?.data as T | undefined) ?? null,
+    err: entry?.data === undefined ? entry?.err ?? '' : '',
+    loading: entry?.data === undefined,             // nothing to show yet
+    refreshing: !!entry?.loading && entry.data !== undefined,
+    at: entry?.at ?? 0,
+    reload,
+  };
 }
 
-// formatting
+/** For detail pages that change after an action. */
+export function useNow(ms = 30_000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(t); }, [ms]);
+  return now;
+}
+
+// ---------------------------------------------------------------- formatting
 export const ils = (ag: number) => `₪${(ag / 100).toLocaleString('he-IL', { minimumFractionDigits: ag % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export const ilsShort = (ag: number) => { const v = ag / 100; return v >= 10000 ? `₪${(v / 1000).toLocaleString('he-IL', { maximumFractionDigits: 1 })}K` : ils(ag); };
-export const dateShort = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }) : '—');
+export const dateShort = (iso: string | null) => (iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }) : '—');
 export const dateTime = (iso: string | null) => (iso ? new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+/** "12 בנוב׳" */
 export const dayName = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'short' });
+/** "יום ג׳, 12 בנובמבר" */
+export const dayLong = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'long' });
 export const phone = (p: string) => { const d = p.replace(/\D/g, '').replace(/^972/, '0'); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; };
-export function ago(iso: string) {
-  const m = Math.round((Date.now() - Date.parse(iso)) / 6e4);
+export function ago(iso: string, now = Date.now()) {
+  const m = Math.round((now - Date.parse(iso)) / 6e4);
   if (m < 1) return 'עכשיו';
   if (m < 60) return `לפני ${m} דק׳`;
   const h = Math.round(m / 60);
