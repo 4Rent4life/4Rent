@@ -1,5 +1,5 @@
-import { AdminBooking } from '@/components/admin/Bookings';
+import { redirect } from 'next/navigation';
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  return <AdminBooking id={Number((await params).id)} />;
+  redirect(`/admin/bookings?id=${(await params).id}`);
 }

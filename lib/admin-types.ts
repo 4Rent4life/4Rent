@@ -3,20 +3,29 @@ import type { BookingStatus } from './booking';
 
 export type Range = 7 | 30 | 90 | 0;   // days, 0 = all time
 
+/** One "needs attention" group: what it is, why it matters, the first few cases. */
+export type Attention = {
+  key: 'waiting' | 'unpaid' | 'ownerCancels' | 'failedMails' | 'suspended';
+  label: string; explain: string; count: number; href: string;
+  items: { title: string; sub: string; href: string; tag?: string }[];
+};
+
 export type Overview = {
   range: Range;
+  period: { from: string; to: string; prevFrom: string | null; prevTo: string | null };   // ISO days, Israel time
   kpi: {
-    fees: { value: number; prev: number; test: number };      // agorot collected (real), previous period, test payments
-    bookings: { value: number; prev: number };               // requests created in the period
-    users: { value: number; prev: number; total: number };   // new accounts
-    items: { value: number; prev: number; active: number };  // new listings, active now
+    fees: { value: number; prev: number | null; test: number };      // agorot collected (real), previous period, test payments
+    bookings: { value: number; prev: number | null };
+    users: { value: number; prev: number | null; total: number };
+    items: { value: number; prev: number | null; active: number };
   };
   funnel: { requested: number; approved: number; paid: number; pickedUp: number };
-  series: { day: string; bookings: number; users: number; items: number }[];   // per day in the period (max 90)
+  series: { day: string; bookings: number; users: number; items: number }[];
   recent: { at: string; kind: 'user' | 'item' | 'booking'; title: string; sub: string; href: string; amount?: number }[];
   upcoming: { id: number; first_day: string; item: string; renter: string; owner: string; status: BookingStatus; amount: number }[];
-  attention: { expiring: number; failedMails: number; openReports: number; ownerCancels: number; suspended: number };
-  health: { lastJobAt: string | null; mailsSent24h: number; mailsFailed24h: number };
+  attention: Attention[];
+  health: { jobAt: string | null; jobOk: boolean | null; mailsSent24h: number; mailsFailed24h: number };
+  generatedAt: string;
 };
 
 export type UserRow = {
@@ -32,9 +41,14 @@ export type ItemRow = {
 };
 
 export type BookingAdminRow = {
-  id: number; status: BookingStatus; first_day: string; last_day: string; created_at: string;
+  id: number; status: BookingStatus; first_day: string; last_day: string; created_at: string; expires_at: string | null;
   item_id: number; item: string; owner_id: string; owner: string; renter_id: string; renter: string;
   price: number; deposit: number; pay_owner: number; paid_at: string | null; test: boolean;
+};
+
+export type EmailRow = {
+  id: number; at: string; status: 'queued' | 'sent' | 'failed' | 'fallback'; kind: string; to: string; user_id: string | null;
+  error: string | null; why: string | null;   // why: the failure in plain Hebrew, with what to do
 };
 
 export type Note = { id: number; body: string; created_at: string; author: string };
@@ -79,5 +93,10 @@ export const ACTION_LABEL: Record<string, string> = {
   ...Object.fromEntries(Object.entries(USER_ACTIONS).map(([k, v]) => [`user.${k}`, v])),
   ...Object.fromEntries(Object.entries(ITEM_ACTIONS).map(([k, v]) => [`item.${k}`, v])),
   'booking.cancel': 'ביטול הזמנה', 'booking.view_chat': 'צפייה בצ\'אט ובתמונות', 'user.message': 'שליחת מייל למשתמש',
-  'user.view_private': 'צפייה בפרטים פרטיים', 'note.add': 'הוספת הערה', 'export.finance': 'ייצוא כספים לאקסל',
+  'user.view_private': 'צפייה בכרטיס משתמש', 'note.add': 'הוספת הערה', 'export.finance': 'ייצוא כספים לאקסל',
 };
+
+/** Admin links: details open on the list page (?id=), so moving between pages needs no server round trip. */
+export const userHref = (id: string) => `/admin/users?id=${id}`;
+export const bookingHref = (id: number | string) => `/admin/bookings?id=${id}`;
+export const itemHref = (id: number | string) => `/admin/items?q=${id}`;
