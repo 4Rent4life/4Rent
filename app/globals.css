@@ -1417,3 +1417,6 @@ a.note-link:hover b{text-decoration:underline}
 .pk-pay > .btn-primary{align-self:flex-start}
 .pk-card .btn-primary:disabled:not([aria-busy="true"]){opacity:.45;cursor:not-allowed;box-shadow:none}
 .pk-confirm .checks .remember{margin:0}
+
+/* item page: the gallery sits in the main column, the booking box beside it from the top */
+@media (min-width:901px){ .item-main .gal-track{aspect-ratio:16/10} .item-main .item-title{margin-top:0} .item-main .item-sub{margin-bottom:14px} .item-grid{margin-top:16px} .book{top:110px} }

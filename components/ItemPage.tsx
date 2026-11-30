@@ -83,22 +83,22 @@ function ItemView({ it }: { it: Item }) {
         <span aria-current="page">{it.title}</span>
       </nav>
 
-      <Gallery photos={itemPhotos(it, 1100)} thumbs={itemPhotos(it, 180)} videos={it.videos} alt={it.title}
-        fallback={<div className={`gal-fallback ${c.media}`}><Icon name={c.icon} /></div>}
-        overlay={
-          <div className="gal-actions">
-            <button type="button" className="pill-btn" onClick={() => s.open('share', it.id)}><Icon name="share" />שיתוף</button>
-            <button type="button" className="pill-btn" aria-pressed={fav} onClick={() => s.toggleFav(it.id)}><Icon name="heart" />{fav ? 'נשמר' : 'שמירה'}</button>
-          </div>
-        } />
 
       <div className="item-grid">
         <div className="item-main">
-          <h1 className="item-title">{it.title}</h1>
-          <p className="item-sub">
-            {it.rating !== null && <><Icon name="star" /><b>{it.rating.toFixed(1)}</b> <a href="#revTitle">({it.reviews} ביקורות)</a> · </>}
-            <Icon name="pin" />{it.city}{d !== null && <> · {kmText(d)} {s.near ? `מ${s.region.slice(2)}` : 'ממך'}</>}
-          </p>
+        <h1 className="item-title">{it.title}</h1>
+        <p className="item-sub">
+          {it.rating !== null && <><Icon name="star" /><b>{it.rating.toFixed(1)}</b> <a href="#revTitle">({it.reviews} ביקורות)</a> · </>}
+          <Icon name="pin" />{it.city}{d !== null && <> · {kmText(d)} {s.near ? `מ${s.region.slice(2)}` : 'ממך'}</>}
+        </p>
+        <Gallery photos={itemPhotos(it, 1100)} thumbs={itemPhotos(it, 180)} videos={it.videos} alt={it.title}
+          fallback={<div className={`gal-fallback ${c.media}`}><Icon name={c.icon} /></div>}
+          overlay={
+            <div className="gal-actions">
+              <button type="button" className="pill-btn" onClick={() => s.open('share', it.id)}><Icon name="share" />שיתוף</button>
+              <button type="button" className="pill-btn" aria-pressed={fav} onClick={() => s.toggleFav(it.id)}><Icon name="heart" />{fav ? 'נשמר' : 'שמירה'}</button>
+            </div>
+          } />
           {demo && <p className="demo-note"><Icon name="help" />פריט לדוגמה בלבד, להמחשת האתר. התמונות להמחשה.</p>}
           {it.description && <p className="item-desc">{it.description}</p>}
 
