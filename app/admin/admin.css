@@ -409,3 +409,15 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 .ov-recent .adm-feed li { border-bottom: 1px solid var(--line); }
 @media (max-width: 1250px) { .ov-row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ov-chart { grid-column: 1 / -1; } }
 @media (max-width: 760px) { .ov-row2 { grid-template-columns: minmax(0, 1fr); } .ov-recent .adm-feed { grid-template-columns: minmax(0, 1fr); } }
+/* admin: edit a user's city (the site's locality search, in the dark dialog) */
+.dd-edit { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.adm-city .input-wrap { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 11px; padding: 0 12px; height: 44px; color: var(--muted); }
+.adm-city .input-wrap input { flex: 1; background: transparent; border: 0; color: var(--text); font: inherit; height: 100%; outline: none; }
+.adm-city .input-wrap:focus-within { border-color: var(--mint); }
+.adm-city .loc-list { position: absolute; inset-inline: 0; top: calc(100% + 4px); background: var(--card); border: 1px solid var(--line-2); border-radius: 12px; list-style: none; margin: 0; padding: 6px; }
+.adm-city .loc-opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; cursor: pointer; color: var(--text); }
+.adm-city .loc-opt.is-active, .adm-city .loc-opt:hover { background: rgba(255,255,255,.07); }
+.adm-city .loc-opt small { display: block; color: var(--muted); font-size: 12px; }
+.adm-city .loc-none { padding: 10px; color: var(--muted); }
+.adm-city .loc-clear { background: none; border: 0; color: var(--muted); cursor: pointer; }
+.adm-dialog { overflow: visible; }

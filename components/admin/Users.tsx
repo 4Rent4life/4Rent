@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { adminCall, ago, dateShort, dateTime, ils, invalidateAdmin, phone, useAdmin, useNow } from '@/lib/admin-client';
 import { ACTION_LABEL, USER_ACTIONS, bookingHref, itemHref, type UserAction, type UserDetail, type UserRow } from '@/lib/admin-types';
+import { CityBox, type City } from '../CityBox';
 import { Icon } from '../Icon';
 import { DataTable, type Col } from './DataTable';
 import { Avatar, BookingPill, Err, ITEM_STATUS, Notes, Pill, ReasonDialog, useFlash } from './ui';
@@ -65,6 +66,7 @@ export function AdminUser({ id }: { id: string }) {
   const { data, err, loading, reload } = useAdmin<UserDetail>('user', { id });
   const [act, setAct] = useState<UserAction | null>(null);
   const [mail, setMail] = useState(false);
+  const [cityEdit, setCityEdit] = useState(false);
   const [flash, say] = useFlash();
   const now = useNow();
   const back = <Link href="/admin/users" className="adm-back"><Icon name="chev-r" />לכל המשתמשים</Link>;
@@ -101,7 +103,7 @@ export function AdminUser({ id }: { id: string }) {
             <dl className="adm-dl" style={{ marginTop: 18 }}>
               <dt>מייל</dt><dd><a className="adm-link" href={`mailto:${u.email}`} dir="ltr">{u.email}</a> {u.email_verified ? <Pill tone="mint">מאומת</Pill> : <Pill tone="sun">לא אומת</Pill>}</dd>
               <dt>טלפון</dt><dd>{u.phone ? <a className="adm-link" href={`tel:+${u.phone}`} dir="ltr">{phone(u.phone)}</a> : '—'}</dd>
-              <dt>עיר</dt><dd>{u.city ?? '—'}</dd>
+              <dt>עיר</dt><dd className="dd-edit">{u.city ?? <span className="muted">לא ידועה</span>}<button type="button" className="adm-btn sm" onClick={() => setCityEdit(true)} aria-label={`עריכת העיר של ${u.first}`}><Icon name="pin" />עריכה</button></dd>
               <dt>הצטרף</dt><dd>{dateTime(u.created_at)} ({ago(u.created_at, now)})</dd>
               <dt>כניסה אחרונה</dt><dd>{u.last_sign_in_at ? `${dateTime(u.last_sign_in_at)} (${ago(u.last_sign_in_at, now)})` : 'עוד לא התחבר'}</dd>
               <dt>תנאי שימוש</dt><dd>{u.terms_at ? `אישר ב-${dateShort(u.terms_at)}` : '—'}</dd>
@@ -163,6 +165,8 @@ export function AdminUser({ id }: { id: string }) {
       <ReasonDialog open={!!act} title={act ? `${USER_ACTIONS[act]}: ${u.first} ${u.last}` : ''} text={(act && texts[act]) || 'הפעולה תירשם ביומן הפעולות.'}
         ok={act ? USER_ACTIONS[act] : ''} danger={act === 'suspend' || act === 'removeAdmin'} onClose={() => setAct(null)}
         onConfirm={async reason => { await adminCall('userAction', { id: u.id, action: act, reason }); done('בוצע'); }} />
+      <CityDialog open={cityEdit} name={u.first} current={u.city} onClose={() => setCityEdit(false)}
+        onSave={async (city, reason) => { await adminCall('userCity', { id: u.id, city, reason }); done(city ? `העיר עודכנה ל${city}` : 'העיר נמחקה'); }} />
       <MailDialog open={mail} name={u.first} onClose={() => setMail(false)} onSend={async (subject, body) => { await adminCall('message', { id: u.id, subject, body }); done('המייל נשלח'); }} />
       {flash}
     </>
@@ -179,5 +183,17 @@ function MailDialog({ open, name, onClose, onSend }: { open: boolean; name: stri
         <div className="adm-field"><label htmlFor="mBody">תוכן</label><textarea id="mBody" rows={6} value={body} onChange={e => setBody(e.target.value)} /></div>
       </>}
       onConfirm={async () => { await onSend(subject, body); setSubject(''); setBody(''); }} />
+  );
+}
+
+/** Change a user's city: pick a locality from the full list (same search as the publish form). */
+function CityDialog({ open, name, current, onClose, onSave }: { open: boolean; name: string; current: string | null; onClose: () => void; onSave: (city: string, reason: string) => Promise<void> }) {
+  const [city, setCity] = useState<City | null>(null);
+  return (
+    <ReasonDialog open={open} title={`העיר של ${name}`} ok="שמירה" onClose={() => { setCity(null); onClose(); }}
+      text={`עכשיו: ${current ?? 'לא ידועה'}. העיר מופיעה ליד השם בפרופיל ובכרטיס המשתמש.`}
+      canConfirm={!!city}
+      extra={<div className="adm-field adm-city"><label htmlFor="admCity">עיר חדשה</label><CityBox inputId="admCity" value={city} onChange={setCity} /></div>}
+      onConfirm={async reason => { await onSave(city!.name, reason); setCity(null); }} />
   );
 }

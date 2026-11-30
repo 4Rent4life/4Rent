@@ -93,7 +93,7 @@ export const ACTION_LABEL: Record<string, string> = {
   ...Object.fromEntries(Object.entries(USER_ACTIONS).map(([k, v]) => [`user.${k}`, v])),
   ...Object.fromEntries(Object.entries(ITEM_ACTIONS).map(([k, v]) => [`item.${k}`, v])),
   'booking.cancel': 'ביטול הזמנה', 'booking.view_chat': 'צפייה בצ\'אט ובתמונות', 'user.message': 'שליחת מייל למשתמש',
-  'user.view_private': 'צפייה בכרטיס משתמש', 'note.add': 'הוספת הערה', 'export.finance': 'ייצוא כספים לאקסל',
+  'user.view_private': 'צפייה בכרטיס משתמש', 'user.setCity': 'עדכון עיר', 'note.add': 'הוספת הערה', 'export.finance': 'ייצוא כספים לאקסל',
 };
 
 /** Admin links: details open on the list page (?id=), so moving between pages needs no server round trip. */
