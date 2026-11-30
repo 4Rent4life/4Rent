@@ -12,7 +12,7 @@ export const COMPANY = {
   legalName: '[שם החברה בע״מ]',
   regNo: '[מספר ח.פ.]',
   address: '[כתובת רשומה]',
-  email: '[כתובת דוא״ל לפניות]',
+  email: '4rentnoreply@gmail.com',
   phone: '[טלפון לפניות]',
   a11yName: '[שם רכז/ת הנגישות]',
   updated: '28 בנובמבר 2026',
