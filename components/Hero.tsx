@@ -39,7 +39,7 @@ export function Hero() {
             <button className="search-btn" type="submit"><Icon name="search" />חיפוש</button>
             <div className="search-foot"><MoreFilters variant="search" /></div>
           </form>
-          <p className="hero-note"><Icon name="check" />משלמים רק אחרי שבעל הפריט אישר שהוא פנוי בתאריכים שלכם</p>
+          <p className="hero-note"><Icon name="check" />משלמים רק אחרי תיאום עם בעל הפריט</p>
         </div>
 
         <div className="mosaic" aria-hidden="true">

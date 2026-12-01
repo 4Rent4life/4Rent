@@ -1623,3 +1623,5 @@ a.note-link:hover b{text-decoration:none}
 .note-new{top:18px;inset-inline-end:auto;inset-inline-start:2px;width:7px;height:7px}
 .panel-empty svg{color:var(--muted)}
 .note-new{position:static;width:0;height:0;background:none}   /* unread = tinted row + coloured icon */
+.hero-note{align-items:center;white-space:nowrap;line-height:1.3}   /* one line, the check centred on it */
+.hero-note svg{margin-top:0}
