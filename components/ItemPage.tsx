@@ -8,6 +8,7 @@ import { kmText } from '@/lib/geo';
 import { isFree, supabase } from '@/lib/items';
 import { bookingPrice, ils, listPrice, renterPrice, split } from '@/lib/money';
 import { isDemoItem, itemPhoto, itemPhotos } from '@/lib/photos';
+import { goesWith, similarTo } from '@/lib/related';
 import { itemReviews, ownerHref, ownerKey, type Review } from '@/lib/reviews';
 import { useStore, type DateRange } from '@/lib/store';
 import { DatePicker, rangeDays } from './DatePicker';
@@ -17,12 +18,6 @@ import { RequestDialog } from './RequestDialog';
 import { Reviews } from './Reviews';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-// categories people often rent together (until there are enough rentals to learn it from)
-const ALSO: Record<string, string[]> = {
-  camping: ['travel', 'sport', 'electronics'], ski: ['clothing', 'travel', 'camping'], photo: ['electronics', 'party', 'travel'],
-  electronics: ['photo', 'party', 'music'], party: ['music', 'electronics', 'photo'], music: ['party', 'electronics'],
-  kids: ['travel', 'camping'], travel: ['camping', 'kids', 'photo'], tools: ['sport', 'camping'], sport: ['camping', 'travel'], clothing: ['party', 'ski'],
-};
 const joinedText = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
 const answerText = (min: number | null | undefined, fast?: boolean) =>
   min === null || min === undefined ? (fast ? 'עונה תוך שעה' : '') : min <= 60 ? 'עונה תוך שעה' : min <= 240 ? 'עונה תוך כמה שעות' : 'עונה תוך יום';
@@ -120,17 +115,9 @@ function ItemView({ it }: { it: Item }) {
     return () => io.disconnect();
   }, []);
 
-  const similar = useMemo(() => {
-    const d = (x: Item) => s.distTo(x) ?? 0;
-    return s.items.filter(x => x.id !== it.id && x.categoryId === it.categoryId && ownerKey(x) !== ownerKey(it))
-      .sort((a, b) => d(a) - d(b) || Math.abs(a.price - it.price) - Math.abs(b.price - it.price)).slice(0, 8);
-  }, [s, it]);
-  const alsoRented = useMemo(() => {
-    const cats = ALSO[it.categoryId] ?? [];
-    const d = (x: Item) => s.distTo(x) ?? 0;
-    return s.items.filter(x => x.id !== it.id && cats.includes(x.categoryId) && x.categoryId !== it.categoryId)
-      .sort((a, b) => d(a) - d(b)).slice(0, 8);
-  }, [s, it]);
+  // related items: only what really goes together (lib/related.ts), never filler
+  const similar = useMemo(() => similarTo(it, s.items.filter(x => ownerKey(x) !== ownerKey(it)), s.distTo), [s.items, s.distTo, it]);
+  const alsoRented = useMemo(() => { const seen = new Set(similar.map(x => x.id)); return goesWith(it, s.items, s.distTo).filter(x => !seen.has(x.id)); }, [s.items, s.distTo, it, similar]);
 
   // is the item taken on the chosen dates?
   useEffect(() => {
@@ -239,7 +226,7 @@ function ItemView({ it }: { it: Item }) {
           <Reviews list={reviews} title="ביקורות על הפריט" demo={demo} />
 
           {similar.length > 0 && <MiniRail id="simTitle" title="פריטים דומים" list={similar} />}
-          {alsoRented.length > 0 && <MiniRail id="alsoTitle" title={`שוכרים של ${c.label} לקחו גם`} list={alsoRented} />}
+          {alsoRented.length > 0 && <MiniRail id="alsoTitle" title="שוכרים לקחו גם" list={alsoRented} />}
 
           {others.length > 0 && (
             <section className="item-more" aria-labelledby="moreTitle">
