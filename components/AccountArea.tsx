@@ -23,6 +23,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const data = useMine();
   const u = s.user;
+  // the personal area is not a search page: clear what was typed in the search box
+  useEffect(() => { if (s.q) s.setQ(''); }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!s.authReady) return (
     <main id="main" className="wrap acc-page" aria-busy="true">
