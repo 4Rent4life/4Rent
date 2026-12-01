@@ -18,7 +18,7 @@ export function SidePanel() {
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (kind && !d.open) d.showModal();
+    if (kind && !d.open) { d.showModal(); d.querySelector<HTMLElement>('#panelTitle')?.focus({ preventScroll: true }); }
     if (!kind && d.open) d.close();
   }, [kind]);
   useEffect(() => {
@@ -42,7 +42,10 @@ export function SidePanel() {
       {kind && (
         <>
           <div className="panel-head">
-            <h2 id="panelTitle">{kind === 'favs' ? 'פריטים שאהבתי' : 'התראות'}</h2>
+            <div>
+              <h2 id="panelTitle" tabIndex={-1} data-autofocus>{kind === 'favs' ? 'פריטים שאהבתי' : 'התראות'}</h2>
+              {kind === 'notes' && <p className="panel-sub">{s.unreadNotes ? `${s.unreadNotes} חדשות` : 'הכול נקרא'}</p>}
+            </div>
             <button type="button" className="icon-btn" aria-label="סגירה" onClick={close}><Icon name="x" /></button>
           </div>
           <div className="panel-body">
@@ -75,7 +78,10 @@ export function SidePanel() {
                       const inner = (
                         <>
                           <span className="note-ic"><Icon name={noteIcon(n.event, n.title)} /></span>
-                          <div><b>{n.title}</b>{n.body && <p>{n.body}</p>}<small>{whenShort(n.created_at)}</small></div>
+                          <div className="note-txt">
+                            <span className="note-top"><b>{n.title}</b><small>{whenShort(n.created_at)}</small></span>
+                            {n.body && <p>{n.body}</p>}
+                          </div>
                           {!n.read_at && <span className="note-new"><span className="sr-only">חדש</span></span>}
                         </>
                       );
