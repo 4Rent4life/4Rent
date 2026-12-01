@@ -1496,23 +1496,11 @@ details.item-how summary::-webkit-details-marker{display:none}
 details.item-how[open] .item-how-go{transform:rotate(180deg)}
 
 /* phones: bottom bar with the main places; the booking box right under the photos */
-.bnav{display:none}
 @media (max-width:760px){
-  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0 0;z-index:70;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(30,51,84,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-  .bnav > a,.bnav > button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border:0;background:none;text-decoration:none;color:var(--muted);font-size:12px;font-weight:700;padding:0;-webkit-tap-highlight-color:transparent}
-  .bnav svg{width:24px;height:24px}
-  .bnav [aria-current="page"]{color:var(--ember)}
-  .bnav-ic{position:relative;display:grid}
-  .bnav-ic .count{position:absolute;top:-6px;inset-inline-end:-10px}
-  .bnav-plus{display:grid;place-items:center;width:40px;height:30px;border-radius:99px;background:var(--ember);color:#fff}
-  .bnav-plus svg{width:20px;height:20px;stroke-width:2.4}
-  .bnav-av{width:26px;height:26px;border-radius:50%;object-fit:cover}
-  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   .header-actions{display:none}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   .loc-prompt{bottom:calc(76px + env(safe-area-inset-bottom))}
   .item-page ~ .loc-prompt,.item-page ~ * .loc-prompt{bottom:calc(150px + env(safe-area-inset-bottom))}
-  .book-bar{bottom:calc(64px + env(safe-area-inset-bottom));padding-bottom:10px;border-bottom:1px solid var(--line)}
   .item-grid{display:flex;flex-direction:column;gap:0}
   .item-main{display:contents}
   .item-top{order:1}
@@ -1577,9 +1565,6 @@ details.item-how[open] .item-how-go{transform:rotate(180deg)}
   .hero-top .how-btn{background:rgba(255,255,255,.7)}
 }
 /* phones: the bottom bar stands apart from the page while scrolling */
-@media (max-width:760px){
-  .bnav{border-top:1px solid #E6D3BF;box-shadow:0 -1px 0 rgba(30,51,84,.04),0 -6px 16px rgba(30,51,84,.10)}
-}
 /* phones: "מסננים נוספים" as a sheet from the bottom; the search card's "top" rule must not move it off screen */
 .more .more-pop.is-sheet,.search .search-foot .more-pop.is-sheet{top:auto;bottom:0;inset-inline:0;z-index:95}
 .more-scrim{z-index:94}.hero-grid:has(.is-sheet){z-index:100}   /* the sheet and its dimmed backdrop go over the header and the bottom bar */
@@ -1757,12 +1742,6 @@ a.note-link:hover b{text-decoration:none}
 
 /* phones: less empty space under the bottom bar's labels (Safari's floating toolbar already
    keeps clear of the home indicator, so only part of the safe area is needed here) */
-@media (max-width:760px){
-  .bnav{padding:5px 4px max(4px, calc(env(safe-area-inset-bottom) - 22px))}
-  .bnav > a,.bnav > button{min-height:48px;gap:1px}
-  body{padding-bottom:calc(58px + max(4px, calc(env(safe-area-inset-bottom) - 22px)))}
-  .book-bar{bottom:calc(57px + max(4px, calc(env(safe-area-inset-bottom) - 22px)))}
-}
 /* never wider than the screen: the "פריטים דומים" rows stretched the item page sideways
    (a flex/grid item grows to its content unless min-width is 0) */
 .item-top,.item-rest,.item-main,.mini-rail,.mini-rail ul{min-width:0;max-width:100%}
@@ -1774,69 +1753,34 @@ html,body{overflow-x:clip}
 .rail.related{margin-top:8px}
 .rel-sub{margin:-6px 0 12px;color:var(--muted);font-size:15px}
 /* phones: the bottom bar hugs Safari's toolbar (labels sit low, almost no padding under them) */
-@media (max-width:760px){
-  .bnav{padding:4px 4px 0;padding-bottom:max(0px, calc(env(safe-area-inset-bottom) - 26px))}
-  .bnav > a,.bnav > button{min-height:46px;justify-content:flex-end;padding-bottom:2px}
-  .bnav-plus{margin-bottom:1px}
-  body{padding-bottom:calc(52px + max(0px, calc(env(safe-area-inset-bottom) - 26px)))}
-  .book-bar{bottom:calc(50px + max(0px, calc(env(safe-area-inset-bottom) - 26px)))}
-}/* phones: bottom bar, final: one even row (every icon sits in the same 28px box, so all
+/* phones: bottom bar, final: one even row (every icon sits in the same 28px box, so all
    labels share one line) and a shorter bar overall */
-@media (max-width:760px){
-  .bnav{padding:5px 4px 3px;padding-bottom:max(3px, calc(env(safe-area-inset-bottom) - 26px))}
-  .bnav > a,.bnav > button{min-height:0;justify-content:flex-start;gap:2px;padding:0}
-  .bnav > a > svg,.bnav > button > svg,.bnav-ic,.bnav-plus,.bnav-av{height:28px;flex:none}
-  .bnav > a > svg,.bnav > button > svg{width:23px;padding:2.5px 0}
-  .bnav-ic{display:grid;place-items:center}
-  .bnav-ic svg{width:23px;height:23px}
-  .bnav-plus{width:40px;border-radius:99px;margin:0}
-  .bnav-av{width:28px}
-  .bnav > a > span:last-child,.bnav > button > span:last-child{font-size:11.5px;line-height:14px}
-  body{padding-bottom:calc(52px + max(3px, calc(env(safe-area-inset-bottom) - 26px)))}
-  .book-bar{bottom:calc(50px + max(3px, calc(env(safe-area-inset-bottom) - 26px)))}
-}/* phones: bottom bar 57px (user's choice) — 2px more above the icons, 2px more under the labels */
-@media (max-width:760px){
-  .bnav{padding-top:7px;padding-bottom:max(5px, calc(env(safe-area-inset-bottom) - 24px))}
-  body{padding-bottom:calc(56px + max(5px, calc(env(safe-area-inset-bottom) - 24px)))}
-  .book-bar{bottom:calc(52px + max(5px, calc(env(safe-area-inset-bottom) - 24px)))}
-}/* phones: bigger icons in the bottom bar (26px in a 30px box), slimmer padding so the bar stays compact */
-@media (max-width:760px){
-  .bnav{padding-top:5px;padding-bottom:max(4px, calc(env(safe-area-inset-bottom) - 25px))}
-  .bnav > a > svg,.bnav > button > svg,.bnav-ic,.bnav-plus,.bnav-av{height:30px}
-  .bnav > a > svg,.bnav > button > svg{width:26px;padding:2px 0}
-  .bnav-ic svg{width:26px;height:26px}
-  .bnav-plus{width:46px}
-  .bnav-plus svg{width:22px;height:22px}
-  .bnav-av{width:30px}
-  .bnav-ic .count{top:-4px;inset-inline-end:-9px}
-  body{padding-bottom:calc(56px + max(4px, calc(env(safe-area-inset-bottom) - 25px)))}
-  .book-bar{bottom:calc(52px + max(4px, calc(env(safe-area-inset-bottom) - 25px)))}
-}/* phones: bottom bar, bigger icons (28px) and labels (13px), minimal white above/below them */
-@media (max-width:760px){
-  .bnav{padding-top:4px;padding-bottom:max(1px, calc(env(safe-area-inset-bottom) - 28px))}
-  .bnav > a,.bnav > button{gap:1px}
-  .bnav > a > svg,.bnav > button > svg,.bnav-ic,.bnav-plus,.bnav-av{height:30px}
-  .bnav > a > svg,.bnav > button > svg{width:28px;padding:1px 0}
-  .bnav-ic svg{width:28px;height:28px}
-  .bnav-plus{width:50px}
-  .bnav-plus svg{width:24px;height:24px;stroke-width:2.4}
-  .bnav-av{width:30px}
-  .bnav > a > span:last-child,.bnav > button > span:last-child{font-size:13px;line-height:15px}
-  body{padding-bottom:calc(52px + max(1px, calc(env(safe-area-inset-bottom) - 28px)))}
-  .book-bar{bottom:calc(50px + max(1px, calc(env(safe-area-inset-bottom) - 28px)))}
-}/* phones: bottom bar, level. Every item gets the same 32px icon box with its shape centred in
+/* phones: bottom bar 57px (user's choice) — 2px more above the icons, 2px more under the labels */
+/* phones: bigger icons in the bottom bar (26px in a 30px box), slimmer padding so the bar stays compact */
+/* phones: bottom bar, bigger icons (28px) and labels (13px), minimal white above/below them */
+/* phones: bottom bar, level. Every item gets the same 32px icon box with its shape centred in
    it; the filled shapes (photo, + pill) are drawn a little smaller than the box because line
    icons have empty space around their strokes, so all five look the same size and height. */
+
+/* ===== phones: the bottom bar (this block is the only place that styles it) =====
+   Five equal columns. Each item = a fixed 32px icon box + a label, both centred, so the
+   icons and labels sit on one line whatever is inside (line icon, the + pill, a photo). */
+.bnav{display:none}
 @media (max-width:760px){
-  .bnav{padding-top:4px;align-items:start}
-  .bnav > a,.bnav > button{display:grid;grid-template-rows:32px auto;justify-items:center;align-items:center;gap:1px;padding:0;min-height:0;line-height:1}
-  .bnav > a > svg,.bnav > button > svg{width:30px;height:30px;padding:0;margin:0;align-self:center}
-  .bnav-ic{width:32px;height:32px;display:grid;place-items:center}
-  .bnav-ic svg{width:30px;height:30px}
-  .bnav-plus{width:52px;height:28px;align-self:center}
-  .bnav-plus svg{width:24px;height:24px}
-  .bnav-av{width:28px;height:28px;align-self:center}
-  .bnav > a > span:last-child,.bnav > button > span:last-child{font-size:13.5px;line-height:16px;display:block}
-  body{padding-bottom:calc(54px + max(1px, calc(env(safe-area-inset-bottom) - 28px)))}
-  .book-bar{bottom:calc(52px + max(1px, calc(env(safe-area-inset-bottom) - 28px)))}
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;width:100%;z-index:70;margin:0;
+    padding:4px 0 max(2px, calc(env(safe-area-inset-bottom) - 28px));
+    background:#fff;border-top:1px solid #E6D3BF;box-shadow:0 -1px 0 rgba(30,51,84,.04),0 -6px 16px rgba(30,51,84,.10)}
+  .bnav-item{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    gap:2px;margin:0;padding:0;border:0;background:none;color:var(--muted);text-decoration:none;font:inherit;
+    -webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none}
+  .bnav-icon{position:relative;width:52px;height:32px;display:flex;align-items:center;justify-content:center;flex:none}
+  .bnav-icon > svg{width:29px;height:29px;flex:none}
+  .bnav-plus{width:52px;height:30px;border-radius:99px;background:var(--ember);color:#fff;display:flex;align-items:center;justify-content:center}
+  .bnav-plus svg{width:24px;height:24px;stroke-width:2.4}
+  .bnav-av{width:29px;height:29px;border-radius:50%;object-fit:cover;display:block}
+  .bnav-label{display:block;font-size:13.5px;line-height:16px;font-weight:700;white-space:nowrap}
+  .bnav-item[aria-current="page"]{color:var(--ember)}
+  .bnav .count{position:absolute;top:-3px;left:6px;right:auto}
+  body{padding-bottom:calc(58px + max(2px, calc(env(safe-area-inset-bottom) - 28px)))}
+  .book-bar{bottom:calc(55px + max(2px, calc(env(safe-area-inset-bottom) - 28px)));padding-bottom:10px;border-bottom:1px solid var(--line)}
 }
