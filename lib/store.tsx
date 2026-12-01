@@ -52,6 +52,59 @@ const SYNONYMS: Record<string, string[]> = {
 const stem = (w: string) => (w.length > 3 ? w.replace(/(ים|ות|ה|ת)$/u, '') : w);
 const wordForms = (w: string) => { const l = w.toLowerCase(); return [l, stem(l), ...(SYNONYMS[l] ?? []), ...(SYNONYMS[stem(l)] ?? [])]; };
 
+// Query understanding, the way big marketplaces do it: guess which category a search is
+// about (from words people use for things in it), so the results can also show items from
+// that category even when the exact words aren't in their titles ("מקדחה" → כלי עבודה).
+const CAT_WORDS: Record<string, string[]> = {
+  tools: ['מקדח', 'מברג', 'פטיש', 'מסור', 'מסורית', 'סולם', 'מלטש', 'דיסק', 'קומפרסור', 'גנרטור', 'כלי עבודה', 'שיפוץ', 'ריתוך', 'מכסחה', 'גיזום', 'שואב', 'מכונת שטיפה', 'בורג', 'ברגים', 'צבע'],
+  camping: ['אוהל', 'טנט', 'שק שינה', 'מזרן', 'גזיה', 'צידנית', 'כיסא מתקפל', 'קמפינג', 'טיול', 'פנס', 'ערסל', 'תרמיל', 'מנגל', 'שטח', 'צימר'],
+  photo: ['מצלמ', 'עדשה', 'חצובה', 'רחפן', 'גופרו', 'קנון', 'ניקון', 'סוני', 'צילום', 'תאורה', 'פלאש', 'גימבל', 'מיקרופון'],
+  electronics: ['מחשב', 'לפטופ', 'מקרן', 'מסך', 'טלוויזיה', 'פלייסטיישן', 'אקסבוקס', 'קונסולה', 'נינטנדו', 'אייפד', 'טאבלט', 'vr', 'משקפי', 'רמקול', 'אוזניות', 'מדפסת'],
+  sport: ['אופני', 'קורקינט', 'סאפ', 'קיאק', 'גלשן', 'שנורקל', 'צלילה', 'משקולות', 'הליכון', 'טניס', 'כדור', 'סקייטבורד', 'רולר', 'קייט', 'חתירה', 'פאדל'],
+  ski: ['סקי', 'סנובורד', 'שלג', 'מגפי', 'קסדה', 'חליפת', 'כפפות', 'חרמון', 'משקפת סקי'],
+  party: ['רמקול', 'בידורית', 'מגבר', 'מיקרופון', 'תאורת', 'שולחן', 'כיסא', 'אוהל אירועים', 'מכונת עשן', 'מסיבה', 'אירוע', 'חתונה', 'יום הולדת', 'קריוקי', 'פופקורן', 'בלונים'],
+  kids: ['עגלה', 'עגלת', 'טיולון', 'כיסא בטיחות', 'סלקל', 'לול', 'עריסה', 'מנשא', 'תינוק', 'ילד', 'בוסטר', 'משחק', 'טרמפולינה', 'מתנפח'],
+  travel: ['מזוודה', 'מזוודות', 'טרולי', 'תיק', 'גגון', 'מנשא אופניים', 'נסיעה', 'חופשה', 'טיסה', 'וו גרירה', 'עגלה נגררת'],
+  music: ['גיטרה', 'פסנתר', 'אורגן', 'תופים', 'כינור', 'קלידים', 'מגבר', 'מיקסר', 'כלי נגינה', 'די ג', 'dj', 'עמדת'],
+  clothing: ['שמלה', 'חליפה', 'ז׳קט', "ז'קט", 'מעיל', 'תחפושת', 'שמלת', 'ערב', 'חתונה', 'תכשיט', 'תיק יד', 'נעלי'],
+};
+/** Categories a search is probably about, best first. */
+export function guessCategories(q: string, items: Item[]): string[] {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const score = new Map<string, number>();
+  const add = (cat: string, n: number) => score.set(cat, (score.get(cat) ?? 0) + n);
+  const text = q.trim().toLowerCase();
+  for (const [cat, list] of Object.entries(CAT_WORDS)) {
+    for (const k of list) if (text.includes(k) || words.some(w => wordForms(w).some(f => f.length > 2 && k.startsWith(f)))) add(cat, 3);
+  }
+  for (const c of Object.values(CAT)) {
+    const hay = `${c.label} ${c.words}`.toLowerCase();
+    if (words.some(w => wordForms(w).some(f => f.length > 2 && hay.includes(f)))) add(c.id, 2);
+  }
+  // the categories of items whose titles match count too
+  for (const it of items) {
+    const t = it.title.toLowerCase();
+    if (words.some(w => wordForms(w).some(f => f.length > 2 && t.includes(f)))) add(it.categoryId, 1);
+  }
+  const best = [...score.entries()].filter(([c]) => c !== 'all').sort((a, b) => b[1] - a[1]);
+  if (!best.length) return [];
+  return best.filter(([, n]) => n >= best[0][1] * 0.6).slice(0, 2).map(([c]) => c);
+}
+/** One typo forgiven in longer words ("מצלמא" finds "מצלמה"). */
+const near1 = (a: string, b: string) => {
+  if (Math.abs(a.length - b.length) > 1 || a.length < 4) return false;
+  let i = 0, j = 0, diff = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++diff > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return diff + (a.length - i) + (b.length - j) <= 1;
+};
+const matchesWord = (hay: string, w: string) =>
+  wordForms(w).some(f => f && hay.includes(f)) || (w.length >= 4 && hay.split(/[\s,.:;()\-–]+/).some(t => near1(t, w.toLowerCase())));
+
 function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const router = useRouter();
   const pathname = usePathname();
@@ -268,8 +321,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
 
   // filtering
   const filtersActive = cat !== 'all' || q.trim() !== '' || region !== '' || !!dates.start || moreCount(more) > 0;
-  const pool = useMemo(() => {
-    const list = items.filter(it => {
+  const passes = useCallback((it: Item, useWords: boolean) => {
       if (cat !== 'all' && it.categoryId !== cat) return false;
       if (region.startsWith('r:') && it.regionId !== region.slice(2)) return false;
       if (region.startsWith('c:') && (near ? km(near, [it.lat, it.lon]) > NEAR_KM : it.city !== region.slice(2))) return false;
@@ -280,13 +332,16 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
       if (more.fast && !it.fast) return false;
       if (more.minRating !== null && (it.rating ?? 0) < more.minRating) return false;
       if (more.maxKm !== null && origin && km(origin, [it.lat, it.lon]) > more.maxKm) return false;
-      const words = q.trim().split(/\s+/).filter(Boolean);
+      const words = useWords ? q.trim().split(/\s+/).filter(Boolean) : [];
       if (words.length) {
         const hay = `${it.title} ${it.description ?? ''} ${CAT[it.categoryId].label} ${CAT[it.categoryId].words}`.toLowerCase();
-        if (!words.every(w => wordForms(w).some(f => f && hay.includes(f)))) return false;
+        if (!words.every(w => matchesWord(hay, w))) return false;
       }
       return true;
-    });
+  }, [cat, region, near, dates.start, freeIds, more, origin, q]);
+
+  const pool = useMemo(() => {
+    const list = items.filter(it => passes(it, true));
     const d = (it: Item) => (origin ? km(origin, [it.lat, it.lon]) : 0);
     const by: Record<SortBy, ((a: Item, b: Item) => number) | null> = {
       best: null,
@@ -296,8 +351,28 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
       rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews,
     };
     const cmp = by[more.sort];
-    return cmp ? [...list].sort(cmp) : list;
-  }, [items, cat, region, near, q, dates.start, freeIds, more, origin]);
+    if (cmp) return [...list].sort(cmp);
+    // "מומלצים" with a search: the items that name what was searched come first,
+    // then ones that only mention it in the description, then the rest of its category
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return list;
+    const rank = (it: Item) => (words.every(w => matchesWord(it.title.toLowerCase(), w)) ? 0
+      : words.every(w => matchesWord(`${it.title} ${it.description ?? ''}`.toLowerCase(), w)) ? 1 : 2);
+    return [...list].sort((a, b) => rank(a) - rank(b));
+  }, [items, passes, more.sort, origin, q]);
+
+  // "פריטים נוספים שיכולים להתאים": the guessed categories, same place/dates/price, best first
+  const relatedCats = useMemo(() => (q.trim() && cat === 'all' ? guessCategories(q, items) : []), [q, cat, items]);
+  const related = useMemo(() => {
+    if (!q.trim()) return [] as Item[];
+    const inPool = new Set(pool.map(i => i.id));
+    const cats = cat !== 'all' ? [cat] : relatedCats;
+    if (!cats.length) return [];
+    const d = (it: Item) => (origin ? km(origin, [it.lat, it.lon]) : 0);
+    return items.filter(it => !inPool.has(it.id) && cats.includes(it.categoryId) && passes({ ...it }, false) && (cat === 'all' ? true : it.categoryId === cat))
+      .sort((x, y) => (cats.indexOf(x.categoryId) - cats.indexOf(y.categoryId)) || ((y.rating ?? 0) - (x.rating ?? 0)) || d(x) - d(y))
+      .slice(0, 12);
+  }, [q, pool, cat, relatedCats, items, passes, origin]);
   const setPlace = useCallback((p: { value: string; near: LatLon | null }) => { setRegion(p.value); setNear(p.near); }, []);
 
   const clearFilters = useCallback(() => {
@@ -333,7 +408,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
 
   return {
     source, items, addItem, pool, filtersActive, clearFilters, resetHome, toResults, openItem,
-    cat, setCat, q, setQ, region, setRegion, near, setPlace, dates, setDates, view, setView, freeIds, setFreeIds, weekendFree,
+    cat, setCat, q, setQ, region, setRegion, near, setPlace, dates, setDates, view, setView, freeIds, setFreeIds, weekendFree, related, relatedCats,
     more, setMore, me, origin, distTo, locStatus, locate, dismissLocation,
     user, authReady, setAvatar, logout, refreshUser, requireLogin, runPending, favs, toggleFav, seenNotes, markNotesSeen,
     notes, unreadNotes, chatUnread, refreshInbox,

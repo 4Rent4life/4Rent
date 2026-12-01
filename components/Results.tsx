@@ -87,6 +87,16 @@ export function Results() {
           </section>
         ))}
 
+        {view === 'list' && s.filtersActive && s.related.length > 0 && (
+          <section className="rail related" aria-labelledby="rail-rel">
+            <div className="rail-head">
+              <h2 id="rail-rel"><Icon name="sparkle" className="rail-ic" />{s.pool.length ? 'פריטים נוספים שיכולים להתאים' : `לא מצאנו בדיוק ״${s.q.trim()}״, אולי אחד מאלה יתאים`}</h2>
+            </div>
+            <p className="rel-sub">מ{[...new Set(s.related.map(i => CAT[i.categoryId].label))].slice(0, 2).join(' ומ')}, באותו אזור ובאותם תאריכים</p>
+            <ul className="results-grid">{s.related.map(it => <Card key={it.id} it={it} />)}</ul>
+          </section>
+        )}
+
         {any && view === 'map' && <div className="map-view"><MapView pool={s.pool} region={s.region} near={s.near} /></div>}
 
         {!any && !s.filtersActive && (
