@@ -35,6 +35,7 @@ export function BookingPage({ id }: { id: number }) {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<Confirm | null>(null);
   const [paying, setPaying] = useState(false);
+  const [info, setInfo] = useState(false);      // phones: the details sheet
   // details: open beside the chat on wide screens, folded above it on phones
   const [wide, setWide] = useState(true);
   useEffect(() => { setWide(matchMedia('(min-width: 901px)').matches); }, []);
@@ -98,7 +99,21 @@ export function BookingPage({ id }: { id: number }) {
     catch (e) { s.toast(e instanceof Error ? e.message : 'משהו השתבש. נסו שוב.'); }
     finally { setBusy(false); }
   };
-  const ask = (c: Confirm) => setConfirming(c);
+  const ask = (c: Confirm) => { setInfo(false); setConfirming(c); };
+  // cancelling: kept quiet and at the bottom, so nobody taps it by accident
+  const cancelLink = isOpen(b.status) && (b.role === 'renter' || b.status !== 'requested') ? (
+    <div className="bk-cancel">
+      <button type="button" disabled={busy} onClick={() => ask(b.role === 'renter' ? {
+        title: b.status === 'requested' ? 'לבטל את הבקשה?' : 'לבטל את ההזמנה?', danger: true, ok: 'כן, לבטל', cancel: 'לא, להשאיר',
+        text: `נעדכן את ${other} שביטלת. ${b.status === 'requested' ? 'לא חויבת בכלום.' : 'אם כבר שילמת, ההחזר לפי מדיניות הביטול.'}`,
+        run: () => act('cancelled_by_renter', 'ההזמנה בוטלה'),
+      } : {
+        title: 'לבטל הזמנה שכבר אישרת?', danger: true, ok: 'כן, לבטל', cancel: 'לא, להשאיר',
+        text: `${other} סומך/ת על האישור שלך. ביטול אחרי אישור נרשם כ"נקודת אמינות": 2 ביטולים = השעיה ל-30 יום.`,
+        run: () => act('cancelled_by_owner', 'ההזמנה בוטלה'),
+      })}>ביטול {b.status === 'requested' ? 'הבקשה' : 'ההזמנה'}</button>
+    </div>
+  ) : null;
 
   return (
     <main id="main" className="wrap bk-page bk-one">
@@ -117,6 +132,9 @@ export function BookingPage({ id }: { id: number }) {
               </span>
             </Link>
             <StatusPill r={b} />
+            <button type="button" className="chat-info" aria-haspopup="dialog" onClick={() => setInfo(true)}>
+              <Icon name="doc" /><span>פרטים</span>
+            </button>
           </header>
 
           <NextStep b={b} other={other} busy={busy} act={act} ask={ask} onPay={() => setPaying(true)} />
@@ -128,26 +146,17 @@ export function BookingPage({ id }: { id: number }) {
             <summary>פרטי ההזמנה</summary>
             <Details b={b} other={other} />
           </details>
-          {isOpen(b.status) && (
-            <div className="bk-side-actions">
-              {b.role === 'renter' && (
-                <button type="button" className="link-btn danger" disabled={busy} onClick={() => ask({
-                  title: b.status === 'requested' ? 'לבטל את הבקשה?' : 'לבטל את ההזמנה?', danger: true, ok: 'כן, לבטל',
-                  text: `נעדכן את ${other} שביטלת. ${b.status === 'requested' ? 'לא חויבת בכלום.' : 'אם כבר שילמת, ההחזר לפי מדיניות הביטול.'}`,
-                  run: () => act('cancelled_by_renter', 'ההזמנה בוטלה'),
-                })}>ביטול {b.status === 'requested' ? 'הבקשה' : 'ההזמנה'}</button>
-              )}
-              {b.role === 'owner' && b.status !== 'requested' && (
-                <button type="button" className="link-btn danger" disabled={busy} onClick={() => ask({
-                  title: 'לבטל הזמנה שכבר אישרת?', danger: true, ok: 'כן, לבטל',
-                  text: `${other} סומך/ת על האישור שלך. ביטול אחרי אישור נרשם כ"נקודת אמינות": 2 ביטולים = השעיה ל-30 יום.`,
-                  run: () => act('cancelled_by_owner', 'ההזמנה בוטלה'),
-                })}>ביטול ההזמנה</button>
-              )}
-            </div>
-          )}
+          {cancelLink}
         </aside>
       </div>
+      {/* phones: the details slide up from the bottom and leave the chat the whole screen */}
+      <Modal open={info} onClose={() => setInfo(false)} className="modal sheet" labelledBy="bkInfoTitle">
+        <div className="modal-body sheet-body">
+          <h2 id="bkInfoTitle">פרטי ההזמנה</h2>
+          <Details b={b} other={other} />
+          {cancelLink}
+        </div>
+      </Modal>
       <ConfirmDialog c={confirming} onClose={() => setConfirming(null)} />
       <PayDialog b={b} other={other} open={paying} onClose={() => setPaying(false)} onPaid={() => { setPaying(false); loadBooking(); s.refreshInbox(); }} />
     </main>

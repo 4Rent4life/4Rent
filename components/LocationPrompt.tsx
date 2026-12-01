@@ -12,7 +12,7 @@ export function LocationPrompt() {
   useEffect(() => { const t = setTimeout(() => setReady(true), 1800); return () => clearTimeout(t); }, []);
   useEffect(() => {
     if (s.locStatus === 'asking') setWasAsking(true);
-    if (wasAsking && s.locStatus === 'denied') { s.toast('המיקום חסום. באייפון: הגדרות ← פרטיות ואבטחה ← שירותי מיקום ← אתרי Safari ← בזמן השימוש'); setWasAsking(false); }
+    if (wasAsking && s.locStatus === 'denied') { s.toast('המיקום חסום בטלפון. באייפון: הגדרות ← פרטיות ואבטחה ← שירותי מיקום, ושם לאשר "בזמן השימוש" לאפליקציה שבה פתחת את האתר (Safari, Chrome או Google)'); setWasAsking(false); }
     if (wasAsking && s.locStatus === 'failed') { s.toast('לא הצלחנו לאתר את המיקום כרגע. נסו שוב בעוד רגע, או בחרו יישוב בחיפוש'); setWasAsking(false); }
     if (wasAsking && s.locStatus === 'granted') { s.toast('מעולה, המרחקים מחושבים עכשיו מהמיקום שלך'); setWasAsking(false); }
   }, [s.locStatus, wasAsking, s]);
