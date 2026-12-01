@@ -1,6 +1,7 @@
 'use client';
 // App-wide state: search filters, location, the signed-in account, favorites, open dialogs, toast.
 import { glidePageTo, scrollPageTo } from '@/lib/scroll';
+import { conceptCategory, conceptsOfWord, synonymsOf } from '@/lib/related';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { CAT, type Item } from './data';
@@ -50,45 +51,29 @@ const SYNONYMS: Record<string, string[]> = {
   אופניים: ['אופני', 'קורקינט'], רחפן: ['dji', 'drone'], מזוודה: ['טרולי', 'מזוודות'], שולחן: ['שולחנות'], כיסא: ['כיסאות'],
 };
 const stem = (w: string) => (w.length > 3 ? w.replace(/(ים|ות|ה|ת)$/u, '') : w);
-const wordForms = (w: string) => { const l = w.toLowerCase(); return [l, stem(l), ...(SYNONYMS[l] ?? []), ...(SYNONYMS[stem(l)] ?? [])]; };
+const wordForms = (w: string) => { const l = w.toLowerCase(); return [...new Set([l, stem(l), ...(SYNONYMS[l] ?? []), ...(SYNONYMS[stem(l)] ?? []), ...synonymsOf(l)])]; };
 
 // Query understanding, the way big marketplaces do it: guess which category a search is
-// about (from words people use for things in it), so the results can also show items from
-// that category even when the exact words aren't in their titles ("מקדחה" → כלי עבודה).
-const CAT_WORDS: Record<string, string[]> = {
-  tools: ['מקדח', 'מברג', 'פטיש', 'מסור', 'מסורית', 'סולם', 'מלטש', 'דיסק', 'קומפרסור', 'גנרטור', 'כלי עבודה', 'שיפוץ', 'ריתוך', 'מכסחה', 'גיזום', 'שואב', 'מכונת שטיפה', 'בורג', 'ברגים', 'צבע'],
-  camping: ['אוהל', 'טנט', 'שק שינה', 'מזרן', 'גזיה', 'צידנית', 'כיסא מתקפל', 'קמפינג', 'טיול', 'פנס', 'ערסל', 'תרמיל', 'מנגל', 'שטח', 'צימר'],
-  photo: ['מצלמ', 'עדשה', 'חצובה', 'רחפן', 'גופרו', 'קנון', 'ניקון', 'סוני', 'צילום', 'תאורה', 'פלאש', 'גימבל', 'מיקרופון'],
-  electronics: ['מחשב', 'לפטופ', 'מקרן', 'מסך', 'טלוויזיה', 'פלייסטיישן', 'אקסבוקס', 'קונסולה', 'נינטנדו', 'אייפד', 'טאבלט', 'vr', 'משקפי', 'רמקול', 'אוזניות', 'מדפסת'],
-  sport: ['אופני', 'קורקינט', 'סאפ', 'קיאק', 'גלשן', 'שנורקל', 'צלילה', 'משקולות', 'הליכון', 'טניס', 'כדור', 'סקייטבורד', 'רולר', 'קייט', 'חתירה', 'פאדל'],
-  ski: ['סקי', 'סנובורד', 'שלג', 'מגפי', 'קסדה', 'חליפת', 'כפפות', 'חרמון', 'משקפת סקי'],
-  party: ['רמקול', 'בידורית', 'מגבר', 'מיקרופון', 'תאורת', 'שולחן', 'כיסא', 'אוהל אירועים', 'מכונת עשן', 'מסיבה', 'אירוע', 'חתונה', 'יום הולדת', 'קריוקי', 'פופקורן', 'בלונים'],
-  kids: ['עגלה', 'עגלת', 'טיולון', 'כיסא בטיחות', 'סלקל', 'לול', 'עריסה', 'מנשא', 'תינוק', 'ילד', 'בוסטר', 'משחק', 'טרמפולינה', 'מתנפח'],
-  travel: ['מזוודה', 'מזוודות', 'טרולי', 'תיק', 'גגון', 'מנשא אופניים', 'נסיעה', 'חופשה', 'טיסה', 'וו גרירה', 'עגלה נגררת'],
-  music: ['גיטרה', 'פסנתר', 'אורגן', 'תופים', 'כינור', 'קלידים', 'מגבר', 'מיקסר', 'כלי נגינה', 'די ג', 'dj', 'עמדת'],
-  clothing: ['שמלה', 'חליפה', 'ז׳קט', "ז'קט", 'מעיל', 'תחפושת', 'שמלת', 'ערב', 'חתונה', 'תכשיט', 'תיק יד', 'נעלי'],
-};
-/** Categories a search is probably about, best first. */
+// about from what the words mean (lib/related.ts concepts: "טיסן" → רחפן → צילום ורחפנים),
+// so the results can also show other items from that category.
+/** Categories a search is probably about, best first (empty when we can't tell). */
 export function guessCategories(q: string, items: Item[]): string[] {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const score = new Map<string, number>();
-  const add = (cat: string, n: number) => score.set(cat, (score.get(cat) ?? 0) + n);
-  const text = q.trim().toLowerCase();
-  for (const [cat, list] of Object.entries(CAT_WORDS)) {
-    for (const k of list) if (text.includes(k) || words.some(w => wordForms(w).some(f => f.length > 2 && k.startsWith(f)))) add(cat, 3);
-  }
+  const add = (cat: string | undefined, n: number) => { if (cat && cat !== 'all') score.set(cat, (score.get(cat) ?? 0) + n); };
+  for (const w of words) for (const c of conceptsOfWord(w)) add(conceptCategory(c.id), 4);
   for (const c of Object.values(CAT)) {
-    const hay = `${c.label} ${c.words}`.toLowerCase();
-    if (words.some(w => wordForms(w).some(f => f.length > 2 && hay.includes(f)))) add(c.id, 2);
+    const label = c.label.toLowerCase();
+    if (words.some(w => w.length > 2 && (label.includes(w) || label.includes(stem(w))))) add(c.id, 3);
   }
-  // the categories of items whose titles match count too
+  // categories of items whose TITLES name the thing (exact forms only, no typo guessing)
   for (const it of items) {
-    const t = it.title.toLowerCase();
-    if (words.some(w => wordForms(w).some(f => f.length > 2 && t.includes(f)))) add(it.categoryId, 1);
+    const title = it.title.toLowerCase();
+    if (words.every(w => wordForms(w).some(f => f.length > 2 && title.includes(f)))) add(it.categoryId, 1);
   }
-  const best = [...score.entries()].filter(([c]) => c !== 'all').sort((a, b) => b[1] - a[1]);
-  if (!best.length) return [];
+  const best = [...score.entries()].sort((x, y) => y[1] - x[1]);
+  if (!best.length || best[0][1] < 2) return [];
   return best.filter(([, n]) => n >= best[0][1] * 0.6).slice(0, 2).map(([c]) => c);
 }
 /** One typo forgiven in longer words ("מצלמא" finds "מצלמה"). */
@@ -102,8 +87,9 @@ const near1 = (a: string, b: string) => {
   }
   return diff + (a.length - i) + (b.length - j) <= 1;
 };
-const matchesWord = (hay: string, w: string) =>
-  wordForms(w).some(f => f && hay.includes(f)) || (w.length >= 4 && hay.split(/[\s,.:;()\-–]+/).some(t => near1(t, w.toLowerCase())));
+const matchesWord = (hay: string, w: string, title?: string) =>
+  wordForms(w).some(f => f && hay.includes(f))
+  || (!!title && w.length >= 5 && title.split(/[\s,.:;()\-–]+/).some(t => near1(t, w.toLowerCase())));
 
 function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const router = useRouter();
@@ -335,7 +321,8 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
       const words = useWords ? q.trim().split(/\s+/).filter(Boolean) : [];
       if (words.length) {
         const hay = `${it.title} ${it.description ?? ''} ${CAT[it.categoryId].label} ${CAT[it.categoryId].words}`.toLowerCase();
-        if (!words.every(w => matchesWord(hay, w))) return false;
+        const title = it.title.toLowerCase();
+        if (!words.every(w => matchesWord(hay, w, title))) return false;
       }
       return true;
   }, [cat, region, near, dates.start, freeIds, more, origin, q]);
@@ -356,7 +343,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     // then ones that only mention it in the description, then the rest of its category
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return list;
-    const rank = (it: Item) => (words.every(w => matchesWord(it.title.toLowerCase(), w)) ? 0
+    const rank = (it: Item) => (words.every(w => matchesWord(it.title.toLowerCase(), w, it.title.toLowerCase())) ? 0
       : words.every(w => matchesWord(`${it.title} ${it.description ?? ''}`.toLowerCase(), w)) ? 1 : 2);
     return [...list].sort((a, b) => rank(a) - rank(b));
   }, [items, passes, more.sort, origin, q]);
