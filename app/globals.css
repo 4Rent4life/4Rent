@@ -1754,3 +1754,12 @@ a.note-link:hover b{text-decoration:none}
 /* the band behind the search */
 /* buttons: navy for actions on white, green for search */
 /* surfaces */
+
+/* phones: less empty space under the bottom bar's labels (Safari's floating toolbar already
+   keeps clear of the home indicator, so only part of the safe area is needed here) */
+@media (max-width:760px){
+  .bnav{padding:5px 4px max(4px, calc(env(safe-area-inset-bottom) - 22px))}
+  .bnav > a,.bnav > button{min-height:48px;gap:1px}
+  body{padding-bottom:calc(58px + max(4px, calc(env(safe-area-inset-bottom) - 22px)))}
+  .book-bar{bottom:calc(57px + max(4px, calc(env(safe-area-inset-bottom) - 22px)))}
+}
