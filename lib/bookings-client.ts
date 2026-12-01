@@ -108,7 +108,12 @@ export async function setItemStatus(id: number, status: 'active' | 'paused' | 'r
 
 export type Note = { id: number; event: string; title: string; body: string; link: string | null; read_at: string | null; created_at: string };
 export async function myNotes(): Promise<Note[]> {
-  if (sampleMe()) return [];
+  if (sampleMe()) return [
+    { id: 1, event: 'booking_update', title: 'עובד של שיין', body: 'השוכר סימן שהעביר לך את התשלום. אם קיבלת, אפשר לאשר בעמוד ההזמנה.', link: '/bookings/9004', read_at: null, created_at: new Date(Date.now() - 5 * 60e3).toISOString() },
+    { id: 2, event: 'booking_update', title: 'עובד של שיין', body: 'שני הצדדים אישרו את מצב הפריט. הפריט נמסר.', link: '/bookings/9004', read_at: null, created_at: new Date(Date.now() - 50 * 60e3).toISOString() },
+    { id: 3, event: 'booking_request', title: 'אוהל ל-4 אנשים', body: 'נועה רוצה לשכור ב-7.12–8.12', link: '/bookings/9002', read_at: new Date().toISOString(), created_at: new Date(Date.now() - 3 * 3600e3).toISOString() },
+    { id: 4, event: 'listing_update', title: 'הפריט שלך באוויר', body: 'מצלמת Sony A7 III מופיעה עכשיו ב״חדש להשכרה״.', link: null, read_at: new Date().toISOString(), created_at: new Date(Date.now() - 26 * 3600e3).toISOString() },
+  ];
   const { data } = await sb().from('notifications').select('id, event, title, body, link, read_at, created_at')
     .order('created_at', { ascending: false }).limit(30);
   return (data ?? []) as Note[];
