@@ -1429,3 +1429,7 @@ a.note-link:hover b{text-decoration:underline}
 /* fit the user's screen: the page width follows the window (92% of it) instead of a fixed cap; more cards per row on wide screens */
 /* balanced widths, like Airbnb / Etsy: content grows with the window up to 1440px, then centres */
 @media (min-width:1280px){ .wrap,.header-row{max-width:min(90vw,1440px)} }
+
+/* mobile: the header search may shrink below its natural width (it pushed the page 7px sideways) */
+.top-search{min-width:0}
+.top-search input{width:0}
