@@ -51,9 +51,9 @@ export function BottomNav() {
       <button type="button" className="bnav-add" onClick={() => s.requireLogin(() => s.open('publish', true), 'צריך להתחבר לפני פרסום פריט.')}>
         <span className="bnav-plus"><Icon name="plus" /></span><span>פרסום</span>
       </button>
-      <button type="button" onClick={() => s.requireLogin(() => s.open('panel', 'notes'), 'כדי לראות הודעות צריך להתחבר קודם.')}
-        aria-label={unread ? `הודעות, ${unread} חדשות` : undefined}>
-        <span className="bnav-ic"><Icon name="bell" />{unread > 0 && <span className="count" aria-hidden="true">{Math.min(99, unread)}</span>}</span><span>הודעות</span>
+      <button type="button" onClick={() => s.requireLogin(() => s.open('panel', 'notes'), 'כדי לראות התראות צריך להתחבר קודם.')}
+        aria-label={unread ? `התראות, ${unread} חדשות` : undefined}>
+        <span className="bnav-ic"><Icon name="bell" />{unread > 0 && <span className="count" aria-hidden="true">{Math.min(99, unread)}</span>}</span><span>התראות</span>
       </button>
       {on ? (
         <Link href="/account" aria-current={path.startsWith('/account') ? 'page' : undefined}>

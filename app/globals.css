@@ -1625,3 +1625,15 @@ a.note-link:hover b{text-decoration:none}
 .note-new{position:static;width:0;height:0;background:none}   /* unread = tinted row + coloured icon */
 .hero-note{align-items:center;white-space:nowrap;line-height:1.3}   /* one line, the check centred on it */
 .hero-note svg{margin-top:0}
+
+/* notifications by kind: waiting for you (warm), done (green), info (grey); orange dot = unread */
+.note.info .note-ic{background:#F3F1EE;color:#6F675F}
+.note.done .note-ic{background:var(--teal-soft);color:var(--teal)}
+.note.act .note-ic{background:var(--peach);color:var(--ember-dark)}
+.note.act .note-link{background:#FFF7EF;box-shadow:inset 0 0 0 1px #F6DFC9}
+.note.act + .note.act{margin-top:6px}
+.note.act .note-top b{color:var(--navy)}
+.note.unread .note-link{background:none}
+.note.act.unread .note-link{background:#FFF3E6}
+.note-new{position:absolute;top:16px;inset-inline-start:6px;width:9px;height:9px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 2px #fff}
+.note-link{padding-inline-start:20px}
