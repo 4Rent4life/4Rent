@@ -25,7 +25,7 @@ export function Hero() {
             <div className="field field-what">
               <label htmlFor="q">מה מחפשים?</label>
               <div className="input-wrap"><Icon name="search" />
-                <input id="q" type="search" placeholder="מצלמה, אוהל, מקדחה…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} />
+                <input id="q" type="search" placeholder="מצלמה, אוהל…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} />
               </div>
             </div>
             <div className="field">

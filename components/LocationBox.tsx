@@ -63,7 +63,7 @@ export function LocationBox({ value, onChange, inputId }: { value: string; onCha
   return (
     <div className="loc" ref={box}>
       <div className="input-wrap"><Icon name="pin" />
-        <input id={inputId} type="text" role="combobox" autoComplete="off" spellCheck={false} placeholder="כל הארץ, אזור או יישוב"
+        <input id={inputId} type="text" role="combobox" autoComplete="off" spellCheck={false} placeholder="כל הארץ"
           aria-expanded={open} aria-controls={listId} aria-autocomplete="list"
           aria-activedescendant={open && opts[active] ? `${listId}-${active}` : undefined}
           value={text}

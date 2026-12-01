@@ -1559,3 +1559,8 @@ details.item-how[open] .item-how-go{transform:rotate(180deg)}
   body{height:100%;overflow-y:auto;overscroll-behavior-y:none;scroll-behavior:smooth;scroll-padding-top:90px}
   body:has(dialog[open]){overflow:hidden}
 }
+
+/* phones: the bottom bar stands apart from the page while scrolling */
+@media (max-width:760px){
+  .bnav{border-top:1px solid #E6D3BF;box-shadow:0 -1px 0 rgba(30,51,84,.04),0 -6px 16px rgba(30,51,84,.10)}
+}
