@@ -403,6 +403,19 @@ export function Chat({ b, msgs, setMsgs, other, me }: {
     }
   }, [lines]);
 
+  // when the chat area changes size (the banner above it loads its contact card, the
+  // phone keyboard opens), stay at the latest message if that's where the reader was
+  useEffect(() => {
+    const el = list.current;
+    if (!el || !('ResizeObserver' in window)) return;
+    let atEnd = true;
+    const track = () => { atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 40; };
+    el.addEventListener('scroll', track, { passive: true });
+    const ro = new ResizeObserver(() => { if (atEnd) el.scrollTo({ top: el.scrollHeight, behavior: 'auto' }); });
+    ro.observe(el);
+    return () => { el.removeEventListener('scroll', track); ro.disconnect(); };
+  }, []);
+
   const send = async (body: string, retryOf?: number) => {
     const t = body.trim();
     if (!t) return;
