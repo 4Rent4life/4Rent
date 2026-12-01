@@ -53,7 +53,11 @@ export type EmailRow = {
 };
 
 export type Note = { id: number; body: string; created_at: string; author: string };
-export type LogRow = { id: number; at: string; admin: string; action: string; target_type: string; target_id: string | null; reason: string };
+export type LogRow = {
+  id: number; at: string; admin: string; action: string; target_type: string; target_id: string | null; reason: string;
+  target_label?: string;                                          // e.g. the user's name
+  cases?: { at: string; when: string; text: string }[];           // "סימון כטופל": what each case was and when it started
+};
 
 export type UserDetail = {
   user: UserRow & { marketing: boolean; terms_at: string | null; email_verified: boolean; banned_until: string | null };
