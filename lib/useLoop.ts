@@ -11,9 +11,11 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export function useLoop(ref: RefObject<HTMLElement | null>, count: number, minItems = 4) {
   const [loop, setLoop] = useState(count >= minItems);
+  // touch screens: move only once the finger and the glide have stopped (moving during the
+  // glide stutters on phones); the copies on each side are wide enough for one long swipe
   const touch = () => typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
-  useIso(() => { setLoop(count >= minItems && !touch()); }, [count, minItems]);
+  useIso(() => { setLoop(count >= minItems); }, [count, minItems]);
 
   useIso(() => {
     const el = ref.current;
@@ -34,7 +36,7 @@ export function useLoop(ref: RefObject<HTMLElement | null>, count: number, minIt
 
     if (!loop) {
       // not looping: start looping if the row grew wider than the screen
-      if (count >= minItems && !touch() && el.scrollWidth > el.clientWidth + 4) setLoop(true);
+      if (count >= minItems && el.scrollWidth > el.clientWidth + 4) setLoop(true);
       return;
     }
     const W = copyWidth();
@@ -49,12 +51,13 @@ export function useLoop(ref: RefObject<HTMLElement | null>, count: number, minIt
       if (p < w * 0.5) set(p + w);
       else if (p > w * 1.5) set(p - w);
     };
+    const isTouch = touch();
     const onScroll = () => {
       const max = el.scrollWidth - el.clientWidth, p = pos();
       // about to hit an edge: move now, one frame later so scroll-snap doesn't undo it
       if (p < 8 || p > max - 8) { requestAnimationFrame(() => requestAnimationFrame(fix)); }
       if (t) clearTimeout(t);
-      t = setTimeout(fix, 120);                        // otherwise once scrolling settles
+      t = setTimeout(fix, isTouch ? 220 : 120);        // otherwise once scrolling settles
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     el.addEventListener('scrollend', fix);

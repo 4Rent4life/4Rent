@@ -2,30 +2,30 @@
 // Phones: the main places of the site in a bar at the bottom, each icon with its name.
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { pageScroller, scrollPageTo } from '@/lib/scroll';
+import { glidePageTo, pageScroller } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
-// put the search box just under the header, so the keyboard opening below it never covers it
-const placeSearch = (el: HTMLElement, smooth = true) => {
+// where the search box sits just under the header, so the keyboard opening below it never covers it
+const searchTop = (el: HTMLElement) => {
   const box = el.closest('form') ?? el;
   const head = document.querySelector('.site-header')?.getBoundingClientRect();
   const offset = (head && head.height > 0 ? Math.max(0, head.bottom) : 0) + 12;
-  const glide = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches;   // glides up like "בית"
-  scrollPageTo({ top: box.getBoundingClientRect().top + pageScroller().scrollTop - offset, behavior: glide ? 'smooth' : 'instant' as ScrollBehavior });
+  return box.getBoundingClientRect().top + pageScroller().scrollTop - offset;
 };
 const focusSearch = () => {
   const el = document.getElementById('q');
   if (!el) return false;
-  el.focus({ preventScroll: true });          // inside the tap, so the phone opens the keyboard
-  placeSearch(el);
-  // the keyboard shrinks the screen a moment later (and the phone may scroll on its own): place it again
-  const vv = window.visualViewport;
-  if (vv) {
-    const again = () => { placeSearch(el); vv.removeEventListener('resize', again); };
-    vv.addEventListener('resize', again);
-    setTimeout(() => vv.removeEventListener('resize', again), 1200);
-  }
+  // Phones open the keyboard only for a field focused during the tap itself. So: focus a hidden
+  // field at the top of the screen now (keyboard opens, nothing jumps), glide up at the same pace
+  // as "בית", then hand the focus to the search box.
+  const hold = document.createElement('input');
+  hold.setAttribute('aria-hidden', 'true');
+  hold.tabIndex = -1;
+  hold.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px';
+  document.body.appendChild(hold);
+  hold.focus({ preventScroll: true });
+  glidePageTo(searchTop(el), () => { el.focus({ preventScroll: true }); hold.remove(); });
   return true;
 };
 
