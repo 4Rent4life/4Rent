@@ -65,7 +65,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img className="acc-avatar" src={u.avatar} alt="" />
                 : <span className="acc-avatar" aria-hidden="true">{u.first.slice(0, 1)}</span>}
-              <span><b>שלום, {u.first}</b><small dir="ltr">{u.username}</small></span>
+              <b>שלום, {u.first}</b>
             </div>
             <nav aria-label="אזור אישי">
               <ul className="acc-hub-list">
