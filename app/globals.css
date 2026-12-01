@@ -1575,3 +1575,5 @@ body:has(.dp-sheet) .bnav,body:has(.dp-sheet) .book-bar{visibility:hidden}
 /* trust sections ("משכירים לזרים?"): green, the colour of "safe", instead of the warm brown/orange */
 .g-trust .g-sub{color:#A6E6D1}
 .layers svg{color:#5FD1AE}.promises li svg{color:var(--teal)}   /* "ואם משהו משתבש": what protects you, so green too */
+
+[data-autofocus]:focus{outline:none}

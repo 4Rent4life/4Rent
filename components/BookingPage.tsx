@@ -152,7 +152,7 @@ export function BookingPage({ id }: { id: number }) {
       {/* phones: the details slide up from the bottom and leave the chat the whole screen */}
       <Modal open={info} onClose={() => setInfo(false)} className="modal sheet" labelledBy="bkInfoTitle">
         <div className="modal-body sheet-body">
-          <h2 id="bkInfoTitle">פרטי ההזמנה</h2>
+          <h2 id="bkInfoTitle" tabIndex={-1} data-autofocus>פרטי ההזמנה</h2>
           <Details b={b} other={other} />
           {cancelLink}
         </div>

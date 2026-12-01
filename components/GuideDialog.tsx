@@ -36,7 +36,7 @@ export function GuideDialog() {
   return (
     <Modal open={!!tab} onClose={() => s.open('guide', null)} className="modal guide" labelledBy="howTitle" closeButton={false}>
       <div className="guide-top">
-        <h2 id="howTitle">איך זה עובד</h2>
+        <h2 id="howTitle" tabIndex={-1} data-autofocus>איך זה עובד</h2>
         <nav className="guide-tabs" aria-label="חלקי המדריך">
           {TABS.map(([t, label]) => (
             <a key={t} href={`#g-${t}`} className={current === t ? 'is-on' : ''} aria-current={current === t ? 'true' : undefined}
