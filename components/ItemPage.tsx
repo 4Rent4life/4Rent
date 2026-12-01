@@ -86,6 +86,7 @@ function ItemView({ it }: { it: Item }) {
 
       <div className="item-grid">
         <div className="item-main">
+        <div className="item-top">
         <h1 className="item-title">{it.title}</h1>
         <p className="item-sub">
           {it.rating !== null && <><Icon name="star" /><b>{it.rating.toFixed(1)}</b> <a href="#revTitle">({it.reviews} ביקורות)</a> · </>}
@@ -100,6 +101,8 @@ function ItemView({ it }: { it: Item }) {
             </div>
           } />
           {demo && <p className="demo-note"><Icon name="help" />פריט לדוגמה בלבד, להמחשת האתר. התמונות להמחשה.</p>}
+        </div>
+        <div className="item-rest">
           {it.description && <p className="item-desc">{it.description}</p>}
 
           <Link href={ownerHref(it)} className="owner-card-lg">
@@ -126,15 +129,15 @@ function ItemView({ it }: { it: Item }) {
             <div><Icon name="eye" /><span>צפיות</span><b>{it.views.toLocaleString('he-IL')}</b></div>
           </section>
 
-          <section className="item-how" aria-label="איך זה עובד">
-            <h2>איך משכירים את הפריט</h2>
+          <details className="item-how">
+            <summary><h2>איך משכירים את הפריט</h2><Icon name="chev-d" className="item-how-go" /></summary>
             <ol>
               <li>בוחרים תאריכים ושולחים בקשה. לא משלמים כלום עדיין.</li>
               <li>{it.ownerFirstName} מאשר/ת שהפריט פנוי, בדרך כלל תוך כמה שעות.</li>
               <li>משלמים באתר את דמי התפעול, ומקבלים טלפון וכתובת איסוף.</li>
               <li>את היתרה משלמים ל{it.ownerFirstName} באיסוף.</li>
             </ol>
-          </section>
+          </details>
 
           <Reviews list={reviews} title="ביקורות על הפריט" demo={demo} />
 
@@ -153,6 +156,7 @@ function ItemView({ it }: { it: Item }) {
             </section>
           )}
         </div>
+        </div>
 
         <aside className="book" aria-label="הזמנה">
           <div className="book-card">
@@ -162,12 +166,12 @@ function ItemView({ it }: { it: Item }) {
               <DatePicker labelId="bDatesLbl" boxed describedBy="bDatesErr" value={dates} onChange={v => { setDates(v); setErr(''); }} />
               <p className="err" id="bDatesErr" role="alert">{shownErr}</p>
             </div>
-            <div className="breakdown">
+            {!dates.start ? <p className="bd-empty"><Icon name="cal" />בחרו תאריכים כדי לראות את המחיר הסופי</p> : <div className="breakdown">
               <div><span>{basis}</span><span>{ils(f.total)}</span></div>
               <div><span>דמי תפעול<span aria-hidden="true">*</span></span><span>{ils(f.deposit)}</span></div>
               <div><span>תשלום ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
               <p className="bd-note"><span aria-hidden="true">* </span>דמי התפעול משולמים רק לאחר אישור זמינות מ{it.ownerFirstName} ושריון התאריכים</p>
-            </div>
+            </div>}
             <button className="btn-primary wide" type="button" onClick={send}>שליחת בקשת הזמנה</button>
             <p className="m-note"><Icon name="shield" />לא תחויבו עד שבעל הפריט יאשר שהוא פנוי. אם אין תשובה תוך 24 שעות, הבקשה פגה. שם, טלפון וכתובת איסוף נחשפים אחרי התשלום.</p>
           </div>
