@@ -1824,4 +1824,19 @@ html,body{overflow-x:clip}
   .bnav > a > span:last-child,.bnav > button > span:last-child{font-size:13px;line-height:15px}
   body{padding-bottom:calc(52px + max(1px, calc(env(safe-area-inset-bottom) - 28px)))}
   .book-bar{bottom:calc(50px + max(1px, calc(env(safe-area-inset-bottom) - 28px)))}
+}/* phones: bottom bar, level. Every item gets the same 32px icon box with its shape centred in
+   it; the filled shapes (photo, + pill) are drawn a little smaller than the box because line
+   icons have empty space around their strokes, so all five look the same size and height. */
+@media (max-width:760px){
+  .bnav{padding-top:4px;align-items:start}
+  .bnav > a,.bnav > button{display:grid;grid-template-rows:32px auto;justify-items:center;align-items:center;gap:1px;padding:0;min-height:0;line-height:1}
+  .bnav > a > svg,.bnav > button > svg{width:30px;height:30px;padding:0;margin:0;align-self:center}
+  .bnav-ic{width:32px;height:32px;display:grid;place-items:center}
+  .bnav-ic svg{width:30px;height:30px}
+  .bnav-plus{width:52px;height:28px;align-self:center}
+  .bnav-plus svg{width:24px;height:24px}
+  .bnav-av{width:28px;height:28px;align-self:center}
+  .bnav > a > span:last-child,.bnav > button > span:last-child{font-size:13.5px;line-height:16px;display:block}
+  body{padding-bottom:calc(54px + max(1px, calc(env(safe-area-inset-bottom) - 28px)))}
+  .book-bar{bottom:calc(52px + max(1px, calc(env(safe-area-inset-bottom) - 28px)))}
 }
