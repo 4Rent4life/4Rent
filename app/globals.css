@@ -1773,3 +1773,11 @@ html,body{overflow-x:clip}
 /* search: related items from the guessed category */
 .rail.related{margin-top:8px}
 .rel-sub{margin:-6px 0 12px;color:var(--muted);font-size:15px}
+/* phones: the bottom bar hugs Safari's toolbar (labels sit low, almost no padding under them) */
+@media (max-width:760px){
+  .bnav{padding:4px 4px 0;padding-bottom:max(0px, calc(env(safe-area-inset-bottom) - 26px))}
+  .bnav > a,.bnav > button{min-height:46px;justify-content:flex-end;padding-bottom:2px}
+  .bnav-plus{margin-bottom:1px}
+  body{padding-bottom:calc(52px + max(0px, calc(env(safe-area-inset-bottom) - 26px)))}
+  .book-bar{bottom:calc(50px + max(0px, calc(env(safe-area-inset-bottom) - 26px)))}
+}
