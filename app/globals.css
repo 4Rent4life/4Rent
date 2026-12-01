@@ -1564,3 +1564,10 @@ details.item-how[open] .item-how-go{transform:rotate(180deg)}
 @media (max-width:760px){
   .bnav{border-top:1px solid #E6D3BF;box-shadow:0 -1px 0 rgba(30,51,84,.04),0 -6px 16px rgba(30,51,84,.10)}
 }
+/* phones: "מסננים נוספים" as a sheet from the bottom; the search card's "top" rule must not move it off screen */
+.more .more-pop.is-sheet,.search .search-foot .more-pop.is-sheet{top:auto;bottom:0;inset-inline:0;z-index:95}
+.more-scrim{z-index:94}.hero-grid:has(.is-sheet){z-index:100}   /* the sheet and its dimmed backdrop go over the header and the bottom bar */
+body:has(.is-sheet) .bnav{visibility:hidden}.hero-grid:has(.dp-sheet){z-index:100}
+body:has(.dp-sheet) .bnav,body:has(.dp-sheet) .book-bar{visibility:hidden}
+/* admin log: the notes column keeps a readable width (rows were getting very tall on phones) */
+.log-notes{min-width:240px}
