@@ -4,7 +4,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { BookingRow, ChatMessage } from './booking';
 import { mediaUrl, supabase } from './items';
-import { SAMPLE_BOOKINGS, sampleMe, sampleMessages } from './sample';
+import { SAMPLE_BOOKINGS, SAMPLE_CONTACT, sampleMe, sampleMessages } from './sample';
 
 const sb = () => {
   const c = supabase();
@@ -146,6 +146,7 @@ export const payBooking = (id: number) => call<{ ok: boolean; status: string }>(
 export type Contact = { role: 'owner' | 'renter'; first_name: string | null; last_name: string | null; phone: string | null; pickup_address: string | null; pickup_notes: string | null };
 /** The other side's details, once the operating fees are paid. */
 export async function bookingContact(id: number): Promise<Contact | null> {
+  if (sampleMe()) return SAMPLE_CONTACT as unknown as Contact;
   const { data, error } = await sb().rpc('get_booking_contact', { p_booking_id: id });
   if (error) return null;
   return ((data as Contact[]) ?? [])[0] ?? null;
