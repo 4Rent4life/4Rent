@@ -13,6 +13,7 @@ import {
   type Contact,
 } from '@/lib/bookings-client';
 import { UNIT_LABEL } from '@/lib/data';
+import { supabase } from '@/lib/items';
 import { profileHref } from '@/lib/reviews';
 import { useStore } from '@/lib/store';
 import { Avatar, StatusPill, coverOf } from './BookingsPage';
@@ -218,6 +219,55 @@ function ContactCard({ b }: { b: BookingRow }) {
   );
 }
 
+/** After the return: rate each other once, then (renters) book the same item again. */
+function Completed({ b, other }: { b: BookingRow; other: string }) {
+  const s = useStore();
+  const [mine, setMine] = useState<{ rating: number; body: string } | null | undefined>(undefined);
+  const [stars, setStars] = useState(0), [hover, setHover] = useState(0), [body, setBody] = useState('');
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  useEffect(() => {
+    const c = supabase();
+    if (!c || !s.user) { setMine(null); return; }
+    c.from('reviews').select('rating, body').eq('booking_id', b.id).eq('reviewer_id', s.user.id).maybeSingle().then(({ data }) => setMine(data ?? null));
+  }, [b.id, s.user]);
+  const send = async () => {
+    if (!stars) { setErr('בחרו דירוג מ-1 עד 5 כוכבים'); return; }
+    setBusy(true); setErr('');
+    const { error } = await supabase()!.from('reviews').insert({ booking_id: b.id, rating: stars, body: body.trim() });
+    setBusy(false);
+    if (error) { setErr(/duplicate|unique/i.test(error.message) ? 'כבר דירגת את ההשכרה הזו' : 'לא הצלחנו לשמור את הדירוג. נסו שוב.'); return; }
+    setMine({ rating: stars, body: body.trim() });
+    s.toast('תודה! הדירוג נשמר');
+  };
+  const again = b.role === 'renter' && <Link href={`/item/${b.item_id}`} className="btn-ghost sm"><Icon name="cal" />להזמין שוב</Link>;
+  if (mine === undefined) return <div className="next-step ok" role="status"><p><Icon name="check" /><b>ההשכרה הסתיימה.</b></p></div>;
+  if (mine) return (
+    <div className="next-step ok" role="status">
+      <p><Icon name="check" /><b>ההשכרה הסתיימה, תודה!</b> דירגת את {other} ב-{mine.rating} כוכבים.</p>
+      {again && <div className="ns-actions">{again}</div>}
+    </div>
+  );
+  const shown = hover || stars;
+  return (
+    <div className="next-step ask review-box" role="region" aria-label="דירוג ההשכרה">
+      <p><b>איך היה עם {other}?</b> הדירוג עוזר ל{b.role === 'renter' ? 'שוכרים' : 'משכירים'} הבאים ומופיע בפרופיל.</p>
+      <div className="stars-input" role="radiogroup" aria-label="דירוג מ-1 עד 5" onMouseLeave={() => setHover(0)}>
+        {[1, 2, 3, 4, 5].map(n => (
+          <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={`${n} כוכבים`}
+            className={n <= shown ? 'on' : ''} onMouseEnter={() => setHover(n)} onClick={() => { setStars(n); setErr(''); }}><Icon name="star" /></button>
+        ))}
+      </div>
+      <label className="sr-only" htmlFor={`rv-${b.id}`}>כמה מילים (לא חובה)</label>
+      <textarea id={`rv-${b.id}`} rows={2} maxLength={1000} placeholder={b.role === 'renter' ? 'מה היה טוב? הפריט היה במצב כמו בתמונות?' : 'השוכר היה בזמן? החזיר את הפריט במצב טוב?'} value={body} onChange={e => setBody(e.target.value)} />
+      {err && <p className="err" role="alert">{err}</p>}
+      <div className="ns-actions">
+        <button type="button" className="btn-primary" disabled={busy} aria-busy={busy} onClick={send}>{busy ? 'שומרים…' : 'שליחת הדירוג'}</button>
+        {again}
+      </div>
+    </div>
+  );
+}
+
 /** The banner under the chat header: where things stand and the one thing to do now. */
 export function NextStep({ b, other, busy, act, ask, onPay }: {
   b: BookingRow; other: string; busy: boolean;
@@ -279,12 +329,21 @@ export function NextStep({ b, other, busy, act, ask, onPay }: {
     <div className="next-step ok" role="region" aria-label="הפריט נמסר">
       <p><Icon name="check" /><b>הפריט נמסר, ושני הצדדים אישרו את מצבו.</b> {b.role === 'renter' ? `את ${shekels(b.pay_owner_agorot)} מעבירים ישירות ל${other}.` : `${other} מעביר לך ${shekels(b.pay_owner_agorot)} ישירות.`} <Link href={`/bookings/${b.id}/pickup`} className="link-btn">לתמונות מהמסירה</Link></p>
       <ContactCard b={b} />
+      {b.role === 'owner' && (
+        <div className="ns-actions">
+          <button type="button" className="btn-primary" disabled={busy} onClick={() => ask({
+            title: 'הפריט חזר אליך?', ok: 'כן, הפריט חזר', cancel: 'עוד לא',
+            text: `נסמן שההשכרה הסתיימה, ותוכלו לדרג אחד את השני. אם יש בעיה במצב הפריט, כדאי לכתוב ל${other} בצ'אט לפני.`,
+            run: () => act('completed', 'ההשכרה הסתיימה. עכשיו אפשר לדרג'),
+          })}><Icon name="check" />הפריט חזר אליי</button>
+        </div>
+      )}
     </div>
   );
+  if (b.status === 'completed') return <Completed b={b} other={other} />;
   const st = statusInfo(b.status, b.role);
   const why = b.status === 'declined' ? `${other} לא יכול/ה בתאריכים האלה. לא חויבת בכלום.`
-    : b.status === 'expired' ? 'לא התקבלה תשובה תוך 24 שעות, אז הבקשה פגה. לא חויבת בכלום.'
-      : b.status === 'completed' ? 'ההשכרה הסתיימה. תודה!' : 'ההזמנה בוטלה.';
+    : b.status === 'expired' ? 'לא התקבלה תשובה תוך 24 שעות, אז הבקשה פגה. לא חויבת בכלום.' : 'ההזמנה בוטלה.';
   return (
     <div className={`next-step ${st.tone === 'done' ? 'ok' : 'closed'}`} role="status">
       <Icon name={st.icon} /><p><b>{st.label}.</b> {why}</p>

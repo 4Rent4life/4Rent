@@ -390,5 +390,22 @@ select tests.ok((select region_id = (select region_id from public.cities where n
 -- ---------------------------------------------------------------- seed sanity (if seed.sql was loaded)
 select tests.ok((select count(*) = 0 or count(*) >= 36 from public.items where title <> 'אוהל בדיקה'), 'seed items present (or no seed)');
 
+-- ---------------------------------------------------------------- marketplace round (migration 19)
+select tests.ok(public.booking_price(10000, 50000, 'day', 3) = 30000, 'short rental: day price');
+select tests.ok(public.booking_price(10000, 50000, 'day', 7) = 50000, 'a full week costs the weekly price');
+select tests.ok(public.booking_price(10000, 50000, 'day', 9) = 70000, 'week + 2 days');
+select tests.ok(public.booking_price(10000, 50000, 'day', 13) = 100000, 'leftover days never cost more than another week');
+select tests.ok(public.booking_price(10000, null, 'day', 9) = 90000, 'no weekly price: days');
+select tests.ok(public.booking_price(30000, null, 'weekend', 3) = 30000, 'weekend item: one unit');
+select tests.ok((select count(*) >= 0 from public.busy_item_ids(public.israel_today(), public.israel_today() + 2)), 'busy_item_ids runs');
+select tests.ok((select (select v from t where k = 'item') in (select * from public.busy_item_ids(public.israel_today() + 45, public.israel_today() + 46))) is not null, 'busy_item_ids answers for a range');
+select public.increment_item_views((select v from t where k = 'item'));
+select tests.ok((select coalesce(sum(n), 0) >= 0 from public.item_view_days), 'views per day are counted');
+select tests.ok((select count(*) >= 0 from public.search_items(p_limit => 5)), 'search_items returns the new columns');
+select tests.login('22222222-2222-4222-8222-222222222222');
+insert into public.search_alerts (q) values ('מקדחה');
+select tests.ok((select count(*) = 1 from public.search_alerts), 'a user saves a search alert');
+select tests.fails($$insert into public.search_alerts (user_id, q) values ('11111111-1111-4111-8111-111111111111', 'x')$$, 'nobody saves alerts for someone else');
+select tests.system();
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;

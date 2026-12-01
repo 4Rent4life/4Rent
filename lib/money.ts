@@ -27,6 +27,17 @@ export function priceUnits(unit: PriceUnit, days: number) {
   return 1;
 }
 
+/** What the owner's price comes to for a span of days (same as public.booking_price()):
+ *  day items with a weekly price pay the weekly price per full week, and the leftover
+ *  days never cost more than one more week. */
+export function bookingPrice(it: { ownerPrice: number; ownerWeekPrice?: number; unit: PriceUnit }, days: number) {
+  const d = Math.max(days, 1);
+  if (it.unit === 'day' && it.ownerWeekPrice && d >= 7) {
+    return Math.floor(d / 7) * it.ownerWeekPrice + Math.min((d % 7) * it.ownerPrice, it.ownerWeekPrice);
+  }
+  return it.ownerPrice * priceUnits(it.unit, d);
+}
+
 // Whole shekels stay whole (₪90); otherwise show agorot (₪67.50).
 export function ils(n: number) {
   const v = Math.round(n * 100) / 100;

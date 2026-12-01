@@ -32,6 +32,16 @@ export type Item = {
   videos?: string[];
   ownerId?: string;
   ownerAvatar?: string;     // public URL of the owner's profile photo
+  // migration 19
+  deposit?: number;         // shekels, optional: paid directly to the owner at pickup, returned at return
+  ownerWeekPrice?: number;  // shekels the owner set for a full week (day items only)
+  viewsWeek?: number;       // views in the last 7 days
+  rentals30?: number;       // rentals in the last 30 days
+  ownerJoined?: string;     // when the owner signed up
+  ownerRentals?: number;    // rentals the owner completed or has paid
+  ownerRating?: number | null;
+  ownerRatingCount?: number;
+  ownerResponseMin?: number | null;  // typical minutes to answer a request
 };
 
 export const UNIT_LABEL: Record<PriceUnit, string> = {

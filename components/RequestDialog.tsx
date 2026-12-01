@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { rangeLong } from '@/lib/booking';
 import { requestBooking } from '@/lib/bookings-client';
 import type { Item } from '@/lib/data';
-import { ils, priceUnits, split } from '@/lib/money';
+import { bookingPrice, ils, split } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
 import { useStore, type DateRange } from '@/lib/store';
 import { rangeDays } from './DatePicker';
@@ -26,7 +26,7 @@ export function RequestDialog({ it, dates, open, onClose }: { it: Item; dates: D
   if (!dates.start) return null;
   const start = dates.start, end = dates.end ?? dates.start;
   const days = rangeDays(dates);
-  const f = split(it.ownerPrice * priceUnits(it.unit, days));   // f.total = what the renter pays in all
+  const f = split(bookingPrice(it, days));   // f.total = what the renter pays in all
   const owner = it.ownerFirstName || 'בעל הפריט';
   const photo = itemPhoto(it, 160);
 

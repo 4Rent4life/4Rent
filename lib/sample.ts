@@ -36,6 +36,10 @@ export const SAMPLE_BOOKINGS: BookingRow[] = [
     item_id: 4, item_title: 'עובד של שיין', item_city: 'תל אביב', other_id: 'o3', other_first_name: 'עומר',
     last_message: 'תודה!', last_message_at: ago(19), unread: 0 },
 ];
+export const SAMPLE_DONE: BookingRow = { ...base, id: 9005, role: 'renter', status: 'completed', first_day: day(-6), last_day: day(-4), created_at: ago(200), responded_at: ago(198), paid_at: ago(190), picked_up_at: ago(150), completed_at: ago(90),
+  item_id: 1, item_title: 'אוהל משפחתי ל-6 אנשים', item_city: 'פתח תקווה', other_id: 'o5', other_first_name: 'אורי', last_message: 'תודה רבה!', last_message_at: ago(91), unread: 0 };
+SAMPLE_BOOKINGS.push(SAMPLE_DONE);
+export const SAMPLE_ITEMS = [{ id: 82, title: 'בושם', status: 'active' as const, price_agorot: 99500, price_unit: 'day', views: 26, created_at: ago(300), city: 'בחן', cover: null, week_price_agorot: 450000, deposit_agorot: 50000 }];
 export const SAMPLE_CONTACT = { first_name: 'עומר', last_name: 'ארנסון', phone: '972542341426', pickup_address: 'הרצל 12, תל אביב', pickup_notes: 'קומה 2' };
 export const sampleMessages = (id: number): ChatMessage[] => id < 9001 || id === 9002 ? [] : [
   { id: 1, booking_id: id, sender_id: 'sample-me', body: 'היי עומר, המצלמה פנויה בתאריכים האלה?', created_at: ago(29) },
