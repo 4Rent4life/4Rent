@@ -11,8 +11,9 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export function useLoop(ref: RefObject<HTMLElement | null>, count: number, minItems = 4) {
   const [loop, setLoop] = useState(count >= minItems);
+  const touch = () => typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
-  useIso(() => { setLoop(count >= minItems); }, [count, minItems]);
+  useIso(() => { setLoop(count >= minItems && !touch()); }, [count, minItems]);
 
   useIso(() => {
     const el = ref.current;
@@ -33,7 +34,7 @@ export function useLoop(ref: RefObject<HTMLElement | null>, count: number, minIt
 
     if (!loop) {
       // not looping: start looping if the row grew wider than the screen
-      if (count >= minItems && el.scrollWidth > el.clientWidth + 4) setLoop(true);
+      if (count >= minItems && !touch() && el.scrollWidth > el.clientWidth + 4) setLoop(true);
       return;
     }
     const W = copyWidth();

@@ -11,26 +11,33 @@ export function Header() {
   const [text, setText] = useState(s.q);
   useEffect(() => setText(s.q), [s.q]);
   const on = !!s.user;
+  // home page: the big search in the hero is the only one (phones hide this header there)
+  const home = path === '/';
   return (
-    <header className="site-header">
+    <header className={`site-header${home ? ' is-home' : ''}`}>
       <div className="header-row">
         <a href="/" className="brand" aria-label="4Rent – לעמוד הבית" onClick={e => { e.preventDefault(); s.resetHome(); }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <span className="brand-crop"><img src="/logo.jpeg" alt="4Rent – השכרת פריטים בין אנשים" width={234} height={234} /></span>
         </a>
 
-        <form className="top-search" role="search" aria-label="חיפוש מהיר"
+        {!home && <form className="top-search" role="search" aria-label="חיפוש מהיר"
           onSubmit={e => { e.preventDefault(); s.setQ(text); s.toResults(); }}>
           <Icon name="search" />
           <label htmlFor="tq" className="sr-only">מה תרצו לשכור?</label>
-          <input id="tq" type="search" placeholder="מה תרצו לשכור? מצלמה, אוהל, מקדחה…" autoComplete="off"
+          <input id="tq" type="search" placeholder="מה תרצו לשכור?" autoComplete="off"
             value={text} onChange={e => setText(e.target.value)} />
           <button type="button" className="how-btn" onClick={() => s.open('guide', 'steps')}>
             <Icon name="help" />איך זה עובד
           </button>
-        </form>
+        </form>}
 
         <div className="header-actions">
+          {home && (
+            <button type="button" className="how-btn head-how" onClick={() => s.open('guide', 'steps')}>
+              <Icon name="help" />איך זה עובד
+            </button>
+          )}
           <button className="icon-btn" type="button" aria-haspopup="dialog"
             aria-label={on && s.favs.size ? `פריטים שאהבתי, ${s.favs.size}` : 'פריטים שאהבתי'}
             onClick={() => s.requireLogin(() => s.open('panel', 'favs'), 'כדי לראות פריטים שאהבתם צריך להתחבר קודם.')}>

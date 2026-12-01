@@ -1,5 +1,6 @@
 'use client';
 // The page of one listing: photos, owner, reviews and the booking box.
+import { scrollPageTo } from '@/lib/scroll';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
@@ -40,7 +41,7 @@ function ItemView({ it }: { it: Item }) {
   const d = s.distTo(it);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    scrollPageTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     if (s.source === 'supabase') supabase()?.rpc('increment_item_views', { p_item_id: it.id }).then(() => {}, () => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [it.id]);

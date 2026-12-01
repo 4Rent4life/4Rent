@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { DatePicker } from './DatePicker';
 import { Icon } from './Icon';
@@ -12,29 +12,28 @@ export function Hero() {
   const [place, setPlace] = useState<Place>({ value: s.region, near: s.near });
   useEffect(() => setQ(s.q), [s.q]);
   useEffect(() => setPlace({ value: s.region, near: s.near }), [s.region, s.near]);
-  // phones: while this search box is on screen, the small one in the header is hidden
-  const form = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    const el = form.current, root = document.documentElement;
-    if (!el || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([e]) => root.classList.toggle('hero-search-on', e.isIntersecting), { rootMargin: '-70px 0px 0px 0px' });
-    io.observe(el);
-    return () => { io.disconnect(); root.classList.remove('hero-search-on'); };
-  }, []);
 
   return (
     <section className="hero">
       <div className="wrap hero-grid">
         <div className="hero-copy">
+          {/* phones: the header is hidden on the home page, so the logo and "איך זה עובד" sit here */}
+          <div className="hero-top">
+            <a href="/" className="hero-logo" aria-label="4Rent – לעמוד הבית" onClick={e => { e.preventDefault(); s.resetHome(); }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <span className="brand-crop"><img src="/logo.jpeg" alt="4Rent – השכרת פריטים בין אנשים" width={234} height={234} /></span>
+            </a>
+            <button type="button" className="how-btn" onClick={() => s.open('guide', 'steps')}><Icon name="help" />איך זה עובד</button>
+          </div>
           <h1>למה לקנות משהו<br />שתשתמשו בו פעם אחת?</h1>
           <p className="lead">מקדחה לסופ״ש, אוהל לטיול או מצלמה לחתונה – שוכרים מאנשים באזור שלכם, לתאריכים שלכם, במחיר שמוצג מראש.</p>
 
-          <form ref={form} className="search" role="search" aria-label="חיפוש פריט להשכרה"
+          <form className="search" role="search" aria-label="חיפוש פריט להשכרה"
             onSubmit={e => { e.preventDefault(); s.setQ(q); s.setPlace(place); s.toResults(); }}>
             <div className="field field-what">
               <label htmlFor="q">מה מחפשים?</label>
               <div className="input-wrap"><Icon name="search" />
-                <input id="q" type="search" placeholder="מצלמה, אוהל, מקדחה…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} />
+                <input id="q" type="search" placeholder="מצלמה, אוהל…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} />
               </div>
             </div>
             <div className="field">
