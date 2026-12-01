@@ -14,7 +14,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ key: string }> }): Promise<Metadata> {
   const key = decodeURIComponent((await params).key);
   const { items } = await loadItems();
-  const name = items.find(it => ownerKey(it) === key)?.ownerFirstName ?? (isUserId(key) ? '' : key.split('-')[0]);
+  const name = items.find(it => ownerKey(it) === key)?.ownerFirstName ?? '';
   return { title: name ? `הפרופיל של ${name} · 4Rent` : 'פרופיל · 4Rent' };
 }
 
