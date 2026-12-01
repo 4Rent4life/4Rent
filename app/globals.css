@@ -1685,3 +1685,11 @@ a.note-link:hover b{text-decoration:none}
 .note.act.unread .note-link{background:#FFF3E6}
 .note-new{position:absolute;top:16px;inset-inline-start:6px;width:9px;height:9px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 2px #fff}
 .note-link{padding-inline-start:20px}
+@media (max-width:760px){
+  .hero::after{height:34px}                          /* a lower curve, so the check line stays on the orange */
+  .hero-grid{padding-block:10px 52px}
+  .hero-note{margin-top:14px}
+}@media (max-width:760px){
+  .hero-top{margin-bottom:10px}
+  .cats .cat-row{padding-bottom:2px}
+}
