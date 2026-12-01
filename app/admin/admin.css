@@ -463,3 +463,6 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 .log-notes ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .log-notes li { font-size: 13.5px; line-height: 1.5; padding: 6px 10px; border-radius: 9px; background: var(--panel); }
 .log-notes li b { color: var(--mint); font-weight: 800; }
+
+/* phones: the bottom bar holds only the 7 pages (logo and 'back to site' stay out of it) */
+@media (max-width: 700px) { .adm-rail a.adm-logo, .adm-rail a.adm-site { display: none; } }
