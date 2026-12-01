@@ -1779,3 +1779,59 @@ html[data-theme="fresh"] .price{color:var(--navy)}
 html[data-theme="fresh"] .hero-note{color:var(--teal)}
 html[data-theme="fresh"] .few-alert{background:#F4F9F6;border-color:#C9DED3}
 html[data-theme="fresh"] .note.act .note-link{background:#FFF7EF}
+
+/* ===== colour theme to compare: ?theme=ink =====
+   The logo's own two colours, used like a big retail brand: crisp white pages, the brand
+   navy as the main colour (a deep band behind the search, primary buttons), the logo green
+   for trust and the search button, and no orange. Neutral greys instead of cream. */
+html[data-theme="ink"]{
+  --navy:#1B2E4E; --navy-2:#2A4168;
+  --teal:#1F7A60; --teal-soft:#E5F3EE;
+  --ember:#1F7A60; --ember-dark:#17604B;           /* small accents: green */
+  --sun:#1F7A60; --apricot:#1B2E4E; --peach:#F2F4F7; --blush:#F2F4F7;
+  --page:#FFFFFF; --surface:#FFFFFF; --line:#E5E8EE; --muted:#5A6476; --body-ink:#384152;
+  --shadow-1:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.05);
+  --shadow-2:0 12px 32px rgba(16,24,40,.14);
+}
+html[data-theme="ink"] body{background:#fff}
+/* the band behind the search */
+html[data-theme="ink"] .hero{background:radial-gradient(120% 80% at 85% 0%,#2A4168 0%,#1B2E4E 55%,#16263F 100%)}
+html[data-theme="ink"] .hero h1{color:#fff}
+html[data-theme="ink"] .hero .lead{color:rgba(255,255,255,.78)}
+html[data-theme="ink"] .hero-note{color:#9EE0C8}
+html[data-theme="ink"] .hero-note svg{color:#9EE0C8}
+html[data-theme="ink"] .hero .search{box-shadow:0 18px 40px rgba(8,15,30,.35)}
+html[data-theme="ink"] .hero-how{color:#fff;text-decoration-color:rgba(255,255,255,.4)}
+html[data-theme="ink"] .hero-top{border-bottom-color:rgba(255,255,255,.14)}
+html[data-theme="ink"] .hero-logo .brand-crop{background:#fff;border-radius:12px}
+html[data-theme="ink"] .mosaic .tile{background:rgba(255,255,255,.08);color:#CFE9DF;box-shadow:none}
+/* buttons: navy for actions on white, green for search */
+html[data-theme="ink"] .btn-primary,html[data-theme="ink"] .publish-btn,html[data-theme="ink"] .bnav-plus,
+html[data-theme="ink"] .send-btn,html[data-theme="ink"] .dp-done{background:#1B2E4E}
+html[data-theme="ink"] .btn-primary:hover,html[data-theme="ink"] .publish-btn:hover{background:#2A4168}
+html[data-theme="ink"] .search-btn{background:#1F7A60}
+html[data-theme="ink"] .search-btn:hover{background:#17604B}
+html[data-theme="ink"] .btn-ghost{border-color:#1B2E4E}
+html[data-theme="ink"] .pill-count,html[data-theme="ink"] .icon-btn .count,html[data-theme="ink"] .bnav-ic .count,html[data-theme="ink"] .note-new{background:#E5484D}
+html[data-theme="ink"] .fav[aria-pressed="true"] svg{color:#E5484D;fill:#E5484D}
+/* surfaces */
+html[data-theme="ink"] .site-header{border-bottom-color:#E5E8EE}
+html[data-theme="ink"] .card{box-shadow:none;border:1px solid #E5E8EE;border-radius:16px}
+html[data-theme="ink"] .card:hover{box-shadow:var(--shadow-1)}
+html[data-theme="ink"] .cat-ic{background:#fff;border:1px solid #E5E8EE;box-shadow:0 4px 14px rgba(16,24,40,.08);color:#1B2E4E}
+html[data-theme="ink"] .cat-ic svg{color:#1B2E4E}
+html[data-theme="ink"] .cat.is-active .cat-ic{background:#1B2E4E;border-color:#1B2E4E}
+html[data-theme="ink"] .cat.is-active .cat-ic svg{color:#fff}
+html[data-theme="ink"] .cat.is-active .cat-name{color:#1B2E4E}
+html[data-theme="ink"] .rail-ic{color:#1F7A60}
+html[data-theme="ink"] .price{color:#1B2E4E}
+html[data-theme="ink"] .badge.ok{background:rgba(255,255,255,.94);color:#17604B}
+html[data-theme="ink"] .bnav [aria-current="page"]{color:#1B2E4E}
+html[data-theme="ink"] .bnav [aria-current="page"] svg{color:#1F7A60}
+html[data-theme="ink"] .few-alert{background:#F4F7FA;border-color:#CFD6E2}
+html[data-theme="ink"] .note.act .note-ic{background:#FFF1E6;color:#B5541C}
+html[data-theme="ink"] .note.act .note-link{background:#FFF8F2;box-shadow:inset 0 0 0 1px #F5DFCC}
+html[data-theme="ink"] .bd-empty{background:#F2F4F7}
+html[data-theme="ink"] .bd-empty svg{color:#1F7A60}
+html[data-theme="ink"] .breakdown .now{color:#1F7A60}
+html[data-theme="ink"] .mosaic .tile{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.14);color:#CFE9DF}
