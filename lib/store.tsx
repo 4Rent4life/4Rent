@@ -112,12 +112,18 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   useEffect(() => {
     try { localStorage.removeItem('4rent:user'); localStorage.removeItem('4rent:accounts'); } catch { /* old demo accounts */ }
     try { localStorage.removeItem('4rent:locDismissed'); } catch { /* old "never ask" flag */ }
-    // approved before on this device: use the last place at once, refresh it quietly
+    // approved before on this device: use the last place at once. Refresh it only when the
+    // browser says it is still allowed, because asking for the position again makes some
+    // browsers (Safari on iPhone) show their own "allow location?" box on every visit.
     if (read('locGranted', false)) {
       const last = read<[number, number] | null>('lastLoc', null);
       if (last) setMe(last);
       setLocStatus('granted');
-      locate(true);
+      navigator.permissions?.query({ name: 'geolocation' }).then(p => {
+        if (p.state === 'granted') locate(true);
+        else if (p.state === 'denied') { write('locGranted', false); setLocStatus('unknown'); }
+      }).catch(() => { /* keep the saved place */ });
+      if (!last) locate(true);
       return;
     }
     try { if (sessionStorage.getItem('4rent:locDismissed')) setLocStatus('dismissed'); } catch { /* private mode */ }
