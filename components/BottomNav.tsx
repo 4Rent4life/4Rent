@@ -42,29 +42,35 @@ export function BottomNav() {
     let n = 0;
     const t = setInterval(() => { if (focusSearch() || ++n > 20) clearInterval(t); }, 150);
   };
+  // every item has the same two parts: a fixed icon box and a label, so all five line up
   return (
     <nav className="bnav" aria-label="ניווט ראשי">
-      <a href="/" aria-current={path === '/' ? 'page' : undefined} onClick={e => { e.preventDefault(); s.resetHome(path === '/'); }}>
-        <Icon name="home" /><span>בית</span>
+      <a href="/" className="bnav-item" aria-current={path === '/' ? 'page' : undefined} onClick={e => { e.preventDefault(); s.resetHome(path === '/'); }}>
+        <span className="bnav-icon"><Icon name="home" /></span><span className="bnav-label">בית</span>
       </a>
-      <button type="button" onClick={search}><Icon name="search" /><span>חיפוש</span></button>
-      <button type="button" className="bnav-add" onClick={() => s.requireLogin(() => s.open('publish', true), 'צריך להתחבר לפני פרסום פריט.')}>
-        <span className="bnav-plus"><Icon name="plus" /></span><span>פרסום</span>
+      <button type="button" className="bnav-item" onClick={search}>
+        <span className="bnav-icon"><Icon name="search" /></span><span className="bnav-label">חיפוש</span>
       </button>
-      <button type="button" onClick={() => s.requireLogin(() => s.open('panel', 'notes'), 'כדי לראות התראות צריך להתחבר קודם.')}
+      <button type="button" className="bnav-item bnav-add" onClick={() => s.requireLogin(() => s.open('publish', true), 'צריך להתחבר לפני פרסום פריט.')}>
+        <span className="bnav-icon"><span className="bnav-plus"><Icon name="plus" /></span></span><span className="bnav-label">פרסום</span>
+      </button>
+      <button type="button" className="bnav-item" onClick={() => s.requireLogin(() => s.open('panel', 'notes'), 'כדי לראות התראות צריך להתחבר קודם.')}
         aria-label={unread ? `התראות, ${unread} חדשות` : undefined}>
-        <span className="bnav-ic"><Icon name="bell" />{unread > 0 && <span className="count" aria-hidden="true">{Math.min(99, unread)}</span>}</span><span>התראות</span>
+        <span className="bnav-icon"><Icon name="bell" />{unread > 0 && <span className="count" aria-hidden="true">{Math.min(99, unread)}</span>}</span>
+        <span className="bnav-label">התראות</span>
       </button>
       {on ? (
-        <Link href="/account" aria-current={path.startsWith('/account') ? 'page' : undefined}>
-          {s.user!.avatar
+        <Link href="/account" className="bnav-item" aria-current={path.startsWith('/account') ? 'page' : undefined}>
+          <span className="bnav-icon">{s.user!.avatar
             // eslint-disable-next-line @next/next/no-img-element
             ? <img className="bnav-av" src={s.user!.avatar} alt="" />
-            : <Icon name="user" />}
-          <span>אזור אישי</span>
+            : <Icon name="user" />}</span>
+          <span className="bnav-label">אזור אישי</span>
         </Link>
       ) : (
-        <button type="button" onClick={() => s.open('auth', 'in')}><Icon name="user" /><span>התחברות</span></button>
+        <button type="button" className="bnav-item" onClick={() => s.open('auth', 'in')}>
+          <span className="bnav-icon"><Icon name="user" /></span><span className="bnav-label">התחברות</span>
+        </button>
       )}
     </nav>
   );
