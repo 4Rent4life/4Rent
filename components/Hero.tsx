@@ -57,14 +57,14 @@ export function Hero() {
             <div className="tile t-rose"><Icon name="guitar" /></div>
           </div>
           <div className="col mid">
-            <div className="tile t-sky"><Icon name="bike" /></div>
+            <div className="tile t-sky"><Icon name="cyclist" /></div>
             <div className="tile t-brand"><Icon name="key" /></div>
             <div className="tile t-sand"><Icon name="suitcase" /></div>
           </div>
           <div className="col">
-            <div className="tile t-peach"><Icon name="drill" /></div>
+            <div className="tile t-peach"><Icon name="tools" /></div>
             <div className="tile t-lilac"><Icon name="stroller" /></div>
-            <div className="tile t-ice"><Icon name="ski" /></div>
+            <div className="tile t-ice"><Icon name="winter" /></div>
           </div>
         </div>
       </div>
