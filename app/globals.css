@@ -1571,3 +1571,7 @@ body:has(.is-sheet) .bnav{visibility:hidden}.hero-grid:has(.dp-sheet){z-index:10
 body:has(.dp-sheet) .bnav,body:has(.dp-sheet) .book-bar{visibility:hidden}
 /* admin log: the notes column keeps a readable width (rows were getting very tall on phones) */
 .log-notes{min-width:240px}
+
+/* trust sections ("משכירים לזרים?"): green, the colour of "safe", instead of the warm brown/orange */
+.g-trust .g-sub{color:#A6E6D1}
+.layers svg{color:#5FD1AE}
