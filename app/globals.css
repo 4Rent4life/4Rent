@@ -1763,3 +1763,13 @@ a.note-link:hover b{text-decoration:none}
   body{padding-bottom:calc(58px + max(4px, calc(env(safe-area-inset-bottom) - 22px)))}
   .book-bar{bottom:calc(57px + max(4px, calc(env(safe-area-inset-bottom) - 22px)))}
 }
+/* never wider than the screen: the "פריטים דומים" rows stretched the item page sideways
+   (a flex/grid item grows to its content unless min-width is 0) */
+.item-top,.item-rest,.item-main,.mini-rail,.mini-rail ul{min-width:0;max-width:100%}
+.mini-rail ul{width:100%}
+html,body{overflow-x:clip}
+@media (max-width:760px) and (pointer:coarse){ body{overflow-x:hidden} }details.item-how summary::after{display:none}   /* the chevron is enough; no second '+' marker */
+
+/* search: related items from the guessed category */
+.rail.related{margin-top:8px}
+.rel-sub{margin:-6px 0 12px;color:var(--muted);font-size:15px}
