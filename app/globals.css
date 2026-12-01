@@ -1461,3 +1461,9 @@ a.note-link:hover b{text-decoration:underline}
   .acc-back svg { width: 20px; height: 20px; }
   .acc-back-here { color: var(--muted); font-weight: 600; }
 }
+/* phones: the personal-area header, centred photo and greeting above the menu card */
+@media (max-width: 860px) {
+  .acc-hub-me { flex-direction: column; justify-content: center; gap: 10px; margin: 10px 0 20px; text-align: center; }
+  .acc-hub-me .acc-avatar { width: 84px; height: 84px; font-size: 34px; border: 4px solid #fff; box-shadow: 0 6px 20px rgba(120,60,20,.16); }
+  .acc-hub-me b { font-size: 1.6rem; line-height: 1.2; }
+}
