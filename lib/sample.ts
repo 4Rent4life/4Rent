@@ -29,8 +29,15 @@ export const SAMPLE_BOOKINGS: BookingRow[] = [
   { ...base, id: 9002, role: 'owner', status: 'requested', first_day: day(6), last_day: day(7), created_at: ago(3), responded_at: null, paid_at: null,
     item_id: 2, item_title: 'אוהל ל-4 אנשים', item_city: 'חיפה', other_id: 'o2', other_first_name: 'נועה',
     last_message: null, last_message_at: null, unread: 0 },
+  { ...base, id: 9003, role: 'owner', status: 'paid', first_day: day(0), last_day: day(2), created_at: ago(72), responded_at: ago(70), paid_at: ago(60),
+    item_id: 3, item_title: 'עובד של שיין', item_city: 'תל אביב', other_id: 'o3', other_first_name: 'עומר',
+    last_message: 'מגיע בשש', last_message_at: ago(3), unread: 0 },
+  { ...base, id: 9004, role: 'owner', status: 'picked_up', first_day: day(-1), last_day: day(1), created_at: ago(100), responded_at: ago(98), paid_at: ago(90), picked_up_at: ago(20),
+    item_id: 4, item_title: 'עובד של שיין', item_city: 'תל אביב', other_id: 'o3', other_first_name: 'עומר',
+    last_message: 'תודה!', last_message_at: ago(19), unread: 0 },
 ];
-export const sampleMessages = (id: number): ChatMessage[] => id !== 9001 ? [] : [
+export const SAMPLE_CONTACT = { first_name: 'עומר', last_name: 'ארנסון', phone: '972542341426', pickup_address: 'הרצל 12, תל אביב', pickup_notes: 'קומה 2' };
+export const sampleMessages = (id: number): ChatMessage[] => id < 9001 || id === 9002 ? [] : [
   { id: 1, booking_id: id, sender_id: 'sample-me', body: 'היי עומר, המצלמה פנויה בתאריכים האלה?', created_at: ago(29) },
   { id: 2, booking_id: id, sender_id: 'o1', body: 'היי! כן, פנויה. אישרתי את הבקשה', created_at: ago(26) },
   { id: 3, booking_id: id, sender_id: 'sample-me', body: 'מעולה, תודה! מתי נוח לך שאאסוף?', created_at: ago(5) },
