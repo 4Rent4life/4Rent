@@ -4,6 +4,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { BookingRow, ChatMessage } from './booking';
 import { mediaUrl, supabase } from './items';
+import { SAMPLE_BOOKINGS, sampleMe, sampleMessages } from './sample';
 
 const sb = () => {
   const c = supabase();
@@ -34,24 +35,26 @@ export const setBookingStatus = (id: number, to: string) => call<{ ok: true; sta
 export const sendMessage = (id: number, body: string) => call<ChatMessage>(`/api/bookings/${id}/messages`, { body });
 
 export async function myBookings(id?: number): Promise<BookingRow[]> {
+  if (sampleMe()) return SAMPLE_BOOKINGS.filter(b => !id || b.id === id);
   const { data, error } = await sb().rpc('my_bookings', id ? { p_booking_id: id } : {});
   if (error) throw new Error('לא הצלחנו לטעון את ההזמנות. נסו לרענן.');
   return (data ?? []) as BookingRow[];
 }
 
 export async function loadMessages(id: number): Promise<ChatMessage[]> {
+  if (sampleMe()) return sampleMessages(id);
   const { data, error } = await sb().from('booking_messages').select('id, booking_id, sender_id, body, created_at')
     .eq('booking_id', id).order('created_at').order('id').limit(500);
   if (error) throw new Error('לא הצלחנו לטעון את ההודעות.');
   return (data ?? []) as ChatMessage[];
 }
 
-export const markRead = (id: number) => sb().rpc('mark_booking_read', { p_booking_id: id }).then(() => {}, () => {});
+export const markRead = (id: number) => sampleMe() ? Promise.resolve() : sb().rpc('mark_booking_read', { p_booking_id: id }).then(() => {}, () => {});
 
 /** Live updates for one booking: new messages and status / read changes. */
 export function watchBooking(id: number, on: { message: (m: ChatMessage) => void; booking: () => void }): () => void {
   const c = supabase();
-  if (!c) return () => {};
+  if (!c || sampleMe()) return () => {};
   const ch: RealtimeChannel = c.channel(`booking-${id}-${uniq()}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'booking_messages', filter: `booking_id=eq.${id}` },
       p => on.message(p.new as ChatMessage))
@@ -63,7 +66,7 @@ export function watchBooking(id: number, on: { message: (m: ChatMessage) => void
 /** Live updates for everything of mine (badges, lists): any change → refresh. */
 export function watchMine(uid: string, refresh: () => void): () => void {
   const c = supabase();
-  if (!c) return () => {};
+  if (!c || sampleMe()) return () => {};
   let t: ReturnType<typeof setTimeout> | null = null;
   const soon = () => { if (t) clearTimeout(t); t = setTimeout(refresh, 400); };
   const ch = c.channel(`mine-${uid}-${uniq()}`)
@@ -82,6 +85,7 @@ export type MyItem = {
   city: string; cover: string | null;
 };
 export async function myItems(uid: string): Promise<MyItem[]> {
+  if (sampleMe()) return [];
   const { data, error } = await sb().from('items')
     .select('id, title, status, price_agorot, price_unit, views, created_at, cities(name_he), item_photos(storage_path, media_type, sort)')
     .eq('owner_id', uid).neq('status', 'removed').order('created_at', { ascending: false });
@@ -104,6 +108,7 @@ export async function setItemStatus(id: number, status: 'active' | 'paused' | 'r
 
 export type Note = { id: number; event: string; title: string; body: string; link: string | null; read_at: string | null; created_at: string };
 export async function myNotes(): Promise<Note[]> {
+  if (sampleMe()) return [];
   const { data } = await sb().from('notifications').select('id, event, title, body, link, read_at, created_at')
     .order('created_at', { ascending: false }).limit(30);
   return (data ?? []) as Note[];
@@ -118,6 +123,7 @@ export const markNotesRead = async () => {
 // Favorites ("פריטים שאהבתי"), kept in the database so they follow the account
 // ---------------------------------------------------------------------------
 export async function loadFavs(): Promise<number[]> {
+  if (sampleMe()) return [];
   const { data, error } = await sb().from('favorites').select('item_id').order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []).map(r => Number(r.item_id));

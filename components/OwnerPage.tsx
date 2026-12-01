@@ -3,6 +3,7 @@
 // the reviews about them. The key is the account id (old links used first name +
 // city). A person with no listings (a renter) still has a profile, read from
 // public.profiles.
+import { scrollPageTo } from '@/lib/scroll';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { avatarUrl, supabase } from '@/lib/items';
@@ -36,7 +37,7 @@ function useProfile(key: string) {
 
 export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
   const s = useStore();
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [key]);
+  useEffect(() => { scrollPageTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [key]);
   // old links used first name + city
   const legacy = (it: { ownerFirstName: string; city: string }) => `${it.ownerFirstName}-${it.city}`.replace(/\s+/g, '_');
   const mine = s.items.filter(it => ownerKey(it) === key || (!isUserId(key) && legacy(it) === key));

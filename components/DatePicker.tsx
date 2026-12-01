@@ -2,6 +2,7 @@
 // Accessible RTL date-range picker. Month + year selects jump straight to that
 // month. Arrow keys move by day (left = later in RTL), PageUp/PageDown by month,
 // Home/End to the week's start/end, Enter selects, Esc closes.
+import { scrollPageBy } from '@/lib/scroll';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useId } from 'react';
 import type { DateRange } from '@/lib/store';
 import { Icon } from './Icon';
@@ -74,7 +75,7 @@ export function DatePicker({ value, onChange, labelId, boxed, describedBy, place
     if (window.innerWidth >= 600 && !trigger.current.closest('dialog')) {
       const r = trigger.current.getBoundingClientRect();
       const overflow = r.bottom + 8 + pop.current.offsetHeight + 12 - window.innerHeight;
-      if (overflow > 0) window.scrollBy({ top: overflow, behavior: 'instant' as ScrollBehavior });
+      if (overflow > 0) scrollPageBy({ top: overflow, behavior: 'instant' as ScrollBehavior });
     }
     place();
   }, [isOpen, place]);

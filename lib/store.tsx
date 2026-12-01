@@ -1,5 +1,6 @@
 'use client';
 // App-wide state: search filters, location, the signed-in account, favorites, open dialogs, toast.
+import { scrollPageTo } from '@/lib/scroll';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { CAT, type Item } from './data';
@@ -285,7 +286,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const toTop = (smooth = false) => requestAnimationFrame(() => requestAnimationFrame(() => {
     const glide = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.querySelectorAll('.rail-track, .cat-row').forEach(el => el.scrollTo({ left: 0, behavior: glide ? 'smooth' : 'instant' as ScrollBehavior }));
-    window.scrollTo({ top: 0, behavior: glide ? 'smooth' : 'instant' as ScrollBehavior });
+    scrollPageTo({ top: 0, behavior: glide ? 'smooth' : 'instant' as ScrollBehavior });
   }));
 
   // Logo click: back to the home page as if freshly opened; the account stays signed in.

@@ -2,6 +2,7 @@
 // Sign-up verifies the email with a 6-digit code. Sign-in and password reset go
 // through our server routes, because only the server may turn a username into
 // an email address (email_for_username, service role).
+import { SAMPLE_USER, sampleMe } from './sample';
 import { avatarUrl, setRemember, supabase } from './items';
 
 export type Account = {
@@ -83,6 +84,7 @@ async function moveOldLocalPhoto(uid: string): Promise<string | null> {
 
 /** The signed-in user's own details, or null. */
 export async function loadAccount(): Promise<Account | null> {
+  if (sampleMe()) return SAMPLE_USER;
   const c = supabase();
   if (!c) return null;
   const { data: { session } } = await c.auth.getSession();
