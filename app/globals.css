@@ -1577,3 +1577,14 @@ body:has(.dp-sheet) .bnav,body:has(.dp-sheet) .book-bar{visibility:hidden}
 .layers svg{color:#5FD1AE}.promises li svg{color:var(--teal)}   /* "ואם משהו משתבש": what protects you, so green too */
 
 [data-autofocus]:focus{outline:none}
+
+/* the status banner in a booking: the contact card goes under the text, never beside it */
+.next-step{flex-wrap:wrap}
+.next-step:not(.ask) > .contact-card{flex:1 0 100%}
+@media (max-width:600px){
+  .bk-one .next-step{padding:10px 12px;font-size:14px;line-height:1.45;gap:8px}
+  .bk-one .next-step .ns-actions .btn-primary{min-height:42px;font-size:15px}
+  .bk-one .contact-card{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 12px;margin-top:4px}
+  .bk-one .contact-card > b{flex:1 0 100%;font-size:14px}
+  .bk-one .contact-card .cc-row{gap:14px;font-size:14px}
+}
