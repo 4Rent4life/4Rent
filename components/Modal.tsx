@@ -12,7 +12,11 @@ export function Modal({ open, onClose, className = 'modal', labelledBy, describe
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // start on the title when it asks for it, so no button or tab opens with a focus ring
+      d.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
+    }
     if (!open && d.open) d.close();
   }, [open]);
   useEffect(() => {
