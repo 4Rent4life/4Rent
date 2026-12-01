@@ -31,6 +31,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { items, source } = await loadItems();
   return (
     <html lang="he" dir="rtl" className={`${assistant.variable} ${secular.variable}`}>
+      <head>
+        {/* the ₪ sign for headings and prices (see globals.css "Shekel") */}
+        <link rel="preload" href="/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossOrigin="" />
+      </head>
       <body>
         <a className="skip" href="#main">דילוג לתוכן הראשי</a>
         <IconSprite />

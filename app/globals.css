@@ -1,6 +1,7 @@
-/* the ₪ sign: Secular One draws it badly, so prices take it from the phone's/computer's own
-   font, a little smaller and lighter than the digits */
-@font-face{font-family:"Shekel";src:local("Helvetica Neue"),local("Helvetica"),local("Arial"),local("Segoe UI"),local("Roboto");unicode-range:U+20AA;size-adjust:78%;font-weight:400}
+/* the ₪ sign: Secular One draws it badly, so headings and prices take it from Assistant
+   (the body font; its Hebrew file is copied to public/fonts, OFL licence). Safari ignores
+   local() system fonts, so it must be a real file. The weight range makes the variable font draw\n   it bold (the display text asks for 400, the browser clamps it into 760-800). */
+@font-face{font-family:"Shekel";src:url("/fonts/assistant-hebrew.woff2") format("woff2");unicode-range:U+20AA;font-weight:760 800;font-display:block;size-adjust:90%}
 /* 4Rent — warm peer-to-peer rental marketplace */
 :root{
   --navy:#1E3354; --navy-2:#2E4870;
