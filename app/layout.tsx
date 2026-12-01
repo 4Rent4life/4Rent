@@ -7,6 +7,7 @@ import { Dialogs } from '@/components/Dialogs';
 import { Toast } from '@/components/Toast';
 import { LocationPrompt } from '@/components/LocationPrompt';
 import { BottomNav } from '@/components/BottomNav';
+import { ScrollKeeper } from '@/components/ScrollKeeper';
 import { loadItems } from '@/lib/items';
 import { StoreProvider } from '@/lib/store';
 import './globals.css';
@@ -46,6 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Toast />
           <LocationPrompt />
           <BottomNav />
+          <ScrollKeeper />
         </StoreProvider>
       </body>
     </html>
