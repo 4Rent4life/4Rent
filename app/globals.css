@@ -1651,3 +1651,5 @@ a.note-link:hover b{text-decoration:none}
   .hero .lead{font-size:16px;line-height:1.55;margin-top:10px;color:#5A4A3E}
   .hero .search{margin-top:22px}
 }
+.hero-note{align-items:center;white-space:nowrap;line-height:1.3}   /* one line, the check centred on it */
+.hero-note svg{margin-top:0}
