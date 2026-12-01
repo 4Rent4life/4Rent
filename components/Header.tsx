@@ -23,7 +23,7 @@ export function Header() {
           onSubmit={e => { e.preventDefault(); s.setQ(text); s.toResults(); }}>
           <Icon name="search" />
           <label htmlFor="tq" className="sr-only">מה תרצו לשכור?</label>
-          <input id="tq" type="search" placeholder="מה תרצו לשכור? מצלמה, אוהל, מקדחה…" autoComplete="off"
+          <input id="tq" type="search" placeholder="מה תרצו לשכור?" autoComplete="off"
             value={text} onChange={e => setText(e.target.value)} />
           <button type="button" className="how-btn" onClick={() => s.open('guide', 'steps')}>
             <Icon name="help" />איך זה עובד
