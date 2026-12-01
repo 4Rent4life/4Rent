@@ -1433,3 +1433,31 @@ a.note-link:hover b{text-decoration:underline}
 /* mobile: the header search may shrink below its natural width (it pushed the page 7px sideways) */
 .top-search{min-width:0}
 .top-search input{width:0}
+
+/* ---------- personal area on phones (2026-12-01): a plain menu screen + one way back ---------- */
+.acc-hub, .acc-back { display: none; }
+@media (max-width: 860px) {
+  .acc-side { display: none; }                         /* no tab carousel */
+  .acc { display: block; }
+  .acc-page.is-hub .acc { display: none; }             /* the menu IS the page */
+  .acc-hub { display: block; padding-top: 4px; }
+  .acc-hub-me { display: flex; align-items: center; gap: 14px; margin: 6px 0 18px; }
+  .acc-hub-me .acc-avatar { width: 58px; height: 58px; font-size: 24px; border-color: #fff; box-shadow: var(--shadow-1); }
+  .acc-hub-me b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.5rem; color: var(--navy); }
+  .acc-hub-me small { color: var(--muted); font-size: 14px; }
+  .acc-hub-list { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1); overflow: hidden; }
+  .acc-hub-list li + li { border-top: 1px solid var(--line); }
+  .acc-hub-list a { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 16px; color: inherit; text-decoration: none; }
+  .acc-hub-list a:active { background: var(--peach); }
+  .acc-hub-ic { width: 42px; height: 42px; border-radius: 12px; background: var(--peach); color: var(--ember); display: grid; place-items: center; flex: none; }
+  .acc-hub-ic svg { width: 21px; height: 21px; }
+  .acc-hub-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .acc-hub-t b { font-size: 17px; color: var(--navy); }
+  .acc-hub-t small { color: var(--muted); font-size: 14px; }
+  .acc-hub-t small.hot { color: var(--ember-dark); font-weight: 700; }
+  .acc-hub-go { width: 18px; height: 18px; color: var(--muted); flex: none; }
+  .acc-hub-out { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; margin-top: 14px; border-radius: var(--r-md); border: 1px solid var(--line); background: #fff; color: var(--muted); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .acc-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: 0 0 4px; color: var(--navy); font-weight: 800; font-size: 16px; text-decoration: none; }
+  .acc-back svg { width: 20px; height: 20px; }
+  .acc-back-here { color: var(--muted); font-weight: 600; }
+}

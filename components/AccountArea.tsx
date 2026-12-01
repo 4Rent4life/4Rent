@@ -23,12 +23,6 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const data = useMine();
   const u = s.user;
-  // phones: the menu is a row of tabs, keep the current one in view
-  useEffect(() => {
-    const a = document.querySelector<HTMLElement>('.acc-nav a[aria-current="page"]');
-    const row = a?.closest('ul');
-    if (a && row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2, behavior: 'instant' as ScrollBehavior });
-  }, [path, u]);
 
   if (!s.authReady) return (
     <main id="main" className="wrap acc-page" aria-busy="true">
@@ -47,18 +41,51 @@ export function AccountShell({ children }: { children: ReactNode }) {
   );
 
   const pending = data.mine.owner.filter(r => r.status === 'requested').length;
-  const nav: { href: string; label: string; icon: string; badge?: number; count?: number }[] = [
+  const items = data.items?.length ?? 0, favs = s.favs.size;
+  const nav: { href: string; label: string; icon: string; badge?: number; count?: number; sub?: string }[] = [
     { href: '/account', label: 'סקירה כללית', icon: 'grid' },
-    { href: '/account/bookings', label: 'ההזמנות שלי', icon: 'cal', badge: pending },
-    { href: '/account/chats', label: 'צ\'אטים', icon: 'chat', badge: s.chatUnread },
-    { href: '/account/items', label: 'המודעות שלי', icon: 'key', count: data.items?.length },
-    { href: '/account/favorites', label: 'פריטים שאהבתי', icon: 'heart', count: s.favs.size },
-    { href: '/account/details', label: 'עדכון פרטים', icon: 'user' },
-    ...(u.admin ? [{ href: '/admin', label: 'ניהול האתר', icon: 'shield' }] : []),
+    { href: '/account/bookings', label: 'ההזמנות שלי', icon: 'cal', badge: pending, sub: pending ? `${pending} בקשות מחכות לתשובה שלך` : 'בקשות והשכרות' },
+    { href: '/account/chats', label: 'צ\'אטים', icon: 'chat', badge: s.chatUnread, sub: s.chatUnread ? `${s.chatUnread} הודעות חדשות` : 'שיחות עם משכירים ושוכרים' },
+    { href: '/account/items', label: 'המודעות שלי', icon: 'key', count: data.items?.length, sub: items ? `${items} מודעות` : 'עוד לא פרסמת' },
+    { href: '/account/favorites', label: 'פריטים שאהבתי', icon: 'heart', count: s.favs.size, sub: favs ? `${favs} פריטים שמורים` : 'עוד לא שמרת' },
+    { href: '/account/details', label: 'עדכון פרטים', icon: 'user', sub: 'שם, טלפון ותמונה' },
+    ...(u.admin ? [{ href: '/admin', label: 'ניהול האתר', icon: 'shield', sub: 'למנהלים' }] : []),
   ];
+  const hub = path === '/account';
+  const here = nav.find(n => n.href !== '/account' && path.startsWith(n.href));
+  const logout = async () => { await s.logout(); s.toast('התנתקת מהחשבון'); router.push('/'); };
   return (
     <MineCtx.Provider value={data}>
-      <main id="main" className="wrap acc-page">
+      <main id="main" className={`wrap acc-page${hub ? ' is-hub' : ' is-inner'}`}>
+        {/* phones: the personal area opens on a plain menu; inner pages get one clear way back */}
+        {hub ? (
+          <div className="acc-hub">
+            <div className="acc-hub-me">
+              {u.avatar
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img className="acc-avatar" src={u.avatar} alt="" />
+                : <span className="acc-avatar" aria-hidden="true">{u.first.slice(0, 1)}</span>}
+              <span><b>שלום, {u.first}</b><small dir="ltr">{u.username}</small></span>
+            </div>
+            <nav aria-label="אזור אישי">
+              <ul className="acc-hub-list">
+                {nav.filter(n => n.href !== '/account').map(n => (
+                  <li key={n.href}>
+                    <Link href={n.href}>
+                      <span className="acc-hub-ic" aria-hidden="true"><Icon name={n.icon} /></span>
+                      <span className="acc-hub-t"><b>{n.label}</b>{n.sub && <small className={n.badge ? 'hot' : undefined}>{n.sub}</small>}</span>
+                      {!!n.badge && <span className="pill-count" aria-hidden="true">{n.badge}</span>}
+                      <Icon name="chev-l" className="acc-hub-go" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <button type="button" className="acc-hub-out" onClick={logout}><Icon name="logout" />התנתקות</button>
+          </div>
+        ) : (
+          <Link href="/account" className="acc-back" aria-label={here ? `חזרה לאזור האישי (עכשיו: ${here.label})` : 'חזרה לאזור האישי'}><Icon name="chev-r" />אזור אישי</Link>
+        )}
         <div className="acc">
           <aside className="acc-side" aria-label="אזור אישי">
             <div className="acc-me">
@@ -84,7 +111,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
                 })}
               </ul>
             </nav>
-            <button type="button" className="acc-out" onClick={async () => { await s.logout(); s.toast('התנתקת מהחשבון'); router.push('/'); }}>
+            <button type="button" className="acc-out" onClick={logout}>
               <Icon name="logout" />התנתקות
             </button>
           </aside>
