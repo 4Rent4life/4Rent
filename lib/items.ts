@@ -52,6 +52,9 @@ type Row = {
   rating_avg: number | null; rating_count: number; views: number; is_featured: boolean; created_at: string;
   description?: string | null; media?: { path: string; type: 'image' | 'video' }[] | null;
   owner_id?: string | null; owner_avatar_path?: string | null;
+  deposit_agorot?: number | null; week_price_agorot?: number | null; views_week?: number; rentals_30d?: number;
+  owner_joined?: string | null; owner_rentals?: number; owner_rating?: number | null; owner_rating_count?: number;
+  owner_response_min?: number | null;
 };
 
 const toItem = (r: Row): Item => {
@@ -67,13 +70,19 @@ const toItem = (r: Row): Item => {
     videos: media.filter(m => m.type === 'video').map(m => mediaUrl(m.path)),
     ownerId: r.owner_id ?? undefined,
     ownerAvatar: r.owner_avatar_path ? avatarUrl(r.owner_avatar_path) : undefined,
+    deposit: r.deposit_agorot ? r.deposit_agorot / 100 : undefined,
+    ownerWeekPrice: r.week_price_agorot ? r.week_price_agorot / 100 : undefined,
+    viewsWeek: r.views_week ?? undefined, rentals30: r.rentals_30d ?? undefined,
+    ownerJoined: r.owner_joined ?? undefined, ownerRentals: r.owner_rentals ?? undefined,
+    ownerRating: r.owner_rating === null || r.owner_rating === undefined ? null : Number(r.owner_rating),
+    ownerRatingCount: r.owner_rating_count ?? 0, ownerResponseMin: r.owner_response_min ?? null,
   };
 };
 
 export async function loadItems(): Promise<{ items: Item[]; source: 'supabase' | 'demo' }> {
   const sb = supabase();
   if (!sb) return { items: DEMO_ITEMS, source: 'demo' };
-  const { data, error } = await sb.rpc('search_items', { p_limit: 100 });
+  const { data, error } = await sb.rpc('search_items', { p_limit: 200 });
   if (error) {
     console.error('loadItems: falling back to demo items:', error.message);
     return { items: DEMO_ITEMS, source: 'demo' };
@@ -91,8 +100,9 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 export async function freeOnDates(items: Item[], source: 'supabase' | 'demo', start: Date, end: Date): Promise<Set<number>> {
   const sb = supabase();
   if (source === 'supabase' && sb) {
-    const { data, error } = await sb.rpc('search_items', { p_start: iso(start), p_end: iso(end), p_limit: 100 });
-    if (!error) return new Set((data as Row[]).map(r => r.id));
+    // only the ids of taken items come back (never who booked), so this scales with the catalogue
+    const { data, error } = await sb.rpc('busy_item_ids', { p_start: iso(start), p_end: iso(end) });
+    if (!error) { const busy = new Set((data as number[]).map(Number)); return new Set(items.filter(it => !busy.has(it.id)).map(it => it.id)); }
   }
   const s = dayIndex(start), e = dayIndex(end);
   return new Set(items.filter(it => !it.busy || e < it.busy[0] || s > it.busy[1]).map(it => it.id));

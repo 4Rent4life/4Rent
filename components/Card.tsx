@@ -13,6 +13,10 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
   const openIt = () => s.openItem(it.id);
   const photo = itemPhoto(it, 400);
   const photo2x = itemPhoto(it, 800);
+  // one line of social proof, the strongest that's true
+  const proof = it.rentals30 && it.rentals30 > 0 ? { ic: 'key', t: it.rentals30 === 1 ? 'הושכר החודש' : `הושכר ${it.rentals30} פעמים החודש` }
+    : it.viewsWeek && it.viewsWeek >= 5 ? { ic: 'eye', t: `נצפה ${it.viewsWeek} פעמים השבוע` }
+    : s.weekendFree?.has(it.id) ? { ic: 'check', t: 'פנוי בסופ״ש הקרוב' } : null;
   return (
     <li className="rail-item" data-copy={copyMark} aria-hidden={clone || undefined}>
       <article className="card" tabIndex={clone ? -1 : 0} role="button" aria-label={`${it.title}, ${ils(it.price)} ${UNIT_LABEL[it.unit]}, ${it.city}`}
@@ -32,6 +36,7 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
         <div className="card-body">
           <h3 className="card-title">{it.title}</h3>
           <div className="card-meta"><Icon name="pin" />{it.city} · {it.ownerFirstName}</div>
+          {proof && <div className={`card-proof p-${proof.ic}`}><Icon name={proof.ic} />{proof.t}</div>}
           <div className="card-foot">
             <span className="price">{ils(it.price)} <small>{UNIT_LABEL[it.unit]}</small></span>
             <span className="rating">

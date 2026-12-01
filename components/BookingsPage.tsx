@@ -5,12 +5,13 @@
 import Link from 'next/link';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { chatOpen, didNotHappen, isOpen, isUpcoming, rangeShort, tookPlace, statusInfo, timeLeft, whenShort, type BookingRow } from '@/lib/booking';
-import { myBookings, myItems, setBookingStatus, setItemStatus, watchMine, type MyItem } from '@/lib/bookings-client';
+import { myBookings, myItems, setBookingStatus, setItemStatus, updateItemPrice, watchMine, type MyItem } from '@/lib/bookings-client';
 import { avatarUrl, mediaUrl } from '@/lib/items';
 import { itemPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { ConfirmDialog, type Confirm } from './ConfirmDialog';
 import { Icon } from './Icon';
+import { Modal } from './Modal';
 
 type Tab = 'upcoming' | 'past';
 const TABS: Tab[] = ['upcoming', 'past'];
@@ -103,6 +104,7 @@ export function BookingsPage({ view = 'bookings' }: { view?: 'bookings' | 'items
   const upcomingBadge = pending + [...toMe, ...fromMe].reduce((a, r) => a + (r.status === 'requested' ? 0 : r.unread), 0);
   const step = (dir: 1 | -1) => setTab(t => TABS[(TABS.indexOf(t) + dir + TABS.length) % TABS.length]);
 
+  const [pricing, setPricing] = useState<MyItem | null>(null);
   // pause / resume / remove one of my items
   const itemAction = async (it: MyItem, to: 'active' | 'paused' | 'removed', sure = false) => {
     const open = mine.owner.filter(r => r.item_id === it.id && isOpen(r.status)).length;
@@ -134,7 +136,8 @@ export function BookingsPage({ view = 'bookings' }: { view?: 'bookings' | 'items
         <h1>המודעות שלי</h1>
       </div>
       {failed}{loading}
-      {items && <ItemsList items={items} bookings={mine.owner} acting={acting} onAction={itemAction} onPublish={() => s.open('publish', true)} />}
+      {items && <ItemsList items={items} bookings={mine.owner} acting={acting} onAction={itemAction} onPublish={() => s.open('publish', true)} onPrice={setPricing} />}
+      <PriceDialog it={pricing} onClose={() => setPricing(null)} onSaved={async () => { setPricing(null); s.toast('המחיר עודכן'); await load(); }} />
       <ConfirmDialog c={confirming} onClose={() => setConfirming(null)} />
     </>
   );
@@ -254,9 +257,53 @@ const ITEM_STATUS: Record<MyItem['status'], { label: string; tone: 'ok' | 'wait'
 };
 const UNIT_SHORT: Record<string, string> = { day: 'ליום', weekend: 'לסופ״ש', week: 'לשבוע', event: 'לאירוע' };
 
-function ItemsList({ items, bookings, acting, onAction, onPublish }: {
+/** Change price, weekly price and deposit after publishing. */
+function PriceDialog({ it, onClose, onSaved }: { it: MyItem | null; onClose: () => void; onSaved: () => void }) {
+  const [price, setPrice] = useState(''), [unit, setUnit] = useState('day'), [week, setWeek] = useState(''), [deposit, setDeposit] = useState('');
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  useEffect(() => {
+    if (!it) return;
+    setPrice(String(it.price_agorot / 100)); setUnit(it.price_unit);
+    setWeek(it.week_price_agorot ? String(it.week_price_agorot / 100) : ''); setDeposit(it.deposit_agorot ? String(it.deposit_agorot / 100) : '');
+    setErr('');
+  }, [it]);
+  const v = +price || 0, w = unit === 'day' ? +week || 0 : 0, dep = +deposit || 0;
+  const save = async () => {
+    if (!(v >= 20)) { setErr('מחיר מינימלי הוא ₪20'); return; }
+    if (w && w >= v * 7) { setErr('המחיר השבועי צריך להיות נמוך משבעה ימים במחיר יומי'); return; }
+    setBusy(true); setErr('');
+    try { await updateItemPrice(it!.id, { price: v, unit, week: w || null, deposit: dep || null }); onSaved(); }
+    catch (e) { setErr(e instanceof Error ? e.message : 'משהו השתבש'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Modal open={!!it} onClose={() => { if (!busy) onClose(); }} className="modal modal-sm" labelledBy="priceTitle">
+      {it && (
+        <div className="modal-body publish-form">
+          <h2 id="priceTitle" tabIndex={-1} data-autofocus>עריכת מחיר</h2>
+          <p className="hint-sm">{it.title}. הזמנות שכבר נשלחו או אושרו נשארות במחיר שבו הוזמנו.</p>
+          <div className="f2">
+            <div className="f"><label htmlFor="epPrice">מחיר</label>
+              <input id="epPrice" type="number" inputMode="numeric" min={20} value={price} onChange={e => setPrice(e.target.value)} /></div>
+            <div className="f"><label htmlFor="epUnit">לכל</label>
+              <select id="epUnit" value={unit} onChange={e => setUnit(e.target.value)}>{Object.entries(UNIT_SHORT).map(([k, l]) => <option key={k} value={k}>{String(l).replace(/^ל/, '')}</option>)}</select></div>
+          </div>
+          {unit === 'day' && <div className="f"><label htmlFor="epWeek">מחיר לשבוע שלם <span className="opt">(אופציונלי)</span></label>
+            <input id="epWeek" type="number" inputMode="numeric" min={20} value={week} onChange={e => setWeek(e.target.value)} /></div>}
+          <div className="f"><label htmlFor="epDep">פיקדון <span className="opt">(אופציונלי)</span></label>
+            <input id="epDep" type="number" inputMode="numeric" min={0} value={deposit} onChange={e => setDeposit(e.target.value)} /></div>
+          {v >= 20 && <p className="hint">שוכרים יראו ₪{Math.ceil(v * 1.075 - 1e-9)} {UNIT_SHORT[unit] ?? ''}{w ? ` · ₪${Math.ceil(w * 1.075 - 1e-9)} לשבוע` : ''}.</p>}
+          <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
+          <button type="button" className="btn-primary wide" disabled={busy} aria-busy={busy} onClick={save}>{busy ? 'שומרים…' : 'שמירה'}</button>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+function ItemsList({ items, bookings, acting, onAction, onPublish, onPrice }: {
   items: MyItem[]; bookings: BookingRow[]; acting: number | null;
-  onAction: (it: MyItem, to: 'active' | 'paused' | 'removed') => void; onPublish: () => void;
+  onAction: (it: MyItem, to: 'active' | 'paused' | 'removed') => void; onPublish: () => void; onPrice: (it: MyItem) => void;
 }) {
   if (!items.length) return (
     <div className="bk-empty">
@@ -301,6 +348,7 @@ function ItemsList({ items, bookings, acting, onAction, onPublish }: {
                 </span>
               </Link>
               <div className="bk-actions">
+                {it.status !== 'removed' && <button type="button" className="btn-ghost sm" disabled={busy} onClick={() => onPrice(it)}>עריכת מחיר</button>}
                 {it.status === 'active' && <button type="button" className="btn-ghost sm" disabled={busy} onClick={() => onAction(it, 'paused')}>השהיה</button>}
                 {it.status === 'paused' && <button type="button" className="btn-primary sm" disabled={busy} onClick={() => onAction(it, 'active')}>החזרה לאתר</button>}
                 <button type="button" className="link-btn danger" disabled={busy} onClick={() => onAction(it, 'removed')}>הסרה</button>
