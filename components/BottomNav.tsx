@@ -7,11 +7,12 @@ import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
 // put the search box just under the header, so the keyboard opening below it never covers it
-const placeSearch = (el: HTMLElement) => {
+const placeSearch = (el: HTMLElement, smooth = true) => {
   const box = el.closest('form') ?? el;
   const head = document.querySelector('.site-header')?.getBoundingClientRect();
   const offset = (head && head.height > 0 ? Math.max(0, head.bottom) : 0) + 12;
-  scrollPageTo({ top: box.getBoundingClientRect().top + pageScroller().scrollTop - offset, behavior: 'instant' as ScrollBehavior });
+  const glide = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches;   // glides up like "בית"
+  scrollPageTo({ top: box.getBoundingClientRect().top + pageScroller().scrollTop - offset, behavior: glide ? 'smooth' : 'instant' as ScrollBehavior });
 };
 const focusSearch = () => {
   const el = document.getElementById('q');
