@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { DatePicker } from './DatePicker';
 import { Icon } from './Icon';
@@ -12,6 +12,15 @@ export function Hero() {
   const [place, setPlace] = useState<Place>({ value: s.region, near: s.near });
   useEffect(() => setQ(s.q), [s.q]);
   useEffect(() => setPlace({ value: s.region, near: s.near }), [s.region, s.near]);
+  // phones: while this search box is on screen, the small one in the header is hidden
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const el = form.current, root = document.documentElement;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => root.classList.toggle('hero-search-on', e.isIntersecting), { rootMargin: '-70px 0px 0px 0px' });
+    io.observe(el);
+    return () => { io.disconnect(); root.classList.remove('hero-search-on'); };
+  }, []);
 
   return (
     <section className="hero">
@@ -20,7 +29,7 @@ export function Hero() {
           <h1>למה לקנות משהו<br />שתשתמשו בו פעם אחת?</h1>
           <p className="lead">מקדחה לסופ״ש, אוהל לטיול או מצלמה לחתונה – שוכרים מאנשים באזור שלכם, לתאריכים שלכם, במחיר שמוצג מראש.</p>
 
-          <form className="search" role="search" aria-label="חיפוש פריט להשכרה"
+          <form ref={form} className="search" role="search" aria-label="חיפוש פריט להשכרה"
             onSubmit={e => { e.preventDefault(); s.setQ(q); s.setPlace(place); s.toResults(); }}>
             <div className="field field-what">
               <label htmlFor="q">מה מחפשים?</label>

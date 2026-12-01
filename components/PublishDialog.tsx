@@ -20,6 +20,10 @@ const MAX_FILES = 10;
 type Media = { id: number; file: File; url: string; kind: 'image' | 'video' };
 let nextId = 1;
 const UNITS: PriceUnit[] = ['day', 'weekend', 'week', 'event'];
+// the form in four short steps; each field belongs to one step
+const STEPS = ['תמונות', 'מה משכירים', 'מחיר', 'איפה אוספים'];
+const STEP_OF = { media: 0, name: 1, price: 2, city: 3, address: 3 } as const;
+const FOCUS = { media: 'pMediaBtn', name: 'pName', price: 'pPrice', city: 'pCity', address: 'pAddr' } as const;
 
 export function PublishDialog() {
   const s = useStore();
@@ -31,6 +35,7 @@ export function PublishDialog() {
   const [media, setMedia] = useState<Media[]>([]);
   const [errs, setErrs] = useState<{ name?: string; price?: string; media?: string; address?: string; city?: string }>({});
   const [busy, setBusy] = useState(''), [failed, setFailed] = useState('');
+  const [step, setStep] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
   const open = s.dialogs.publish && !!s.user;
 
@@ -41,7 +46,7 @@ export function PublishDialog() {
 
   const reset = () => {
     media.forEach(m => URL.revokeObjectURL(m.url));
-    setName(''); setPrice(''); setDesc(''); setAddress(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day'); setCity(null);
+    setName(''); setPrice(''); setDesc(''); setAddress(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day'); setCity(null); setStep(0);
   };
   const close = () => { if (busy) return; s.open('publish', false); reset(); };
   const v = +price || 0;
@@ -140,12 +145,23 @@ export function PublishDialog() {
           city: !city ? 'בחרו יישוב מהרשימה: התחילו להקליד ולחצו על השם' : undefined,
           address: address.trim().length < 4 ? 'כתבו כתובת לאיסוף (רחוב ומספר)' : undefined,
         };
-        setErrs(next); setFailed('');
-        if (next.media) return document.getElementById('pMediaBtn')?.focus();
-        if (next.name) return document.getElementById('pName')?.focus();
-        if (next.price) return document.getElementById('pPrice')?.focus();
-        if (next.city) return document.getElementById('pCity')?.focus();
-        if (next.address) return document.getElementById('pAddr')?.focus();
+        setFailed('');
+        const keys = (Object.keys(next) as (keyof typeof next)[]).filter(k => next[k]);
+        if (step < STEPS.length - 1) {
+          // "המשך": check only this step's fields
+          const mine = keys.filter(k => STEP_OF[k] === step);
+          setErrs(Object.fromEntries(mine.map(k => [k, next[k]])));
+          if (mine.length) return document.getElementById(FOCUS[mine[0]])?.focus();
+          setStep(step + 1);
+          return;
+        }
+        setErrs(next);
+        if (keys.length) {
+          const first = keys.sort((a, b) => STEP_OF[a] - STEP_OF[b])[0];
+          setStep(STEP_OF[first]);
+          setTimeout(() => document.getElementById(FOCUS[first])?.focus(), 30);
+          return;
+        }
         try {
           const item = await publish();
           s.addItem(item);
@@ -158,8 +174,12 @@ export function PublishDialog() {
         }
       }}>
         <h2 id="pTitle">פרסום פריט להשכרה</h2>
+        <div className="wiz-head" aria-live="polite">
+          <span>שלב {step + 1} מתוך {STEPS.length}: <b>{STEPS[step]}</b></span>
+          <span className="wiz-bar" aria-hidden="true">{STEPS.map((x, i) => <i key={x} className={i <= step ? 'on' : ''} />)}</span>
+        </div>
 
-        <div className="f">
+        <div className="f" hidden={step !== 0}>
           <span className="field-label" id="pMediaLbl">תמונות וסרטונים <span aria-hidden="true">*</span></span>
           <p className="hint-sm" id="pMediaHint">לפחות תמונה אחת של הפריט עצמו. אפשר להוסיף עוד תמונות וסרטונים, עד {MAX_FILES} קבצים. התמונה הראשונה תוצג בכרטיס.</p>
           <ul className="media-grid" aria-labelledby="pMediaLbl">
@@ -187,16 +207,25 @@ export function PublishDialog() {
           <p className="err" id="pMediaErr" role="alert">{errs.media}</p>
         </div>
 
+        <div hidden={step !== 1}>
         <div className="f"><label htmlFor="pName">שם הפריט <span aria-hidden="true">*</span></label>
           <input id="pName" required maxLength={80} placeholder="לדוגמה: אוהל ל-4 אנשים" value={name} onChange={e => setName(e.target.value)} aria-invalid={!!errs.name || undefined} />
           <p className="err" role="alert">{errs.name}</p></div>
-        <div className="f2">
-          <div className="f"><label htmlFor="pCat">קטגוריה</label>
-            <select id="pCat" value={cat} onChange={e => setCat(e.target.value)}>{CATS.filter(c => c.id !== 'all').map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
+        <div className="f"><label htmlFor="pCat">קטגוריה</label>
+          <select id="pCat" value={cat} onChange={e => setCat(e.target.value)}>{CATS.filter(c => c.id !== 'all').map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
+        <div className="f"><label htmlFor="pDesc">תיאור <span className="opt">(לא חובה)</span></label>
+          <textarea id="pDesc" rows={3} maxLength={2000} placeholder="מצב הפריט, מה כלול, דגשים לשימוש" value={desc} onChange={e => setDesc(e.target.value)} /></div>
+        </div>
+        <div hidden={step !== 3}>
           <div className="f"><label htmlFor="pCity">יישוב <span aria-hidden="true">*</span></label>
             <CityBox inputId="pCity" value={city} onChange={c => { setCity(c); if (c) setErrs(x => ({ ...x, city: undefined })); }} invalid={!!errs.city} describedBy="pCityErr" />
             <p className="err" id="pCityErr" role="alert">{errs.city}</p></div>
+          <div className="f"><label htmlFor="pAddr">כתובת לאיסוף <span aria-hidden="true">*</span></label>
+            <input id="pAddr" autoComplete="street-address" maxLength={200} placeholder="רחוב ומספר" value={address} onChange={e => setAddress(e.target.value)} aria-describedby="pAddrHint" aria-invalid={!!errs.address || undefined} />
+            <p className="hint-sm" id="pAddrHint">נחשפת רק לשוכר, ורק אחרי שהוא משלם. במפה מוצג מיקום משוער בלבד.</p>
+            <p className="err" role="alert">{errs.address}</p></div>
         </div>
+        <div hidden={step !== 2}>
         <div className="f2">
           <div className="f"><label htmlFor="pPrice">מחיר <span aria-hidden="true">*</span></label>
             <input id="pPrice" type="number" inputMode="numeric" min={20} required placeholder="₪" value={price} onChange={e => setPrice(e.target.value)} aria-invalid={!!errs.price || undefined} />
@@ -209,15 +238,13 @@ export function PublishDialog() {
             ? <>באתר יוצג {ils(listPrice(v))} {UNIT_LABEL[unit]}, כולל דמי התפעול של השוכר. באיסוף תקבלו {ils(v - Math.round(v * FEE * 100) / 100)}, אחרי דמי תפעול של 7.5%.</>
             : <>השוכרים יראו את המחיר שתקבעו יחד עם דמי התפעול שלהם (7.5%).</>}
         </p>
-        <div className="f"><label htmlFor="pDesc">תיאור <span className="opt">(לא חובה)</span></label>
-          <textarea id="pDesc" rows={3} maxLength={2000} placeholder="מצב הפריט, מה כלול, דגשים לשימוש" value={desc} onChange={e => setDesc(e.target.value)} /></div>
-        <div className="f"><label htmlFor="pAddr">כתובת לאיסוף <span aria-hidden="true">*</span></label>
-          <input id="pAddr" autoComplete="street-address" maxLength={200} placeholder="רחוב ומספר" value={address} onChange={e => setAddress(e.target.value)} aria-describedby="pAddrHint" aria-invalid={!!errs.address || undefined} />
-          <p className="hint-sm" id="pAddrHint">נחשפת רק לשוכר, ורק אחרי שהוא משלם. במפה מוצג מיקום משוער בלבד.</p>
-          <p className="err" role="alert">{errs.address}</p></div>
+        </div>
         <div role="alert">{failed && <p className="form-alert"><Icon name="x" />{failed}</p>}</div>
-        <button className="btn-primary wide" type="submit" disabled={!!busy} aria-busy={!!busy}>{busy || 'פרסום הפריט'}</button>
-        <p className="hint-sm center">הפריט מתפרסם מיד ומופיע ב״חדש להשכרה״.</p>
+        <div className="wiz-btns">
+          {step > 0 && <button type="button" className="btn-ghost" disabled={!!busy} onClick={() => { setErrs({}); setStep(step - 1); }}>חזרה</button>}
+          <button className="btn-primary" type="submit" disabled={!!busy} aria-busy={!!busy}>{busy || (step < STEPS.length - 1 ? 'המשך' : 'פרסום הפריט')}</button>
+        </div>
+        {step === STEPS.length - 1 && <p className="hint-sm center">הפריט מתפרסם מיד ומופיע ב״חדש להשכרה״.</p>}
       </form>
     </Modal>
   );

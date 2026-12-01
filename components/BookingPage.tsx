@@ -119,6 +119,7 @@ export function BookingPage({ id }: { id: number }) {
             <StatusPill r={b} />
           </header>
 
+          <Progress b={b} />
           <NextStep b={b} other={other} busy={busy} act={act} ask={ask} onPay={() => setPaying(true)} />
           <Chat b={b} msgs={msgs} setMsgs={setMsgs} other={other} me={uid!} />
         </section>
@@ -404,6 +405,28 @@ export function Chat({ b, msgs, setMsgs, other, me }: {
         </p>
       )}
     </div>
+  );
+}
+
+/** The booking as four steps, the current one highlighted. */
+function Progress({ b }: { b: BookingRow }) {
+  if (!isOpen(b.status) && b.status !== 'completed') return null;
+  const steps = [
+    { label: 'נשלחה', icon: 'check', done: true },
+    { label: 'אושרה', icon: 'check', done: !!b.responded_at && b.status !== 'declined' },
+    { label: 'תשלום', icon: 'shield', done: !!b.paid_at },
+    { label: 'איסוף', icon: 'key', done: !!b.picked_up_at },
+  ];
+  const cur = steps.findIndex(x => !x.done);
+  return (
+    <ol className="bk-prog" aria-label="שלבי ההזמנה">
+      {steps.map((x, i) => (
+        <li key={x.label} className={x.done ? 'done' : i === cur ? 'cur' : ''} aria-current={i === cur ? 'step' : undefined}>
+          <span className="dot" aria-hidden="true"><Icon name={x.done ? 'check' : x.icon} /></span>
+          <span>{x.label}</span><span className="sr-only">{x.done ? ' (הושלם)' : i === cur ? ' (השלב הנוכחי)' : ''}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
