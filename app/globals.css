@@ -1571,8 +1571,8 @@ details.item-how[open] .item-how-go{transform:rotate(180deg)}
 @media (max-width:760px){
   .site-header.is-home{display:none}
   .hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:calc(env(safe-area-inset-top) - 6px) 0 18px}
-  .hero-logo{display:block;flex:none;mix-blend-mode:multiply}
-  .hero-logo .brand-crop{width:150px;height:56px}
+  .hero-logo{display:block;flex:none}
+  .hero-logo .brand-crop{width:150px;height:56px;background:var(--apricot)}   /* the logo's white multiplies into this */
   .hero-logo .brand-crop img{width:234px;height:234px;left:-42px;top:-89px}
   .hero-top .how-btn{background:rgba(255,255,255,.7)}
 }
