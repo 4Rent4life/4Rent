@@ -1522,3 +1522,14 @@ details.item-how:not([open]) ol{display:none}
   .book{order:2;margin:14px 0 6px}
   .item-rest{order:3}
 }
+/* phones: the booking chat fills the screen like a messaging app; only the conversation scrolls */
+@media (max-width:600px){
+  html:has(.bk-one),body:has(.bk-one){overflow:hidden;height:100%;overscroll-behavior:none}
+  body:has(.bk-one) .site-header,body:has(.bk-one) .site-footer,body:has(.bk-one) .bnav{display:none}
+  .bk-one{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;min-height:0;margin:0;max-width:none;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--page)}
+  .bk-one .bk-grid{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+  .bk-one .bk-side{flex:none}
+  .bk-one .bk-details[open]{max-height:42dvh;overflow-y:auto;overscroll-behavior:contain}
+  .bk-one .chat-shell{flex:1;height:auto;min-height:0}
+  .bk-one .chat-log{touch-action:pan-y}
+}
