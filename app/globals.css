@@ -1794,4 +1794,9 @@ html,body{overflow-x:clip}
   .bnav > a > span:last-child,.bnav > button > span:last-child{font-size:11.5px;line-height:14px}
   body{padding-bottom:calc(52px + max(3px, calc(env(safe-area-inset-bottom) - 26px)))}
   .book-bar{bottom:calc(50px + max(3px, calc(env(safe-area-inset-bottom) - 26px)))}
+}/* phones: bottom bar 57px (user's choice) — 2px more above the icons, 2px more under the labels */
+@media (max-width:760px){
+  .bnav{padding-top:7px;padding-bottom:max(5px, calc(env(safe-area-inset-bottom) - 24px))}
+  body{padding-bottom:calc(56px + max(5px, calc(env(safe-area-inset-bottom) - 24px)))}
+  .book-bar{bottom:calc(52px + max(5px, calc(env(safe-area-inset-bottom) - 24px)))}
 }
