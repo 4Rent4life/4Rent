@@ -1799,4 +1799,16 @@ html,body{overflow-x:clip}
   .bnav{padding-top:7px;padding-bottom:max(5px, calc(env(safe-area-inset-bottom) - 24px))}
   body{padding-bottom:calc(56px + max(5px, calc(env(safe-area-inset-bottom) - 24px)))}
   .book-bar{bottom:calc(52px + max(5px, calc(env(safe-area-inset-bottom) - 24px)))}
+}/* phones: bigger icons in the bottom bar (26px in a 30px box), slimmer padding so the bar stays compact */
+@media (max-width:760px){
+  .bnav{padding-top:5px;padding-bottom:max(4px, calc(env(safe-area-inset-bottom) - 25px))}
+  .bnav > a > svg,.bnav > button > svg,.bnav-ic,.bnav-plus,.bnav-av{height:30px}
+  .bnav > a > svg,.bnav > button > svg{width:26px;padding:2px 0}
+  .bnav-ic svg{width:26px;height:26px}
+  .bnav-plus{width:46px}
+  .bnav-plus svg{width:22px;height:22px}
+  .bnav-av{width:30px}
+  .bnav-ic .count{top:-4px;inset-inline-end:-9px}
+  body{padding-bottom:calc(56px + max(4px, calc(env(safe-area-inset-bottom) - 25px)))}
+  .book-bar{bottom:calc(52px + max(4px, calc(env(safe-area-inset-bottom) - 25px)))}
 }
