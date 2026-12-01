@@ -42,6 +42,16 @@ const read = <T,>(k: string, fallback: T): T => {
 };
 const write = (k: string, v: unknown) => { try { localStorage.setItem('4rent:' + k, JSON.stringify(v)); } catch { /* private mode */ } };
 
+// Search words: a word also matches its plural/feminine form and a few everyday synonyms
+// ("מקדחה" finds "מקדח" and "מברגה", "אוהלים" finds "אוהל").
+const SYNONYMS: Record<string, string[]> = {
+  מקדחה: ['מקדח', 'מברגה', 'דריל'], מברגה: ['מקדחה', 'מקדח'], אוהל: ['טנט'], סקי: ['סנובורד', 'שלג', 'גלישה'],
+  מצלמה: ['קנון', 'ניקון', 'סוני', 'גופרו', 'camera'], רמקול: ['בידורית', 'jbl', 'מגבר'], עגלה: ['טיולון', 'עגלת'],
+  אופניים: ['אופני', 'קורקינט'], רחפן: ['dji', 'drone'], מזוודה: ['טרולי', 'מזוודות'], שולחן: ['שולחנות'], כיסא: ['כיסאות'],
+};
+const stem = (w: string) => (w.length > 3 ? w.replace(/(ים|ות|ה|ת)$/u, '') : w);
+const wordForms = (w: string) => { const l = w.toLowerCase(); return [l, stem(l), ...(SYNONYMS[l] ?? []), ...(SYNONYMS[stem(l)] ?? [])]; };
+
 function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const router = useRouter();
   const pathname = usePathname();
@@ -62,6 +72,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const [dates, setDates] = useState<DateRange>({ start: null, end: null });
   const [view, setView] = useState<'list' | 'map'>('list');
   const [freeIds, setFreeIds] = useState<Set<number> | null>(null);   // items free on the chosen dates
+  const [weekendFree, setWeekendFree] = useState<Set<number> | null>(null);   // items free this coming weekend (card badge)
   const [more, setMore] = useState<MoreFilters>(NO_MORE);
 
   const [me, setMe] = useState<LatLon | null>(null);       // the device location, once allowed
@@ -241,6 +252,16 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     return () => { cancelled = true; };
   }, [items, source, dates.start, dates.end]);
 
+  // which items are free on the coming Friday–Saturday (for "פנוי בסופ״ש הקרוב" on cards)
+  useEffect(() => {
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const fri = new Date(t); fri.setDate(t.getDate() + ((5 - t.getDay() + 7) % 7) - (t.getDay() === 6 ? 1 : 0));
+    const sat = new Date(fri); sat.setDate(fri.getDate() + 1);
+    let cancelled = false;
+    freeOnDates(items, source, fri < t ? t : fri, sat).then(ids => { if (!cancelled) setWeekendFree(ids); });
+    return () => { cancelled = true; };
+  }, [items, source]);
+
   // distances are measured from the chosen locality, else from the device
   const origin = near ?? me;
   const distTo = useCallback((it: Item) => (origin ? km(origin, [it.lat, it.lon]) : null), [origin]);
@@ -261,8 +282,8 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
       if (more.maxKm !== null && origin && km(origin, [it.lat, it.lon]) > more.maxKm) return false;
       const words = q.trim().split(/\s+/).filter(Boolean);
       if (words.length) {
-        const hay = `${it.title} ${CAT[it.categoryId].label} ${CAT[it.categoryId].words}`;
-        if (!words.every(w => hay.includes(w))) return false;
+        const hay = `${it.title} ${it.description ?? ''} ${CAT[it.categoryId].label} ${CAT[it.categoryId].words}`.toLowerCase();
+        if (!words.every(w => wordForms(w).some(f => f && hay.includes(f)))) return false;
       }
       return true;
     });
@@ -312,7 +333,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
 
   return {
     source, items, addItem, pool, filtersActive, clearFilters, resetHome, toResults, openItem,
-    cat, setCat, q, setQ, region, setRegion, near, setPlace, dates, setDates, view, setView, freeIds, setFreeIds,
+    cat, setCat, q, setQ, region, setRegion, near, setPlace, dates, setDates, view, setView, freeIds, setFreeIds, weekendFree,
     more, setMore, me, origin, distTo, locStatus, locate, dismissLocation,
     user, authReady, setAvatar, logout, refreshUser, requireLogin, runPending, favs, toggleFav, seenNotes, markNotesSeen,
     notes, unreadNotes, chatUnread, refreshInbox,

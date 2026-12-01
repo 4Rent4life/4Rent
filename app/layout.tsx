@@ -31,10 +31,12 @@ export const revalidate = 60;
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { items, source } = await loadItems();
   return (
-    <html lang="he" dir="rtl" className={`${assistant.variable} ${secular.variable}`}>
+    <html lang="he" dir="rtl" className={`${assistant.variable} ${secular.variable}`} suppressHydrationWarning>
       <head>
         {/* the ₪ sign for headings and prices (see globals.css "Shekel") */}
         <link rel="preload" href="/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {/* colour theme to compare: ?theme=fresh (white + dark green) or ?theme=classic; remembered in this browser */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var p=new URLSearchParams(location.search).get('theme');if(p)localStorage.setItem('4rent:theme',p);if(localStorage.getItem('4rent:theme')==='fresh')document.documentElement.dataset.theme='fresh'}catch(e){}" }} />
       </head>
       <body>
         <a className="skip" href="#main">דילוג לתוכן הראשי</a>

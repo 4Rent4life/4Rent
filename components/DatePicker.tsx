@@ -20,8 +20,10 @@ const long = (d: Date) => `יום ${DAYS[d.getDay()]}, ${d.getDate()} ב${MONTHS
 export const rangeDays = (r: DateRange) => (r.start && r.end ? Math.round((r.end.getTime() - r.start.getTime()) / 864e5) + 1 : r.start ? 1 : 0);
 export const rangeText = (r: DateRange) => (!r.start ? '' : !r.end ? short(r.start) : `${short(r.start)} – ${short(r.end)}`);
 
-export function DatePicker({ value, onChange, labelId, boxed, describedBy, placeholder = 'בחירת תאריכים' }: {
+export function DatePicker({ value, onChange, labelId, boxed, describedBy, placeholder = 'בחירת תאריכים', isBusy }: {
   value: DateRange; onChange: (r: DateRange) => void; labelId: string; boxed?: boolean; describedBy?: string; placeholder?: string;
+  /** days the item is already taken: shown crossed out, can't be picked or spanned */
+  isBusy?: (d: Date) => boolean;
 }) {
   const uid = useId();
   const today = sod(new Date());
@@ -105,10 +107,12 @@ export function DatePicker({ value, onChange, labelId, boxed, describedBy, place
     grid.current?.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus({ preventScroll: true });
   });
 
+  const spansBusy = (a: Date, b: Date) => { if (!isBusy) return false; for (let x = a; x <= b; x = addDays(x, 1)) if (isBusy(x)) return true; return false; };
   const pick = (d: Date) => {
-    if (d < today) return;
+    if (d < today || isBusy?.(d)) return;
     setFocus(d); wantFocus.current = true;
-    if (!value.start || value.end || d < value.start) onChange({ start: d, end: null });
+    // a range can't run over a taken day: start again from the tapped day instead
+    if (!value.start || value.end || d < value.start || spansBusy(value.start, d)) onChange({ start: d, end: null });
     else onChange({ start: value.start, end: d });
     setHover(null);
   };
@@ -191,17 +195,18 @@ export function DatePicker({ value, onChange, labelId, boxed, describedBy, place
               {rows.map((row, ri) => (
                 <tr key={ri}>{row.map((d, ci) => {
                   if (!d) return <td key={ci} role="gridcell" />;
-                  const past = d < today;
+                  const busyDay = !!isBusy?.(d) && d >= today;
+                  const past = d < today || busyDay;
                   const t = d.getTime();
                   const inRange = !!(a && b && t > a.getTime() && t < b.getTime());
                   const previewEnd = !!(a && !value.end && hover && t === hover.getTime() && t > a.getTime());
                   const cls = ['dp-day', same(d, today) && 'is-today', same(d, value.start) && 'is-start', same(d, value.end) && 'is-end',
-                    inRange && 'in-range', previewEnd && 'is-preview-end'].filter(Boolean).join(' ');
+                    inRange && 'in-range', previewEnd && 'is-preview-end', busyDay && 'is-busy'].filter(Boolean).join(' ');
                   let label = long(d);
                   if (same(d, today)) label += ', היום';
                   if (same(d, value.start)) label += ', תאריך התחלה';
                   if (same(d, value.end)) label += ', תאריך סיום';
-                  if (past) label += ', לא זמין';
+                  if (busyDay) label += ', תפוס'; else if (past) label += ', לא זמין';
                   return (
                     <td key={ci} role="gridcell" aria-selected={same(d, value.start) || same(d, value.end)}>
                       <button type="button" className={cls} data-t={t} tabIndex={same(d, focusInView) ? 0 : -1}
@@ -212,6 +217,7 @@ export function DatePicker({ value, onChange, labelId, boxed, describedBy, place
               ))}
             </tbody>
           </table>
+          {isBusy && <p className="dp-legend"><span className="dp-legend-busy" aria-hidden="true">12</span>תפוס</p>}
           <div className="dp-foot">
             <span className="dp-summary">{summary}</span>
             <button type="button" className="dp-clear" onClick={() => onChange({ start: null, end: null })}>ניקוי</button>
