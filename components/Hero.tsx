@@ -17,6 +17,14 @@ export function Hero() {
     <section className="hero">
       <div className="wrap hero-grid">
         <div className="hero-copy">
+          {/* phones: the header is hidden on the home page, so the logo and "איך זה עובד" sit here */}
+          <div className="hero-top">
+            <a href="/" className="hero-logo" aria-label="4Rent – לעמוד הבית" onClick={e => { e.preventDefault(); s.resetHome(); }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <span className="brand-crop"><img src="/logo.jpeg" alt="4Rent – השכרת פריטים בין אנשים" width={234} height={234} /></span>
+            </a>
+            <button type="button" className="hero-how" onClick={() => s.open('guide', 'steps')}>איך זה עובד?</button>
+          </div>
           <h1>למה לקנות משהו<br />שתשתמשו בו פעם אחת?</h1>
           <p className="lead">מקדחה לסופ״ש, אוהל לטיול או מצלמה לחתונה – שוכרים מאנשים באזור שלכם, לתאריכים שלכם, במחיר שמוצג מראש.</p>
 

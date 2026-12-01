@@ -35,8 +35,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* the ₪ sign for headings and prices (see globals.css "Shekel") */}
         <link rel="preload" href="/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossOrigin="" />
-        {/* colour theme to compare: ?theme=fresh (white + dark green) or ?theme=classic; remembered in this browser */}
-        <script dangerouslySetInnerHTML={{ __html: "try{var p=new URLSearchParams(location.search).get('theme');if(p)localStorage.setItem('4rent:theme',p);var t=localStorage.getItem('4rent:theme');if(t==='fresh'||t==='ink')document.documentElement.dataset.theme=t}catch(e){}" }} />
+        {/* the colour-theme test is over: forget a theme a browser may still remember */}
+        <script dangerouslySetInnerHTML={{ __html: "try{localStorage.removeItem('4rent:theme')}catch(e){}" }} />
       </head>
       <body>
         <a className="skip" href="#main">דילוג לתוכן הראשי</a>
