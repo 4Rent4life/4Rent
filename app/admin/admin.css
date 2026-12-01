@@ -466,3 +466,15 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 
 /* phones: the bottom bar holds only the 7 pages (logo and 'back to site' stay out of it) */
 @media (max-width: 700px) { .adm-rail a.adm-logo, .adm-rail a.adm-site { display: none; } }
+
+/* phones: a "back to the site" button in the top bar (logo + לאתר) */
+.adm-top-site { display: none; }
+@media (max-width: 700px) {
+  .adm-top { gap: 12px; }
+  .adm-hello { order: 1; }
+  .adm-top-site { order: 2; display: inline-flex; align-items: center; gap: 6px; height: 46px; padding: 0 10px 0 8px; border-radius: 12px; background: #fff; color: var(--navy, #1E3354) !important; font-weight: 800; font-size: 14px; flex: none; }
+  .adm-top-site svg { width: 16px; height: 16px; color: #1E3354; }
+  .adm-top-site .adm-logo-crop { width: 62px; height: 25px; }
+  .adm-top-site .adm-logo-crop img { width: 96px !important; height: 96px !important; left: -17px; top: -36px; }
+  .adm-search { order: 3; width: 100%; }
+}

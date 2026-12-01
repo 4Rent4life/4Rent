@@ -82,6 +82,12 @@ function Frame({ first, avatar, sample, children }: { first: string; avatar?: st
             <Avatar name={first} src={avatar} size={46} />
             <div><p className="adm-hello-t">{greeting()}, {first}</p><p>ניהול 4Rent{sample ? ' · נתוני דוגמה' : ''}</p></div>
           </div>
+          {/* phones: the bottom bar has no room for 'back to the site', so it sits up here */}
+          <Link href="/" className="adm-top-site" aria-label="חזרה לאתר 4Rent">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <span className="adm-logo-crop"><img src="/logo.jpeg" alt="" width={118} height={118} /></span>
+            <span>לאתר</span><Icon name="back" />
+          </Link>
           <GlobalSearch />
         </div>
         {children}
