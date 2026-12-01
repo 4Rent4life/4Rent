@@ -1811,4 +1811,17 @@ html,body{overflow-x:clip}
   .bnav-ic .count{top:-4px;inset-inline-end:-9px}
   body{padding-bottom:calc(56px + max(4px, calc(env(safe-area-inset-bottom) - 25px)))}
   .book-bar{bottom:calc(52px + max(4px, calc(env(safe-area-inset-bottom) - 25px)))}
+}/* phones: bottom bar, bigger icons (28px) and labels (13px), minimal white above/below them */
+@media (max-width:760px){
+  .bnav{padding-top:4px;padding-bottom:max(1px, calc(env(safe-area-inset-bottom) - 28px))}
+  .bnav > a,.bnav > button{gap:1px}
+  .bnav > a > svg,.bnav > button > svg,.bnav-ic,.bnav-plus,.bnav-av{height:30px}
+  .bnav > a > svg,.bnav > button > svg{width:28px;padding:1px 0}
+  .bnav-ic svg{width:28px;height:28px}
+  .bnav-plus{width:50px}
+  .bnav-plus svg{width:24px;height:24px;stroke-width:2.4}
+  .bnav-av{width:30px}
+  .bnav > a > span:last-child,.bnav > button > span:last-child{font-size:13px;line-height:15px}
+  body{padding-bottom:calc(52px + max(1px, calc(env(safe-area-inset-bottom) - 28px)))}
+  .book-bar{bottom:calc(50px + max(1px, calc(env(safe-area-inset-bottom) - 28px)))}
 }
