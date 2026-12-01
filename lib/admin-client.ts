@@ -86,7 +86,12 @@ export function useNow(ms = 30_000) {
 export const ils = (ag: number) => `₪${(ag / 100).toLocaleString('he-IL', { minimumFractionDigits: ag % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export const ilsShort = (ag: number) => { const v = ag / 100; return v >= 10000 ? `₪${(v / 1000).toLocaleString('he-IL', { maximumFractionDigits: 1 })}K` : ils(ag); };
 export const dateShort = (iso: string | null) => (iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }) : '—');
-export const dateTime = (iso: string | null) => (iso ? new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+/** "29.11 בשעה 23:39" (Israel time; words keep the order right in Hebrew text) */
+export const dateTime = (iso: string | null) => {
+  if (!iso) return '—';
+  const d = new Date(iso), tz = { timeZone: 'Asia/Jerusalem' } as const;
+  return `${d.toLocaleDateString('he-IL', { ...tz, day: 'numeric', month: 'numeric' })} בשעה ${d.toLocaleTimeString('he-IL', { ...tz, hour: '2-digit', minute: '2-digit' })}`;
+};
 /** "12 בנוב׳" */
 export const dayName = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'short' });
 /** "יום ג׳, 12 בנובמבר" */
