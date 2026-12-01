@@ -19,9 +19,9 @@ import { Reviews } from './Reviews';
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 // categories people often rent together (until there are enough rentals to learn it from)
 const ALSO: Record<string, string[]> = {
-  camping: ['travel', 'sport', 'electronics'], ski: ['clothing', 'travel', 'camping'], photo: ['electronics', 'events', 'travel'],
-  electronics: ['photo', 'events', 'music'], events: ['music', 'electronics', 'photo'], music: ['events', 'electronics'],
-  baby: ['travel', 'camping'], travel: ['camping', 'baby', 'photo'], tools: ['tools'], sport: ['camping', 'travel'], clothing: ['events', 'ski'],
+  camping: ['travel', 'sport', 'electronics'], ski: ['clothing', 'travel', 'camping'], photo: ['electronics', 'party', 'travel'],
+  electronics: ['photo', 'party', 'music'], party: ['music', 'electronics', 'photo'], music: ['party', 'electronics'],
+  kids: ['travel', 'camping'], travel: ['camping', 'kids', 'photo'], tools: ['sport', 'camping'], sport: ['camping', 'travel'], clothing: ['party', 'ski'],
 };
 const joinedText = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
 const answerText = (min: number | null | undefined, fast?: boolean) =>
@@ -156,7 +156,7 @@ function ItemView({ it }: { it: Item }) {
     : it.unit === 'day' && days > 1 ? `${ils(renterPrice(it.ownerPrice))} × ${days} ימים` : `מחיר ההשכרה (${UNIT_LABEL[it.unit]})`;
   const ownerStats = [
     it.ownerRatingCount ? `${(it.ownerRating ?? 0).toFixed(1)} ★` : '',
-    it.ownerRentals ? `${it.ownerRentals} השכרות` : '',
+    it.ownerRentals ? (it.ownerRentals === 1 ? 'השכרה אחת' : `${it.ownerRentals} השכרות`) : '',
     it.ownerJoined ? `באתר מ${joinedText(it.ownerJoined)}` : '',
     answerText(it.ownerResponseMin, it.fast),
   ].filter(Boolean);
