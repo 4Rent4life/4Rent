@@ -2,14 +2,29 @@
 // Phones: the main places of the site in a bar at the bottom, each icon with its name.
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { pageScroller, scrollPageTo } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
+// put the search box just under the header, so the keyboard opening below it never covers it
+const placeSearch = (el: HTMLElement) => {
+  const box = el.closest('form') ?? el;
+  const head = document.querySelector('.site-header')?.getBoundingClientRect();
+  const offset = (head && head.height > 0 ? Math.max(0, head.bottom) : 0) + 12;
+  scrollPageTo({ top: box.getBoundingClientRect().top + pageScroller().scrollTop - offset, behavior: 'instant' as ScrollBehavior });
+};
 const focusSearch = () => {
   const el = document.getElementById('q');
   if (!el) return false;
-  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  el.focus({ preventScroll: true });
+  el.focus({ preventScroll: true });          // inside the tap, so the phone opens the keyboard
+  placeSearch(el);
+  // the keyboard shrinks the screen a moment later (and the phone may scroll on its own): place it again
+  const vv = window.visualViewport;
+  if (vv) {
+    const again = () => { placeSearch(el); vv.removeEventListener('resize', again); };
+    vv.addEventListener('resize', again);
+    setTimeout(() => vv.removeEventListener('resize', again), 1200);
+  }
   return true;
 };
 
