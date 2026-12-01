@@ -23,7 +23,7 @@ export const NO_MORE: MoreFilters = { min: null, max: null, maxKm: null, verifie
 export const moreCount = (m: MoreFilters) =>
   [m.min !== null || m.max !== null, m.maxKm !== null, m.verified, m.fast, m.minRating !== null, m.sort !== 'best'].filter(Boolean).length;
 
-export type LocStatus = 'unknown' | 'asking' | 'granted' | 'denied' | 'dismissed';
+export type LocStatus = 'unknown' | 'asking' | 'granted' | 'denied' | 'dismissed' | 'failed';
 
 type Dialogs = {
   guide: GuideTab | null;
@@ -78,17 +78,23 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const locate = useCallback((quiet = false) => {
     if (!navigator.geolocation) { setLocStatus('denied'); return; }
     if (!quiet) setLocStatus('asking');
-    navigator.geolocation.getCurrentPosition(
-      p => {
-        const at: [number, number] = [p.coords.latitude, p.coords.longitude];
-        setMe(at); setLocStatus('granted');
-        write('locGranted', true); write('lastLoc', at);     // approved on this device: never ask again here
-      },
-      e => {
-        if (e.code === e.PERMISSION_DENIED) write('locGranted', false);   // taken back in the browser settings
-        setLocStatus(quiet ? (e.code === e.PERMISSION_DENIED ? 'unknown' : 'granted') : 'denied');
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
+    const ok = (p: GeolocationPosition) => {
+      const at: [number, number] = [p.coords.latitude, p.coords.longitude];
+      setMe(at); setLocStatus('granted');
+      write('locGranted', true); write('lastLoc', at);     // approved on this device: never ask again here
+    };
+    const fail = (e: GeolocationPositionError) => {
+      if (e.code === e.PERMISSION_DENIED) {
+        write('locGranted', false);                       // blocked in the browser or phone settings
+        setLocStatus(quiet ? 'unknown' : 'denied');
+      } else if (quiet) setLocStatus(read('lastLoc', null) ? 'granted' : 'unknown');
+      else setLocStatus('failed');                        // allowed, but no position came back
+    };
+    // a quick rough fix first (phones indoors often time out on GPS), then the precise one quietly
+    navigator.geolocation.getCurrentPosition(p => {
+      ok(p);
+      navigator.geolocation.getCurrentPosition(ok, () => {}, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+    }, fail, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
   }, []);
   // "not now" lasts for this visit only: the banner asks again next time until location is approved
   const dismissLocation = useCallback(() => { setLocStatus('dismissed'); try { sessionStorage.setItem('4rent:locDismissed', '1'); } catch { /* private mode */ } }, []);
@@ -276,18 +282,20 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     setCat('all'); setQ(''); setRegion(''); setNear(null); setDates({ start: null, end: null }); setView('list'); setMore(NO_MORE);
   }, []);
 
-  const toTop = () => requestAnimationFrame(() => requestAnimationFrame(() => {
-    document.querySelectorAll('.rail-track, .cat-row').forEach(el => { el.scrollLeft = 0; });
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  const toTop = (smooth = false) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const glide = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.rail-track, .cat-row').forEach(el => el.scrollTo({ left: 0, behavior: glide ? 'smooth' : 'instant' as ScrollBehavior }));
+    window.scrollTo({ top: 0, behavior: glide ? 'smooth' : 'instant' as ScrollBehavior });
   }));
 
   // Logo click: back to the home page as if freshly opened; the account stays signed in.
-  const resetHome = useCallback(() => {
+  // smooth: glide up to the top (the bottom bar's "בית" while already on the home page)
+  const resetHome = useCallback((smooth = false) => {
     clearFilters();
     setDialogs(NO_DIALOGS);
     pending.current = null;
     if (pathname !== '/') router.push('/');
-    toTop();
+    toTop(smooth && pathname === '/');
   }, [clearFilters, pathname, router]);
 
   // after a search: show the results (from another page, go home first)
