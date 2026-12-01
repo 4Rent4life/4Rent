@@ -7,8 +7,22 @@ import { ils } from '@/lib/money';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
-const noteIcon = (event: string, title: string) =>
-  event === 'booking_request' ? 'inbox' : /אישר|שולם|התקבל/.test(title) ? 'check' : event === 'listing_update' ? 'sparkle' : 'bell';
+/**
+ * Three kinds, so the list can be scanned at a glance:
+ * act  = waits for you (a new request, "נשאר רק האישור שלך", pay, answer): warm tint, orange icon
+ * done = something good happened (approved, paid, handed over): green check
+ * info = everything else: grey
+ */
+type Tone = 'act' | 'done' | 'info';
+const noteTone = (n: { event: string; title: string; body: string }): Tone => {
+  const t = `${n.title} ${n.body}`;
+  if (n.event === 'booking_request' || /האישור שלך|אפשר לאשר|לאשר|לענות|מחכה לתשובה|לשלם|צריך/.test(t)) return 'act';
+  if (/אישר|אושר|שולם|שילם|התקבל|נמסר|באוויר|פורסם/.test(t)) return 'done';
+  return 'info';
+};
+const TONE_ICON: Record<Tone, string> = { act: 'clock', done: 'check', info: 'bell' };
+const noteIcon = (n: { event: string; title: string; body: string }) =>
+  n.event === 'booking_request' ? 'inbox' : n.event === 'listing_update' && noteTone(n) !== 'act' ? 'sparkle' : TONE_ICON[noteTone(n)];
 
 // Side drawer for favorites and notifications.
 export function SidePanel() {
@@ -77,16 +91,17 @@ export function SidePanel() {
                     {s.notes.map(n => {
                       const inner = (
                         <>
-                          <span className="note-ic"><Icon name={noteIcon(n.event, n.title)} /></span>
+                          <span className="note-ic"><Icon name={noteIcon(n)} /></span>
                           <div className="note-txt">
                             <span className="note-top"><b>{n.title}</b><small>{whenShort(n.created_at)}</small></span>
                             {n.body && <p>{n.body}</p>}
                           </div>
-                          {!n.read_at && <span className="note-new"><span className="sr-only">חדש</span></span>}
+                          {noteTone(n) === 'act' && <span className="sr-only">דורש פעולה שלך. </span>}
+                          {!n.read_at && <span className="note-new" aria-hidden="true" />}
                         </>
                       );
                       return (
-                        <li key={n.id} className={`note${n.read_at ? '' : ' unread'}`}>
+                        <li key={n.id} className={`note ${noteTone(n)}${n.read_at ? '' : ' unread'}`}>
                           {n.link ? <Link href={n.link} className="note-link" onClick={close}>{inner}</Link> : <div className="note-link">{inner}</div>}
                         </li>
                       );
