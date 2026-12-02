@@ -2,20 +2,21 @@
 // Phones: the main places of the site in a bar at the bottom, each icon with its name.
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { pageScroller, scrollPageTo } from '@/lib/scroll';
+import { glidePageTo, pageScroller, scrollPageTo } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
-// "חיפוש": first up to the search row, only then the keyboard. Both happen inside the tap,
-// because iPhones open the keyboard only for a field focused during the tap itself (the
-// earlier trick, a hidden field holding the keyboard during a slow glide, made the page stick).
+// "חיפוש": glide up (same pace as "בית") until the search row sits at the top, and only then
+// focus the search box so the keyboard opens. iPhones open the keyboard only for a focus that
+// comes from the tap; Safari still counts a timer set in the tap that fires within a second, so the
+// glide is at most 900 ms and the focus is a timer set in the tap, not a callback of the animation.
 const focusSearch = () => {
   const el = document.getElementById('q');
   if (!el) return false;
-  // 1. up until the search row sits at the top of the screen (12px below the edge)
-  const row = (el.closest('.field') ?? el).getBoundingClientRect().top + pageScroller().scrollTop - 12;
-  scrollPageTo({ top: Math.max(0, row), behavior: 'instant' as ScrollBehavior });
-  el.focus({ preventScroll: true });                                                      // 2. keyboard
+  const top = Math.max(0, (el.closest('.field') ?? el).getBoundingClientRect().top + pageScroller().scrollTop - 12);
+  const ms = glidePageTo(top);
+  const open = () => { scrollPageTo({ top, behavior: 'instant' as ScrollBehavior }); el.focus({ preventScroll: true }); };
+  if (ms) setTimeout(open, ms + 30); else open();
   return true;
 };
 
