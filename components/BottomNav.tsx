@@ -2,30 +2,18 @@
 // Phones: the main places of the site in a bar at the bottom, each icon with its name.
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { glidePageTo, pageScroller } from '@/lib/scroll';
+import { scrollPageTo } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
-// where the search box sits just under the header, so the keyboard opening below it never covers it
-const searchTop = (el: HTMLElement) => {
-  const box = el.closest('form') ?? el;
-  const head = document.querySelector('.site-header')?.getBoundingClientRect();
-  const offset = (head && head.height > 0 ? Math.max(0, head.bottom) : 0) + 12;
-  return box.getBoundingClientRect().top + pageScroller().scrollTop - offset;
-};
+// "חיפוש": first up to the search box, only then the keyboard. Both happen inside the tap,
+// because iPhones open the keyboard only for a field focused during the tap itself (the
+// earlier trick, a hidden field holding the keyboard during a slow glide, made the page stick).
 const focusSearch = () => {
   const el = document.getElementById('q');
   if (!el) return false;
-  // Phones open the keyboard only for a field focused during the tap itself. So: focus a hidden
-  // field at the top of the screen now (keyboard opens, nothing jumps), glide up at the same pace
-  // as "בית", then hand the focus to the search box.
-  const hold = document.createElement('input');
-  hold.setAttribute('aria-hidden', 'true');
-  hold.tabIndex = -1;
-  hold.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px';
-  document.body.appendChild(hold);
-  hold.focus({ preventScroll: true });
-  glidePageTo(searchTop(el), () => { el.focus({ preventScroll: true }); hold.remove(); });
+  scrollPageTo({ top: 0, behavior: 'instant' as ScrollBehavior });   // 1. up to the top of the page
+  el.focus({ preventScroll: true });                                                      // 2. keyboard
   return true;
 };
 
