@@ -2,17 +2,19 @@
 // Phones: the main places of the site in a bar at the bottom, each icon with its name.
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { scrollPageTo } from '@/lib/scroll';
+import { pageScroller, scrollPageTo } from '@/lib/scroll';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
-// "חיפוש": first up to the search box, only then the keyboard. Both happen inside the tap,
+// "חיפוש": first up to the search row, only then the keyboard. Both happen inside the tap,
 // because iPhones open the keyboard only for a field focused during the tap itself (the
 // earlier trick, a hidden field holding the keyboard during a slow glide, made the page stick).
 const focusSearch = () => {
   const el = document.getElementById('q');
   if (!el) return false;
-  scrollPageTo({ top: 0, behavior: 'instant' as ScrollBehavior });   // 1. up to the top of the page
+  // 1. up until the search row sits at the top of the screen (12px below the edge)
+  const row = (el.closest('.field') ?? el).getBoundingClientRect().top + pageScroller().scrollTop - 12;
+  scrollPageTo({ top: Math.max(0, row), behavior: 'instant' as ScrollBehavior });
   el.focus({ preventScroll: true });                                                      // 2. keyboard
   return true;
 };
