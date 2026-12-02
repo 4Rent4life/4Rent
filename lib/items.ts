@@ -32,7 +32,7 @@ export function supabase() {
   const browser = typeof window !== 'undefined';
   client ??= createClient(URL!, ANON!, {
     auth: {
-      persistSession: browser, autoRefreshToken: browser, detectSessionInUrl: false, storageKey: '4rent-auth',
+      persistSession: browser, autoRefreshToken: browser, detectSessionInUrl: false, storageKey: '4rent-auth', flowType: 'pkce',
       ...(browser ? { storage: authStorage } : {}),
     },
   });

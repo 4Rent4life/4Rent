@@ -3,9 +3,10 @@
 // Username 3–20 of a-z 0-9 _ . (not case-sensitive), password 8+ with a letter
 // and a digit, email verified by a 6-digit code. Sign-in is username + password.
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import {
-  CODE_RE, EMAIL_RE, PASS_RE, USER_RE, confirmEmail, digits, finishReset, norm,
-  requestReset, resendCode, signIn, signUp, usernameFree,
+  CODE_RE, EMAIL_RE, PASS_RE, USER_RE, completeProfile, confirmEmail, digits, finishReset, norm,
+  requestReset, resendCode, signIn, signInWithGoogle, signUp, usernameFree,
 } from '@/lib/account';
 import { useStore, type AuthView } from '@/lib/store';
 import { Icon } from './Icon';
@@ -26,6 +27,107 @@ function PasswordInput({ id, value, onChange, autoComplete, describedBy, invalid
         aria-describedby={describedBy} aria-invalid={invalid || undefined} onChange={e => onChange(e.target.value)} />
       <button type="button" className="pw-toggle" aria-pressed={show} onClick={() => setShow(v => !v)}>{show ? 'הסתרה' : 'הצגה'}</button>
     </div>
+  );
+}
+
+// "Continue with Google": leaves the site for Google's account picker and comes back to
+// /auth/callback. A first-time Google account then finishes in CompleteProfileDialog.
+function GoogleButton({ label, keep = true, or }: { label: string; keep?: boolean; or: string }) {
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  return (
+    <>
+      <button type="button" className="btn-google wide" disabled={busy} aria-busy={busy} onClick={async () => {
+        setBusy(true); setErr('');
+        try { await signInWithGoogle(keep); }        // the page moves to Google on success
+        catch (e) { setErr(msg(e)); setBusy(false); }
+      }}>
+        <svg viewBox="0 0 48 48" aria-hidden="true" style={{ width: 20, height: 20 }}>
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+        </svg>
+        <span>{busy ? 'עוברים ל-Google…' : label}</span>
+      </button>
+      <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
+      <p className="auth-or"><span>{or}</span></p>
+    </>
+  );
+}
+
+// Google sign-up, last step: Google gave the name and a verified email; the site still needs
+// the mobile phone (the contact after payment) and the terms. It cannot be skipped: the only
+// other way out is signing out.
+export function CompleteProfileDialog() {
+  const s = useStore();
+  const path = usePathname();
+  const u = s.user;
+  const open = !!u?.needsSetup && !path.startsWith('/auth/');
+  const [f, setF] = useState({ first: '', last: '', phone: '' });
+  const [terms, setTerms] = useState(false), [marketing, setMarketing] = useState(false);
+  const [errs, setErrs] = useState<Record<string, string>>({});
+  const [alert, setAlert] = useState('');
+  const [busy, setBusy] = useState(false);
+  const uid = u?.id;
+  useEffect(() => {
+    if (open && u) setF({ first: u.first, last: u.last, phone: u.phone ? u.phone.replace(/^972/, '0') : '' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, uid]);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF(v => ({ ...v, [k]: e.target.value }));
+  const ids: Record<string, string> = { first: 'cpFirst', last: 'cpLast', phone: 'cpPhone', terms: 'cpTerms' };
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAlert('');
+    const next: Record<string, string> = {};
+    if (!f.first.trim()) next.first = 'כתבו שם פרטי';
+    if (!f.last.trim()) next.last = 'כתבו שם משפחה';
+    if (!/^05\d{8}$/.test(digits(f.phone))) next.phone = 'כתבו מספר נייד ישראלי בן 10 ספרות, למשל 050-1234567';
+    if (!terms) next.terms = 'כדי לפתוח חשבון צריך לאשר את התקנון';
+    setErrs(next);
+    const bad = ['first', 'last', 'phone', 'terms'].find(k => next[k]);
+    if (bad) { document.getElementById(ids[bad])?.focus(); return; }
+    setBusy(true);
+    try {
+      await completeProfile({ ...f, marketing });
+      await s.refreshUser();
+      s.toast(`החשבון נוצר. ברוכים הבאים, ${f.first.trim()}!`);
+      s.runPending();
+    } catch (e2) {
+      const field = (e2 as { field?: string }).field;
+      if (field && ids[field]) { setErrs({ [field]: msg(e2) }); document.getElementById(ids[field])?.focus(); }
+      else setAlert(msg(e2));
+    } finally { setBusy(false); }
+  };
+  return (
+    <Modal open={open} onClose={() => {}} locked closeButton={false} className="modal modal-sm" labelledBy="cpTitle">
+      <div className="auth">
+        <form className="publish-form" noValidate onSubmit={submit}>
+          <h2 id="cpTitle">עוד רגע וסיימנו</h2>
+          <p className="g-sub">Google שיתפו איתנו את השם והמייל{u?.email ? <> (<bdi dir="ltr">{u.email}</bdi>)</> : null}. חסרים רק כמה פרטים.</p>
+          <div className="f2">
+            <div className="f"><label htmlFor="cpFirst">שם פרטי</label><input id="cpFirst" autoComplete="given-name" maxLength={40} value={f.first} onChange={set('first')} aria-invalid={!!errs.first || undefined} /><p className="err" role="alert">{errs.first}</p></div>
+            <div className="f"><label htmlFor="cpLast">שם משפחה</label><input id="cpLast" autoComplete="family-name" maxLength={40} value={f.last} onChange={set('last')} aria-invalid={!!errs.last || undefined} /><p className="err" role="alert">{errs.last}</p></div>
+          </div>
+          <div className="f"><label htmlFor="cpPhone">טלפון נייד</label>
+            <input id="cpPhone" type="tel" inputMode="tel" autoComplete="tel" placeholder="050-0000000" dir="ltr" value={f.phone} onChange={set('phone')} aria-describedby="cpPhoneHint" aria-invalid={!!errs.phone || undefined} />
+            <p className="hint-sm" id="cpPhoneHint">נחשף לצד השני רק אחרי תשלום על הזמנה, כדי לתאם איסוף.</p><p className="err" role="alert">{errs.phone}</p></div>
+          <div className="f checks">
+            <label className="check">
+              <input id="cpTerms" type="checkbox" checked={terms} onChange={e => { setTerms(e.target.checked); setErrs(x => ({ ...x, terms: '' })); }} aria-invalid={!!errs.terms || undefined} aria-describedby="cpTermsErr" />
+              <span>קראתי ואישרתי את <button type="button" className="link-btn" onClick={() => s.open('legal', 'terms')}>התקנון</button> ואת <button type="button" className="link-btn" onClick={() => s.open('legal', 'privacy')}>מדיניות הפרטיות</button></span>
+            </label>
+            <p className="err" id="cpTermsErr" role="alert">{errs.terms}</p>
+            <label className="check">
+              <input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} />
+              <span>אשמח לקבל עדכונים והצעות מ-4Rent (לא חובה, אפשר להסיר בכל עת)</span>
+            </label>
+          </div>
+          <div role="alert">{alert && <p className="form-alert"><Icon name="x" />{alert}</p>}</div>
+          <button className="btn-primary wide" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'שומרים…' : 'סיום ההרשמה'}</button>
+          <div className="auth-links"><button type="button" className="link-btn" onClick={() => s.logout()}>יציאה מהחשבון</button></div>
+        </form>
+      </div>
+    </Modal>
   );
 }
 
@@ -154,6 +256,7 @@ function SignIn({ onDone, go }: StepProps) {
       finally { setBusy(false); }
     }}>
       <h2 id="authTitle">כניסה לחשבון</h2>
+      <GoogleButton label="כניסה עם Google" keep={keep} or="או עם שם משתמש" />
       <div className="f"><label htmlFor="inUser">שם משתמש</label>
         <input id="inUser" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" autoFocus value={u} onChange={e => { setU(e.target.value); setErr(''); }} aria-invalid={!!err || undefined} /></div>
       <div className="f"><label htmlFor="inPass">סיסמה</label>
@@ -242,6 +345,7 @@ function SignUp({ onDone }: StepProps) {
       {step === 1 ? (
         <div className="up-step">
           <h2 id="authTitle">פתיחת חשבון</h2>
+          <GoogleButton label="הרשמה עם Google" or="או עם מייל" />
           <div className="f2">
             <div className="f"><label htmlFor="upFirst">שם פרטי</label><input id="upFirst" autoComplete="given-name" maxLength={40} autoFocus value={f.first} onChange={set('first')} aria-invalid={!!errs.first || undefined} /><p className="err" role="alert">{errs.first}</p></div>
             <div className="f"><label htmlFor="upLast">שם משפחה</label><input id="upLast" autoComplete="family-name" maxLength={40} value={f.last} onChange={set('last')} aria-invalid={!!errs.last || undefined} /><p className="err" role="alert">{errs.last}</p></div>

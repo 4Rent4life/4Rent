@@ -4,11 +4,25 @@ import { Icon } from './Icon';
 
 // Native <dialog> as a React component: real modal (focus trap, Esc, top layer),
 // light-dismiss on the backdrop, and an optional close button.
-export function Modal({ open, onClose, className = 'modal', labelledBy, describedBy, children, closeButton = true }: {
+export function Modal({ open, onClose, className = 'modal', labelledBy, describedBy, children, closeButton = true, locked = false }: {
   open: boolean; onClose: () => void; className?: string; labelledBy?: string; describedBy?: string;
   children: ReactNode; closeButton?: boolean;
+  /** Esc and the backdrop do not close it (a step that must be finished) */
+  locked?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    const d = ref.current;
+    if (!d || !locked) return;
+    const stop = (e: Event) => e.preventDefault();
+    // some browsers close anyway on a second Esc: open it again while it should stay open
+    const back = () => { if (openRef.current && !d.open) d.showModal(); };
+    d.addEventListener('cancel', stop);
+    d.addEventListener('close', back);
+    return () => { d.removeEventListener('cancel', stop); d.removeEventListener('close', back); };
+  }, [locked]);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -28,7 +42,7 @@ export function Modal({ open, onClose, className = 'modal', labelledBy, describe
   }, [onClose]);
   return (
     <dialog ref={ref} className={className} aria-labelledby={labelledBy} aria-describedby={describedBy}
-      onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      onClick={e => { if (!locked && e.target === e.currentTarget) onClose(); }}>
       {open && (
         <>
           {closeButton && (

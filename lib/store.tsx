@@ -214,9 +214,9 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     if (a) setItems(list => list.map(it => (it.ownerId === a.id && it.ownerFirstName !== a.first ? { ...it, ownerFirstName: a.first } : it)));
   }, []);
   const requireLogin = useCallback((action: () => void, message: string) => {
-    if (user) return action();
+    if (user && !user.needsSetup) return action();
     pending.current = action;
-    open('gate', message);
+    if (!user) open('gate', message);   // a Google account still finishing sign-up: runs after it
   }, [user, open]);
   const runPending = useCallback(() => {
     const a = pending.current; pending.current = null;

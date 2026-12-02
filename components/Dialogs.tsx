@@ -1,5 +1,5 @@
 'use client';
-import { AuthDialog, GateDialog } from './AuthDialogs';
+import { AuthDialog, CompleteProfileDialog, GateDialog } from './AuthDialogs';
 import { GuideDialog } from './GuideDialog';
 import { LegalDialog } from './LegalDialog';
 import { ShareDialog } from './ShareDialog';
@@ -14,6 +14,7 @@ export function Dialogs() {
       <SidePanel />
       <AuthDialog />
       <GateDialog />
+      <CompleteProfileDialog />
       <ShareDialog />
       <LegalDialog />{/* last, so it opens on top of the sign-up form */}
     </>
