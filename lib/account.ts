@@ -8,6 +8,8 @@ import { avatarUrl, setRemember, supabase } from './items';
 export type Account = {
   id: string; username: string; first: string; last: string; phone: string; email: string;
   admin: boolean; avatar?: string; avatarPath?: string;
+  /** signed up with Google and has not yet given a phone / accepted the terms */
+  needsSetup?: boolean;
 };
 
 export const USER_RE = /^[a-z0-9_.]{3,20}$/;
@@ -84,7 +86,8 @@ async function moveOldLocalPhoto(uid: string): Promise<string | null> {
 
 /** The signed-in user's own details, or null. */
 export async function loadAccount(): Promise<Account | null> {
-  if (sampleMe()) return SAMPLE_USER;
+  const sm = sampleMe();
+  if (sm) return sm === 'google' ? { ...SAMPLE_USER, phone: '', needsSetup: true } : SAMPLE_USER;
   const c = supabase();
   if (!c) return null;
   const { data: { session } } = await c.auth.getSession();
@@ -92,17 +95,74 @@ export async function loadAccount(): Promise<Account | null> {
   if (!uid) return null;
   const [{ data: p }, { data: pp }] = await Promise.all([
     c.from('profiles').select('first_name, is_admin, avatar_path').eq('id', uid).maybeSingle(),
-    c.from('profile_private').select('username, last_name, phone, email').eq('user_id', uid).maybeSingle(),
+    c.from('profile_private').select('username, last_name, phone, email, terms_version').eq('user_id', uid).maybeSingle(),
   ]);
   if (!pp) return null;
   const avatarPath = p?.avatar_path ?? await moveOldLocalPhoto(uid);
   // show the sign-up phone in Supabase's own user list too (server side, once)
+  // Google accounts arrive with a name and a verified email only: they finish sign-up in
+  // CompleteProfileDialog (phone, terms). Until then the name comes from Google.
+  const needsSetup = !pp.terms_version || !pp.phone;
+  const g = googleName(session.user.user_metadata);
   if (pp.phone && !session.user.phone) fetch('/api/auth/sync-phone', { method: 'POST', headers: { authorization: `Bearer ${session.access_token}` } }).catch(() => {});
   return {
-    id: uid, username: pp.username, first: p?.first_name ?? '', last: pp.last_name ?? '',
+    id: uid, username: pp.username, first: p?.first_name || (needsSetup ? g.first : ''), last: pp.last_name || (needsSetup ? g.last : ''),
     phone: pp.phone ?? '', email: pp.email ?? session.user.email ?? '', admin: !!p?.is_admin,
     avatar: avatarPath ? avatarUrl(avatarPath) : undefined, avatarPath: avatarPath ?? undefined,
+    needsSetup,
   };
+}
+
+/** First and last name from Google's profile (given/family name when present, else the full name split). */
+function googleName(meta: Record<string, unknown> | undefined) {
+  const m = meta ?? {};
+  const str = (k: string) => (typeof m[k] === 'string' ? (m[k] as string).trim() : '');
+  const given = str('given_name') || str('first_name'), family = str('family_name') || str('last_name');
+  if (given) return { first: given.slice(0, 40), last: family.slice(0, 40) };
+  const [first = '', ...rest] = (str('full_name') || str('name')).split(/\s+/);
+  return { first: first.slice(0, 40), last: rest.join(' ').slice(0, 40) };
+}
+
+// ---------------------------------------------------------------------------
+// Google: sign up / sign in with a Google account (Supabase OAuth, PKCE).
+// Google sends the person back to /auth/callback, which finishes the sign-in
+// and returns them to the page they were on.
+// ---------------------------------------------------------------------------
+export const AUTH_NEXT = '4rent:authNext';
+
+/** True when Google sign-in is switched on in Supabase (Auth → Providers → Google). */
+async function googleEnabled() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return false;
+  try {
+    const r = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } });
+    const j = await r.json() as { external?: Record<string, boolean> };
+    return !!j.external?.google;
+  } catch { return true; }   // can't tell: let Supabase answer
+}
+
+export async function signInWithGoogle(keep = true) {
+  if (!await googleEnabled()) throw new Error('ההרשמה עם Google עוד לא הופעלה. בינתיים אפשר להירשם עם מייל.');
+  setRemember(keep);
+  try { sessionStorage.setItem(AUTH_NEXT, location.pathname + location.search); } catch { /* private mode */ }
+  const { error } = await sb().auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: `${location.origin}/auth/callback`, queryParams: { prompt: 'select_account' } },
+  });
+  if (error) throw new Error('לא הצלחנו להתחבר עם Google. נסו שוב.');
+}
+
+/** On /auth/callback: trade the code Google sent back for a session. */
+export async function finishGoogle(code: string) {
+  const { error } = await sb().auth.exchangeCodeForSession(code);
+  if (error) throw new Error('ההתחברות עם Google לא הושלמה. נסו שוב.');
+}
+
+/** Google sign-up, last step: name, phone, terms and marketing consent. */
+export async function completeProfile(d: { first: string; last: string; phone: string; marketing: boolean }) {
+  await postAuthed('/api/account/complete', { first: d.first.trim(), last: d.last.trim(), phone: digits(d.phone), terms_version: TERMS_VERSION, marketing: d.marketing });
+  const h = await bearer();
+  if (h) fetch('/api/auth/welcome', { method: 'POST', headers: h }).catch(() => {});
 }
 
 export async function usernameFree(username: string): Promise<boolean | null> {

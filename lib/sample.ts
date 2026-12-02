@@ -5,12 +5,13 @@
 import type { Account } from './account';
 import type { BookingRow, ChatMessage } from './booking';
 
-export const sampleMe = () => {
+/** '1' = the sample account, 'google' = a new Google account that has not finished sign-up (?me=google) */
+export const sampleMe = (): string | false => {
   if (process.env.NODE_ENV !== 'development' || typeof window === 'undefined') return false;
   const q = new URLSearchParams(location.search).get('me');
-  if (q === 'sample') sessionStorage.setItem('4rent:sampleMe', '1');
+  if (q === 'sample' || q === 'google') sessionStorage.setItem('4rent:sampleMe', q === 'google' ? 'google' : '1');
   if (q === 'off') sessionStorage.removeItem('4rent:sampleMe');
-  return sessionStorage.getItem('4rent:sampleMe') === '1';
+  return sessionStorage.getItem('4rent:sampleMe') ?? false;
 };
 
 export const SAMPLE_USER: Account = { id: 'sample-me', username: 'sample', first: 'דנה', last: 'כהן', phone: '0501234567', email: 'sample@4rent.test', admin: false, avatar: '/logo.jpeg' };

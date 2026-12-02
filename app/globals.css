@@ -485,6 +485,14 @@ details p{padding:0 20px 18px;color:var(--body-ink);max-width:62ch}
 .user-hint.bad{color:#B3261E;font-weight:700}
 .auth-links{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
 .auth-links .link-btn:disabled{color:var(--muted);text-decoration:none;cursor:default}
+/* "Continue with Google": white with Google's own G (Google's sign-in button rules), then a line with "or" */
+.btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:0 20px;border:1.5px solid var(--line);background:#fff;color:var(--navy);font-weight:700;font-size:16px;border-radius:var(--r-pill);transition:background .15s,border-color .15s}
+.btn-google:hover{background:var(--page);border-color:#E0CBB5}
+.btn-google:disabled{opacity:.7;cursor:default}
+.auth-or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin:2px 0}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-callback{min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:48px 20px}
+.auth-callback h1{font-size:1.4rem}
 .code-input{letter-spacing:.4em;font-size:22px!important;text-align:center;font-variant-numeric:tabular-nums}
 .f2 .f{min-width:0}
 .acc-details{margin:0;display:flex;flex-direction:column;gap:10px;background:var(--page);border-radius:var(--r-md);padding:14px 16px}
