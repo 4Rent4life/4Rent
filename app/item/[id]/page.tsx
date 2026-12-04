@@ -1,9 +1,10 @@
+// Route /item/[id]: renders ItemPage (components/item/ItemPage.tsx).
 import type { Metadata } from 'next';
 import { UNIT_LABEL } from '@/lib/data';
 import { loadItems } from '@/lib/items';
 import { ils } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
-import { ItemPage } from '@/components/ItemPage';
+import { ItemPage } from '@/components/item/ItemPage';
 
 export const revalidate = 60;
 

@@ -1,3 +1,4 @@
+// Routes /admin/*: the staff area frame (its own design, app/admin/admin.css).
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { AdminShell } from '@/components/admin/AdminShell';

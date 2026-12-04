@@ -68,7 +68,7 @@ export function paidToOwner(b: BookingData, first: string, base: string): Mail {
 }
 
 export function declined(b: BookingData, first: string, base: string): Mail {
-  const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
+  const dates = rangeLong(b.first, b.last);
   const subject = `${b.item_title} לא פנוי בתאריכים שביקשת`;
   const body = `<p>${hello(first)}</p><p>לצערנו, <b>${esc(b.item_title)}</b> לא פנוי ב${esc(dates)}, ולכן הבקשה לא אושרה. לא חויבת בכלום.</p><p>יש באתר עוד פריטים דומים, אולי אחד מהם פנוי.</p>`;
   return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: `${base}/#items` }), text: `${b.item_title} לא פנוי ב${dates}. לא חויבת.` };

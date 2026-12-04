@@ -1,0 +1,275 @@
+/* The date picker: a pop-up on computers, a bottom sheet on phones.
+   Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
+
+/* ---------- date picker ---------- */
+.dp {
+  position: fixed;
+  z-index: 80;
+  width: 344px;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 18px 50px rgba(30,51,84,.22),0 0 0 1px var(--line);
+  padding: 16px 16px 14px;
+  color: var(--navy);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .dp:not([hidden]) {
+    animation: dpIn .18s var(--ease);
+  }
+}
+
+@keyframes dpIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.dp-grab {
+  display: none;
+}
+
+.dp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dp-selects {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
+}
+
+.dp-selects select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E3354' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 10px center/14px;
+  border-radius: 12px;
+  height: 42px;
+  padding: 0 12px 0 30px;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.dp-selects select:focus-visible {
+  outline: none;
+  border-color: var(--ember);
+  box-shadow: 0 0 0 3px var(--apricot);
+}
+
+.dp-month {
+  min-width: 104px;
+}
+
+.dp-nav {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--peach);
+  display: grid;
+  place-items: center;
+  color: var(--navy);
+}
+
+.dp-nav:hover:not(:disabled) {
+  background: var(--apricot);
+}
+
+.dp-nav:disabled {
+  opacity: .3;
+}
+
+.dp-nav svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.4;
+}
+
+.dp-hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 10px 0 4px;
+}
+
+.dp-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  table-layout: fixed;
+}
+
+.dp-grid th {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.dp-grid th:last-child {
+  color: var(--ember-dark);
+}
+
+.dp-grid td {
+  padding: 0;
+  text-align: center;
+}
+
+.dp-day {
+  width: 100%;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  color: var(--navy);
+}
+
+.dp-day:hover:not([aria-disabled]) {
+  background: var(--peach);
+}
+
+.dp-day[aria-disabled] {
+  color: #B8A99B;
+  font-weight: 500;
+  cursor: not-allowed;
+}
+
+.dp-day.is-today::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--ember);
+}
+
+.dp-day.in-range {
+  background: var(--apricot);
+  border-radius: 0;
+}
+
+.dp-day.is-preview-end {
+  background: var(--apricot);
+  border-radius: 12px 0 0 12px;
+}
+
+.dp-day.is-start, .dp-day.is-end {
+  background: var(--ember);
+  color: #fff;
+}
+
+.dp-day.is-start.is-today::after, .dp-day.is-end.is-today::after {
+  background: #fff;
+}
+
+.dp-day:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+.dp-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 6px;
+}
+
+.dp-summary {
+  flex: 1;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ember-dark);
+}
+
+.dp-clear {
+  border: 0;
+  background: none;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 0 10px;
+  min-height: 42px;
+  text-decoration: underline;
+}
+
+.dp-done {
+  border: 0;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  border-radius: var(--r-pill);
+  padding: 0 20px;
+  min-height: 42px;
+}
+
+.dp-done:hover {
+  background: var(--navy-2);
+}
+
+.dp.dp-sheet {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  width: 100%;
+  border-radius: 24px 24px 0 0;
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+}
+
+.dp.dp-sheet .dp-grab {
+  display: block;
+  width: 44px;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--line);
+  margin: 0 auto 10px;
+}
+
+.dp.dp-sheet .dp-day {
+  height: 46px;
+}
+
+body:has(.dp-sheet) .bnav, body:has(.dp-sheet) .book-bar {
+  visibility: hidden;
+}
+
+/* calendar: taken days */
+.dp-day.is-busy {
+  color: #B9AEA4;
+  text-decoration: line-through;
+  background: repeating-linear-gradient(-45deg,transparent 0 4px,rgba(30,51,84,.05) 4px 6px);
+  cursor: not-allowed;
+}
+
+.dp-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 2px 4px 0;
+}
+
+.dp-legend-busy {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border-radius: 6px;
+  color: #B9AEA4;
+  text-decoration: line-through;
+  background: repeating-linear-gradient(-45deg,transparent 0 4px,rgba(30,51,84,.06) 4px 6px);
+  font-size: 12px;
+}

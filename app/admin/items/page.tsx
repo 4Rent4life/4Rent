@@ -1,3 +1,4 @@
+// Route /admin/items: renders AdminItems (components/admin/Items.tsx).
 import { Suspense } from 'react';
 import { AdminItems } from '@/components/admin/Items';
 

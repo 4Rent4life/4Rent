@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { adminCall, ago, dateShort, dateTime, dayLong, ils, invalidateAdmin, phone, useAdmin, useNow } from '@/lib/admin-client';
 import { ACTION_LABEL, bookingHref, itemHref, userHref, type BookingAdminRow, type BookingDetail, type ChatView } from '@/lib/admin-types';
 import { isOpen } from '@/lib/booking';
-import { Icon } from '../Icon';
+import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
 import { BookingPill, Err, Help, Notes, ReasonDialog, STATUS, useFlash } from './ui';
 
@@ -57,7 +57,7 @@ function BookingsList() {
   );
 }
 
-export function AdminBooking({ id }: { id: number }) {
+function AdminBooking({ id }: { id: number }) {
   const { data, err, loading, reload } = useAdmin<BookingDetail>('booking', { id });
   const [chat, setChat] = useState<ChatView | null>(null);
   const [askChat, setAskChat] = useState(false), [cancel, setCancel] = useState(false), [side, setSide] = useState<'renter' | 'owner'>('renter');

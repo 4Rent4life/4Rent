@@ -1,0 +1,194 @@
+/* Sign-in, sign-up, reset password, Google button, finish sign-up.
+   Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
+
+/* sign in / sign up */
+.auth {
+  padding: 24px 24px 22px;
+}
+
+.auth .publish-form {
+  padding: 0;
+  gap: 14px;
+}
+
+.auth .publish-form h2 {
+  font-size: 1.5rem;
+  padding-inline-end: 36px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 4px;
+  margin: 0 0 20px;
+  margin-inline-end: 44px;
+}
+
+.auth-tabs button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: var(--r-pill);
+  height: 42px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.auth-tabs button[aria-selected="true"] {
+  background: var(--navy);
+  color: #fff;
+}
+
+.up-step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pw {
+  position: relative;
+}
+
+.pw input {
+  padding-inline-start: 70px;
+}
+
+.pw-toggle {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  transform: translateY(-50%);
+  border: 0;
+  background: var(--page);
+  border-radius: 8px;
+  height: 36px;
+  padding: 0 10px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--navy);
+}
+
+.pw-toggle:hover {
+  background: var(--apricot);
+}
+
+.user-hint.good {
+  color: #17604F;
+  font-weight: 700;
+}
+
+.user-hint.bad {
+  color: #B3261E;
+  font-weight: 700;
+}
+
+.auth-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.auth-links .link-btn:disabled {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: default;
+}
+
+/* "Continue with Google": white with Google's own G (Google's sign-in button rules), then a line with "or" */
+.btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 16px;
+  border-radius: var(--r-pill);
+  transition: background .15s,border-color .15s;
+}
+
+.btn-google:hover {
+  background: var(--page);
+  border-color: #E0CBB5;
+}
+
+.btn-google:disabled {
+  opacity: .7;
+  cursor: default;
+}
+
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 2px 0;
+}
+
+.auth-or::before, .auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.auth-callback {
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+  padding: 48px 20px;
+}
+
+.auth-callback h1 {
+  font-size: 1.4rem;
+}
+
+.code-input {
+  letter-spacing: .4em;
+  font-size: 22px !important;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* sign-in: "השאר אותי מחובר" + "שכחתי סיסמה" on one row */
+.signin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: -2px;
+}
+
+.signin-row .link-btn {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+@media (max-width:420px) {
+  .signin-row {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .signin-row .link-btn {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+}

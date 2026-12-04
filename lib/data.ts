@@ -1,8 +1,7 @@
-import { listPrice } from './money';
-
 // Reference data and demo items. The reference data mirrors
 // supabase/migrations/*_reference_data.sql; demo items mirror supabase/seed.sql
 // and are used only when the site runs without Supabase settings.
+import { listPrice } from './money';
 
 export type PriceUnit = 'day' | 'weekend' | 'week' | 'event';
 
@@ -48,7 +47,7 @@ export const UNIT_LABEL: Record<PriceUnit, string> = {
   day: 'ליום', weekend: 'לסופ״ש', week: 'לשבוע', event: 'לאירוע',
 };
 
-export type Region = { id: string; label: string; cities: string[] };
+type Region = { id: string; label: string; cities: string[] };
 export const REGIONS: Region[] = [
   { id: 'dan', label: 'גוש דן', cities: ['תל אביב', 'רמת גן', 'גבעתיים', 'בני ברק', 'חולון', 'פתח תקווה'] },
   { id: 'sharon', label: 'השרון', cities: ['הרצליה', 'רעננה', 'כפר סבא', 'הוד השרון', 'נתניה'] },

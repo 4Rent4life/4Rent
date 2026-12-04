@@ -1,0 +1,51 @@
+'use client';
+// The item page's booking box (dates, price breakdown, "שליחת בקשת הזמנה") and, on phones,
+// the short price bar at the bottom of the screen. State comes from useBookingRequest.
+import type { Item } from '@/lib/data';
+import { UNIT_LABEL } from '@/lib/data';
+import { ils, listPrice } from '@/lib/money';
+import { DatePicker } from '@/components/ui/DatePicker';
+import { Icon } from '@/components/ui/Icon';
+import { iso, type BookingRequest } from './useBookingRequest';
+
+export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
+  const { dates, fees: f } = b;
+  return (
+    <aside className="book" aria-label="הזמנה">
+      <div className="book-card" ref={b.bookRef}>
+        <p className="book-price"><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}</p>
+        {it.ownerWeekPrice && it.unit === 'day' ? <p className="book-week">או {ils(listPrice(it.ownerWeekPrice))} לשבוע שלם</p> : null}
+        <div className="f">
+          <span className="field-label" id="bDatesLbl">תאריכי השכרה</span>
+          <DatePicker labelId="bDatesLbl" boxed describedBy="bDatesErr" value={dates} onChange={b.pickDates}
+            isBusy={b.busyDays.size ? d => b.busyDays.has(iso(d)) : undefined} />
+          <p className="err" id="bDatesErr" role="alert">{b.shownErr}</p>
+        </div>
+        {!dates.start ? <p className="bd-empty"><Icon name="cal" />בחרו תאריכים כדי לראות את המחיר הסופי</p> : <div className="breakdown">
+          <div><span>{b.basis}</span><span>{ils(f.total)}</span></div>
+          <div><span>דמי תפעול<span aria-hidden="true">*</span></span><span>{ils(f.deposit)}</span></div>
+          <div><span>תשלום ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
+          <p className="bd-note"><span aria-hidden="true">* </span>דמי התפעול משולמים רק לאחר אישור זמינות מ{it.ownerFirstName} ושריון התאריכים</p>
+          {it.deposit ? <p className="bd-note bd-deposit"><Icon name="shield" />{it.ownerFirstName} מבקש/ת פיקדון של {ils(it.deposit)}, שמשולם לו/ה באיסוף וחוזר אליך כשהפריט מוחזר.</p> : null}
+        </div>}
+        <button className="btn-primary wide" type="button" onClick={b.send}>שליחת בקשת הזמנה</button>
+        <p className="m-note"><Icon name="shield" />לא תחויבו עד שבעל הפריט יאשר שהוא פנוי. אם אין תשובה תוך 24 שעות, הבקשה פגה. שם, טלפון וכתובת איסוף נחשפים אחרי התשלום.</p>
+      </div>
+    </aside>
+  );
+}
+
+/** Phones: the booking box is far down, so keep a short bar at the bottom. */
+export function BookBar({ it, b }: { it: Item; b: BookingRequest }) {
+  const { dates } = b;
+  return (
+    <div className={`book-bar${b.bookSeen ? ' is-hidden' : ''}`} aria-hidden={b.bookSeen || undefined}>
+      <p><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}{dates.start && <span>{ils(b.fees.deposit)} עכשיו, השאר באיסוף</span>}</p>
+      <button type="button" className="btn-primary sm" onClick={() => {
+        const box = document.querySelector('.book');
+        box?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+        if (dates.start) b.send();
+      }}>{dates.start ? 'שליחת בקשה' : 'בחירת תאריכים'}</button>
+    </div>
+  );
+}

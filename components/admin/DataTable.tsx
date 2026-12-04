@@ -5,7 +5,7 @@
 // active filters as removable chips with "ניקוי הכל", and pages. The state is
 // kept per table for the session, so coming back from a detail page keeps it.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Icon } from '../Icon';
+import { Icon } from '@/components/ui/Icon';
 
 export type Col<T> = {
   key: string;

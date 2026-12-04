@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { adminCall, dateShort, dateTime, ils, invalidateAdmin, useAdmin } from '@/lib/admin-client';
 import { ITEM_ACTIONS, userHref, type ItemAction, type ItemRow } from '@/lib/admin-types';
-import { Icon } from '../Icon';
+import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
 import { Err, ITEM_STATUS, Pill, ReasonDialog, RowMenu, useFlash } from './ui';
 

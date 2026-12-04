@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { ago, dateTime, useAdmin, useNow } from '@/lib/admin-client';
 import { userHref, type EmailRow } from '@/lib/admin-types';
-import { Icon } from '../Icon';
+import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
 import { Err, Pill } from './ui';
 

@@ -40,7 +40,7 @@ async function deliver(m: Mail): Promise<{ ok: boolean; ref?: string; error?: st
 /** Send one ready email to an address (used by the email test route). */
 export const sendTo = (to: string, m: { subject: string; html: string; text: string }) => deliver({ to, ...m });
 
-export type MailEvent = 'booking_request' | 'booking_update' | 'reminder' | 'listing_update' | 'account';
+type MailEvent = 'booking_request' | 'booking_update' | 'reminder' | 'listing_update' | 'account';
 
 /**
  * Sends one email to a user, at most once per dedupe key. Respects the user's

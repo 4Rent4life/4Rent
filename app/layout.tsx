@@ -1,13 +1,15 @@
+// The frame of every page: fonts, the icon sprite, the store (StoreProvider) with the
+// listings loaded once, header, footer, phone bottom bar and the site-wide dialogs.
 import type { Metadata, Viewport } from 'next';
 import { Assistant, Secular_One } from 'next/font/google';
-import { IconSprite } from '@/components/Icon';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { Dialogs } from '@/components/Dialogs';
-import { Toast } from '@/components/Toast';
-import { LocationPrompt } from '@/components/LocationPrompt';
-import { BottomNav } from '@/components/BottomNav';
-import { ScrollKeeper } from '@/components/ScrollKeeper';
+import { IconSprite } from '@/components/ui/Icon';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
+import { Dialogs } from '@/components/layout/Dialogs';
+import { Toast } from '@/components/layout/Toast';
+import { LocationPrompt } from '@/components/layout/LocationPrompt';
+import { BottomNav } from '@/components/layout/BottomNav';
+import { ScrollKeeper } from '@/components/layout/ScrollKeeper';
 import { loadItems } from '@/lib/items';
 import { StoreProvider } from '@/lib/store';
 import './globals.css';
@@ -33,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="he" dir="rtl" className={`${assistant.variable} ${secular.variable}`} suppressHydrationWarning>
       <head>
-        {/* the ₪ sign for headings and prices (see globals.css "Shekel") */}
+        {/* the ₪ sign for headings and prices (see app/styles/base.css "Shekel") */}
         <link rel="preload" href="/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossOrigin="" />
         {/* the colour-theme test is over: forget a theme a browser may still remember */}
         <script dangerouslySetInnerHTML={{ __html: "try{localStorage.removeItem('4rent:theme')}catch(e){}" }} />
