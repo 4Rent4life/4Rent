@@ -96,7 +96,7 @@ const has = (text: string, word: string) => {
 };
 
 /** Which concepts a listing is about (from its title first; the description only if the title says nothing). */
-export function conceptsOf(it: Pick<Item, 'title' | 'description'>): string[] {
+function conceptsOf(it: Pick<Item, 'title' | 'description'>): string[] {
   const title = norm(it.title);
   const fromTitle = CONCEPTS.filter(c => c.words.some(w => has(title, w))).map(c => c.id);
   if (fromTitle.length) return fromTitle;

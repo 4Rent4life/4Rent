@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "postinstall": "node -e \"const f=require('fs');f.mkdirSync('public/vendor',{recursive:true});f.copyFileSync('node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs','public/vendor/maplibre-gl-worker.mjs');f.copyFileSync('node_modules/@mapbox/mapbox-gl-rtl-text/dist/mapbox-gl-rtl-text.js','public/vendor/mapbox-gl-rtl-text.js')\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "style:snapshot": "node tools/style-check/snapshot.mjs",
+    "style:compare": "node tools/style-check/compare.mjs"
   },
   "dependencies": {
     "@mapbox/mapbox-gl-rtl-text": "0.3.0",
@@ -29,6 +32,10 @@
     "@types/nodemailer": "8.0.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "typescript": "5.9.3"
+    "playwright-core": "^1.65.2",
+    "postcss": "^8.5.34",
+    "postcss-selector-parser": "^7.2.1",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
   }
 }

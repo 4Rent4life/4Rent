@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { adminCall, dateTime, dayLong, dayName } from '@/lib/admin-client';
 import type { Note } from '@/lib/admin-types';
 import type { BookingStatus } from '@/lib/booking';
-import { Icon } from '../Icon';
+import { Icon } from '@/components/ui/Icon';
+import { errorText } from '@/lib/errors';
 
 export const STATUS: Record<BookingStatus, { label: string; tone: string }> = {
   requested: { label: 'מחכה לתשובה', tone: 'sun' }, approved: { label: 'אושר, לא שולם', tone: 'sky' }, paid: { label: 'שולם', tone: 'mint' },
@@ -218,7 +219,7 @@ export function ReasonDialog({ open, title, text, ok, danger, extra, onClose, on
         <div className="row">
           <button type="button" className="adm-btn" onClick={onClose} disabled={busy}>ביטול</button>
           <button type="button" className={`adm-btn ${danger ? 'danger' : 'primary'}`} disabled={busy || !canConfirm || (!noReason && !reason.trim())} aria-busy={busy}
-            onClick={async () => { setBusy(true); setErr(''); try { await onConfirm(reason.trim()); onClose(); } catch (e) { setErr(e instanceof Error ? e.message : 'משהו השתבש'); } finally { setBusy(false); } }}>
+            onClick={async () => { setBusy(true); setErr(''); try { await onConfirm(reason.trim()); onClose(); } catch (e) { setErr(errorText(e, 'משהו השתבש')); } finally { setBusy(false); } }}>
             {busy ? 'מבצעים…' : ok}
           </button>
         </div>
@@ -245,22 +246,6 @@ export function Notes({ type, id, initial }: { type: 'user' | 'item' | 'booking'
       </div>
       {list.length > 0 && <ul>{list.map(n => <li key={n.id}>{n.body}<small>{n.author} · {dateTime(n.created_at)}</small></li>)}</ul>}
     </section>
-  );
-}
-
-export function Pager({ page, total, size, onPage }: { page: number; total: number; size: number; onPage: (p: number) => void }) {
-  const pages = Math.max(1, Math.ceil(total / size));
-  return (
-    <div className="adm-pager">
-      <span>{total.toLocaleString('he-IL')} תוצאות</span>
-      {pages > 1 && (
-        <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button type="button" className="adm-btn" disabled={page === 0} onClick={() => onPage(page - 1)}>הקודם</button>
-          <span>{page + 1} / {pages}</span>
-          <button type="button" className="adm-btn" disabled={page + 1 >= pages} onClick={() => onPage(page + 1)}>הבא</button>
-        </span>
-      )}
-    </div>
   );
 }
 

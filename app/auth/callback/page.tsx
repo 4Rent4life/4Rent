@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AUTH_NEXT, finishGoogle } from '@/lib/account';
 import { useStore } from '@/lib/store';
+import { errorText } from '@/lib/errors';
 
 export default function AuthCallback() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function AuthCallback() {
     finishGoogle(code).then(async () => {
       await s.refreshUser();
       router.replace(next);
-    }, e => setErr(e instanceof Error ? e.message : 'ההתחברות עם Google לא הושלמה. נסו שוב.'));
+    }, e => setErr(errorText(e, 'ההתחברות עם Google לא הושלמה. נסו שוב.')));
   }, [router, s]);
   return (
     <main className="wrap auth-callback" aria-live="polite">

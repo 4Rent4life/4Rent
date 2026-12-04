@@ -6,8 +6,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { adminCall, ago, dateShort, dateTime, ils, invalidateAdmin, phone, useAdmin, useNow } from '@/lib/admin-client';
 import { ACTION_LABEL, USER_ACTIONS, bookingHref, itemHref, type UserAction, type UserDetail, type UserRow } from '@/lib/admin-types';
-import { CityBox, type City } from '../CityBox';
-import { Icon } from '../Icon';
+import { CityBox, type City } from '@/components/publish/CityBox';
+import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
 import { Avatar, BookingPill, Err, ITEM_STATUS, Notes, Pill, ReasonDialog, useFlash } from './ui';
 
@@ -19,7 +19,7 @@ const tagsOf = (u: UserRow) => {
   const t = [u.suspended && 'suspended', u.is_admin && 'admin', u.verified && 'verified', u.trusted && 'trusted', u.strikes > 0 && 'strikes'].filter(Boolean) as string[];
   return t.length ? t : ['regular'];
 };
-export const UserTags = ({ u }: { u: UserRow }) => (
+const UserTags = ({ u }: { u: UserRow }) => (
   <span className="pills">{tagsOf(u).filter(t => t !== 'regular').map(t => <Pill key={t} tone={TAG[t].tone}>{t === 'strikes' ? `${u.strikes} נק׳ אמינות` : TAG[t].label}</Pill>)}</span>
 );
 
@@ -62,7 +62,7 @@ function UsersList() {
   );
 }
 
-export function AdminUser({ id }: { id: string }) {
+function AdminUser({ id }: { id: string }) {
   const { data, err, loading, reload } = useAdmin<UserDetail>('user', { id });
   const [act, setAct] = useState<UserAction | null>(null);
   const [mail, setMail] = useState(false);

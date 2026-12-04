@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { adminCall, prefetchAdmin, sampleMode, useAdmin } from '@/lib/admin-client';
 import type { Overview, SearchHit } from '@/lib/admin-types';
 import { useStore } from '@/lib/store';
-import { Icon } from '../Icon';
+import { Icon } from '@/components/ui/Icon';
 import { Avatar } from './ui';
 
 const NAV = [

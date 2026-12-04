@@ -1,8 +1,9 @@
 'use client';
+// Development only: the pickup day screen with made-up bookings (see ../page.tsx).
 import type { BookingRow } from '@/lib/booking';
 import type { PickupMedia, PickupState } from '@/lib/bookings-client';
 import { demoPhotos } from '@/lib/photos';
-import { PickupView } from '@/components/PickupPage';
+import { PickupView } from '@/components/booking/PickupPage';
 
 const ME = 'me', THEM = 'them';
 const iso = (d: number) => new Date(Date.now() + d * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });

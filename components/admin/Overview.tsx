@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { adminCall, ago, change, dateTime, dayLong, dayName, ils, ilsShort, invalidateAdmin, useAdmin, useNow } from '@/lib/admin-client';
 import type { Attention, Overview, Range } from '@/lib/admin-types';
 import { bookingHref } from '@/lib/admin-types';
-import { Icon } from '../Icon';
+import { Icon } from '@/components/ui/Icon';
 import { Bars, BookingPill, Err, Help, Lines, Spark } from './ui';
 
 const RANGES: [Range, string][] = [[7, '7 ימים'], [30, '30 יום'], [90, '90 יום'], [0, 'מההתחלה']];

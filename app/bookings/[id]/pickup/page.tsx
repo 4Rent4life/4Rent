@@ -1,5 +1,6 @@
+// Route /bookings/[id]/pickup: renders PickupPage (components/booking/PickupPage.tsx).
 import type { Metadata } from 'next';
-import { PickupPage } from '@/components/PickupPage';
+import { PickupPage } from '@/components/booking/PickupPage';
 
 export const metadata: Metadata = { title: 'יום האיסוף · 4Rent', robots: { index: false } };
 

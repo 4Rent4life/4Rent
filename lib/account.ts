@@ -16,7 +16,7 @@ export const USER_RE = /^[a-z0-9_.]{3,20}$/;
 export const PASS_RE = /^(?=.*[A-Za-zא-ת])(?=.*\d).{8,}$/;
 export const CODE_RE = /^\d{6,10}$/;            // Supabase sends 6 digits by default
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-export const TERMS_VERSION = '2026-11';         // bump when the terms change
+const TERMS_VERSION = '2026-11';         // bump when the terms change
 
 export const norm = (s: string) => s.trim().toLowerCase();
 export const digits = (s: string) => s.replace(/\D/g, '');
@@ -192,7 +192,7 @@ export async function signIn(username: string, password: string, keep = true) {
   await adoptSession(r);
 }
 
-export type SignUpData = { first: string; last: string; username: string; email: string; phone: string; password: string; marketing: boolean };
+type SignUpData = { first: string; last: string; username: string; email: string; phone: string; password: string; marketing: boolean };
 
 /** Creates the account and sends the email code. */
 export async function signUp(d: SignUpData) {

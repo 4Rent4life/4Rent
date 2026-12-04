@@ -48,7 +48,7 @@ export const tookPlace = (r: Dated) => r.status === 'completed' || (chatOpen(r.s
 export const didNotHappen = (r: Dated) => !isUpcoming(r) && !tookPlace(r);
 
 const D = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`);
-export const dayShort = (iso: string) => D(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+const dayShort = (iso: string) => D(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
 export const dayLong = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
 /** "12.12–14.12" or a single day */
 export const rangeShort = (a: string, b: string) => (a === b ? dayShort(a) : `${dayShort(a)}–${dayShort(b)}`);

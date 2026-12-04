@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { adminCall, dayName, ils, useAdmin } from '@/lib/admin-client';
 import type { Overview } from '@/lib/admin-types';
-import { Icon } from '../Icon';
+import { Icon } from '@/components/ui/Icon';
 import { Err, Help, useFlash } from './ui';
+import { errorText } from '@/lib/errors';
 
 const iso = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 const PRESETS: [string, () => [string, string]][] = [
@@ -27,7 +28,7 @@ export function AdminFinance() {
       const a = document.createElement('a'); a.href = url; a.download = r.filename; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
       say(r.rows ? `הקובץ ירד: ${r.real} תשלומים אמיתיים${r.test ? `, ${r.test} תשלומי בדיקה בגיליון נפרד` : ''}` : 'הקובץ ירד. אין תשלומים בתקופה הזו');
-    } catch (e) { setErr(e instanceof Error ? e.message : 'משהו השתבש'); }
+    } catch (e) { setErr(errorText(e, 'משהו השתבש')); }
     finally { setBusy(false); }
   };
   return (

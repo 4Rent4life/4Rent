@@ -1,6 +1,7 @@
+// Route /owner/[key]: renders OwnerPage (components/item/OwnerPage.tsx).
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { OwnerPage } from '@/components/OwnerPage';
+import { OwnerPage } from '@/components/item/OwnerPage';
 import { loadItems, supabase } from '@/lib/items';
 import { isUserId, ownerKey } from '@/lib/reviews';
 

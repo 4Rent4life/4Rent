@@ -98,7 +98,7 @@ const MAIL_KIND: [RegExp, string][] = [
   [/^pwd:/, 'הסיסמה שונתה'], [/^live:/, 'הפריט באוויר (לבעל הפריט)'], [/^new-item/, 'פריט חדש (לצוות)'], [/^owner-cancel/, 'ביטול של בעל פריט (לצוות)'],
 ];
 const mailKind = (key: string) => MAIL_KIND.find(([re]) => re.test(key))?.[1] ?? 'מייל';
-export function explainMailError(err: string | null): string | null {
+function explainMailError(err: string | null): string | null {
   if (!err) return null;
   if (/534|535|application-specific|username and password not accepted|invalid login|auth/i.test(err)) return 'Gmail סירב להתחברות של חשבון השליחה. צריך לבדוק את סיסמת האפליקציה (SMTP_PASS) בהגדרות Netlify.';
   if (/not configured/i.test(err)) return 'האתר לא מוגדר לשליחת מיילים (חסרות הגדרות SMTP).';
@@ -500,5 +500,3 @@ export async function alertStaffOwnerCancel(id: number, base: string) {
     `בעל הפריט ביטל את הזמנה #${id}.`, { title: 'ביטול של בעל פריט', cta: { label: 'להזמנה בניהול', href: `${base}${bookingHref(id)}` }, dedupe: `owner-cancel:${id}` });
 }
 
-/** Warm the lists after a change elsewhere (exported for tests / future use). */
-export const clearAdminCache = forget;

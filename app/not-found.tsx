@@ -1,3 +1,4 @@
+// The 404 page.
 import Link from 'next/link';
 
 // Any address that leads nowhere (also /owner/<unknown>): a plain Hebrew "not found", status 404.

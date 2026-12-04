@@ -1,0 +1,342 @@
+/* The side panel: favourites and notifications (the bell).
+   Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
+
+.fav-item-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.fav-item-open:hover {
+  background: var(--page);
+}
+
+/* ---------- side panel (favorites / notifications) ---------- */
+/* ===== side panel (notifications / favorites): from the right (RTL), quiet and clean ===== */
+.panel {
+  position: fixed;
+  margin: 0;
+  height: 100%;
+  max-height: 100%;
+  width: min(420px,100%);
+  border: 0;
+  padding: 0 0 env(safe-area-inset-bottom,0px);
+  color: var(--navy);
+  overflow: auto;
+  inset: 0 0 0 auto;
+  box-shadow: -12px 0 40px rgba(30,51,84,.16);
+  background: #fff;
+}
+
+.panel::backdrop {
+  background: rgba(30,51,84,.45);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .panel[open] {
+    animation: slideInRtl .25s var(--ease);
+  }
+}
+
+@keyframes slideIn{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 20px 14px;
+  border-bottom: 0;
+  align-items: flex-start;
+}
+
+.panel-head h2 {
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+
+.panel-head form {
+  margin: 0;
+}
+
+.panel-body {
+  padding: 4px 12px 20px;
+}
+
+.fav-list, .note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fav-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.panel-empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-empty svg {
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+}
+
+.panel-empty b {
+  color: var(--navy);
+}
+
+.note {
+  display: flex;
+  gap: 12px;
+  padding: 0;
+  border-radius: 14px;
+}
+
+.note + .note {
+  border-top: 0;
+  border-radius: 14px;
+}
+
+.note-ic {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: #F6F1EC;
+  color: var(--navy);
+}
+
+.note.ok .note-ic {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.note-ic svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+.note p {
+  color: var(--body-ink);
+  font-size: 15px;
+}
+
+.note small {
+  color: var(--muted);
+}
+
+/* bell panel */
+.inbox-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+  box-shadow: 0 1px 2px rgba(30,51,84,.04);
+}
+
+.inbox-link:hover {
+  background: #D3EBE2;
+}
+
+.inbox-link .note-ic {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.inbox-link > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.inbox-link small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.inbox-link .go {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.note-link {
+  display: flex;
+  width: 100%;
+  color: inherit;
+  position: relative;
+  gap: 12px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  align-items: flex-start;
+  padding-inline-start: 20px;
+}
+
+a.note-link:hover b {
+  text-decoration: none;
+}
+
+.note.unread {
+  background: #FFF6EE;
+}
+
+.note-new {
+  inset-inline-end: auto;
+  position: absolute;
+  top: 16px;
+  inset-inline-start: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 0 2px #fff;
+}
+
+@keyframes slideInRtl{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+
+.panel a {
+  text-decoration: none;
+}
+
+.panel-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.panel-head .icon-btn {
+  width: 40px;
+  height: 40px;
+  background: #F6F1EC;
+  border-radius: 50%;
+}
+
+.inbox-link:hover {
+  background: #FBF8F5;
+}
+
+.inbox-link b {
+  font-size: 15.5px;
+}
+
+.note-list {
+  gap: 0;
+}
+
+a.note-link:hover {
+  background: #FBF8F5;
+}
+
+.note.unread .note-ic {
+  background: var(--peach);
+  color: var(--ember-dark);
+}
+
+.note.unread {
+  background: none;
+}
+
+.note.unread .note-link {
+  background: #FFF9F3;
+}
+
+.note-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.note-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.note-top b {
+  font-size: 15px;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-top small {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.note-txt p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--body-ink);
+  margin: 0;
+}
+
+/* notifications by kind: waiting for you (warm), done (green), info (grey); orange dot = unread */
+.note.info .note-ic {
+  background: #F3F1EE;
+  color: #6F675F;
+}
+
+.note.done .note-ic {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.note.act .note-ic {
+  background: var(--peach);
+  color: var(--ember-dark);
+}
+
+.note.act .note-link {
+  background: #FFF7EF;
+  box-shadow: inset 0 0 0 1px #F6DFC9;
+}
+
+.note.act + .note.act {
+  margin-top: 6px;
+}
+
+.note.act .note-top b {
+  color: var(--navy);
+}
+
+.note.unread .note-link {
+  background: none;
+}
+
+.note.act.unread .note-link {
+  background: #FFF3E6;
+}

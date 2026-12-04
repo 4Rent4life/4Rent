@@ -1,5 +1,6 @@
+// Route /bookings/[id]: renders BookingPage (components/booking/BookingPage.tsx).
 import type { Metadata } from 'next';
-import { BookingPage } from '@/components/BookingPage';
+import { BookingPage } from '@/components/booking/BookingPage';
 
 export const metadata: Metadata = { title: 'הזמנה · 4Rent', robots: { index: false } };
 

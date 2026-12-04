@@ -6,7 +6,7 @@ import { listPrice } from './money';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-export const hasSupabase = Boolean(URL && ANON);
+const hasSupabase = Boolean(URL && ANON);
 
 // "השאר אותי מחובר": checked (the default) keeps the session in localStorage, so it
 // survives closing the browser; unchecked keeps it in sessionStorage, gone when the browser closes.
