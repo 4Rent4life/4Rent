@@ -17,6 +17,14 @@ export function Hero() {
     <section className="hero">
       <div className="wrap hero-grid">
         <div className="hero-copy">
+          {/* phones: the header is hidden on the home page, so the logo and "איך זה עובד" sit here */}
+          <div className="hero-top">
+            <a href="/" className="hero-logo" aria-label="4Rent – לעמוד הבית" onClick={e => { e.preventDefault(); s.resetHome(); }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <span className="brand-crop"><img src="/logo.jpeg" alt="4Rent – השכרת פריטים בין אנשים" width={234} height={234} /></span>
+            </a>
+            <button type="button" className="hero-how" onClick={() => s.open('guide', 'steps')}>איך זה עובד?</button>
+          </div>
           <h1>למה לקנות משהו<br />שתשתמשו בו פעם אחת?</h1>
           <p className="lead">מקדחה לסופ״ש, אוהל לטיול או מצלמה לחתונה – שוכרים מאנשים באזור שלכם, לתאריכים שלכם, במחיר שמוצג מראש.</p>
 
@@ -25,7 +33,7 @@ export function Hero() {
             <div className="field field-what">
               <label htmlFor="q">מה מחפשים?</label>
               <div className="input-wrap"><Icon name="search" />
-                <input id="q" type="search" placeholder="מצלמה, אוהל, מקדחה…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} />
+                <input id="q" type="search" placeholder="מצלמה, אוהל…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} />
               </div>
             </div>
             <div className="field">
@@ -39,7 +47,7 @@ export function Hero() {
             <button className="search-btn" type="submit"><Icon name="search" />חיפוש</button>
             <div className="search-foot"><MoreFilters variant="search" /></div>
           </form>
-          <p className="hero-note"><Icon name="check" />משלמים רק אחרי שבעל הפריט אישר שהוא פנוי בתאריכים שלכם</p>
+          <p className="hero-note"><Icon name="check" />משלמים רק אחרי תיאום עם בעל הפריט</p>
         </div>
 
         <div className="mosaic" aria-hidden="true">

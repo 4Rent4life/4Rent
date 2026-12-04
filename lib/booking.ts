@@ -1,0 +1,88 @@
+// Booking types and labels shared by the pages and the server.
+import type { PriceUnit } from './data';
+
+export type BookingStatus =
+  | 'requested' | 'approved' | 'declined' | 'expired' | 'paid'
+  | 'cancelled_by_renter' | 'cancelled_by_owner' | 'picked_up' | 'completed';
+
+/** One row of my_bookings() (see migration 9). */
+export type BookingRow = {
+  id: number; role: 'owner' | 'renter'; status: BookingStatus;
+  first_day: string; last_day: string; units: number; price_unit: PriceUnit;
+  price_agorot: number; deposit_agorot: number; pay_owner_agorot: number; owner_fee_agorot: number;
+  request_message: string; created_at: string; responded_at: string | null; expires_at: string | null;
+  cancelled_at: string | null; paid_at: string | null; picked_up_at: string | null; completed_at: string | null;
+  item_id: number; item_title: string; item_cover_path: string | null; item_city: string;
+  other_id: string; other_first_name: string | null; other_avatar_path: string | null; other_read_at: string | null;
+  last_message: string | null; last_message_at: string | null; last_message_mine: boolean | null; unread: number;
+};
+
+export type ChatMessage = { id: number; booking_id: number; sender_id: string; body: string; created_at: string; pending?: boolean; failed?: boolean };
+
+export type Tone = 'wait' | 'ok' | 'bad' | 'done';
+/** Label, colour family and icon per status, from each side's point of view. */
+export function statusInfo(s: BookingStatus, role: 'owner' | 'renter'): { label: string; tone: Tone; icon: string } {
+  switch (s) {
+    case 'requested': return role === 'owner' ? { label: 'מחכה לתשובה שלך', tone: 'wait', icon: 'clock' } : { label: 'ממתין לאישור', tone: 'wait', icon: 'clock' };
+    case 'approved': return { label: 'אושר', tone: 'ok', icon: 'check' };
+    case 'paid': return { label: 'שולם', tone: 'ok', icon: 'check' };
+    case 'picked_up': return { label: 'אצל השוכר', tone: 'ok', icon: 'key' };
+    case 'completed': return { label: 'הסתיים', tone: 'done', icon: 'star' };
+    case 'declined': return { label: 'לא אושר', tone: 'bad', icon: 'x' };
+    case 'expired': return { label: 'פג תוקף', tone: 'bad', icon: 'clock' };
+    case 'cancelled_by_renter': return { label: role === 'renter' ? 'ביטלת' : 'השוכר ביטל', tone: 'bad', icon: 'x' };
+    case 'cancelled_by_owner': return { label: role === 'owner' ? 'ביטלת' : 'בעל הפריט ביטל', tone: 'bad', icon: 'x' };
+  }
+}
+export const isOpen = (s: BookingStatus) => ['requested', 'approved', 'paid', 'picked_up'].includes(s);
+export const chatOpen = (s: BookingStatus) => ['approved', 'paid', 'picked_up'].includes(s);
+
+// "הזמנות עתידיות" / "הזמנות קודמות": by status and by the last rental day (Israel time)
+const todayIso = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+type Dated = { status: BookingStatus; last_day: string };
+/** Still ahead: open and the last day has not passed. */
+export const isUpcoming = (r: Dated) => isOpen(r.status) && r.last_day.slice(0, 10) >= todayIso();
+/** Took place: completed, or approved/paid/picked up and the dates are over. */
+export const tookPlace = (r: Dated) => r.status === 'completed' || (chatOpen(r.status) && r.last_day.slice(0, 10) < todayIso());
+/** Cancelled, declined, expired (or a request whose dates passed with no answer). */
+export const didNotHappen = (r: Dated) => !isUpcoming(r) && !tookPlace(r);
+
+const D = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`);
+export const dayShort = (iso: string) => D(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+export const dayLong = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+/** "12.12–14.12" or a single day */
+export const rangeShort = (a: string, b: string) => (a === b ? dayShort(a) : `${dayShort(a)}–${dayShort(b)}`);
+export const rangeLong = (a: string, b: string) => (a === b ? dayLong(a) : `${dayLong(a)} – ${dayLong(b)}`);
+/** "יום ד׳, 31 בדצמבר" */
+export const dayMid = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'long' });
+/** How many rental days (both ends included). */
+export const daysIn = (a: string, b: string) => Math.round((D(b).getTime() - D(a).getTime()) / 864e5) + 1;
+export const daysText = (n: number) => (n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : `${n} ימים`);
+export const shekels =(agorot: number) => `₪${(agorot / 100).toLocaleString('he-IL', { minimumFractionDigits: agorot % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+
+/** "עוד 5 שעות" / "עוד 40 דקות" until a deadline, or null when passed. */
+export function timeLeft(iso: string | null, now = Date.now()): string | null {
+  if (!iso) return null;
+  const ms = Date.parse(iso) - now;
+  if (ms <= 0) return null;
+  const h = Math.floor(ms / 36e5), m = Math.ceil((ms % 36e5) / 6e4);
+  return h >= 1 ? `עוד ${h} ${h === 1 ? 'שעה' : 'שעות'}` : `עוד ${m} דקות`;
+}
+
+/** Chat clock "14:05", or a day label for older messages in lists. */
+export const clock = (iso: string) => new Date(iso).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+export function whenShort(iso: string, now = new Date()) {
+  const d = new Date(iso);
+  const days = Math.floor((new Date(now.toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 864e5);
+  if (days === 0) return clock(iso);
+  if (days === 1) return 'אתמול';
+  if (days < 7) return d.toLocaleDateString('he-IL', { weekday: 'long' });
+  return d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+}
+export function dayLabel(iso: string, now = new Date()) {
+  const d = new Date(iso);
+  const days = Math.floor((new Date(now.toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 864e5);
+  if (days === 0) return 'היום';
+  if (days === 1) return 'אתמול';
+  return d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+}

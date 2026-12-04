@@ -36,7 +36,7 @@ export function GuideDialog() {
   return (
     <Modal open={!!tab} onClose={() => s.open('guide', null)} className="modal guide" labelledBy="howTitle" closeButton={false}>
       <div className="guide-top">
-        <h2 id="howTitle">איך זה עובד</h2>
+        <h2 id="howTitle" tabIndex={-1} data-autofocus>איך זה עובד</h2>
         <nav className="guide-tabs" aria-label="חלקי המדריך">
           {TABS.map(([t, label]) => (
             <a key={t} href={`#g-${t}`} className={current === t ? 'is-on' : ''} aria-current={current === t ? 'true' : undefined}
@@ -54,7 +54,7 @@ export function GuideDialog() {
               ['בעל הפריט מפרסם', 'תמונות, מחיר ליום או לאירוע, עיר ויומן זמינות.'],
               ['אתם מחפשים', 'לפי קטגוריה, אזור ותאריכים, ברשימה או על המפה.'],
               ['שולחים בקשה', 'בעל הפריט מאשר שהוא פנוי בתאריכים, לפני שמשהו משולם.'],
-              ['משלמים מקדמת שירות', 'באתר, בכרטיס אשראי, Bit, Apple Pay או Google Pay.'],
+              ['משלמים דמי תפעול', 'באתר, בכרטיס אשראי, Bit, Apple Pay או Google Pay.'],
               ['הפרטים נחשפים', 'שם, טלפון וכתובת איסוף, יחד עם הסכם השכרה דיגיטלי.'],
               ['איסוף והחזרה', 'את יתרת המחיר משלמים ישירות לבעל הפריט, ואחר כך מדרגים זה את זה.'],
             ].map(([h, p], i) => (
@@ -67,8 +67,8 @@ export function GuideDialog() {
           <div className="calc-grid">
             <div className="calc-copy">
               <h3 id="g-cost-h" className="g-h">כמה זה עולה, בלי אותיות קטנות</h3>
-              <p>העמלה היא 7.5% מכל צד, כולל מע״מ, ומוצגת לפני שמזמינים. השוכר משלם באתר רק את מקדמת השירות. את השאר הוא מעביר ישירות לבעל הפריט באיסוף. אנחנו לא מחזיקים את הכסף שלכם.</p>
-              <label className="range-label" htmlFor="price">מחיר ההשכרה: <output htmlFor="price">{ils(price)}</output></label>
+              <p>דמי התפעול הם 7.5% מכל צד, כולל מע״מ. המחיר שמוצג לשוכרים כבר כולל את החלק שלהם, מעוגל כלפי מעלה לשקל שלם, ובתשלום משלמים את הסכום המדויק. כך אין הפתעות, רק לטובתכם. באתר משלמים רק את דמי התפעול, ואת השאר מעבירים ישירות לבעל הפריט באיסוף. אנחנו לא מחזיקים את הכסף שלכם.</p>
+              <label className="range-label" htmlFor="price">המחיר שבעל הפריט קובע: <output htmlFor="price">{ils(price)}</output></label>
               <input id="price" type="range" min={40} max={1800} step={10} value={price} onChange={e => setPrice(+e.target.value)} />
               <div className="range-ends"><span>₪40</span><span>₪1,800</span></div>
             </div>
@@ -76,17 +76,17 @@ export function GuideDialog() {
               <div className="receipt-col">
                 <h4>השוכר משלם</h4>
                 <dl>
-                  <div><dt>מקדמת שירות באתר</dt><dd>{ils(f.deposit)}</dd></div>
-                  <div className="sm"><dt>עמלת שוכר 7.5% + עמלת בעלים 7.5%, כולל מע״מ</dt><dd /></div>
+                  <div><dt>דמי תפעול באתר</dt><dd>{ils(f.deposit)}</dd></div>
+                  <div className="sm"><dt>7.5% מהשוכר ו-7.5% מבעל הפריט, כולל מע״מ</dt><dd /></div>
                   <div><dt>יתרה לבעל הפריט באיסוף</dt><dd>{ils(f.rest)}</dd></div>
-                  <div className="total"><dt>סה״כ</dt><dd>{ils(f.total)}</dd></div>
+                  <div className="total"><dt>סה״כ לתשלום</dt><dd>{ils(f.total)}</dd></div>
                 </dl>
               </div>
               <div className="receipt-col owner">
                 <h4>בעל הפריט מקבל</h4>
                 <dl>
-                  <div><dt>מחיר ההשכרה</dt><dd>{ils(price)}</dd></div>
-                  <div><dt>עמלת בעלים (7.5%)</dt><dd>−{ils(f.ownerFee)}</dd></div>
+                  <div><dt>המחיר שקבעתם</dt><dd>{ils(price)}</dd></div>
+                  <div><dt>דמי תפעול (7.5%)</dt><dd>−{ils(f.ownerFee)}</dd></div>
                   <div className="total"><dt>נטו לכיס</dt><dd>{ils(f.net)}</dd></div>
                 </dl>
               </div>
@@ -111,7 +111,7 @@ export function GuideDialog() {
               <h4>ואם משהו משתבש</h4>
               <ul>
                 <li><Icon name="clock" /><p><b>בעל הפריט לא ענה?</b> הבקשה פגה אחרי 24 שעות, לא חויבתם, ותקבלו שלוש חלופות דומות באזור.</p></li>
-                <li><Icon name="x" /><p><b>בעל הפריט ביטל?</b> החזר מלא של מקדמת השירות, ועוד קרדיט להזמנה הבאה.</p></li>
+                <li><Icon name="shield" /><p><b>בעל הפריט ביטל?</b> החזר מלא של דמי התפעול, ועוד קרדיט להזמנה הבאה.</p></li>
                 <li><Icon name="chat" /><p><b>לא מצליחים ליצור קשר?</b> לוחצים ״יצרתי קשר״ או מדווחים, ואנחנו פונים לבעל הפריט בעצמנו.</p></li>
               </ul>
             </div>
@@ -122,7 +122,7 @@ export function GuideDialog() {
           <div className="owners-grid">
             <div>
               <h3 id="g-owners-h" className="g-h">מה שעומד אצלכם במחסן יכול להכניס כסף</h3>
-              <p className="g-sub">מפרסמים בחינם, בוחרים מחיר ותאריכים פנויים, ומאשרים כל בקשה בעצמכם. העמלה של 7.5% נגבית מראש במקדמה, כך שבאיסוף אתם מקבלים את הנטו ישירות.</p>
+              <p className="g-sub">מפרסמים בחינם, בוחרים מחיר ותאריכים פנויים, ומאשרים כל בקשה בעצמכם. דמי התפעול של 7.5% נגבים מראש באתר, כך שבאיסוף אתם מקבלים את הנטו ישירות.</p>
               <ul className="ticks">
                 <li><Icon name="check" />יומן זמינות, כדי שלא יבקשו תאריכים תפוסים</li>
                 <li><Icon name="check" />התראה ב-SMS ובוואטסאפ על כל בקשה חדשה</li>

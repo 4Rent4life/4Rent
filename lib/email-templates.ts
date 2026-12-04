@@ -1,0 +1,184 @@
+// Every email the site sends, as pure functions (data in → subject, html, text out).
+// The real senders (lib/booking-server.ts and the API routes) and the email test
+// route (/api/dev/email-test) use the same functions, so a test checks the real thing.
+import 'server-only';
+import { rangeLong, shekels } from './booking';
+import { contactEmail, facts, layout } from './mail';
+import { esc } from './server';
+
+export type Mail = { subject: string; html: string; text: string };
+
+/** What a booking email needs (see info() in lib/booking-server.ts). */
+export type BookingData = {
+  id: number; first: string; last: string; item_title: string; owner_name: string; renter_name: string;
+  price_agorot: number; deposit_agorot: number; pay_owner_agorot: number; request_message: string;
+};
+export type ItemData = {
+  id: number; title: string; category: string; price: string; city: string; description: string | null;
+  cover: string | null; photos: number; videos: number;
+  publisher: { name: string; username: string; email: string; phone: string };
+};
+
+const hello = (n: string) => (n ? `שלום ${esc(n)},` : 'שלום,');
+const bookingLink = (base: string, id: number) => `${base}/bookings/${id}`;
+
+// ---------------------------------------------------------------- bookings
+export function newRequest(b: BookingData, first: string, base: string): Mail {
+  const subject = `בקשה חדשה: ${b.item_title}`;
+  const body = `<p>${hello(first)}</p><p><b>${esc(b.renter_name)}</b> רוצה לשכור ממך את <b>${esc(b.item_title)}</b>. הפריט פנוי בתאריכים האלה?</p>
+    ${facts([['תאריכים', rangeLong(b.first, b.last)], ['המחיר שקבעת', shekels(b.price_agorot)], ['תקבלו באיסוף', shekels(b.pay_owner_agorot)]])}
+    ${b.request_message ? `<p style="margin:12px 0 0;padding:12px 14px;background:#F4F1EC;border-radius:12px">״${esc(b.request_message)}״</p>` : ''}
+    <p>יש 24 שעות לאשר או לדחות את הבקשה. עד האישור לא מתבצע שום תשלום.</p>`;
+  return { subject, html: layout(subject, body, { label: 'לאישור או דחייה', href: bookingLink(base, b.id) }),
+    text: `${b.renter_name} רוצה לשכור את ${b.item_title} (${rangeLong(b.first, b.last)}). לאישור או דחייה: ${bookingLink(base, b.id)}` };
+}
+
+export function approved(b: BookingData, first: string, base: string): Mail {
+  const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
+  const subject = `הבקשה אושרה: ${b.item_title} פנוי בתאריכים שביקשת`;
+  const body = `<p>${hello(first)}</p><p>חדשות טובות! הבקשה לשכור את <b>${esc(b.item_title)}</b> ב${esc(dates)} אושרה, והפריט פנוי.</p>
+    <p>הצ'אט עם ${esc(owner)} פתוח עכשיו באתר, ושם אפשר לתאם את האיסוף.</p>
+    ${facts([['מחיר ההשכרה', shekels(b.deposit_agorot + b.pay_owner_agorot)], ['דמי תפעול באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}`;
+  return { subject, html: layout(subject, body, { label: `לצ'אט עם ${owner}`, href: bookingLink(base, b.id) }),
+    text: `הבקשה לשכור את ${b.item_title} ב${dates} אושרה. לצ'אט עם ${owner}: ${bookingLink(base, b.id)}` };
+}
+
+/** Operating fees paid → the renter: contact details are on the booking page now. */
+export function paidToRenter(b: BookingData, first: string, base: string): Mail {
+  const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
+  const subject = `התשלום התקבל: ${b.item_title}`;
+  const body = `<p>${hello(first)}</p><p>דמי התפעול על <b>${esc(b.item_title)}</b> ל${esc(dates)} שולמו. ההזמנה סגורה.</p>
+    <p>הטלפון של ${esc(owner)} וכתובת האיסוף מחכים בעמוד ההזמנה.</p>
+    ${facts([['שולם באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}
+    <p>ביום האיסוף נפתח בעמוד ההזמנה שלב קצר: מצלמים את הפריט, ושני הצדדים מאשרים שהוא במצב טוב.</p>`;
+  return { subject, html: layout(subject, body, { label: 'לפרטי האיסוף', href: bookingLink(base, b.id) }),
+    text: `דמי התפעול על ${b.item_title} (${dates}) שולמו. פרטי האיסוף: ${bookingLink(base, b.id)}` };
+}
+
+/** Operating fees paid → the owner: the booking is final. */
+export function paidToOwner(b: BookingData, first: string, base: string): Mail {
+  const renter = b.renter_name || 'השוכר', dates = rangeLong(b.first, b.last);
+  const subject = `ההזמנה סגורה: ${b.item_title}, ${dates}`;
+  const body = `<p>${hello(first)}</p><p>${esc(renter)} שילם את דמי התפעול, וההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} סגורה.</p>
+    <p>פרטי הקשר של ${esc(renter)} מחכים בעמוד ההזמנה.</p>
+    ${facts([['תקבלו באיסוף', shekels(b.pay_owner_agorot)]])}
+    <p>ביום האיסוף מצלמים את הפריט יחד ומאשרים את מצבו בעמוד ההזמנה, ואז מעבירים את התשלום.</p>`;
+  return { subject, html: layout(subject, body, { label: 'לעמוד ההזמנה', href: bookingLink(base, b.id) }),
+    text: `${renter} שילם את דמי התפעול על ${b.item_title} (${dates}). ${bookingLink(base, b.id)}` };
+}
+
+export function declined(b: BookingData, first: string, base: string): Mail {
+  const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
+  const subject = `${b.item_title} לא פנוי בתאריכים שביקשת`;
+  const body = `<p>${hello(first)}</p><p>לצערנו, <b>${esc(b.item_title)}</b> לא פנוי ב${esc(dates)}, ולכן הבקשה לא אושרה. לא חויבת בכלום.</p><p>יש באתר עוד פריטים דומים, אולי אחד מהם פנוי.</p>`;
+  return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: `${base}/#items` }), text: `${b.item_title} לא פנוי ב${dates}. לא חויבת.` };
+}
+
+export function cancelledByRenter(b: BookingData, first: string, base: string): Mail {
+  const renter = b.renter_name || 'השוכר', dates = rangeLong(b.first, b.last);
+  const subject = `ההזמנה של ${b.item_title} בוטלה`;
+  const body = `<p>${hello(first)}</p><p>ההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} בוטלה על ידי ${esc(renter)}. התאריכים פנויים שוב להזמנות אחרות.</p>`;
+  return { subject, html: layout(subject, body, { label: 'להזמנות שלי', href: `${base}/bookings` }), text: `ההזמנה של ${b.item_title} (${dates}) בוטלה על ידי ${renter}.` };
+}
+
+export function cancelledByOwner(b: BookingData, first: string, base: string): Mail {
+  const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
+  const subject = `ההזמנה של ${b.item_title} בוטלה`;
+  const body = `<p>${hello(first)}</p><p>מצטערים, ההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} בוטלה על ידי ${esc(owner)}. אם שילמת דמי תפעול, הם יוחזרו במלואם.</p>`;
+  return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: `${base}/#items` }), text: `ההזמנה של ${b.item_title} בוטלה על ידי ${owner}.` };
+}
+
+export function newMessage(b: BookingData, first: string, base: string, from: string, text: string): Mail {
+  const subject = `הודעה חדשה מ${from} על ${b.item_title}`;
+  const body = `<p>${hello(first)}</p><p>הודעה חדשה מ<b>${esc(from)}</b>:</p>
+    <p style="margin:8px 0;padding:12px 14px;background:#E7F6EC;border-radius:12px">${esc(text.slice(0, 400))}${text.length > 400 ? '…' : ''}</p>`;
+  return { subject, html: layout(subject, body, { label: 'לתשובה בצ\'אט', href: bookingLink(base, b.id) }), text: `${from}: ${text.slice(0, 400)}\n${bookingLink(base, b.id)}` };
+}
+
+export function reminder(b: BookingData, first: string, base: string, hoursLeft: number): Mail {
+  const subject = `תזכורת: ${b.renter_name || 'שוכר'} מחכה לתשובה על ${b.item_title}`;
+  const body = `<p>${hello(first)}</p><p>הבקשה ל${esc(rangeLong(b.first, b.last))} עדיין מחכה לך. נשארו כ-${hoursLeft} שעות לפני שהיא פגה.</p>`;
+  return { subject, html: layout(subject, body, { label: 'לאישור או דחייה', href: bookingLink(base, b.id) }), text: `${b.item_title}: הבקשה מחכה לתשובה. ${bookingLink(base, b.id)}` };
+}
+
+export function expiredToRenter(b: BookingData, first: string, base: string): Mail {
+  const subject = `לא התקבלה תשובה על ${b.item_title}`;
+  const body = `<p>${hello(first)}</p><p>לא התקבלה תשובה על הבקשה לשכור את <b>${esc(b.item_title)}</b> תוך 24 שעות, ולכן היא פגה. לא חויבת בכלום.</p><p>אולי פריט דומה באזור פנוי בתאריכים שלך?</p>`;
+  return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: `${base}/#items` }), text: `הבקשה על ${b.item_title} פגה. לא חויבת.` };
+}
+
+export function expiredToOwner(b: BookingData, first: string, base: string): Mail {
+  const renter = b.renter_name || 'שוכר';
+  const subject = `פספסת בקשה מ${renter} על ${b.item_title}`;
+  const body = `<p>${hello(first)}</p><p>הגיעה בקשה מ${esc(renter)} לשכור את <b>${esc(b.item_title)}</b> ל${esc(rangeLong(b.first, b.last))}, אבל היא פגה כי לא התקבלה תשובה תוך 24 שעות.</p>
+    <p>תשובה מהירה עוזרת למצוא שוכרים. בפעם הבאה שתגיע בקשה, אפשר לאשר או לדחות בלחיצה אחת, גם מהטלפון.</p>
+    <p style="font-size:14px;color:#6B5A4E">הפריט כבר לא זמין לתקופה? אפשר להשהות אותו ב״ההזמנות שלי״ ← ״הפריטים שלי״, ואז לא יגיעו בקשות.</p>`;
+  return { subject, html: layout(subject, body, { label: 'להזמנות שלי', href: `${base}/bookings` }), text: `הבקשה של ${renter} על ${b.item_title} פגה בלי תשובה. ${base}/bookings` };
+}
+
+// ---------------------------------------------------------------- items
+const img = (src: string | null) => (src ? `<img src="${src}" alt="" width="468" style="display:block;width:100%;max-width:468px;height:auto;border-radius:12px;margin:6px 0">` : '');
+
+/** To the staff (ADMIN_EMAIL). Returns the body; mailStaff wraps it. */
+export function staffNewItem(it: ItemData, link: string): Mail & { title: string; cta: { label: string; href: string } } {
+  const p = it.publisher;
+  const html = `
+    <p style="margin:0 0 12px">הועלה פריט חדש לאתר על ידי <b>${esc(p.name)}</b>. היכנסו לקישור כדי לבחון אותו.</p>
+    ${img(it.cover)}
+    ${facts([['שם הפריט', it.title], ['קטגוריה', it.category], ['מחיר', it.price], ['יישוב', it.city], ['מדיה', `${it.photos} תמונות${it.videos ? `, ${it.videos} סרטונים` : ''}`]])}
+    ${it.description ? `<p style="margin:10px 0 4px;color:#6B5A4E;font-size:14px">תיאור</p><p style="margin:0;white-space:pre-line">${esc(it.description.slice(0, 600))}${it.description.length > 600 ? '…' : ''}</p>` : ''}
+    <p style="margin:16px 0 4px;color:#6B5A4E;font-size:14px">פרטי המפרסם</p>
+    ${facts([['שם', p.name], ['שם משתמש', p.username], ['מייל', p.email], ...(p.phone ? [['טלפון', p.phone] as [string, string]] : [])])}`;
+  return { subject: `פריט חדש הועלה לאתר: ${it.title}`, html, title: 'פריט חדש הועלה לאתר', cta: { label: 'לבחינת הפריט באתר', href: link },
+    text: `הועלה פריט חדש לאתר על ידי ${p.name}: ${it.title} (${it.category}, ${it.price}, ${it.city}). לבחינה: ${link}` };
+}
+
+export function itemLive(it: ItemData, first: string, link: string, base: string): Mail {
+  const shareText = `${it.title} להשכרה ב-4Rent: ${link}`;
+  const btn = (href: string, label: string, bg: string) =>
+    `<a href="${href}" style="display:inline-block;margin:0 0 8px 8px;padding:10px 16px;border-radius:10px;background:${bg};color:#fff;text-decoration:none;font-weight:bold;font-size:15px">${label}</a>`;
+  const html = layout('הפריט שלך באוויר!', `
+    <p>${hello(first)}</p>
+    <p><b>${esc(it.title)}</b> פורסם ב-4Rent ומופיע עכשיו ב״חדש להשכרה״. כשתגיע בקשה לשכור אותו, נשלח לך מייל עם כל הפרטים.</p>
+    ${img(it.cover)}
+    ${facts([['מחיר', it.price], ['יישוב', it.city]])}
+    <p style="margin:14px 0 8px">רוצה שיגיע מהר לאנשים? שתפו אותו:</p>
+    <p style="margin:0">
+      ${btn(`https://wa.me/?text=${encodeURIComponent(shareText)}`, 'שיתוף בוואטסאפ', '#1FA855')}
+      ${btn(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`, 'שיתוף בפייסבוק', '#1877F2')}
+    </p>
+    <p style="margin:6px 0 0;font-size:14px;color:#6B5A4E">או העתיקו את הקישור: <a href="${link}">${link}</a></p>
+    <p style="margin:14px 0 0;font-size:14px;color:#6B5A4E">אפשר להשהות או להסיר את הפריט בכל רגע, ב״ההזמנות שלי״ ← ״הפריטים שלי״.</p>`,
+    { label: 'לצפייה בפריט', href: link });
+  return { subject: `הפריט שלך באוויר: ${it.title}`, html, text: `${it.title} פורסם ב-4Rent. לצפייה ולשיתוף: ${link}\nלניהול הפריטים: ${base}/bookings` };
+}
+
+// ---------------------------------------------------------------- account
+export function passwordChanged(first: string, base: string, when: string): Mail {
+  const contact = contactEmail();
+  const html = layout('הסיסמה שלך שונתה', `
+    <p>${hello(first)}</p>
+    <p>הסיסמה של החשבון שלך ב-4Rent שונתה עכשיו (${esc(when)}).</p>
+    <p>אם השינוי נעשה על ידך, אין צורך לעשות כלום.</p>
+    <p style="padding:12px 14px;background:#FDECEA;border-radius:12px;color:#7A1F17"><b>לא שינית את הסיסמה?</b> ייתכן שמישהו אחר נכנס לחשבון. אפסו את הסיסמה מיד (״כניסה״ ← ״שכחתי סיסמה״)${contact ? ` וכתבו לנו ל-<a href="mailto:${contact}">${contact}</a>` : ''}.</p>`,
+    { label: 'לאתר 4Rent', href: base }, 'מייל אבטחה. נשלח לכל שינוי סיסמה, ואי אפשר לבטל אותו.');
+  return { subject: 'הסיסמה שלך ב-4Rent שונתה', html, text: `הסיסמה שלך ב-4Rent שונתה (${when}). לא אתה? אפס סיסמה מיד${contact ? ` וכתוב ל-${contact}` : ''}.` };
+}
+
+export function welcome(first: string, base: string): Mail {
+  const step = (n: number, title: string, text: string) =>
+    `<tr><td dir="rtl" align="right" style="vertical-align:top;padding:6px 0 6px 12px;direction:rtl"><span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#C2501A;color:#fff;font-weight:bold">${n}</span></td>
+     <td dir="rtl" align="right" style="padding:6px 0;direction:rtl;text-align:right"><b>${title}</b><br><span style="color:#6B5A4E">${text}</span></td></tr>`;
+  const html = layout(first ? `ברוכים הבאים, ${first}!` : 'ברוכים הבאים ל-4Rent!', `
+    <p>${hello(first)}</p>
+    <p>החשבון שלך ב-4Rent מוכן. כאן שוכרים מאנשים באזור דברים שצריך רק מדי פעם, ומשכירים לאחרים את מה שעומד בבית ומחכה לשימוש.</p>
+    <table role="presentation" dir="rtl" cellpadding="0" cellspacing="0" style="margin:10px 0;direction:rtl;text-align:right">
+      ${step(1, 'מחפשים', 'לפי מה שצריך, איפה ומתי.')}
+      ${step(2, 'שולחים בקשה', 'מחכים לאישור שהפריט פנוי בתאריכים.')}
+      ${step(3, 'מתאמים בצ\'אט ונפגשים', 'סוגרים יחד את כל הפרטים ונפגשים לאיסוף.')}
+    </table>
+    <p>יש בבית משהו שאפשר להשכיר? <a href="${base}">הפרסום</a> לוקח כמה דקות, ואולי מישהו באזור מחפש בדיוק אותו.</p>`,
+    { label: 'למציאת פריטים', href: `${base}/#items` },
+    'קיבלת את המייל כי נרשמת ל-4Rent. מיילי שיווק נשלחים רק לאחר אישור מפורש בהרשמה.');
+  return { subject: 'ברוכים הבאים ל-4Rent', html, text: `ברוכים הבאים ל-4Rent! החשבון שלך מוכן: ${base}` };
+}

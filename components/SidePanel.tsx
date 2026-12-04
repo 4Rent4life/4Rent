@@ -1,14 +1,28 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useRef } from 'react';
+import { whenShort } from '@/lib/booking';
 import { CAT, UNIT_LABEL } from '@/lib/data';
+import { ils } from '@/lib/money';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 
-const NOTES = [
-  { ic: 'check', t: 'אורי אישר את הבקשה שלך', s: 'אוהל משפחתי ל-6 אנשים · 12.12–14.12. נשאר לשלם את מקדמת השירות.', when: 'לפני 20 דקות', ok: true },
-  { ic: 'clock', t: 'תזכורת: איסוף מחר ב-10:00', s: 'מקדחה רוטטת וסט מקדחים · פתח תקווה', when: 'לפני 3 שעות' },
-  { ic: 'star', t: 'איך היה עם נועם?', s: 'דרגו את ההשכרה של מצלמת Sony A7 III', when: 'אתמול' },
-];
+/**
+ * Three kinds, so the list can be scanned at a glance:
+ * act  = waits for you (a new request, "נשאר רק האישור שלך", pay, answer): warm tint, orange icon
+ * done = something good happened (approved, paid, handed over): green check
+ * info = everything else: grey
+ */
+type Tone = 'act' | 'done' | 'info';
+const noteTone = (n: { event: string; title: string; body: string }): Tone => {
+  const t = `${n.title} ${n.body}`;
+  if (n.event === 'booking_request' || /האישור שלך|אפשר לאשר|לאשר|לענות|מחכה לתשובה|לשלם|צריך/.test(t)) return 'act';
+  if (/אישר|אושר|שולם|שילם|התקבל|נמסר|באוויר|פורסם/.test(t)) return 'done';
+  return 'info';
+};
+const TONE_ICON: Record<Tone, string> = { act: 'clock', done: 'check', info: 'bell' };
+const noteIcon = (n: { event: string; title: string; body: string }) =>
+  n.event === 'booking_request' ? 'inbox' : n.event === 'listing_update' && noteTone(n) !== 'act' ? 'sparkle' : TONE_ICON[noteTone(n)];
 
 // Side drawer for favorites and notifications.
 export function SidePanel() {
@@ -18,7 +32,7 @@ export function SidePanel() {
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (kind && !d.open) d.showModal();
+    if (kind && !d.open) { d.showModal(); d.querySelector<HTMLElement>('#panelTitle')?.focus({ preventScroll: true }); }
     if (!kind && d.open) d.close();
   }, [kind]);
   useEffect(() => {
@@ -28,24 +42,34 @@ export function SidePanel() {
     d.addEventListener('close', onClose);
     return () => d.removeEventListener('close', onClose);
   }, [s]);
+  // opening the notifications marks them read (after a moment, so the unread ones still stand out)
+  useEffect(() => {
+    if (kind !== 'notes' || !s.unreadNotes) return;
+    const t = setTimeout(s.markNotesSeen, 1500);
+    return () => clearTimeout(t);
+  }, [kind, s.unreadNotes, s.markNotesSeen]);
 
+  const close = () => s.open('panel', null);
   const favItems = s.items.filter(i => s.favs.has(i.id));
   return (
-    <dialog ref={ref} className="panel" aria-labelledby="panelTitle" onClick={e => { if (e.target === e.currentTarget) s.open('panel', null); }}>
+    <dialog ref={ref} className="panel" aria-labelledby="panelTitle" onClick={e => { if (e.target === e.currentTarget) close(); }}>
       {kind && (
         <>
           <div className="panel-head">
-            <h2 id="panelTitle">{kind === 'favs' ? 'פריטים שאהבתי' : 'התראות'}</h2>
-            <button type="button" className="icon-btn" aria-label="סגירה" onClick={() => s.open('panel', null)}><Icon name="x" /></button>
+            <div>
+              <h2 id="panelTitle" tabIndex={-1} data-autofocus>{kind === 'favs' ? 'פריטים שאהבתי' : 'התראות'}</h2>
+              {kind === 'notes' && <p className="panel-sub">{s.unreadNotes ? `${s.unreadNotes} חדשות` : 'הכול נקרא'}</p>}
+            </div>
+            <button type="button" className="icon-btn" aria-label="סגירה" onClick={close}><Icon name="x" /></button>
           </div>
           <div className="panel-body">
             {kind === 'favs' && (favItems.length ? (
               <ul className="fav-list">
                 {favItems.map(it => (
                   <li key={it.id} className="fav-item">
-                    <button type="button" className="fav-item-open" onClick={() => { s.open('panel', null); s.openItem(it.id); }}>
+                    <button type="button" className="fav-item-open" onClick={() => { close(); s.openItem(it.id); }}>
                       <span className={`ml-ic ${CAT[it.categoryId].media}`}><Icon name={CAT[it.categoryId].icon} /></span>
-                      <span className="ml-txt"><b>{it.title}</b><span>{it.city} · ₪{it.price} {UNIT_LABEL[it.unit]}</span></span>
+                      <span className="ml-txt"><b>{it.title}</b><span>{it.city} · {ils(it.price)} {UNIT_LABEL[it.unit]}</span></span>
                     </button>
                     <button type="button" className="icon-btn" aria-label={`הסרת ${it.title} מהפריטים שאהבתי`} onClick={() => s.toggleFav(it.id)}><Icon name="x" /></button>
                   </li>
@@ -55,14 +79,38 @@ export function SidePanel() {
               <div className="panel-empty"><Icon name="heart" /><p><b>עוד לא שמרתם פריטים.</b><br />לחצו על הלב בכרטיס של פריט כדי לשמור אותו כאן.</p></div>
             ))}
             {kind === 'notes' && (
-              <ul className="note-list">
-                {NOTES.map(n => (
-                  <li key={n.t} className={`note${n.ok ? ' ok' : ''}`}>
-                    <span className="note-ic"><Icon name={n.ic} /></span>
-                    <div><b>{n.t}</b><p>{n.s}</p><small>{n.when}</small></div>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <Link href="/account/bookings" className="inbox-link" onClick={close}>
+                  <span className="note-ic"><Icon name="chat" /></span>
+                  <span><b>ההזמנות וההודעות שלי</b><small>{s.chatUnread ? `${s.chatUnread} הודעות שלא נקראו` : 'בקשות, אישורים וצ\'אט'}</small></span>
+                  {s.chatUnread > 0 && <span className="pill-count" aria-hidden="true">{s.chatUnread}</span>}
+                  <Icon name="chev-l" className="go" />
+                </Link>
+                {s.notes.length ? (
+                  <ul className="note-list">
+                    {s.notes.map(n => {
+                      const inner = (
+                        <>
+                          <span className="note-ic"><Icon name={noteIcon(n)} /></span>
+                          <div className="note-txt">
+                            <span className="note-top"><b>{n.title}</b><small>{whenShort(n.created_at)}</small></span>
+                            {n.body && <p>{n.body}</p>}
+                          </div>
+                          {noteTone(n) === 'act' && <span className="sr-only">דורש פעולה שלך. </span>}
+                          {!n.read_at && <span className="note-new" aria-hidden="true" />}
+                        </>
+                      );
+                      return (
+                        <li key={n.id} className={`note ${noteTone(n)}${n.read_at ? '' : ' unread'}`}>
+                          {n.link ? <Link href={n.link} className="note-link" onClick={close}>{inner}</Link> : <div className="note-link">{inner}</div>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <div className="panel-empty"><Icon name="bell" /><p><b>אין התראות חדשות.</b><br />כאן יופיעו בקשות להשכרה, אישורים ועדכונים.</p></div>
+                )}
+              </>
             )}
           </div>
         </>

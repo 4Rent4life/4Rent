@@ -7,45 +7,55 @@
 // item-photos bucket, then the item is switched to active. If anything fails
 // half way the draft stays hidden from everyone but its owner.
 import { useEffect, useRef, useState } from 'react';
-import { CATS, CITY, REGIONS, UNIT_LABEL, regionOfCity, type Item, type PriceUnit } from '@/lib/data';
+import { CATS, UNIT_LABEL, type Item, type PriceUnit } from '@/lib/data';
 import { mediaUrl, supabase } from '@/lib/items';
-import { FEE, ils } from '@/lib/money';
+import { MAX_IMAGE_MB, MAX_VIDEO_MB, ext, shrink } from '@/lib/media';
+import { FEE, ils, listPrice } from '@/lib/money';
 import { useStore } from '@/lib/store';
+import { CityBox, type City } from './CityBox';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
 
 const MAX_FILES = 10;
-const MAX_IMAGE_MB = 8;
-const MAX_VIDEO_MB = 50;
 type Media = { id: number; file: File; url: string; kind: 'image' | 'video' };
 let nextId = 1;
 const UNITS: PriceUnit[] = ['day', 'weekend', 'week', 'event'];
 
-// Photos are shrunk to at most 1600 px (JPEG) before upload: faster on phones, and
-// well under the bucket's size limit. Videos are uploaded as they are.
-async function shrink(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-    return await new Promise<Blob>((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.84));
-  } finally { URL.revokeObjectURL(url); }
+/** After publishing: it's live, three tips, and a WhatsApp share. */
+function Published({ it, onClose, onOpen }: { it: Item; onClose: () => void; onOpen: () => void }) {
+  const url = typeof window !== 'undefined' ? `${location.origin}/item/${it.id}` : '';
+  const text = `השכרתי את "${it.title}" ב-4Rent, ${ils(it.price)} ${UNIT_LABEL[it.unit]}. מי שצריך: ${url}`;
+  return (
+    <div className="published">
+      <span className="published-ic" aria-hidden="true"><Icon name="check" /></span>
+      <h2 id="pTitle">הפריט באוויר!</h2>
+      <p>{it.title} מופיע עכשיו באתר וב״חדש להשכרה״. כשמישהו יבקש לשכור, נשלח לך מייל והתראה.</p>
+      <a className="btn-primary wide" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" />שיתוף בוואטסאפ</a>
+      <h3>שלושה דברים שמביאים יותר השכרות</h3>
+      <ul className="published-tips">
+        <li><Icon name="camera" /><span><b>תמונות באור יום</b> מכמה זוויות, כולל מה שכלול בערכה.</span></li>
+        <li><Icon name="clock" /><span><b>לענות מהר.</b> משכירים שעונים תוך שעה מקבלים תג ״עונה תוך שעה״.</span></li>
+        <li><Icon name="cal" /><span><b>מחיר לשבוע</b> מושך השכרות ארוכות. אפשר להוסיף אותו ב״המודעות שלי״.</span></li>
+      </ul>
+      <div className="published-btns">
+        <button type="button" className="btn-ghost" onClick={onOpen}>לצפייה במודעה</button>
+        <button type="button" className="link-btn" onClick={onClose}>סגירה</button>
+      </div>
+    </div>
+  );
 }
-
-const ext = (f: File) => (f.type === 'video/quicktime' ? 'mov' : f.type.split('/')[1] || 'bin');
 
 export function PublishDialog() {
   const s = useStore();
   const [name, setName] = useState(''), [price, setPrice] = useState('');
   const [cat, setCat] = useState(CATS.find(c => c.id !== 'all')!.id);
-  const [city, setCity] = useState(REGIONS[0].cities[0]);
+  const [city, setCity] = useState<City | null>(null);
   const [unit, setUnit] = useState<PriceUnit>('day');
   const [desc, setDesc] = useState(''), [address, setAddress] = useState('');
+  const [week, setWeek] = useState(''), [deposit, setDeposit] = useState('');
+  const [done, setDone] = useState<Item | null>(null);     // published: the "what now" screen
   const [media, setMedia] = useState<Media[]>([]);
-  const [errs, setErrs] = useState<{ name?: string; price?: string; media?: string; address?: string }>({});
+  const [errs, setErrs] = useState<{ name?: string; price?: string; media?: string; address?: string; city?: string; week?: string; deposit?: string }>({});
   const [busy, setBusy] = useState(''), [failed, setFailed] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
   const open = s.dialogs.publish && !!s.user;
@@ -57,10 +67,12 @@ export function PublishDialog() {
 
   const reset = () => {
     media.forEach(m => URL.revokeObjectURL(m.url));
-    setName(''); setPrice(''); setDesc(''); setAddress(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day');
+    setName(''); setPrice(''); setDesc(''); setAddress(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day'); setCity(null); setWeek(''); setDeposit(''); setDone(null);
   };
   const close = () => { if (busy) return; s.open('publish', false); reset(); };
   const v = +price || 0;
+  const w = unit === 'day' ? +week || 0 : 0;
+  const dep = +deposit || 0;
 
   const addFiles = (files: FileList | null) => {
     if (!files) return;
@@ -91,13 +103,15 @@ export function PublishDialog() {
     if (!session) throw new Error('פג תוקף ההתחברות. התחברו מחדש ונסו שוב.');
 
     setBusy('שומרים את הפרטים…');
-    const { data: cityRow } = await c.from('cities').select('id').eq('name_he', city).maybeSingle();
-    if (!cityRow) throw new Error('לא מצאנו את העיר. בחרו עיר אחרת.');
+    const place = city!;
+    const { data: cityRow } = await c.from('cities').select('id, region_id').eq('name_he', place.name).maybeSingle();
+    if (!cityRow) throw new Error('לא מצאנו את היישוב. בחרו יישוב אחר מהרשימה.');
     // the public map shows an approximate spot (a few hundred metres off); the address stays private
-    const [lat, lon] = CITY[city];
+    const { lat, lon } = place;
     const jitter = () => (Math.random() - 0.5) * 0.008;
     const { data: row, error } = await c.from('items').insert({
       category_id: cat, title: name.trim(), description: desc.trim(), price_agorot: Math.round(v * 100), price_unit: unit,
+      week_price_agorot: w ? Math.round(w * 100) : null, deposit_agorot: dep ? Math.round(dep * 100) : null,
       city_id: cityRow.id, lat: lat + jitter(), lon: lon + jitter(), status: 'draft',
     }).select('id, lat, lon, created_at').single();
     if (error || !row) throw new Error(/לאמת/.test(error?.message ?? '') ? error!.message : 'לא הצלחנו לשמור את הפריט. נסו שוב.');
@@ -132,10 +146,12 @@ export function PublishDialog() {
     }).catch(() => {});
 
     const item: Item = {
-      id, title: name.trim(), categoryId: cat, price: v, unit, city, regionId: regionOfCity(city)?.id ?? '',
+      id, title: name.trim(), categoryId: cat, price: listPrice(v), ownerPrice: v, unit, city: place.name, regionId: cityRow.region_id as string,
       lat: row.lat, lon: row.lon, ownerFirstName: u.first, ownerVerified: false, ownerTrusted: false,
+      ownerId: u.id, ownerAvatar: u.avatar,
       rating: null, reviews: 0, views: 0, featured: false, createdAt: row.created_at,
       description: desc.trim() || undefined,
+      ownerWeekPrice: w || undefined, deposit: dep || undefined,
       photos: rows.filter(r => r.media_type === 'image').map(r => mediaUrl(r.storage_path)),
       videos: rows.filter(r => r.media_type === 'video').map(r => mediaUrl(r.storage_path)),
     };
@@ -151,24 +167,29 @@ export function PublishDialog() {
           media: !hasPhoto ? 'צריך להוסיף לפחות תמונה אחת של הפריט' : undefined,
           name: name.trim().length < 3 ? 'כתבו שם לפריט, לפחות 3 תווים' : undefined,
           price: !(v >= 20) ? 'מחיר מינימלי הוא ₪20' : v > 100000 ? 'המחיר גבוה מדי' : undefined,
+          city: !city ? 'בחרו יישוב מהרשימה: התחילו להקליד ולחצו על השם' : undefined,
           address: address.trim().length < 4 ? 'כתבו כתובת לאיסוף (רחוב ומספר)' : undefined,
+          week: w && (w < 20 || w > 100000) ? 'מחיר שבועי בין ₪20 ל-₪100,000' : w && v && w >= v * 7 ? 'המחיר השבועי צריך להיות נמוך משבעה ימים במחיר יומי' : undefined,
+          deposit: dep && dep > 100000 ? 'הפיקדון גבוה מדי' : undefined,
         };
         setErrs(next); setFailed('');
         if (next.media) return document.getElementById('pMediaBtn')?.focus();
         if (next.name) return document.getElementById('pName')?.focus();
         if (next.price) return document.getElementById('pPrice')?.focus();
+        if (next.city) return document.getElementById('pCity')?.focus();
+        if (next.week) return document.getElementById('pWeek')?.focus();
+        if (next.deposit) return document.getElementById('pDeposit')?.focus();
         if (next.address) return document.getElementById('pAddr')?.focus();
         try {
           const item = await publish();
           s.addItem(item);
-          setBusy(''); s.open('publish', false); reset();
-          s.toast('הפריט פורסם ומופיע עכשיו באתר');
-          s.openItem(item.id);
+          setBusy(''); setDone(item);
         } catch (e2) {
           setBusy('');
           setFailed(e2 instanceof Error ? e2.message : 'משהו השתבש. נסו שוב.');
         }
       }}>
+        {done ? <Published it={done} onClose={() => { s.open('publish', false); reset(); }} onOpen={() => { s.open('publish', false); reset(); s.openItem(done.id); }} /> : <>
         <h2 id="pTitle">פרסום פריט להשכרה</h2>
 
         <div className="f">
@@ -205,8 +226,9 @@ export function PublishDialog() {
         <div className="f2">
           <div className="f"><label htmlFor="pCat">קטגוריה</label>
             <select id="pCat" value={cat} onChange={e => setCat(e.target.value)}>{CATS.filter(c => c.id !== 'all').map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
-          <div className="f"><label htmlFor="pCity">עיר</label>
-            <select id="pCity" value={city} onChange={e => setCity(e.target.value)}>{REGIONS.map(r => <optgroup key={r.id} label={r.label}>{r.cities.map(c => <option key={c}>{c}</option>)}</optgroup>)}</select></div>
+          <div className="f"><label htmlFor="pCity">יישוב <span aria-hidden="true">*</span></label>
+            <CityBox inputId="pCity" value={city} onChange={c => { setCity(c); if (c) setErrs(x => ({ ...x, city: undefined })); }} invalid={!!errs.city} describedBy="pCityErr" />
+            <p className="err" id="pCityErr" role="alert">{errs.city}</p></div>
         </div>
         <div className="f2">
           <div className="f"><label htmlFor="pPrice">מחיר <span aria-hidden="true">*</span></label>
@@ -215,9 +237,23 @@ export function PublishDialog() {
           <div className="f"><label htmlFor="pUnit">לכל</label>
             <select id="pUnit" value={unit} onChange={e => setUnit(e.target.value as PriceUnit)}>{UNITS.map(un => <option key={un} value={un}>{UNIT_LABEL[un].replace(/^ל/, '')}</option>)}</select></div>
         </div>
-        <p className="hint">אחרי עמלה של 7.5% תקבלו {ils(v - Math.round(v * FEE * 100) / 100)} באיסוף.</p>
+        {unit === 'day' && (
+          <div className="f"><label htmlFor="pWeek">מחיר לשבוע שלם <span className="opt">(אופציונלי)</span></label>
+            <input id="pWeek" type="number" inputMode="numeric" min={20} placeholder={v ? `למשל ₪${Math.round(v * 5)}` : '₪'} value={week} onChange={e => setWeek(e.target.value)} aria-describedby="pWeekHint" aria-invalid={!!errs.week || undefined} />
+            <p className="hint-sm" id="pWeekHint">מי ששוכר שבוע או יותר משלם את המחיר הזה לכל שבוע. הנחה לשבוע מושכת השכרות ארוכות.</p>
+            <p className="err" role="alert">{errs.week}</p></div>
+        )}
+        <p className="hint" aria-live="polite">
+          {v >= 20
+            ? <>באתר יוצג {ils(listPrice(v))} {UNIT_LABEL[unit]}, כולל דמי התפעול של השוכר. באיסוף תקבלו {ils(v - Math.round(v * FEE * 100) / 100)}, אחרי דמי תפעול של 7.5%.</>
+            : <>השוכרים יראו את המחיר שתקבעו יחד עם דמי התפעול שלהם (7.5%).</>}
+        </p>
         <div className="f"><label htmlFor="pDesc">תיאור <span className="opt">(לא חובה)</span></label>
           <textarea id="pDesc" rows={3} maxLength={2000} placeholder="מצב הפריט, מה כלול, דגשים לשימוש" value={desc} onChange={e => setDesc(e.target.value)} /></div>
+        <div className="f"><label htmlFor="pDeposit">פיקדון <span className="opt">(אופציונלי)</span></label>
+          <input id="pDeposit" type="number" inputMode="numeric" min={0} placeholder="₪" value={deposit} onChange={e => setDeposit(e.target.value)} aria-describedby="pDepositHint" aria-invalid={!!errs.deposit || undefined} />
+          <p className="hint-sm" id="pDepositHint">השוכר משלם לך אותו באיסוף, ואת מחזיר/ה אותו כשהפריט חוזר במצב טוב. 4Rent לא מחזיקה את הכסף.</p>
+          <p className="err" role="alert">{errs.deposit}</p></div>
         <div className="f"><label htmlFor="pAddr">כתובת לאיסוף <span aria-hidden="true">*</span></label>
           <input id="pAddr" autoComplete="street-address" maxLength={200} placeholder="רחוב ומספר" value={address} onChange={e => setAddress(e.target.value)} aria-describedby="pAddrHint" aria-invalid={!!errs.address || undefined} />
           <p className="hint-sm" id="pAddrHint">נחשפת רק לשוכר, ורק אחרי שהוא משלם. במפה מוצג מיקום משוער בלבד.</p>
@@ -225,6 +261,7 @@ export function PublishDialog() {
         <div role="alert">{failed && <p className="form-alert"><Icon name="x" />{failed}</p>}</div>
         <button className="btn-primary wide" type="submit" disabled={!!busy} aria-busy={!!busy}>{busy || 'פרסום הפריט'}</button>
         <p className="hint-sm center">הפריט מתפרסם מיד ומופיע ב״חדש להשכרה״.</p>
+        </>}
       </form>
     </Modal>
   );

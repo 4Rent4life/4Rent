@@ -1,7 +1,11 @@
 'use client';
 import dynamic from 'next/dynamic';
+import { useRef, useState } from 'react';
+import { supabase } from '@/lib/items';
+import { regionOfCity } from '@/lib/data';
 import { CAT, REGIONS, type Item } from '@/lib/data';
 import { useStore } from '@/lib/store';
+import { copiesOf, useLoop } from '@/lib/useLoop';
 import { Card } from './Card';
 import { Icon } from './Icon';
 import { MoreFilters } from './MoreFilters';
@@ -61,6 +65,8 @@ export function Results() {
           </div>
         )}
 
+        {s.filtersActive && s.pool.length <= 3 && <FewResults />}
+
         {any && view === 'list' && s.filtersActive && (
           <section className="rail" aria-labelledby="rail-all">
             <div className="rail-head"><h2 id="rail-all"><Icon name="grid" className="rail-ic" />כל התוצאות</h2></div>
@@ -77,19 +83,70 @@ export function Results() {
                 <ScrollButton target={`track-${r.id}`} dir={1} label={`הבא ב${r.title}`} />
               </div>
             </div>
-            <ul className="rail-track" id={`track-${r.id}`}>{r.list.map(it => <Card key={it.id} it={it} meta={r.meta} />)}</ul>
+            <RailTrack id={`track-${r.id}`} list={r.list} meta={r.meta} />
           </section>
         ))}
 
+        {view === 'list' && s.filtersActive && s.related.length > 0 && (
+          <section className="rail related" aria-labelledby="rail-rel">
+            <div className="rail-head">
+              <h2 id="rail-rel"><Icon name="sparkle" className="rail-ic" />{s.pool.length ? 'פריטים נוספים שיכולים להתאים' : `לא מצאנו בדיוק ״${s.q.trim()}״, אולי אחד מאלה יתאים`}</h2>
+            </div>
+            <p className="rel-sub">מ{[...new Set(s.related.map(i => CAT[i.categoryId].label))].slice(0, 2).join(' ומ')}, באותו אזור ובאותם תאריכים</p>
+            <ul className="results-grid">{s.related.map(it => <Card key={it.id} it={it} />)}</ul>
+          </section>
+        )}
+
         {any && view === 'map' && <div className="map-view"><MapView pool={s.pool} region={s.region} near={s.near} /></div>}
 
-        {!any && (
+        {!any && !s.filtersActive && (
           <div className="empty">
-            <p><b>לא מצאנו פריט שמתאים לחיפוש הזה.</b> נסו אזור, קטגוריה או תאריכים אחרים, או נקו את החיפוש כדי לראות את כל הפריטים.</p>
-            <button className="btn-ghost" type="button" onClick={s.clearFilters}>ניקוי החיפוש</button>
+            <p><b>עוד אין פריטים להשכרה.</b></p>
           </div>
         )}
       </div>
     </section>
+  );
+}
+
+/** Few or no results: one tap to widen the search, or an alert when something matching is listed. */
+function FewResults() {
+  const s = useStore();
+  const [saved, setSaved] = useState(false);
+  const none = s.pool.length === 0;
+  const regionId = s.region.startsWith('r:') ? s.region.slice(2) : s.region.startsWith('c:') ? regionOfCity(s.region.slice(2))?.id ?? null : null;
+  const save = () => s.requireLogin(async () => {
+    const c = supabase();
+    if (!c) return;
+    const { error } = await c.from('search_alerts').insert({ q: s.q.trim(), category_id: s.cat === 'all' ? null : s.cat, region_id: regionId });
+    if (error && !/duplicate|unique/i.test(error.message)) { s.toast('לא הצלחנו לשמור את ההתראה. נסו שוב.'); return; }
+    setSaved(true);
+    s.toast('נשלח לך התראה כשיתפרסם פריט מתאים');
+  }, 'כדי לקבל התראה צריך להתחבר קודם.');
+  const widen: { label: string; run: () => void }[] = [];
+  if (s.region) widen.push({ label: 'בכל הארץ', run: () => s.setPlace({ value: '', near: null }) });
+  if (s.dates.start) widen.push({ label: 'בלי תאריכים', run: () => s.setDates({ start: null, end: null }) });
+  if (s.cat !== 'all') widen.push({ label: 'בכל הקטגוריות', run: () => s.setCat('all') });
+  return (
+    <div className={`few${none ? ' is-none' : ''}`} role="status">
+      <p className="few-t"><b>{none ? 'לא מצאנו פריט שמתאים בדיוק.' : 'רק מעט פריטים מתאימים.'}</b> {widen.length ? 'רוצים לראות יותר?' : ''}</p>
+      {widen.length > 0 && <div className="few-btns">{widen.map(w => <button key={w.label} type="button" className="fchip" onClick={w.run}>{w.label}</button>)}</div>}
+      <button type="button" className="few-alert" disabled={saved} onClick={save}>
+        <Icon name={saved ? 'check' : 'bell'} />{saved ? 'נשמר. נעדכן אותך כשיתפרסם' : 'קבלו התראה כשיתפרסם פריט מתאים'}
+      </button>
+    </div>
+  );
+}
+
+/** One rail of cards, endless when it's longer than the screen. */
+function RailTrack({ id, list, meta }: { id: string; list: Item[]; meta?: 'views' | 'reviews' }) {
+  const row = useRef<HTMLUListElement>(null);
+  const loop = useLoop(row, list.length, 4);
+  return (
+    <ul className="rail-track" id={id} ref={row}>
+      {copiesOf(loop).map(copy => list.map((it, i) => (
+        <Card key={`${copy}-${it.id}`} it={it} meta={meta} clone={copy !== 1} copyMark={i === 0 && copy > 0 ? copy : undefined} />
+      )))}
+    </ul>
   );
 }

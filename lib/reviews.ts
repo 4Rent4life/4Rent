@@ -16,9 +16,13 @@ export type Review = {
   aboutRenter: boolean;    // true: an owner reviewing this person as a renter
 };
 
-/** Owners are identified by first name + city until profiles get their own ids. */
-export const ownerKey = (it: Pick<Item, 'ownerFirstName' | 'city'>) => `${it.ownerFirstName}-${it.city}`.replace(/\s+/g, '_');
-export const ownerHref = (it: Pick<Item, 'ownerFirstName' | 'city'>) => `/owner/${encodeURIComponent(ownerKey(it))}`;
+/** A person's profile key: their account id (stays the same when they change their name).
+ *  Items without an owner id (the offline demo list) fall back to first name + city. */
+type OwnerRef = Pick<Item, 'ownerFirstName' | 'city' | 'ownerId'>;
+export const ownerKey = (it: OwnerRef) => it.ownerId ?? `${it.ownerFirstName}-${it.city}`.replace(/\s+/g, '_');
+export const ownerHref = (it: OwnerRef) => `/owner/${encodeURIComponent(ownerKey(it))}`;
+export const profileHref = (userId: string) => `/owner/${userId}`;
+export const isUserId = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key);
 
 function rng(seed: string) {
   let h = 2166136261;
@@ -90,9 +94,11 @@ export function itemReviews(it: Item): Review[] {
 }
 
 /** Everything said about a person: as an owner (their listings) and as a renter. */
-export function personReviews(key: string, items: Item[]): Review[] {
+export function personReviews(key: string, items: Item[], demo = true): Review[] {
   const mine = items.filter(it => ownerKey(it) === key);
   if (!mine.length) return [];
+  // real people only get real reviews (none yet): no made-up "as a renter" ones
+  if (!demo) return mine.flatMap(itemReviews).sort((a, b) => b.date.localeCompare(a.date));
   const r = rng(`renter:${key}`);
   const asRenter: Review[] = Array.from({ length: 1 + Math.floor(r() * 3) }, (_, i) => ({
     id: `${key}-r${i}`, author: NAMES[Math.floor(r() * NAMES.length)], authorCity: CITIES[Math.floor(r() * CITIES.length)],

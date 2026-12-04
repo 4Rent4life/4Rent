@@ -12,11 +12,12 @@ export function LocationPrompt() {
   useEffect(() => { const t = setTimeout(() => setReady(true), 1800); return () => clearTimeout(t); }, []);
   useEffect(() => {
     if (s.locStatus === 'asking') setWasAsking(true);
-    if (wasAsking && s.locStatus === 'denied') { s.toast('הדפדפן חוסם את המיקום. אפשר לאשר אותו בהגדרות האתר בדפדפן'); setWasAsking(false); }
+    if (wasAsking && s.locStatus === 'denied') { s.toast('המיקום חסום. מאשרים בהגדרות הטלפון ← שירותי מיקום'); setWasAsking(false); }
+    if (wasAsking && s.locStatus === 'failed') { s.toast('לא הצלחנו לאתר מיקום. נסו שוב בעוד רגע'); setWasAsking(false); }
     if (wasAsking && s.locStatus === 'granted') { s.toast('מעולה, המרחקים מחושבים עכשיו מהמיקום שלך'); setWasAsking(false); }
   }, [s.locStatus, wasAsking, s]);
 
-  if (!ready || (s.locStatus !== 'unknown' && s.locStatus !== 'asking')) return null;
+  if (!ready || (s.locStatus !== 'unknown' && s.locStatus !== 'asking' && s.locStatus !== 'failed')) return null;
   return (
     <div className="loc-prompt" role="region" aria-label="שיתוף מיקום">
       <span className="lp-ic"><Icon name="locate" /></span>

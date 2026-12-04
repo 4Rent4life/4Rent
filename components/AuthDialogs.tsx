@@ -4,7 +4,7 @@
 // and a digit, email verified by a 6-digit code. Sign-in is username + password.
 import { useEffect, useRef, useState } from 'react';
 import {
-  CODE_RE, EMAIL_RE, PASS_RE, USER_RE, confirmEmail, digits, finishReset, fmtPhone, norm,
+  CODE_RE, EMAIL_RE, PASS_RE, USER_RE, confirmEmail, digits, finishReset, norm,
   requestReset, resendCode, signIn, signUp, usernameFree,
 } from '@/lib/account';
 import { useStore, type AuthView } from '@/lib/store';
@@ -57,29 +57,40 @@ export function GateDialog() {
   );
 }
 
-// Square-crop and shrink a photo to 256×256 JPEG (kept in this browser for now).
-async function toAvatar(file: File): Promise<string> {
+// Square-crop and shrink a photo to 256×256 JPEG before it is uploaded (avatars bucket).
+async function toAvatar(file: File): Promise<Blob> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
     const side = Math.min(img.naturalWidth, img.naturalHeight), size = 256;
     const c = document.createElement('canvas'); c.width = c.height = size;
     c.getContext('2d')!.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
-    return c.toDataURL('image/jpeg', 0.85);
+    return await new Promise<Blob>((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.85));
   } finally { URL.revokeObjectURL(url); }
 }
 
-function AvatarPicker() {
+export function AvatarPicker() {
   const s = useStore();
   const u = s.user!;
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const pick = async (f: File | undefined) => {
     if (!f) return;
     if (!f.type.startsWith('image/')) return setErr('אפשר להעלות רק תמונה (JPG, PNG או WEBP)');
     if (f.size > 8 * 1024 * 1024) return setErr('התמונה גדולה מדי. עד 8MB');
-    try { s.setAvatar(await toAvatar(f)); setErr(''); s.toast('תמונת הפרופיל עודכנה'); }
-    catch { setErr('לא הצלחנו לקרוא את התמונה. נסו קובץ אחר'); }
+    let photo: Blob;
+    try { photo = await toAvatar(f); } catch { return setErr('לא הצלחנו לקרוא את התמונה. נסו קובץ אחר'); }
+    setBusy(true);
+    try { await s.setAvatar(photo); setErr(''); s.toast('תמונת הפרופיל עודכנה'); }
+    catch (e) { setErr(msg(e)); }
+    finally { setBusy(false); }
+  };
+  const drop = async () => {
+    setBusy(true);
+    try { await s.setAvatar(undefined); setErr(''); s.toast('תמונת הפרופיל הוסרה'); }
+    catch (e) { setErr(msg(e)); }
+    finally { setBusy(false); }
   };
   return (
     <div className="avatar-picker">
@@ -89,40 +100,15 @@ function AvatarPicker() {
         : <span className="avatar-lg avatar-empty" aria-hidden="true">{u.first.slice(0, 1)}</span>}
       <div className="avatar-actions">
         <b>תמונת פרופיל</b>
-        <span className="hint-sm">לא חובה. מוצגת לצד השם שלכם במודעות ובהזמנות.</span>
+        <span className="hint-sm">לא חובה. כולם יראו אותה לצד השם שלכם, במודעות ובפרופיל.</span>
         <div className="avatar-btns">
-          <button type="button" className="btn-ghost sm" onClick={() => input.current?.click()}>{u.avatar ? 'החלפת תמונה' : 'הוספת תמונה'}</button>
-          {u.avatar && <button type="button" className="link-btn" onClick={() => { s.setAvatar(undefined); s.toast('תמונת הפרופיל הוסרה'); }}>הסרה</button>}
+          <button type="button" className="btn-ghost sm" disabled={busy} aria-busy={busy} onClick={() => input.current?.click()}>{busy ? 'מעלים…' : u.avatar ? 'החלפת תמונה' : 'הוספת תמונה'}</button>
+          {u.avatar && <button type="button" className="link-btn" disabled={busy} onClick={drop}>הסרה</button>}
         </div>
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }} />
         <p className="err" role="alert">{err}</p>
       </div>
     </div>
-  );
-}
-
-export function AccountDialog() {
-  const s = useStore();
-  const u = s.user;
-  return (
-    <Modal open={s.dialogs.account && !!u} onClose={() => s.open('account', false)} className="modal modal-sm" labelledBy="accTitle">
-      {u && (
-        <div className="modal-body publish-form">
-          <h2 id="accTitle">החשבון שלי</h2>
-          <AvatarPicker />
-          <dl className="acc-details">
-            <div><dt>שם</dt><dd>{u.first} {u.last}</dd></div>
-            <div><dt>שם משתמש</dt><dd dir="ltr">{u.username}</dd></div>
-            <div><dt>מייל</dt><dd dir="ltr">{u.email}</dd></div>
-            {u.phone && <div><dt>טלפון</dt><dd dir="ltr">{fmtPhone(u.phone)}</dd></div>}
-          </dl>
-          <button className="btn-ghost wide-ghost" type="button"
-            onClick={async () => { await s.logout(); s.open('account', false); s.toast('התנתקת מהחשבון'); }}>
-            <Icon name="logout" />התנתקות
-          </button>
-        </div>
-      )}
-    </Modal>
   );
 }
 
@@ -157,12 +143,13 @@ type StepProps = { onDone: (msg: string) => Promise<void>; go: (v: AuthView) => 
 
 function SignIn({ onDone, go }: StepProps) {
   const [u, setU] = useState(''), [p, setP] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
+  const [keep, setKeep] = useState(true);
   return (
     <form className="publish-form" role="tabpanel" noValidate onSubmit={async e => {
       e.preventDefault();
       if (!norm(u) || !p) { setErr('כתבו שם משתמש וסיסמה'); return; }
       setBusy(true);
-      try { await signIn(u, p); await onDone('התחברת בהצלחה'); }
+      try { await signIn(u, p, keep); await onDone('התחברת בהצלחה'); }
       catch (e2) { setErr(msg(e2)); }        // keep both fields so a typo is easy to fix
       finally { setBusy(false); }
     }}>
@@ -171,11 +158,18 @@ function SignIn({ onDone, go }: StepProps) {
         <input id="inUser" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" autoFocus value={u} onChange={e => { setU(e.target.value); setErr(''); }} aria-invalid={!!err || undefined} /></div>
       <div className="f"><label htmlFor="inPass">סיסמה</label>
         <PasswordInput id="inPass" value={p} onChange={v => { setP(v); setErr(''); }} autoComplete="current-password" invalid={!!err} /></div>
-      <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
-      <button className="btn-primary wide" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'מתחברים…' : 'כניסה'}</button>
-      <div className="auth-links">
+      <div className="signin-row">
+        <label className="remember">
+          <input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)} />
+          <span className="remember-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" style={{ width: 14, height: 14 }}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
+          <span>השאר אותי מחובר</span>
+        </label>
         <button type="button" className="link-btn" onClick={() => go('reset')}>שכחתי סיסמה</button>
       </div>
+      <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
+      <button className="btn-primary wide" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'מתחברים…' : 'כניסה'}</button>
     </form>
   );
 }
@@ -299,19 +293,22 @@ function SignUp({ onDone }: StepProps) {
 }
 
 function Reset({ onDone, go }: StepProps) {
+  const s = useStore();
   const [step, setStep] = useState<1 | 2>(1);
   const [u, setU] = useState(''), [code, setCode] = useState(''), [p, setP] = useState('');
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [resendIn, setResendIn] = useCountdown();
   return (
     <form className="publish-form" noValidate onSubmit={async e => {
       e.preventDefault();
       if (step === 1) {
         if (!norm(u)) { setErrs({ user: 'כתבו את שם המשתמש' }); return; }
+        if (!USER_RE.test(norm(u))) { setErrs({ user: 'שם משתמש: אותיות באנגלית, ספרות, נקודה או קו תחתון' }); return; }
         setBusy(true);
         try { await requestReset(u); } catch { /* same answer either way */ }
         setBusy(false);
-        setErrs({}); setStep(2); setTimeout(() => document.getElementById('rsCode')?.focus(), 30);
+        setErrs({}); setStep(2); setResendIn(60); setTimeout(() => document.getElementById('rsCode')?.focus(), 30);
         return;
       }
       const next: Record<string, string> = {};
@@ -337,7 +334,7 @@ function Reset({ onDone, go }: StepProps) {
         <div className="up-step">
           <h2 id="authTitle">סיסמה חדשה</h2>
           {/* identical whether or not the username exists, so it can't be used to probe usernames */}
-          <p className="g-sub">אם שם המשתמש קיים, שלחנו קוד למייל שמחובר אליו. לא מוצאים? בדקו גם בתיקיית הספאם.</p>
+          <p className="g-sub">אם שם המשתמש <bdi dir="ltr">{norm(u)}</bdi> קיים, שלחנו קוד למייל שמחובר אליו. המייל מגיע בדרך כלל תוך דקה. לא מוצאים? בדקו גם בתיקיית הספאם.</p>
           <div className="f"><label htmlFor="rsCode">קוד מהמייל</label>
             <input id="rsCode" inputMode="numeric" autoComplete="one-time-code" maxLength={10} dir="ltr" className="code-input" value={code} onChange={e => setCode(e.target.value)} />
             <p className="err" role="alert">{errs.code}</p></div>
@@ -345,6 +342,13 @@ function Reset({ onDone, go }: StepProps) {
             <PasswordInput id="rsPass" value={p} onChange={setP} autoComplete="new-password" />
             <p className="hint-sm">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p><p className="err" role="alert">{errs.pass}</p></div>
           <button className="btn-primary wide" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'שומרים…' : 'שמירת הסיסמה'}</button>
+          <div className="auth-links">
+            <button type="button" className="link-btn" onClick={() => { setStep(1); setErrs({}); setCode(''); }}>שם משתמש אחר</button>
+            <button type="button" className="link-btn" disabled={resendIn > 0} onClick={async () => {
+              try { await requestReset(u); } catch { /* same answer either way */ }
+              setResendIn(60); setCode(''); s.toast('אם שם המשתמש קיים, שלחנו קוד חדש');
+            }}>{resendIn > 0 ? `שליחה מחדש (${resendIn})` : 'לא קיבלתי, שליחה מחדש'}</button>
+          </div>
         </div>
       )}
       <div className="auth-links"><button type="button" className="link-btn" onClick={() => go('in')}>חזרה לכניסה</button></div>
