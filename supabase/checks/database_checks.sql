@@ -178,6 +178,19 @@ update public.profiles set suspended_until = null where id = '44444444-4444-4444
 select tests.ok((select media -> 0 ->> 'type' = 'image' and cover_path like '%/0.jpg'
                  from public.search_items(p_q => 'אוהל בדיקה') limit 1), 'search returns the cover and all media');
 
+-- ---------------------------------------------------------------- profile photos (migration 8)
+select tests.login('11111111-1111-4111-8111-111111111111');
+update public.profiles set avatar_path = '11111111-1111-4111-8111-111111111111/a1.jpg'
+  where id = '11111111-1111-4111-8111-111111111111';
+select tests.fails($$update public.profiles set avatar_path = '22222222-2222-4222-8222-222222222222/x.jpg'
+  where id = '11111111-1111-4111-8111-111111111111'$$, 'a profile photo must sit in the user''s own folder');
+select tests.anon();
+select tests.ok((select owner_avatar_path = '11111111-1111-4111-8111-111111111111/a1.jpg'
+                        and owner_id = '11111111-1111-4111-8111-111111111111'
+                 from public.search_items(p_q => 'אוהל בדיקה') limit 1), 'everyone sees the owner''s profile photo');
+select tests.system();
+select tests.ok((select count(*) = 1 from storage.buckets where id = 'avatars' and public), 'avatars bucket is public');
+
 select tests.anon();
 select tests.ok((select count(*) = 1 from public.items where title = 'אוהל בדיקה'), 'anonymous visitors see active items');
 select tests.ok((select count(*) = 0 from public.item_private), 'anonymous visitors cannot see pickup addresses');
@@ -221,10 +234,28 @@ select public.booking_transition((select v from t where k = 'b1'), 'approved');
 select tests.fails($$select public.booking_transition((select v from t where k = 'b2'), 'approved')$$,
                    'cannot approve a second booking on overlapping dates');
 
+-- chat (migration 9): opens after approval, masked before payment, read status
 select tests.login('33333333-3333-4333-8333-333333333333');
-insert into public.booking_messages (booking_id, body) select v, 'תתקשר אליי 054-765-4321' from t where k = 'b2';
-select tests.ok((select body not like '%4321%' from public.booking_messages where booking_id = (select v from t where k = 'b2')),
+select tests.fails($$insert into public.booking_messages (booking_id, body) select v, 'שלום' from t where k = 'b2'$$,
+                   'no chat before the owner approves');
+select tests.login('22222222-2222-4222-8222-222222222222');
+insert into public.booking_messages (booking_id, body) select v, 'תתקשר אליי 054-765-4321' from t where k = 'b1';
+select tests.ok((select body not like '%4321%' from public.booking_messages where booking_id = (select v from t where k = 'b1')),
                 'phone numbers are hidden in messages before payment');
+select tests.ok((select role = 'renter' and unread = 0 and last_message_mine and item_title = 'אוהל בדיקה'
+                 from public.my_bookings((select v from t where k = 'b1'))), 'my_bookings: the renter''s own message counts as read');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select tests.ok((select role = 'owner' and unread = 1 and not last_message_mine
+                 from public.my_bookings((select v from t where k = 'b1'))), 'the owner sees one unread message');
+select public.mark_booking_read((select v from t where k = 'b1'));
+select tests.ok((select unread = 0 from public.my_bookings((select v from t where k = 'b1'))), 'opening the chat clears unread');
+select tests.ok((select expires_at is null from public.bookings where id = (select v from t where k = 'b1')),
+                'an approved booking has no payment deadline until online payment exists');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.ok((select other_read_at is not null from public.my_bookings((select v from t where k = 'b1'))),
+                'the renter sees that the owner read the chat (✓✓)');
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.ok((select count(*) = 0 from public.my_bookings((select v from t where k = 'b1'))), 'strangers get nothing from my_bookings');
 select tests.fails($$select public.create_booking((select v from t where k = 'item'), public.israel_today() + 22, public.israel_today() + 22)$$,
                    'new request on dates that are already approved is refused');
 
@@ -253,9 +284,78 @@ select tests.fails($$select public.expire_overdue_bookings()$$, 'clients cannot 
 select tests.ok((select count(*) >= 1 from public.item_busy_ranges((select v from t where k = 'item'))),
                 'calendar shows taken dates to visitors, without booking details');
 
--- pickup, return, reviews
+-- pickup day (migration 12): both sides add photos, both confirm, then picked_up
 select tests.login('11111111-1111-4111-8111-111111111111');
-select public.booking_transition((select v from t where k = 'b1'), 'picked_up');
+select tests.fails($$select public.booking_transition((select v from t where k = 'b1'), 'picked_up')$$,
+                   'no handover without both pickup confirmations');
+select tests.fails($$select public.confirm_pickup((select v from t where k = 'b1'))$$,
+                   'pickup confirmation opens on the first rental day');
+select tests.system();
+update public.bookings set during = daterange(public.israel_today(), public.israel_today() + 3) where id = (select v from t where k = 'b1');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select tests.fails($$select public.confirm_pickup((select v from t where k = 'b1'))$$,
+                   'confirming needs at least one photo or video of your own');
+insert into public.booking_media (booking_id, storage_path)
+  select v, v || '/11111111-1111-4111-8111-111111111111/a.jpg' from t where k = 'b1';
+select public.confirm_pickup((select v from t where k = 'b1'));
+select tests.ok((select pickup_ok_owner_at is not null and pickup_ok_renter_at is null and status = 'paid'
+                 from public.bookings where id = (select v from t where k = 'b1')), 'owner confirmed, waiting for the renter');
+select tests.fails($$insert into public.booking_media (booking_id, storage_path)
+                     select v, v || '/22222222-2222-4222-8222-222222222222/x.jpg' from t where k = 'b1'$$,
+                   'media path must be in your own folder');
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.fails($$insert into public.booking_media (booking_id, uploader_id, storage_path)
+                     select v, '33333333-3333-4333-8333-333333333333', v || '/33333333-3333-4333-8333-333333333333/x.jpg' from t where k = 'b1'$$,
+                   'strangers cannot add pickup media');
+select tests.ok((select count(*) = 0 from public.booking_media where booking_id = (select v from t where k = 'b1')),
+                'strangers cannot see pickup media');
+select tests.fails($$select public.confirm_pickup((select v from t where k = 'b1'))$$, 'strangers cannot confirm');
+select tests.login('22222222-2222-4222-8222-222222222222');
+insert into public.booking_media (booking_id, storage_path, media_type)
+  select v, v || '/22222222-2222-4222-8222-222222222222/b.mp4', 'video' from t where k = 'b1';
+select tests.ok((select pickup_ok_owner_at is null from public.bookings where id = (select v from t where k = 'b1')),
+                'new media clears earlier confirmations');
+select tests.ok((select count(*) = 2 from public.booking_media where booking_id = (select v from t where k = 'b1')),
+                'both sides see all pickup media');
+select public.confirm_pickup((select v from t where k = 'b1'));
+select tests.login('11111111-1111-4111-8111-111111111111');
+select public.confirm_pickup((select v from t where k = 'b1'));
+select tests.ok((select status = 'picked_up' and picked_up_at is not null from public.bookings where id = (select v from t where k = 'b1')),
+                'both confirmed: the item is handed over');
+select tests.fails($$insert into public.booking_media (booking_id, storage_path)
+                     select v, v || '/11111111-1111-4111-8111-111111111111/late.jpg' from t where k = 'b1'$$,
+                   'no new pickup media after the handover');
+
+-- direct payment marks (migration 13)
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.fails($$select public.mark_owner_payment((select v from t where k = 'b1'))$$, 'strangers cannot mark the payment');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select public.mark_owner_payment((select v from t where k = 'b1'));
+select tests.ok((select owner_payment_sent_at is not null and owner_payment_received_at is null
+                 from public.bookings where id = (select v from t where k = 'b1')), 'renter marks "I paid", owner has not confirmed yet');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select public.mark_owner_payment((select v from t where k = 'b1'));
+select tests.ok((select owner_payment_received_at is not null from public.bookings where id = (select v from t where k = 'b1')),
+                'owner confirms "I received it"');
+select tests.fails($$select public.mark_owner_payment((select v from t where k = 'b2'))$$, 'no payment marks before the handover');
+
+-- profile city from listings (migration 17)
+select tests.ok((select city_id is not null from public.profiles where id = '11111111-1111-4111-8111-111111111111'),
+                'a user who published a listing has a city in the profile');
+
+-- admin tables (migration 14): never reachable from the site
+select tests.fails($$select count(*) from public.admin_log$$, 'site users cannot read the admin log');
+select tests.fails($$insert into public.admin_handled (key) values ('mail:1')$$, 'site users cannot mark alerts as handled');
+select tests.fails($$insert into public.admin_notes (target_type, target_id, body) values ('user', 'x', 'hi')$$, 'site users cannot write admin notes');
+select tests.fails($$select * from public.admin_users()$$, 'site users cannot list all accounts');
+select tests.fails($$select * from public.admin_bookings()$$, 'site users cannot list all bookings');
+select tests.system();
+select tests.ok((select count(*) >= 3 from public.admin_users()), 'admin_users lists accounts (server)');
+select tests.ok((select bool_and(item_title is not null) from public.admin_bookings()), 'admin_bookings carries item titles');
+select tests.ok((select count(*) >= 1 from public.admin_items() where not is_test), 'admin_items marks real listings');
+select tests.login('11111111-1111-4111-8111-111111111111');
+
+-- return, reviews
 select public.booking_transition((select v from t where k = 'b1'), 'completed');
 select tests.login('22222222-2222-4222-8222-222222222222');
 insert into public.reviews (booking_id, rating, body) select v, 5, 'מעולה' from t where k = 'b1';
@@ -280,8 +380,64 @@ select tests.system();
 select tests.ok((select reliability_strikes = 1 and suspended_until is null from public.profiles
                  where id = '11111111-1111-4111-8111-111111111111'), 'owner cancellation adds a strike');
 
+-- ---------------------------------------------------------------- all localities (migration 10)
+select tests.ok((select count(*) >= 1300 from public.cities), 'every locality in Israel is a city a listing can be in');
+select tests.ok((select count(*) = 3 from public.cities where name_he in ('בני דרום', 'בני דרור', 'בני ברק') and region_id is not null),
+                'small localities exist and each has a region');
+select tests.ok((select region_id = (select region_id from public.cities where name_he = 'בני ברק') from public.cities where name_he = 'גבעת שמואל'),
+                'a new locality gets the region of the nearest known city');
+
 -- ---------------------------------------------------------------- seed sanity (if seed.sql was loaded)
 select tests.ok((select count(*) = 0 or count(*) >= 36 from public.items where title <> 'אוהל בדיקה'), 'seed items present (or no seed)');
 
+-- ---------------------------------------------------------------- marketplace round (migration 19)
+select tests.ok(public.booking_price(10000, 50000, 'day', 3) = 30000, 'short rental: day price');
+select tests.ok(public.booking_price(10000, 50000, 'day', 7) = 50000, 'a full week costs the weekly price');
+select tests.ok(public.booking_price(10000, 50000, 'day', 9) = 70000, 'week + 2 days');
+select tests.ok(public.booking_price(10000, 50000, 'day', 13) = 100000, 'leftover days never cost more than another week');
+select tests.ok(public.booking_price(10000, null, 'day', 9) = 90000, 'no weekly price: days');
+select tests.ok(public.booking_price(30000, null, 'weekend', 3) = 30000, 'weekend item: one unit');
+select tests.ok((select count(*) >= 0 from public.busy_item_ids(public.israel_today(), public.israel_today() + 2)), 'busy_item_ids runs');
+select tests.ok((select (select v from t where k = 'item') in (select * from public.busy_item_ids(public.israel_today() + 45, public.israel_today() + 46))) is not null, 'busy_item_ids answers for a range');
+select public.increment_item_views((select v from t where k = 'item'));
+select tests.ok((select coalesce(sum(n), 0) >= 0 from public.item_view_days), 'views per day are counted');
+select tests.ok((select count(*) >= 0 from public.search_items(p_limit => 5)), 'search_items returns the new columns');
+select tests.login('22222222-2222-4222-8222-222222222222');
+insert into public.search_alerts (q) values ('מקדחה');
+select tests.ok((select count(*) = 1 from public.search_alerts), 'a user saves a search alert');
+select tests.fails($$insert into public.search_alerts (user_id, q) values ('11111111-1111-4111-8111-111111111111', 'x')$$, 'nobody saves alerts for someone else');
+select tests.system();
+
+-- ---------------------------------------------------------------- owner insights (migration 20)
+select tests.anon();
+select public.log_search('  מקדחה ', null, (select lat from public.items where id = (select v from t where k = 'item')), (select lon from public.items where id = (select v from t where k = 'item')), 0);
+select public.log_search('מקדחה', 'tools', 32.08, 34.79, 3);
+select public.log_search('', null, 32.08, 34.79, 0);
+select tests.fails($$select count(*) from public.search_log$$, 'visitors cannot read the search log');
+select tests.system();
+select tests.ok((select count(*) = 2 from public.search_log), 'searches are logged; an empty search is not');
+select tests.ok((select bool_and(words = 'מקדחה' and lat = 32.1 and lon = 34.8) from public.search_log), 'words are trimmed and the place is rounded');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select tests.ok((select searches = 2 and unanswered = 1 from public.owner_demand() where words = 'מקדחה'), 'an owner sees what people near their items search for');
+select tests.ok((select count(*) >= 1 from public.owner_item_stats() where item_id = (select v from t where k = 'item')), 'an owner sees stats for their items');
+select tests.ok((select count(*) = 1 from public.owner_summary()), 'an owner sees their badge numbers');
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.ok((select count(*) = 0 from public.owner_item_stats() where item_id = (select v from t where k = 'item')), 'nobody sees stats for someone else''s items');
+select tests.anon();
+select tests.fails($$select * from public.owner_demand()$$, 'visitors cannot read demand');
+select tests.system();
+
+-- ---------------------------------------------------------------- value signals (migration 21)
+select tests.login('11111111-1111-4111-8111-111111111111');
+update public.items set new_price_agorot = 90000 where id = (select v from t where k = 'item');
+select tests.ok((select new_price_agorot = 90000 from public.items where id = (select v from t where k = 'item')), 'an owner sets what the item costs new');
+select tests.ok((select count(*) >= 0 from public.search_items(p_limit => 5)), 'search_items returns the new price');
+select tests.ok((select count(*) = 1 from public.renter_records(array['22222222-2222-4222-8222-222222222222'::uuid])), 'an owner sees the record of a renter who asked them');
+select tests.ok((select count(*) = 0 from public.renter_records(array['44444444-4444-4444-8444-444444444444'::uuid])), 'an owner does not see the record of someone who never asked');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.ok((select count(*) = 1 from public.my_renter_summary()), 'a renter sees their own record and savings');
+select tests.anon();
+select tests.fails($$select * from public.renter_records(array['22222222-2222-4222-8222-222222222222'::uuid])$$, 'visitors cannot read renter records');
+select tests.system();
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;

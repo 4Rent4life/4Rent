@@ -1,0 +1,818 @@
+/* The home page: hero and its search box, location type-ahead, category row (with the
+   category colours m-*), colour tiles, FAQ.
+   Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
+
+/* ---------- hero ---------- */
+.hero {
+  background: var(--apricot);
+  position: relative;
+  overflow-x: clip;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 60px;
+  background: var(--page);
+  clip-path: ellipse(70% 100% at 50% 100%);
+  pointer-events: none;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 48px;
+  align-items: center;
+  padding-block: 52px 100px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero h1 {
+  font-size: clamp(2.2rem,1.4rem + 3vw,3.7rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.lead {
+  font-size: 1.2rem;
+  margin-top: 18px;
+  max-width: 34em;
+  color: var(--body-ink);
+}
+
+.search {
+  margin-top: 30px;
+  background: #fff;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.1fr auto;
+  padding: 8px;
+}
+
+.field {
+  padding: 8px 14px;
+  border-inline-start: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.field:first-child {
+  border-inline-start: 0;
+}
+
+.field label, .field-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  display: block;
+}
+
+.date-trigger svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ember);
+}
+
+.field:focus-within {
+  background: var(--peach);
+  border-radius: var(--r-md);
+}
+
+.date-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  font-weight: 600;
+  font-size: 16px;
+  text-align: start;
+  width: 100%;
+  min-height: 32px;
+}
+
+.dt-val {
+  color: #8F7C6D;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dt-val.has-value {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.date-trigger[aria-expanded="true"] .dt-val {
+  color: var(--ember-dark);
+}
+
+.date-trigger.boxed {
+  height: 50px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 0 14px;
+  background: #fff;
+}
+
+.date-trigger.boxed[aria-expanded="true"], .date-trigger.boxed:focus-visible {
+  border-color: var(--ember);
+  box-shadow: 0 0 0 3px var(--apricot);
+  outline: none;
+}
+
+.search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  background: var(--ember);
+  color: #fff;
+  font-weight: 800;
+  font-size: 17px;
+  padding: 0 26px;
+  border-radius: calc(var(--r-lg) - 8px);
+  min-height: 56px;
+}
+
+.search-btn:hover {
+  background: var(--ember-dark);
+}
+
+/* the promises under the search: one line each, wrapping as whole lines on narrow screens */
+.hero-note {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-weight: 600;
+  color: #17604F;
+  line-height: 1.3;
+}
+
+.hero-note li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.hero-note svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.4;
+  color: var(--teal);
+  margin-top: 0;
+}
+
+/* mosaic */
+.mosaic {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  max-width: 420px;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.mosaic .col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mosaic .mid {
+  transform: translateY(34px);
+}
+
+.tile {
+  aspect-ratio: 1;
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-1);
+}
+
+.tile svg {
+  width: 46%;
+  height: 46%;
+  stroke-width: 1.5;
+}
+
+.t-sun {
+  background: #FFF4D6;
+  color: #B5730C;
+}
+
+.t-mint {
+  background: #DDF0E8;
+  color: var(--teal);
+}
+
+.t-rose {
+  background: var(--blush);
+  color: #B0365A;
+}
+
+.t-sky {
+  background: #E1EAF6;
+  color: var(--navy-2);
+}
+
+.t-sand {
+  background: #F6E7D3;
+  color: #8A5A1F;
+}
+
+.t-peach {
+  background: #fff;
+  color: var(--ember);
+}
+
+.t-lilac {
+  background: #EFE3F6;
+  color: #7A4FA0;
+}
+
+.t-ice {
+  background: #E6F3F8;
+  color: #2B6E8C;
+}
+
+.t-brand {
+  background: var(--navy);
+  color: #6CD3B6;
+}
+
+.t-brand svg {
+  width: 52%;
+  height: 52%;
+  stroke-width: 2.2;
+}
+
+.chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-2);
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.chip svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .tile, .chip {
+    animation: rise .7s var(--ease) both;
+  }
+  .col:nth-child(1) .tile:nth-child(1) {
+    animation-delay: .05s;
+  }
+  .col:nth-child(2) .tile:nth-child(1) {
+    animation-delay: .12s;
+  }
+  .col:nth-child(3) .tile:nth-child(1) {
+    animation-delay: .19s;
+  }
+  .col:nth-child(1) .tile:nth-child(2) {
+    animation-delay: .26s;
+  }
+  .col:nth-child(2) .tile:nth-child(2) {
+    animation-delay: .33s;
+  }
+  .col:nth-child(3) .tile:nth-child(2) {
+    animation-delay: .4s;
+  }
+  .col:nth-child(1) .tile:nth-child(3) {
+    animation-delay: .47s;
+  }
+  .col:nth-child(2) .tile:nth-child(3) {
+    animation-delay: .54s;
+  }
+  .col:nth-child(3) .tile:nth-child(3) {
+    animation-delay: .61s;
+  }
+}
+
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+
+/* ---------- categories ---------- */
+.cats {
+  position: relative;
+  z-index: 2;
+  margin-top: -46px;
+}
+
+.cats-wrap {
+  position: relative;
+}
+
+.cat-row {
+  list-style: none;
+  margin: 0;
+  padding: 4px 4px 10px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.cat-row::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-row li {
+  scroll-snap-align: start;
+  flex: none;
+}
+
+.cat {
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  width: 142px;
+  padding: 4px;
+  border-radius: var(--r-md);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.cat-ic {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: var(--shadow-1);
+  border: 3px solid #fff;
+  transition: border-color .2s,transform .2s var(--ease);
+}
+
+.cat-ic svg {
+  width: 56px;
+  height: 56px;
+  stroke-width: 1.5;
+}
+
+.cat:hover .cat-ic {
+  transform: translateY(-3px);
+}
+
+.cat.is-active .cat-ic {
+  border-color: var(--ember);
+}
+
+.cat.is-active {
+  color: var(--ember-dark);
+}
+
+.cats-wrap .scroll-btn {
+  position: absolute;
+  top: 44px;
+  z-index: 3;
+}
+
+.cats-wrap .scroll-btn.prev {
+  right: 6px;
+}
+
+.cats-wrap .scroll-btn.next {
+  left: 6px;
+}
+
+.cats-wrap .scroll-btn:disabled {
+  visibility: hidden;
+}
+
+/* media tints, shared by category icons and listing cards */
+.m-brand {
+  background: var(--navy) !important;
+  color: #6CD3B6;
+}
+
+.m-mint {
+  background: #DDF0E8;
+  color: var(--teal);
+}
+
+.m-sky {
+  background: #E1EAF6;
+  color: var(--navy-2);
+}
+
+.m-sun {
+  background: #FFF4D6;
+  color: #B5730C;
+}
+
+.m-peach {
+  background: var(--peach);
+  color: var(--ember);
+}
+
+.m-ice {
+  background: #E6F3F8;
+  color: #2B6E8C;
+}
+
+.m-rose {
+  background: var(--blush);
+  color: #B0365A;
+}
+
+.m-lilac {
+  background: #EFE3F6;
+  color: #7A4FA0;
+}
+
+.m-sand {
+  background: #F6E7D3;
+  color: #8A5A1F;
+}
+
+.cat-ic.m-mint,
+.cat-ic.m-sky,
+.cat-ic.m-sun,
+.cat-ic.m-peach,
+.cat-ic.m-ice,
+.cat-ic.m-rose,
+.cat-ic.m-lilac,
+.cat-ic.m-sand {
+  background: #fff;
+}
+
+/* ---------- faq ---------- */
+.faq {
+  padding-block: 72px;
+}
+
+/* the FAQ reads best as a narrow column, on every screen */
+.faq-wrap {
+  max-width: 820px;
+}
+
+.faq h2 {
+  margin-bottom: 22px;
+  font-size: clamp(1.6rem,1.2rem + 1.4vw,2.3rem);
+}
+
+@media (max-width:900px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    padding-block: 36px 84px;
+  }
+  .mosaic {
+    display: none;
+  }
+  .search {
+    grid-template-columns: 1fr 1fr;
+  }
+  .field-what {
+    grid-column: 1/-1;
+  }
+  .field {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+  .field-what {
+    border-top: 0;
+  }
+  .search-btn {
+    grid-column: 1/-1;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width:600px) {
+  .cats-wrap .scroll-btn {
+    display: none;
+  }
+  .cat {
+    width: 104px;
+    font-size: 14px;
+  }
+  .cat-ic {
+    width: 86px;
+    height: 86px;
+  }
+  .cat-ic svg {
+    width: 42px;
+    height: 42px;
+  }
+  .cats {
+    margin-top: -34px;
+  }
+}
+
+/* ---- "איפה?" location box ---- */
+.field:has(.loc) {
+  position: relative;
+}
+
+.loc .input-wrap input {
+  text-overflow: ellipsis;
+}
+
+.loc-clear {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line);
+  display: grid;
+  place-items: center;
+  color: var(--navy);
+}
+
+.loc-clear svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--navy) !important;
+  stroke-width: 2.6;
+}
+
+.loc-list {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-start: 0;
+  width: max(100%,340px);
+  max-height: 380px;
+  overflow: auto;
+  z-index: 70;
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(30,51,84,.22),0 0 0 1px var(--line);
+}
+
+.loc-head {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 6px 10px 4px;
+}
+
+.loc-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.loc-opt.is-active {
+  background: var(--peach);
+}
+
+.loc-ic {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--page);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--navy);
+}
+
+.loc-ic svg {
+  width: 20px;
+  height: 20px;
+}
+
+.loc-ic.all {
+  background: var(--navy);
+  color: #fff;
+}
+
+.loc-txt {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.loc-txt b {
+  font-size: 15.5px;
+  color: var(--navy);
+}
+
+.loc-txt small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.loc-none {
+  padding: 12px 10px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width:760px) {
+  .loc-list {
+    width: 100%;
+    max-height: 300px;
+  }
+}
+
+.hero-grid:has(.loc-list) {
+  z-index: 10;
+}
+
+/* the open location list goes over the categories */
+.hero-grid:has(.dp) {
+  z-index: 10;
+}
+
+.hero-grid:has(.more-pop) {
+  z-index: 10;
+}
+
+/* "מסננים נוספים" as the bottom row of the search card; the note sits under the card */
+.search-foot {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 8px 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  /* home: the icon mosaic drifts gently (columns float, icons sway), off for reduced motion */
+  .mosaic .col {
+    animation: drift 9s ease-in-out infinite;
+  }
+  .mosaic .col.mid {
+    animation-name: drift-mid;
+    animation-delay: -3s;
+  }
+  .mosaic .col:nth-child(3) {
+    animation-delay: -6s;
+  }
+  .mosaic .tile svg {
+    animation: sway 7s ease-in-out infinite;
+    transform-origin: 50% 60%;
+  }
+  .mosaic .col .tile:nth-child(2) svg {
+    animation-duration: 8s;
+    animation-delay: -2.5s;
+  }
+  .mosaic .col .tile:nth-child(3) svg {
+    animation-duration: 6.5s;
+    animation-delay: -4s;
+  }
+  .mosaic .col.mid .tile svg {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+@keyframes drift-mid{0%,100%{transform:translateY(34px)}50%{transform:translateY(24px)}}
+
+@keyframes sway{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-5deg)}}
+
+/* ===== demo: home page with one search ===== */
+.hero-top {
+  display: none;
+}
+
+@media (max-width:760px) {
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: calc(env(safe-area-inset-top) + 2px) 0 22px;
+    border-bottom: 1px solid rgba(30,51,84,.10);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  .hero-logo {
+    display: block;
+    flex: none;
+  }
+  .hero-logo .brand-crop {
+    background: var(--apricot);
+    width: 118px;
+    height: 44px;
+  }
+  /* the logo's white multiplies into this */
+  .hero-logo .brand-crop img {
+    width: 184px;
+    height: 184px;
+    left: -33px;
+    top: -70px;
+  }
+  .hero-top .how-btn {
+    background: rgba(255,255,255,.7);
+  }
+}
+
+.hero-grid:has(.is-sheet) {
+  z-index: 100;
+}
+
+.hero-grid:has(.dp-sheet) {
+  z-index: 100;
+}
+
+@media (max-width:760px) {
+  /* unread = tinted row + coloured icon */
+  /* demo: the top of the home page on phones, calmer and tidier */
+  /* "מסננים נוספים" lives on the results instead */
+  /* a lower curve, so the check line stays on the orange */
+  .hero-grid {
+    padding-block: 10px 52px;
+  }
+  /* demo: tighter home top on phones; the first carousel title peeks into the first screen */
+  .hero-how {
+    border: 0;
+    background: none;
+    padding: 8px 2px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    text-decoration: underline;
+    text-decoration-color: rgba(30,51,84,.3);
+    text-underline-offset: 5px;
+    transform: translateY(-5px);
+  }
+  /* the heading says it; the first carousel title fits on the first screen */
+  .hero h1 {
+    font-size: 2rem;
+    line-height: 1.12;
+    letter-spacing: -.2px;
+    margin-top: 2px;
+  }
+  .hero .lead {
+    color: #5A4A3E;
+    font-size: 15px;
+    margin-top: 8px;
+    line-height: 1.5;
+    display: none;
+  }
+  .hero .search {
+    margin-top: 14px;
+  }
+  /* centred on the "4Rent" wordmark, not on the tagline under it */
+  .hero .search-foot {
+    display: none;
+  }
+  .hero-note {
+    margin-top: 14px;
+  }
+  .cats {
+    margin-top: -30px;
+  }
+  .cat-ic {
+    width: 68px;
+    height: 68px;
+    border-width: 2px;
+  }
+  .cat-ic svg {
+    width: 32px;
+    height: 32px;
+  }
+  .cat-name {
+    font-size: 14px;
+  }
+  .hero::after {
+    height: 34px;
+  }
+  .cats .cat-row {
+    padding-bottom: 2px;
+  }
+}

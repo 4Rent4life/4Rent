@@ -1,8 +1,10 @@
+// Route /item/[id]: renders ItemPage (components/item/ItemPage.tsx).
 import type { Metadata } from 'next';
 import { UNIT_LABEL } from '@/lib/data';
 import { loadItems } from '@/lib/items';
+import { ils } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
-import { ItemPage } from '@/components/ItemPage';
+import { ItemPage } from '@/components/item/ItemPage';
 
 export const revalidate = 60;
 
@@ -16,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { items } = await loadItems();
   const it = items.find(x => x.id === Number(id));
   if (!it) return { title: 'הפריט לא נמצא · 4Rent' };
-  const description = `${it.title} להשכרה ב${it.city}, ₪${it.price} ${UNIT_LABEL[it.unit]}. משלמים רק אחרי שבעל הפריט מאשר.`;
+  const description = `${it.title} להשכרה ב${it.city}, ${ils(it.price)} ${UNIT_LABEL[it.unit]}. משלמים רק אחרי שבעל הפריט מאשר.`;
   const image = itemPhoto(it, 1200);
   return {
     title: `${it.title} · להשכרה ב${it.city} · 4Rent`,

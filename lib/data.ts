@@ -1,6 +1,7 @@
 // Reference data and demo items. The reference data mirrors
 // supabase/migrations/*_reference_data.sql; demo items mirror supabase/seed.sql
 // and are used only when the site runs without Supabase settings.
+import { listPrice } from './money';
 
 export type PriceUnit = 'day' | 'weekend' | 'week' | 'event';
 
@@ -8,7 +9,8 @@ export type Item = {
   id: number;
   title: string;
   categoryId: string;
-  price: number;            // shekels per unit
+  price: number;            // shekels per unit that RENTERS see: the operating fee is inside, rounded up to a whole shekel (listPrice)
+  ownerPrice: number;       // shekels per unit the owner set; the fees are computed from this
   unit: PriceUnit;
   city: string;
   regionId: string;
@@ -27,13 +29,27 @@ export type Item = {
   description?: string;
   photos?: string[];        // the owner's uploads (public URLs), main photo first
   videos?: string[];
+  ownerId?: string;
+  ownerAvatar?: string;     // public URL of the owner's profile photo
+  // migration 19
+  deposit?: number;         // shekels, optional: paid directly to the owner at pickup, returned at return
+  ownerWeekPrice?: number;  // shekels the owner set for a full week (day items only)
+  viewsWeek?: number;       // views in the last 7 days
+  rentals30?: number;       // rentals in the last 30 days
+  ownerJoined?: string;     // when the owner signed up
+  ownerRentals?: number;    // rentals the owner completed or has paid
+  ownerRating?: number | null;
+  ownerRatingCount?: number;
+  ownerResponseMin?: number | null;  // typical minutes to answer a request
+  // migration 21
+  newPrice?: number;        // shekels: what the owner says it costs new (their estimate)
 };
 
 export const UNIT_LABEL: Record<PriceUnit, string> = {
   day: 'ליום', weekend: 'לסופ״ש', week: 'לשבוע', event: 'לאירוע',
 };
 
-export type Region = { id: string; label: string; cities: string[] };
+type Region = { id: string; label: string; cities: string[] };
 export const REGIONS: Region[] = [
   { id: 'dan', label: 'גוש דן', cities: ['תל אביב', 'רמת גן', 'גבעתיים', 'בני ברק', 'חולון', 'פתח תקווה'] },
   { id: 'sharon', label: 'השרון', cities: ['הרצליה', 'רעננה', 'כפר סבא', 'הוד השרון', 'נתניה'] },
@@ -63,9 +79,9 @@ export const CATS: Category[] = [
   { id: 'camping', label: 'קמפינג וטיולים', icon: 'tent', media: 'm-mint', words: 'קמפינג טיול אוהל שטח' },
   { id: 'electronics', label: 'אלקטרוניקה וגיימינג', icon: 'game', media: 'm-sky', words: 'אלקטרוניקה גיימינג קונסולה מקרן' },
   { id: 'photo', label: 'צילום ורחפנים', icon: 'camera', media: 'm-sun', words: 'צילום מצלמה רחפן וידאו' },
-  { id: 'tools', label: 'כלי עבודה', icon: 'drill', media: 'm-peach', words: 'כלי עבודה מקדחה שיפוץ בית' },
-  { id: 'sport', label: 'ספורט ואופניים', icon: 'bike', media: 'm-mint', words: 'ספורט אופניים ים סאפ צלילה' },
-  { id: 'ski', label: 'סקי וחורף', icon: 'ski', media: 'm-ice', words: 'סקי שלג חורף מגפיים' },
+  { id: 'tools', label: 'כלי עבודה', icon: 'toolbox', media: 'm-peach', words: 'כלי עבודה מקדחה שיפוץ בית' },
+  { id: 'sport', label: 'ספורט ואופניים', icon: 'cyclist', media: 'm-mint', words: 'ספורט אופניים ים סאפ צלילה' },
+  { id: 'ski', label: 'סקי וחורף', icon: 'winter', media: 'm-ice', words: 'סקי שלג חורף מגפיים' },
   { id: 'party', label: 'אירועים ומסיבות', icon: 'party', media: 'm-rose', words: 'אירוע מסיבה רמקול יום הולדת הגברה' },
   { id: 'kids', label: 'תינוקות וילדים', icon: 'stroller', media: 'm-lilac', words: 'תינוק ילדים עגלה' },
   { id: 'travel', label: 'נסיעות ומזוודות', icon: 'suitcase', media: 'm-sand', words: 'נסיעה מזוודה טיסה רכב' },
@@ -121,7 +137,7 @@ const RAW: Raw[] = [
 export const DEMO_ITEMS: Item[] = RAW.map(([id, categoryId, title, price, unit, city, owner, rating, reviews, views, verified, fast, featured]) => {
   const [la, lo] = CITY[city];
   return {
-    id, title, categoryId, price, unit, city,
+    id, title, categoryId, price: listPrice(price), ownerPrice: price, unit, city,
     regionId: regionOfCity(city)!.id,
     lat: la + (((id * 37) % 11) - 5) * 0.0035,
     lon: lo + (((id * 53) % 11) - 2) * 0.0035,

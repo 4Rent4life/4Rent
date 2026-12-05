@@ -44,14 +44,9 @@ const ID: Record<string, string[]> = {
 
 const url = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${Math.round(w * 0.75)}&q=70`;
 
-/** Main photo of a demo listing at about `w` CSS pixels wide, or null. */
-export function demoPhoto(title: string, w = 480): string | null {
-  const ids = ID[title];
-  return ids ? url(ids[0], w) : null;
-}
 /** All photos of a demo listing (main first). */
 export const demoPhotos = (title: string, w = 900): string[] => (ID[title] ?? []).map(id => url(id, w));
-export const isDemoListing = (title: string) => title in ID;
+const isDemoListing = (title: string) => title in ID;
 
 // Any listing: the owner's uploads when there are some, else the demo photos.
 type WithPhotos = { title: string; photos?: string[] };

@@ -44,17 +44,4 @@ export function limited(key: string, max: number, windowMs: number): boolean {
 export const clientIp = (req: Request) =>
   req.headers.get('x-nf-client-connection-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
 
-/** Email to the site staff (Resend). Silently skipped when not configured. */
-export async function emailStaff(subject: string, html: string) {
-  const key = process.env.RESEND_API_KEY, to = process.env.ADMIN_EMAIL;
-  if (!key || !to) { console.warn('emailStaff: RESEND_API_KEY or ADMIN_EMAIL not set, alert not sent'); return false; }
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.ALERT_FROM || '4Rent <onboarding@resend.dev>', to: to.split(',').map(s => s.trim()), subject, html }),
-  });
-  if (!r.ok) console.error('emailStaff failed:', r.status, await r.text().catch(() => ''));
-  return r.ok;
-}
-
 export const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));

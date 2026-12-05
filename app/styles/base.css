@@ -1,0 +1,775 @@
+/* Shared by the whole site: fonts, colours and sizes (:root), page basics, buttons,
+   form fields and alerts, avatars, loading skeletons.
+   Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
+
+/* the ₪ sign: Secular One draws it badly, so headings and prices take it from Assistant
+   (the body font; its Hebrew file is copied to public/fonts, OFL licence). Safari ignores
+   local() system fonts, so it must be a real file. The weight range makes the variable font draw
+   it bold (the display text asks for 400, the browser clamps it into 760-800). */
+@font-face{font-family:"Shekel";src:url("/fonts/assistant-hebrew.woff2") format("woff2");unicode-range:U+20AA;font-weight:760 800;font-display:block;size-adjust:90%}
+
+/* 4Rent — warm peer-to-peer rental marketplace */
+:root {
+  --navy: #1E3354;
+  --navy-2: #2E4870;
+  --teal: #23806B;
+  --teal-soft: #E2F2EC;
+  --ember: #C2501A;
+  --ember-dark: #A3410F;
+  --sun: #F59A3C;
+  --apricot: #FFE3C4;
+  --peach: #FFF1E3;
+  --blush: #FBE0D8;
+  --page: #FFFAF5;
+  --surface: #FFFFFF;
+  --line: #EFE2D4;
+  --muted: #6B5A4E;
+  --body-ink: #4A3A2E;
+  --display: "Shekel",var(--font-secular),var(--font-assistant),system-ui,sans-serif;
+  --body: var(--font-assistant),system-ui,"Segoe UI",sans-serif;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 26px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(80,40,10,.06),0 4px 14px rgba(120,60,20,.07);
+  --shadow-2: 0 10px 34px rgba(120,60,20,.14);
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+
+/* font files are loaded by next/font in app/layout.tsx */
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--navy);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: none;
+}
+
+svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0;
+}
+
+h2 {
+  font-size: clamp(1.5rem,1.15rem + 1.3vw,2.2rem);
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---------- wider page to match the header ---------- */
+.wrap {
+  margin-inline: auto;
+  max-width: 1360px;
+  padding-inline: max(24px,3vw);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: -60px;
+  background: var(--navy);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--r-sm);
+  z-index: 100;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-wrap svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ember);
+}
+
+.input-wrap input, .input-wrap select {
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+  width: 100%;
+  min-width: 0;
+  outline: none;
+}
+
+.link-btn {
+  border: 0;
+  background: none;
+  color: var(--ember-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 0 4px;
+  min-height: 32px;
+}
+
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  margin-top: 30px;
+  background: #fff;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+input[type=range] {
+  width: 100%;
+  margin-top: 10px;
+  accent-color: var(--ember);
+  height: 28px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  background: var(--ember);
+  color: #fff;
+  font-weight: 800;
+  font-size: 17px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: var(--r-pill);
+}
+
+.btn-primary:hover {
+  background: var(--ember-dark);
+}
+
+.btn-primary.wide {
+  width: 100%;
+}
+
+.btn-ghost {
+  border: 2px solid var(--navy);
+  background: transparent;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+}
+
+.avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: #17604F;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  flex: none;
+}
+
+details {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  margin-bottom: 10px;
+}
+
+summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 18px 20px;
+  font-weight: 700;
+  font-size: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: "+";
+  font-family: var(--display);
+  font-size: 1.6rem;
+  color: var(--ember);
+  line-height: 1;
+  transition: transform .2s var(--ease);
+}
+
+details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+details p {
+  padding: 0 20px 18px;
+  color: var(--body-ink);
+  max-width: 62ch;
+}
+
+.f label, .f .field-label {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: var(--navy);
+}
+
+.f input, .f select {
+  width: 100%;
+  height: 48px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 0 12px;
+  background: #fff;
+  font-size: 16px;
+}
+
+.f input:focus, .f select:focus {
+  border-color: var(--ember);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--apricot);
+}
+
+.f2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.f input[aria-invalid="true"] {
+  border-color: #B3261E;
+}
+
+.f textarea {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+  min-height: 84px;
+}
+
+.f textarea:focus {
+  border-color: var(--ember);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--apricot);
+}
+
+.f .opt {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.hint-sm.center {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.err {
+  color: #B3261E;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.err:empty {
+  display: none;
+}
+
+.hint {
+  background: var(--teal-soft);
+  color: #17604F;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+}
+
+.hint-sm {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.f2 .f {
+  min-width: 0;
+}
+
+@media (max-width:900px) {
+  html {
+    scroll-padding-top: 140px;
+  }
+}
+
+@media (max-width:600px) {
+  body {
+    font-size: 16px;
+  }
+  .f2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+.btn-ghost.sm {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+.demo-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.demo-note svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+/* ---- Sign-in alert, sign-up checkboxes ---- */
+.form-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FDECEA;
+  color: #A3261B;
+  border: 1px solid #F5C2BC;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.form-alert svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke-width: 2.6;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .form-alert {
+    animation: alert-in .25s var(--ease);
+  }
+}
+
+@keyframes alert-in{0%{transform:translateX(6px)}33%{transform:translateX(-6px)}66%{transform:translateX(3px)}100%{transform:none}}
+
+.checks {
+  gap: 4px;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  flex: none;
+  accent-color: var(--ember);
+  cursor: pointer;
+}
+
+.check .link-btn {
+  font-size: inherit;
+  padding: 0;
+  min-height: 0;
+  vertical-align: baseline;
+}
+
+.remember {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.remember input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.remember-box {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 7px;
+  border: 1.5px solid #C9B8A8;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  transition: background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .12s ease;
+}
+
+.remember-box svg {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset .24s ease .04s;
+}
+
+.remember:hover .remember-box {
+  border-color: var(--ember);
+}
+
+.remember input:checked + .remember-box {
+  background: var(--ember);
+  border-color: var(--ember);
+  box-shadow: 0 2px 6px rgba(194,80,26,.28);
+}
+
+.remember input:checked + .remember-box svg {
+  stroke-dashoffset: 0;
+}
+
+.remember:active .remember-box {
+  transform: scale(.92);
+}
+
+.remember input:focus-visible + .remember-box {
+  box-shadow: 0 0 0 3px var(--apricot);
+  border-color: var(--ember);
+}
+
+@media (max-width:420px) {
+  .remember {
+    gap: 8px;
+    font-size: 14px;
+  }
+}
+
+/* so does the open date picker */
+/* ================= Round 3: item page, gallery, share, reviews, filters, location, skeletons ================= */
+/* skeleton shimmer */
+.sk {
+  background: #E9DFD3;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(100%);
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .sk::after {
+    animation: shimmer 1.3s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer{to{transform:translateX(-100%)}}
+
+.sk-line {
+  height: 14px;
+  margin: 8px 0;
+  border-radius: 8px;
+}
+
+.sk-title {
+  height: 34px;
+  width: 70%;
+  margin: 22px 0 10px;
+}
+
+.sk-gallery {
+  aspect-ratio: 16/8;
+  border-radius: 24px;
+}
+
+.sk-owner {
+  height: 78px;
+  margin-top: 20px;
+  border-radius: 18px;
+}
+
+.sk-facts {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.sk-fact {
+  height: 76px;
+  border-radius: 16px;
+}
+
+.sk-review {
+  height: 96px;
+  margin-top: 12px;
+  border-radius: 16px;
+}
+
+.sk-book {
+  height: 380px;
+  border-radius: 22px;
+}
+
+.sk-media {
+  aspect-ratio: 4/3;
+  border-radius: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.avatar.avatar-xl {
+  width: 96px;
+  height: 96px;
+  font-size: 2.6rem;
+  margin-bottom: 6px;
+}
+
+.avatar {
+  overflow: hidden;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.btn-primary.sm {
+  min-height: 44px;
+  font-size: 15px;
+  padding: 0 18px;
+}
+
+@media (max-width:760px) {
+  .sk-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sk-gallery {
+    aspect-ratio: 4/3;
+  }
+}
+
+/* ============================================================
+   Booking flow: request dialog, "ההזמנות שלי", booking + chat
+   ============================================================ */
+.pill-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--ember);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.link-btn.danger {
+  color: #B3261E;
+}
+
+.btn-ghost.sm {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+.sk-row {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  align-items: center;
+}
+
+.sk-row .sk-line {
+  height: 16px;
+  border-radius: 8px;
+  flex: 1;
+  max-width: 60%;
+}
+
+@media (min-width:1280px) {
+  /* fit the user's screen: the page width follows the window (92% of it) instead of a fixed cap; more cards per row on wide screens */
+  /* balanced widths, like Airbnb / Etsy: content grows with the window up to 1440px, then centres */
+  .wrap {
+    max-width: min(90vw,1440px);
+  }
+}
+
+/* smoother on phones: the page behind an open dialog doesn't scroll, dialogs scroll on their own */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (max-width:760px) and (pointer:coarse) {
+  /* phones: the page scrolls inside body, so Safari's toolbar stays put and the bottom bar
+     never jumps (a tap on a shrunk toolbar was being used up to grow it back). Scroll the
+     page through lib/scroll.ts. */
+  html {
+    height: 100%;
+    overflow: hidden;
+  }
+  body {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior-y: none;
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* admin log: the notes column keeps a readable width (rows were getting very tall on phones) */
+.log-notes {
+  min-width: 240px;
+}
+
+/* "ואם משהו משתבש": what protects you, so green too */
+[data-autofocus]:focus {
+  outline: none;
+}
+
+html, body {
+  overflow-x: clip;
+}
+
+@media (max-width:760px) and (pointer:coarse) {
+  body {
+    overflow-x: hidden;
+  }
+}
+
+@media (max-width:760px) {
+  body {
+    padding-bottom: calc(58px + max(2px, calc(env(safe-area-inset-bottom) - 28px)));
+  }
+}

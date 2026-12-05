@@ -1,11 +1,15 @@
+// The frame of every page: fonts, the icon sprite, the store (StoreProvider) with the
+// listings loaded once, header, footer, phone bottom bar and the site-wide dialogs.
 import type { Metadata, Viewport } from 'next';
 import { Assistant, Secular_One } from 'next/font/google';
-import { IconSprite } from '@/components/Icon';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { Dialogs } from '@/components/Dialogs';
-import { Toast } from '@/components/Toast';
-import { LocationPrompt } from '@/components/LocationPrompt';
+import { IconSprite } from '@/components/ui/Icon';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
+import { Dialogs } from '@/components/layout/Dialogs';
+import { Toast } from '@/components/layout/Toast';
+import { LocationPrompt } from '@/components/layout/LocationPrompt';
+import { BottomNav } from '@/components/layout/BottomNav';
+import { ScrollKeeper } from '@/components/layout/ScrollKeeper';
 import { loadItems } from '@/lib/items';
 import { StoreProvider } from '@/lib/store';
 import './globals.css';
@@ -29,7 +33,13 @@ export const revalidate = 60;
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { items, source } = await loadItems();
   return (
-    <html lang="he" dir="rtl" className={`${assistant.variable} ${secular.variable}`}>
+    <html lang="he" dir="rtl" className={`${assistant.variable} ${secular.variable}`} suppressHydrationWarning>
+      <head>
+        {/* the ₪ sign for headings and prices (see app/styles/base.css "Shekel") */}
+        <link rel="preload" href="/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {/* the colour-theme test is over: forget a theme a browser may still remember */}
+        <script dangerouslySetInnerHTML={{ __html: "try{localStorage.removeItem('4rent:theme')}catch(e){}" }} />
+      </head>
       <body>
         <a className="skip" href="#main">דילוג לתוכן הראשי</a>
         <IconSprite />
@@ -40,6 +50,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Dialogs />
           <Toast />
           <LocationPrompt />
+          <BottomNav />
+          <ScrollKeeper />
         </StoreProvider>
       </body>
     </html>
