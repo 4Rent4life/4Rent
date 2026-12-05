@@ -44,7 +44,7 @@ export function MediaCard({ title, ok, media, editable, bookingId, uid, onChange
   };
   return (
     <section className="pk-card" aria-label={title}>
-      <h2>{title}<span className={`pk-ok${ok ? ' yes' : ''}`}>{ok ? <><Icon name="check" />אישר</> : 'עוד לא אישר'}</span></h2>
+      <h2>{title}<span className={`pk-ok${ok ? ' yes' : ''}`}>{ok ? <><Icon name="check" />אושר</> : 'עוד לא אושר'}</span></h2>
       {media.length ? (
         <ul className="pk-media">
           {media.map((m, i) => (

@@ -1,16 +1,15 @@
 'use client';
 // The item page's booking state: chosen dates, the days already taken, the price breakdown
 // for those dates, and "שליחת בקשת הזמנה" (asks to sign in first, then opens RequestDialog).
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { UNIT_LABEL, type Item } from '@/lib/data';
 import { isFree, supabase } from '@/lib/items';
 import { bookingPrice, ils, renterPrice, split } from '@/lib/money';
 import { isDemoItem } from '@/lib/photos';
 import { useStore, type DateRange } from '@/lib/store';
 import { rangeDays } from '@/components/ui/DatePicker';
-
-/** A date as YYYY-MM-DD in local time (how the database writes dates). */
-export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+import { useAgain } from './useAgain';
+import { isoDay as iso } from '@/lib/booking';
 
 /** The [from, to) date pairs of the item's live bookings, from the database. */
 const busyRanges = (id: number) =>
@@ -24,6 +23,7 @@ export function useBookingRequest(it: Item) {
   const [err, setErr] = useState('');
   const [asking, setAsking] = useState(false);
   const [busyDays, setBusyDays] = useState<Set<string>>(new Set());
+  const [busyReady, setBusyReady] = useState(false);   // the taken days are known
   const bookRef = useRef<HTMLDivElement>(null);
   const [bookSeen, setBookSeen] = useState(false);
   const demo = isDemoItem(it);
@@ -33,13 +33,13 @@ export function useBookingRequest(it: Item) {
     const days = new Set<string>();
     if (s.source !== 'supabase') {
       if (it.busy) for (let i = it.busy[0]; i <= it.busy[1]; i++) { const d = new Date(); d.setDate(d.getDate() + i); days.add(iso(d)); }
-      setBusyDays(days); return;
+      setBusyDays(days); setBusyReady(true); return;
     }
     let cancelled = false;
     busyRanges(it.id).then(ranges => {
       if (cancelled || !ranges) return;
       for (const [a, b] of ranges) for (let d = new Date(`${a}T12:00:00`); iso(d) < b; d.setDate(d.getDate() + 1)) days.add(iso(d));
-      setBusyDays(new Set(days));
+      setBusyDays(new Set(days)); setBusyReady(true);
     });
     return () => { cancelled = true; };
   }, [it, s.source]);
@@ -87,8 +87,11 @@ export function useBookingRequest(it: Item) {
       setAsking(true);
     }, 'כדי לשלוח בקשת הזמנה צריך להתחבר קודם.');
   };
-
-  return { dates, pickDates, busyDays, fees, basis, shownErr, send, asking, closeRequest: () => setAsking(false), bookRef, bookSeen };
+  // "להזמין שוב" (useAgain): the dates are already picked and free, go straight to the request
+  const { requireLogin } = s;
+  const askAgain = useCallback(() => requireLogin(() => setAsking(true), 'כדי להזמין שוב צריך להתחבר קודם.'), [requireLogin]);
+  const again = useAgain(busyDays, busyReady, setDates, askAgain);
+  return { dates, pickDates, busyDays, fees, basis, shownErr, send, asking, again, closeRequest: () => setAsking(false), bookRef, bookSeen };
 }
 
 export type BookingRequest = ReturnType<typeof useBookingRequest>;

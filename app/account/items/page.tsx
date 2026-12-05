@@ -1,9 +1,9 @@
-// Route /account/items: renders BookingsPage (components/booking/BookingsPage.tsx).
+// Route /account/items: renders MyItemsPage (components/account/MyItemsPage.tsx).
 import type { Metadata } from 'next';
-import { BookingsPage } from '@/components/booking/BookingsPage';
+import { MyItemsPage } from '@/components/account/MyItemsPage';
 
 export const metadata: Metadata = { title: 'המודעות שלי · 4Rent' };
 
 export default function Page() {
-  return <BookingsPage view="items" />;
+  return <MyItemsPage />;
 }

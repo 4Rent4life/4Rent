@@ -6,6 +6,7 @@
 import { scrollPageTo } from '@/lib/scroll';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { badgeStatsOf, earnedBadges } from '@/lib/badges';
 import { avatarUrl, supabase } from '@/lib/items';
 import { isDemoItem } from '@/lib/photos';
 import { isUserId, ownerKey, personReviews } from '@/lib/reviews';
@@ -57,7 +58,9 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
   const city = prof?.city ?? o?.city ?? null;
   const demo = mine.some(isDemoItem);
   const reviews = o ? personReviews(ownerKey(o), s.items, demo) : [];
-  const rentals = demo ? mine.reduce((a, it) => a + it.reviews, 0) : 0;
+  const rentals = demo ? mine.reduce((a, it) => a + it.reviews, 0) : o?.ownerRentals ?? 0;
+  // badges come from rentals made through the site (lib/badges.ts); demo owners have none
+  const badges = o && !demo ? earnedBadges(badgeStatsOf(o)) : [];
   const since = prof ? new Date(prof.since) : new Date(Math.min(...mine.map(it => Date.parse(it.createdAt))) - 400 * 864e5);
   const verified = prof ? prof.verified : !!o?.ownerVerified;
   const trusted = prof ? prof.trusted : !!o?.ownerTrusted;
@@ -85,7 +88,8 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
           <ul className="owner-badges">
             {verified && <li><Icon name="shield" /><div><b>זהות מאומתת</b><span>טלפון ותעודה מזהה נבדקו</span></div></li>}
             {trusted && <li><Icon name="award" /><div><b>משכיר אמין</b><span>20+ השכרות עם דירוג גבוה</span></div></li>}
-            {mine.some(it => it.fast) && <li><Icon name="clock" /><div><b>עונה מהר</b><span>בדרך כלל תוך שעה</span></div></li>}
+            {badges.map(b => <li key={b.id}><Icon name={b.icon} /><div><b>{b.label}</b><span>{b.hint}</span></div></li>)}
+            {demo && mine.some(it => it.fast) && <li><Icon name="clock" /><div><b>עונה מהר</b><span>בדרך כלל תוך שעה</span></div></li>}
             <li><Icon name="cal" /><div><b>ב-4Rent מאז</b><span>{since.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' })}</span></div></li>
           </ul>
           <p className="owner-private"><Icon name="lock" />שם המשפחה והטלפון נחשפים רק אחרי תשלום על הזמנה.</p>

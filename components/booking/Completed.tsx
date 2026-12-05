@@ -1,5 +1,5 @@
 'use client';
-// A finished rental: rate the other side, and "להזמין שוב" for the renter.
+// A finished rental: rate the other side, and "להזמין שוב" for the renter while the item is listed.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { type BookingRow } from '@/lib/booking';
@@ -13,11 +13,13 @@ export function Completed({ b, other }: { b: BookingRow; other: string }) {
   const [mine, setMine] = useState<{ rating: number; body: string } | null | undefined>(undefined);
   const [stars, setStars] = useState(0), [hover, setHover] = useState(0), [body, setBody] = useState('');
   const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const [listed, setListed] = useState(false);   // the item is still on the site (not paused or removed)
   useEffect(() => {
     const c = supabase();
     if (!c || !s.user) { setMine(null); return; }
     c.from('reviews').select('rating, body').eq('booking_id', b.id).eq('reviewer_id', s.user.id).maybeSingle().then(({ data }) => setMine(data ?? null));
-  }, [b.id, s.user]);
+    if (b.role === 'renter') c.from('items').select('status').eq('id', b.item_id).maybeSingle().then(({ data }) => setListed(data?.status === 'active'));
+  }, [b.id, b.item_id, b.role, s.user]);
   const send = async () => {
     if (!stars) { setErr('בחרו דירוג מ-1 עד 5 כוכבים'); return; }
     setBusy(true); setErr('');
@@ -27,7 +29,9 @@ export function Completed({ b, other }: { b: BookingRow; other: string }) {
     setMine({ rating: stars, body: body.trim() });
     s.toast('תודה! הדירוג נשמר');
   };
-  const again = b.role === 'renter' && <Link href={`/item/${b.item_id}`} className="btn-ghost sm"><Icon name="cal" />להזמין שוב</Link>;
+  // one tap: the item page picks the nearest free dates of the same length and opens the request
+  const days = Math.round((Date.parse(b.last_day.slice(0, 10)) - Date.parse(b.first_day.slice(0, 10))) / 864e5) + 1;
+  const again = b.role === 'renter' && listed && <Link href={`/item/${b.item_id}?again=${days}`} className={mine ? 'btn-primary sm' : 'btn-ghost sm'}><Icon name="cal" />להזמין שוב</Link>;
   if (mine === undefined) return <div className="next-step ok" role="status"><p><Icon name="check" /><b>ההשכרה הסתיימה.</b></p></div>;
   if (mine) return (
     <div className="next-step ok" role="status">

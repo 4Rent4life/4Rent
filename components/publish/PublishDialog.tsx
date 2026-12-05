@@ -12,6 +12,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { CityBox, type City } from './CityBox';
 import { MediaPicker, type Media } from './MediaPicker';
+import { PriceEstimate } from './PriceEstimate';
 import { Published } from './Published';
 import { publishItem } from './publishItem';
 
@@ -24,10 +25,10 @@ export function PublishDialog() {
   const [city, setCity] = useState<City | null>(null);
   const [unit, setUnit] = useState<PriceUnit>('day');
   const [desc, setDesc] = useState(''), [address, setAddress] = useState('');
-  const [week, setWeek] = useState(''), [deposit, setDeposit] = useState('');
+  const [week, setWeek] = useState(''), [deposit, setDeposit] = useState(''), [newPrice, setNewPrice] = useState('');
   const [done, setDone] = useState<Item | null>(null);     // published: the "what now" screen
   const [media, setMedia] = useState<Media[]>([]);
-  const [errs, setErrs] = useState<{ name?: string; price?: string; media?: string; address?: string; city?: string; week?: string; deposit?: string }>({});
+  const [errs, setErrs] = useState<{ name?: string; price?: string; media?: string; address?: string; city?: string; week?: string; deposit?: string; newPrice?: string }>({});
   const [busy, setBusy] = useState(''), [failed, setFailed] = useState('');
   const open = s.dialogs.publish && !!s.user;
 
@@ -38,12 +39,13 @@ export function PublishDialog() {
 
   const reset = () => {
     media.forEach(m => URL.revokeObjectURL(m.url));
-    setName(''); setPrice(''); setDesc(''); setAddress(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day'); setCity(null); setWeek(''); setDeposit(''); setDone(null);
+    setName(''); setPrice(''); setDesc(''); setAddress(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day'); setCity(null); setWeek(''); setDeposit(''); setNewPrice(''); setDone(null);
   };
   const close = () => { if (busy) return; s.open('publish', false); reset(); };
   const v = +price || 0;
   const w = unit === 'day' ? +week || 0 : 0;
   const dep = +deposit || 0;
+  const np = +newPrice || 0;
   const hasPhoto = media.some(m => m.kind === 'image');
 
   return (
@@ -59,6 +61,7 @@ export function PublishDialog() {
           address: address.trim().length < 4 ? 'כתבו כתובת לאיסוף (רחוב ומספר)' : undefined,
           week: w && (w < 20 || w > 100000) ? 'מחיר שבועי בין ₪20 ל-₪100,000' : w && v && w >= v * 7 ? 'המחיר השבועי צריך להיות נמוך משבעה ימים במחיר יומי' : undefined,
           deposit: dep && dep > 100000 ? 'הפיקדון גבוה מדי' : undefined,
+          newPrice: np && np > 1000000 ? 'המחיר גבוה מדי' : undefined,
         };
         setErrs(next); setFailed('');
         if (next.media) return document.getElementById('pMediaBtn')?.focus();
@@ -67,9 +70,10 @@ export function PublishDialog() {
         if (next.city) return document.getElementById('pCity')?.focus();
         if (next.week) return document.getElementById('pWeek')?.focus();
         if (next.deposit) return document.getElementById('pDeposit')?.focus();
+        if (next.newPrice) return document.getElementById('pNew')?.focus();
         if (next.address) return document.getElementById('pAddr')?.focus();
         try {
-          const item = await publishItem({ name, desc, cat, unit, city: city!, address, media, price: v, week: w, deposit: dep }, s.user!, setBusy);
+          const item = await publishItem({ name, desc, cat, unit, city: city!, address, media, price: v, week: w, deposit: dep, newPrice: np }, s.user!, setBusy);
           s.addItem(item);
           setBusy(''); setDone(item);
         } catch (e2) {
@@ -110,12 +114,17 @@ export function PublishDialog() {
             ? <>באתר יוצג {ils(listPrice(v))} {UNIT_LABEL[unit]}, כולל דמי התפעול של השוכר. באיסוף תקבלו {ils(v - Math.round(v * FEE * 100) / 100)}, אחרי דמי תפעול של 7.5%.</>
             : <>השוכרים יראו את המחיר שתקבעו יחד עם דמי התפעול שלהם (7.5%).</>}
         </p>
+        <PriceEstimate title={name} cat={cat} unit={unit} at={city} price={v} />
         <div className="f"><label htmlFor="pDesc">תיאור <span className="opt">(לא חובה)</span></label>
           <textarea id="pDesc" rows={3} maxLength={2000} placeholder="מצב הפריט, מה כלול, דגשים לשימוש" value={desc} onChange={e => setDesc(e.target.value)} /></div>
         <div className="f"><label htmlFor="pDeposit">פיקדון <span className="opt">(אופציונלי)</span></label>
           <input id="pDeposit" type="number" inputMode="numeric" min={0} placeholder="₪" value={deposit} onChange={e => setDeposit(e.target.value)} aria-describedby="pDepositHint" aria-invalid={!!errs.deposit || undefined} />
           <p className="hint-sm" id="pDepositHint">השוכר משלם לך אותו באיסוף, ואת מחזיר/ה אותו כשהפריט חוזר במצב טוב. 4Rent לא מחזיקה את הכסף.</p>
           <p className="err" role="alert">{errs.deposit}</p></div>
+        <div className="f"><label htmlFor="pNew">כמה עולה פריט כזה חדש? <span className="opt">(לא חובה)</span></label>
+          <input id="pNew" type="number" inputMode="numeric" min={0} placeholder="₪" value={newPrice} onChange={e => setNewPrice(e.target.value)} aria-describedby="pNewHint" aria-invalid={!!errs.newPrice || undefined} />
+          <p className="hint-sm" id="pNewHint">השוכרים יראו ליד המחיר &quot;לפי המשכיר, חדש עולה כ-₪X&quot;, כהערכה שלך. זה עוזר להם להבין כמה הם חוסכים.</p>
+          <p className="err" role="alert">{errs.newPrice}</p></div>
         <div className="f"><label htmlFor="pAddr">כתובת לאיסוף <span aria-hidden="true">*</span></label>
           <input id="pAddr" autoComplete="street-address" maxLength={200} placeholder="רחוב ומספר" value={address} onChange={e => setAddress(e.target.value)} aria-describedby="pAddrHint" aria-invalid={!!errs.address || undefined} />
           <p className="hint-sm" id="pAddrHint">נחשפת רק לשוכר, ורק אחרי שהוא משלם. במפה מוצג מיקום משוער בלבד.</p>

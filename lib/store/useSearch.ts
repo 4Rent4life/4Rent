@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Item } from '../data';
 import { km, type LatLon } from '../geo';
 import { freeOnDates } from '../items';
+import { useSearchLog } from './useSearchLog';
 import { guessCategories, moreCount, NO_MORE, orderResults, passesFilters, relatedResults, type MoreFilters, type SearchState } from '../search';
 
 export type DateRange = { start: Date | null; end: Date | null };
@@ -52,6 +53,8 @@ export function useSearch(items: Item[], source: 'supabase' | 'demo', me: LatLon
   // "פריטים נוספים שיכולים להתאים": the guessed categories, same place/dates/price, best first
   const relatedCats = useMemo(() => (q.trim() && cat === 'all' ? guessCategories(q, items) : []), [q, cat, items]);
   const related = useMemo(() => relatedResults(items, pool, state, relatedCats), [items, pool, state, relatedCats]);
+  // what was searched, for owners' "מה מחפשים באזור שלך"
+  useSearchLog(source === 'supabase', q, cat, origin, pool.length);
 
   const setPlace = useCallback((p: { value: string; near: LatLon | null }) => { setRegion(p.value); setNear(p.near); }, []);
   const clearFilters = useCallback(() => {

@@ -1,12 +1,15 @@
 'use client';
-// /account: the overview (requests waiting for me, live rentals, my listings and their views).
+// /account: the overview (requests waiting for me, live rentals, my listings and their views,
+// my record and savings as a renter).
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { isOpen } from '@/lib/booking';
 import { useStore } from '@/lib/store';
 import { BkList } from '@/components/booking/BookingsPage';
 import { useMineCtx } from '@/components/booking/useMine';
+import { useRenterRecords } from '@/components/booking/useRenterRecords';
 import { Icon } from '@/components/ui/Icon';
+import { RenterRecord } from './RenterRecord';
 
 // ---------------------------------------------------------------------------
 // Overview
@@ -16,6 +19,7 @@ export function AccountOverview() {
   const { rows, items, mine, err, load } = useMineCtx();
   const u = s.user!;
   const waiting = mine.owner.filter(r => r.status === 'requested');
+  const records = useRenterRecords(waiting);
   const myOpen = mine.renter.filter(r => r.status === 'requested').length;
   const live = (rows ?? []).filter(r => ['approved', 'paid', 'picked_up'].includes(r.status)).length;
   const listed = (items ?? []).filter(i => i.status === 'active');
@@ -51,11 +55,12 @@ export function AccountOverview() {
 
       {waiting.length > 0 && (
         <>
-          <BkList title={waiting.length === 1 ? 'בקשה אחת מחכה לתשובה' : `${waiting.length} בקשות מחכות לתשובה`} rows={waiting.slice(0, 3)} />
+          <BkList title={waiting.length === 1 ? 'בקשה אחת מחכה לתשובה' : `${waiting.length} בקשות מחכות לתשובה`} rows={waiting.slice(0, 3)} records={records} />
           <p className="acc-more"><Link href="/account/bookings" className="link-btn">לאישור או דחייה בהזמנות שלי</Link></p>
         </>
       )}
       {recent.length > 0 && <BkList title="פעילות אחרונה" rows={recent} />}
+      <RenterRecord />
       {ready && !rows!.length && !myOpen && (
         <div className="acc-cta">
           <div>

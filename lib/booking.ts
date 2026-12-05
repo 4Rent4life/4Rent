@@ -86,3 +86,6 @@ export function dayLabel(iso: string, now = new Date()) {
   if (days === 1) return 'אתמול';
   return d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
 }
+
+/** A date as YYYY-MM-DD in local time (how the database writes dates). */
+export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

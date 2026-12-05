@@ -32,12 +32,12 @@ export function PayCard({ b, other, p, onDone, back, demo }: {
       <p className="pk-none">
         {renter
           ? `את הסכום הזה מעבירים ישירות ל${other}: במזומן, ב-Bit, ב-PayBox או בהעברה בנקאית, מה שנוח לשניכם.`
-          : `${other} מעביר לך את הסכום הזה ישירות: במזומן, ב-Bit, ב-PayBox או בהעברה בנקאית.`}
+          : `את הסכום הזה מקבלים ישירות מ${other}: במזומן, ב-Bit, ב-PayBox או בהעברה בנקאית.`}
         {' '}4Rent לא מחזיקה את הכסף הזה. הסימון כאן נשמר כתיעוד לשניכם.
       </p>
       <ol className="pk-marks">
-        <li className={sent ? 'done' : ''}><Icon name={sent ? 'check' : 'clock'} />{renter ? 'העברתי את התשלום' : `${other} סימן שהעביר`}{sent && <small> · {when(sent)}</small>}</li>
-        <li className={got ? 'done' : ''}><Icon name={got ? 'check' : 'clock'} />{renter ? `${other} אישר שקיבל` : 'קיבלתי את התשלום'}{got && <small> · {when(got)}</small>}</li>
+        <li className={sent ? 'done' : ''}><Icon name={sent ? 'check' : 'clock'} />{renter ? 'העברתי את התשלום' : 'סימון ההעברה'}{sent && <small> · {when(sent)}</small>}</li>
+        <li className={got ? 'done' : ''}><Icon name={got ? 'check' : 'clock'} />{renter ? 'אישור הקבלה' : 'קיבלתי את התשלום'}{got && <small> · {when(got)}</small>}</li>
       </ol>
       <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
       {renter && !sent && !got && <button type="button" className="btn-primary" disabled={busy} aria-busy={busy} onClick={mark}><Icon name="check" />העברתי את התשלום</button>}

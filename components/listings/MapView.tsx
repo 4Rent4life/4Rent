@@ -14,6 +14,7 @@ import { km, kmText, type LatLon } from '@/lib/geo';
 import { itemPhoto } from '@/lib/photos';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
+import { itemsText } from '@/lib/hebrew';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
 
@@ -169,7 +170,7 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
       </div>
 
       <aside className="map-list" aria-label="התוצאות לפי מרחק">
-        <p className="ml-head">{withDist.length} פריטים, מהקרוב לרחוק{place ? ` ל${region.slice(2)}` : ''}</p>
+        <p className="ml-head">{itemsText(withDist.length)}, מהקרוב לרחוק{place ? ` ל${region.slice(2)}` : ''}</p>
         <ul>
           {withDist.map(({ it, d }) => (
             <li key={it.id}>

@@ -40,7 +40,18 @@ export const SAMPLE_BOOKINGS: BookingRow[] = [
 const SAMPLE_DONE: BookingRow = { ...base, id: 9005, role: 'renter', status: 'completed', first_day: day(-6), last_day: day(-4), created_at: ago(200), responded_at: ago(198), paid_at: ago(190), picked_up_at: ago(150), completed_at: ago(90),
   item_id: 1, item_title: 'אוהל משפחתי ל-6 אנשים', item_city: 'פתח תקווה', other_id: 'o5', other_first_name: 'אורי', last_message: 'תודה רבה!', last_message_at: ago(91), unread: 0 };
 SAMPLE_BOOKINGS.push(SAMPLE_DONE);
-export const SAMPLE_ITEMS = [{ id: 82, title: 'בושם', status: 'active' as const, price_agorot: 99500, price_unit: 'day', views: 26, created_at: ago(300), city: 'בחן', cover: null, week_price_agorot: 450000, deposit_agorot: 50000 }];
+export const SAMPLE_ITEMS = [{ id: 82, title: 'בושם', status: 'active' as const, price_agorot: 99500, price_unit: 'day', views: 26, created_at: ago(300), city: 'בחן', cover: null, week_price_agorot: 450000, deposit_agorot: 50000, new_price_agorot: null }];
+export const SAMPLE_DEMAND = [
+  { words: 'מקדחה', category_id: 'tools', searches: 9, unanswered: 4, area: 'מודיעין' },
+  { words: 'מקדחות', category_id: 'tools', searches: 3, unanswered: 1, area: 'מודיעין' },
+  { words: 'אוהל', category_id: 'camping', searches: 6, unanswered: 0, area: 'מודיעין' },
+  { words: 'רחפן', category_id: 'photo', searches: 4, unanswered: 4, area: 'מודיעין' },
+  { words: 'בושם', category_id: null, searches: 2, unanswered: 0, area: 'מודיעין' },
+];
+export const SAMPLE_ITEM_STATS = [{ item_id: 82, rentals: 3, earned_agorot: 279000, upcoming_agorot: 93000, views: 26, views_week: 9, favorites: 4, requests_30d: 2 }];
+export const SAMPLE_SUMMARY = { rentals: 3, ratingAvg: 4.9, ratingCount: 2, responseMin: 35, answered: 4, repeatRenters: 1, earned: 2790 };
+export const SAMPLE_RENTER = { rentals: 3, ratingAvg: 4.9, ratingCount: 2 };
+export const SAMPLE_RENTER_SUMMARY = { rentals: 3, ratingAvg: 4.9, ratingCount: 2, saved: 1840, savedRentals: 2 };
 export const SAMPLE_CONTACT = { first_name: 'עומר', last_name: 'ארנסון', phone: '972542341426', pickup_address: 'הרצל 12, תל אביב', pickup_notes: 'קומה 2' };
 export const sampleMessages = (id: number): ChatMessage[] => id < 9001 || id === 9002 ? [] : [
   { id: 1, booking_id: id, sender_id: 'sample-me', body: 'היי עומר, המצלמה פנויה בתאריכים האלה?', created_at: ago(29) },

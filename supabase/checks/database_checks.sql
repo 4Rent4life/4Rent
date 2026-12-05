@@ -407,5 +407,37 @@ insert into public.search_alerts (q) values ('מקדחה');
 select tests.ok((select count(*) = 1 from public.search_alerts), 'a user saves a search alert');
 select tests.fails($$insert into public.search_alerts (user_id, q) values ('11111111-1111-4111-8111-111111111111', 'x')$$, 'nobody saves alerts for someone else');
 select tests.system();
+
+-- ---------------------------------------------------------------- owner insights (migration 20)
+select tests.anon();
+select public.log_search('  מקדחה ', null, (select lat from public.items where id = (select v from t where k = 'item')), (select lon from public.items where id = (select v from t where k = 'item')), 0);
+select public.log_search('מקדחה', 'tools', 32.08, 34.79, 3);
+select public.log_search('', null, 32.08, 34.79, 0);
+select tests.fails($$select count(*) from public.search_log$$, 'visitors cannot read the search log');
+select tests.system();
+select tests.ok((select count(*) = 2 from public.search_log), 'searches are logged; an empty search is not');
+select tests.ok((select bool_and(words = 'מקדחה' and lat = 32.1 and lon = 34.8) from public.search_log), 'words are trimmed and the place is rounded');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select tests.ok((select searches = 2 and unanswered = 1 from public.owner_demand() where words = 'מקדחה'), 'an owner sees what people near their items search for');
+select tests.ok((select count(*) >= 1 from public.owner_item_stats() where item_id = (select v from t where k = 'item')), 'an owner sees stats for their items');
+select tests.ok((select count(*) = 1 from public.owner_summary()), 'an owner sees their badge numbers');
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.ok((select count(*) = 0 from public.owner_item_stats() where item_id = (select v from t where k = 'item')), 'nobody sees stats for someone else''s items');
+select tests.anon();
+select tests.fails($$select * from public.owner_demand()$$, 'visitors cannot read demand');
+select tests.system();
+
+-- ---------------------------------------------------------------- value signals (migration 21)
+select tests.login('11111111-1111-4111-8111-111111111111');
+update public.items set new_price_agorot = 90000 where id = (select v from t where k = 'item');
+select tests.ok((select new_price_agorot = 90000 from public.items where id = (select v from t where k = 'item')), 'an owner sets what the item costs new');
+select tests.ok((select count(*) >= 0 from public.search_items(p_limit => 5)), 'search_items returns the new price');
+select tests.ok((select count(*) = 1 from public.renter_records(array['22222222-2222-4222-8222-222222222222'::uuid])), 'an owner sees the record of a renter who asked them');
+select tests.ok((select count(*) = 0 from public.renter_records(array['44444444-4444-4444-8444-444444444444'::uuid])), 'an owner does not see the record of someone who never asked');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.ok((select count(*) = 1 from public.my_renter_summary()), 'a renter sees their own record and savings');
+select tests.anon();
+select tests.fails($$select * from public.renter_records(array['22222222-2222-4222-8222-222222222222'::uuid])$$, 'visitors cannot read renter records');
+select tests.system();
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;

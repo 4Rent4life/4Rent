@@ -55,14 +55,14 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | Folder | What is in it |
 | --- | --- |
 | `layout/` | Header, Footer, phone bottom bar (BottomNav), the site-wide dialogs mount (Dialogs), Toast, location banner, ScrollKeeper |
-| `ui/` | Building blocks used everywhere: Modal, Icon (+ generated `icon-defs.ts`), ConfirmDialog, DatePicker, Skeletons, ScrollButton |
+| `ui/` | Building blocks used everywhere: Modal, Icon (+ generated `icon-defs.ts`), ConfirmDialog, DatePicker, Skeletons, ScrollButton, BadgeChips (owner and renter badge chips) |
 | `home/` | Hero search, Categories, Faq, LocationBox (the place type-ahead) |
 | `listings/` | Results (carousels / grid), Card, MoreFilters ("מסננים נוספים"), MapView |
-| `item/` | ItemPage and its parts: Gallery, OwnerCard, Reviews (+ `useItemReviews`), ItemRails (similar / rented together / owner's items), BookingCard + BookBar (+ `useBookingRequest`), RequestDialog, ShareDialog. Also OwnerPage (`/owner/[key]`). |
+| `item/` | ItemPage and its parts: Gallery, OwnerCard, Reviews (+ `useItemReviews`), ItemRails (similar / rented together / owner's items), BookingCard + BookBar (+ `useBookingRequest`, and `useAgain` for "להזמין שוב" = `?again=<days>`), BookingValue (RentVsBuy from the owner's new price, WhyHere = what booking here gives), RequestDialog (rebook: "בחירת תאריכים אחרים" opens the page's date picker), ShareDialog. Also OwnerPage (`/owner/[key]`). |
 | `auth/` | AuthDialogs (sign-in + the dialog frame), SignUp, ResetPassword, PasswordInput, GoogleButton, GateDialog ("יש להתחבר קודם"), CompleteProfileDialog (new Google accounts) |
-| `account/` | AccountArea (the `/account` frame), AccountOverview, AccountChats, AccountFavorites, AccountDetails, AvatarPicker, MyItems ("הפריטים שלי"), SidePanel (bell / favourites panel) |
-| `booking/` | BookingsPage (list) + `useMine`; BookingPage (one booking) with NextStep, Chat, PayDialog, ContactCard, Completed, BookingDetails; PickupPage with MediaCard, PayCard, ConfirmBox; BookingBits (shared small pieces) |
-| `publish/` | PublishDialog (form + checks), MediaPicker (photos/videos), `publishItem.ts` (the database writes), Published (the "הפריט באוויר" screen), CityBox |
+| `account/` | AccountArea (the `/account` frame), AccountOverview, RenterRecord (renter record, badges and "חסכת כ-₪X השנה", on the overview and the phone menu), AccountChats, AccountFavorites, AccountDetails, AvatarPicker, MyItemsPage ("המודעות שלי" = OwnerTotals: money + badges, DemandNearYou: searches nearby, MyItems: the list, PriceDialog; data from `useOwnerInsights`), SidePanel (bell / favourites panel) |
+| `booking/` | BookingsPage (list) + `useMine` + `useRenterRecords` (the renter's record on owner rows and the booking header); BookingPage (one booking) with NextStep (+ PickedUp while the item is with the renter), Chat, PayDialog, ContactCard, Completed, BookingDetails; PickupPage with MediaCard, PayCard, ConfirmBox; BookingBits (shared small pieces) |
+| `publish/` | PublishDialog (form + checks), PriceEstimate (similar real listings nearby and an income estimate from their real rentals, labelled as an estimate), MediaPicker (photos/videos), `publishItem.ts` (the database writes), Published (the "הפריט באוויר" screen), CityBox |
 | `info/` | GuideDialog ("איך זה עובד"), LegalDialog (the frame) + LegalTexts (the texts and company details) |
 | `admin/` | The staff area (`/admin`), its own design (`app/admin/admin.css`); DataTable is its sortable/filterable table |
 
@@ -79,12 +79,17 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `photos.ts`, `reviews.ts` | Demo photos and demo reviews; which listings are demos |
 | `media.ts` | Picked photos/videos: size limits, shrinking before upload |
 | `account.ts` | Sign-up, sign-in, reset, profile (browser side) |
-| `booking.ts` | Booking types, labels and date formats shared by pages and server |
+| `booking.ts` | Booking types, labels and date formats shared by pages and server (`isoDay`: a date as YYYY-MM-DD) |
 | `bookings-client.ts` | Browser calls to the booking API routes |
 | `booking-server.ts`, `server.ts` | Server-only helpers for the API routes (service role, rate limits, booking emails) |
 | `mail.ts`, `email-templates.ts` | Sending email (once per event, logged) and every email's text |
 | `admin-client.ts`, `admin-server.ts`, `admin-types.ts`, `finance-xlsx.ts`, `admin-sample.ts` | The staff area: browser cache, server actions, shapes, Excel export, local sample data |
 | `errors.ts` | `errorText()`: the message to show when something failed |
+| `badges.ts` | Owner and renter badges, earned only from rentals through the site, the next one to aim for, and the one-line renter record for owners (pure, tested) |
+| `demand.ts` | Searches near an owner merged by concept; price and income hints from similar real (non-demo) listings nearby (pure, tested) |
+| `insights.ts` | Loading the owner insights (migration 20) and logging searches |
+| `renter.ts` | Loading renter records (`renter_records`) and my renter summary with this year's savings (`my_renter_summary`, migration 21) |
+| `hebrew.ts` | Hebrew wording helpers (`itemsText`: "פריט אחד" / "3 פריטים") |
 | `scroll.ts` | Scrolling the page (window on computers, `<body>` on phones) |
 | `useLoop.ts` | The endless carousel hook |
 | `sample.ts` | `?me=sample`: a made-up signed-in account for local development |
@@ -95,6 +100,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | --- | --- |
 | `index.tsx` | `StoreProvider` / `useStore()`: puts the hooks together, holds the listings, "back to home" |
 | `useSearch.ts` | The search state and its result lists (rules in `lib/search.ts`) |
+| `useSearchLog.ts` | Logs each distinct search once (no user id) for "מה מחפשים באזור שלך" |
 | `useAccount.ts` | The signed-in account, profile photo, `requireLogin` ("sign in first, then do it") |
 | `useFavorites.ts` | The hearts |
 | `useInbox.ts` | The bell and unread chats, live |

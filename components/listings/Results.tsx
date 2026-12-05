@@ -13,6 +13,7 @@ import { Icon } from '@/components/ui/Icon';
 import { MoreFilters } from './MoreFilters';
 import { ScrollButton } from '@/components/ui/ScrollButton';
 import { rangeText } from '@/components/ui/DatePicker';
+import { itemsText } from '@/lib/hebrew';
 
 // Leaflet touches `window`, so the map only loads in the browser.
 const MapView = dynamic(() => import('@/components/listings/MapView'), {
@@ -53,7 +54,7 @@ export function Results() {
         {s.filtersActive && (
           <div className="results-bar">
             <p className="filter-state" aria-live="polite">
-              <b>{parts.join(' · ')}</b> <span className="fs-count">{s.pool.length} פריטים</span>{' '}
+              <b>{parts.join(' · ')}</b> <span className="fs-count">{itemsText(s.pool.length)}</span>{' '}
               <button type="button" className="link-btn" onClick={s.clearFilters}>ניקוי</button>
             </p>
             <MoreFilters variant="bar" />

@@ -1,0 +1,201 @@
+/* Owner insights and badges: the totals and badges at the top of "המודעות שלי", "מה מחפשים
+   באזור שלך", the money / price lines on each of my items, the price hint in "עריכת מחיר",
+   and the badge chips (also on the item page and the owner page). */
+
+/* ---------- badge chips ---------- */
+.obadges {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.obadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 11px;
+  border-radius: var(--r-pill);
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.obadge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.obadge.b-rentals15 {
+  background: var(--apricot);
+  color: var(--ember-dark);
+}
+
+/* ---------- totals and badges (top of "המודעות שלי") ---------- */
+.ins-totals {
+  margin-bottom: 22px;
+}
+
+.ins-tiles {
+  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));   /* only tiles with a number show */
+}
+
+.ins-tiles .acc-tile b {
+  font-size: 1.7rem;
+}
+
+.ins-tiles .acc-tile:hover {
+  border-color: var(--line);
+  box-shadow: var(--shadow-1);
+}
+
+.ins-badges {
+  margin-top: 12px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  display: grid;
+  gap: 8px;
+}
+
+.ins-badges > div > b {
+  color: var(--navy);
+  font-size: 15.5px;
+}
+
+.ins-next {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--body-ink);
+  font-weight: 600;
+}
+
+.ins-next svg {
+  width: 17px;
+  height: 17px;
+  color: var(--ember);
+}
+
+.ins-badges .hint-sm {
+  margin: 0;
+}
+
+/* ---------- "מה מחפשים באזור שלך" ---------- */
+.ins-demand {
+  margin-bottom: 26px;
+}
+
+.ins-demand-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ins-demand-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.ins-word {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-inline-end: auto;
+}
+
+.ins-word b {
+  color: var(--navy);
+  font-size: 16px;
+}
+
+.ins-word small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ins-demand .hint-sm {
+  margin: 8px 4px 0;
+}
+
+/* ---------- my items: money and price lines ---------- */
+.mi-stat.earn {
+  color: var(--teal);
+  font-weight: 800;
+}
+
+.mi-hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* ---------- "עריכת מחיר": what similar items cost ---------- */
+.ins-price-hint {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  background: var(--peach);
+  border-radius: var(--r-sm);
+  font-size: 14.5px;
+  color: var(--body-ink);
+}
+
+.ins-price-hint svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ember);
+  margin-top: 2px;
+}
+
+/* ---------- the renter's record and savings (personal area overview) ---------- */
+.acc-renter {
+  margin: 18px 0;
+}
+
+.acc-saved {
+  margin: 0 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.acc-saved b {
+  font-size: 1.35rem;
+  color: var(--teal);
+}
+
+.acc-saved span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.acc-renter-line {
+  display: block;
+  margin: 2px 0 6px;
+  color: var(--body-ink);
+}
+
+.ins-demand h2 + .hint-sm {
+  margin: -4px 4px 10px;
+}
