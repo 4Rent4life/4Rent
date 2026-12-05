@@ -1,6 +1,7 @@
 // Loading items: from Supabase when the project settings are present,
 // otherwise the demo items (same data as supabase/seed.sql).
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { isoDay as iso } from './booking';
 import { DEMO_ITEMS, regionOfCity, type Item, type PriceUnit } from './data';
 import { listPrice } from './money';
 
@@ -54,7 +55,7 @@ type Row = {
   owner_id?: string | null; owner_avatar_path?: string | null;
   deposit_agorot?: number | null; week_price_agorot?: number | null; views_week?: number; rentals_30d?: number;
   owner_joined?: string | null; owner_rentals?: number; owner_rating?: number | null; owner_rating_count?: number;
-  owner_response_min?: number | null;
+  owner_response_min?: number | null; new_price_agorot?: number | null;
 };
 
 const toItem = (r: Row): Item => {
@@ -76,6 +77,7 @@ const toItem = (r: Row): Item => {
     ownerJoined: r.owner_joined ?? undefined, ownerRentals: r.owner_rentals ?? undefined,
     ownerRating: r.owner_rating === null || r.owner_rating === undefined ? null : Number(r.owner_rating),
     ownerRatingCount: r.owner_rating_count ?? 0, ownerResponseMin: r.owner_response_min ?? null,
+    newPrice: r.new_price_agorot ? r.new_price_agorot / 100 : undefined,
   };
 };
 
@@ -94,7 +96,6 @@ const dayIndex = (d: Date) => {
   const t = new Date(); t.setHours(0, 0, 0, 0);
   return Math.round((d.getTime() - t.getTime()) / 864e5);
 };
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // Ids of items that are free for the whole date span.
 export async function freeOnDates(items: Item[], source: 'supabase' | 'demo', start: Date, end: Date): Promise<Set<number>> {

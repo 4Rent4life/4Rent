@@ -17,6 +17,8 @@ import { Chat } from './Chat';
 import { PayDialog } from './PayDialog';
 import { NextStep } from './NextStep';
 import { Details } from './BookingDetails';
+import { renterLine } from '@/lib/badges';
+import { useRenterRecords } from './useRenterRecords';
 
 export function BookingPage({ id }: { id: number }) {
   const s = useStore();
@@ -30,6 +32,7 @@ export function BookingPage({ id }: { id: number }) {
   // details: open beside the chat on wide screens, folded above it on phones
   const [wide, setWide] = useState(true);
   useEffect(() => { setWide(matchMedia('(min-width: 901px)').matches); }, []);
+  const records = useRenterRecords(b ? [b] : []);
 
   const loadBooking = useCallback(async () => {
     try { const [r] = await myBookings(id); setB(r ?? null); } catch { setB(null); }
@@ -84,6 +87,7 @@ export function BookingPage({ id }: { id: number }) {
   );
 
   const other = b.other_first_name || (b.role === 'owner' ? 'השוכר' : 'בעל הפריט');
+  const record = b.role === 'owner' ? renterLine(records.get(b.other_id)) : null;
   const act = async (to: string, done: string) => {
     setBusy(true);
     try { await setBookingStatus(b.id, to); s.toast(done); await loadBooking(); s.refreshInbox(); }
@@ -91,8 +95,9 @@ export function BookingPage({ id }: { id: number }) {
     finally { setBusy(false); }
   };
   const ask = (c: Confirm) => { setInfo(false); setConfirming(c); };
-  // cancelling: kept quiet and at the bottom, so nobody taps it by accident
-  const cancelLink = isOpen(b.status) && (b.role === 'renter' || b.status !== 'requested') ? (
+  // cancelling: kept quiet and at the bottom, so nobody taps it by accident; not once the item
+  // was handed over (booking_transition allows no cancel from picked_up)
+  const cancelLink = isOpen(b.status) && b.status !== 'picked_up' && (b.role === 'renter' || b.status !== 'requested') ? (
     <div className="bk-cancel">
       <button type="button" disabled={busy} onClick={() => ask(b.role === 'renter' ? {
         title: b.status === 'requested' ? 'לבטל את הבקשה?' : 'לבטל את ההזמנה?', danger: true, ok: 'כן, לבטל', cancel: 'לא, להשאיר',
@@ -120,6 +125,7 @@ export function BookingPage({ id }: { id: number }) {
               <span className="chat-who-txt">
                 <b>{other}</b>
                 <span>{b.item_title}</span>
+                {record && <span className="chat-rec">{record}</span>}
               </span>
             </Link>
             <StatusPill r={b} />

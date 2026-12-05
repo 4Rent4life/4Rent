@@ -112,7 +112,7 @@ function ItemView({ it }: { it: Item }) {
         <BookingCard it={it} b={b} />
       </div>
 
-      <RequestDialog it={it} dates={b.dates} open={b.asking} onClose={b.closeRequest} />
+      <RequestDialog it={it} dates={b.dates} open={b.asking} again={b.again} onClose={b.closeRequest} />
       <BookBar it={it} b={b} />
     </main>
   );

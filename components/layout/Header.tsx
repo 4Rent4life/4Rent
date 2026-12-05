@@ -53,7 +53,8 @@ export function Header() {
             {on && s.unreadNotes + s.chatUnread > 0 && <span className="count" aria-hidden="true">{Math.min(99, s.unreadNotes + s.chatUnread)}</span>}
           </button>
           {on ? (
-            <Link href="/account" className="login-btn" aria-current={path.startsWith('/account') ? 'page' : undefined}>
+            // aria-label: the visible label is hidden on narrower screens, leaving only the photo
+            <Link href="/account" className="login-btn" aria-label="אזור אישי" aria-current={path.startsWith('/account') ? 'page' : undefined}>
               {s.user!.avatar
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img className="avatar-img" src={s.user!.avatar} alt="" />
@@ -61,7 +62,7 @@ export function Header() {
               <span id="loginLabel">אזור אישי</span>
             </Link>
           ) : (
-            <button className="login-btn" type="button" onClick={() => s.open('auth', 'in')}>
+            <button className="login-btn" type="button" aria-label="התחברות" onClick={() => s.open('auth', 'in')}>
               <Icon name="user" /><span id="loginLabel">התחברות</span>
             </button>
           )}

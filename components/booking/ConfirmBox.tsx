@@ -17,7 +17,7 @@ export function ConfirmBox({ b, other, canConfirm, myOk, theirOk, onDone, demo }
   if (myOk) return (
     <section className="pk-card pk-confirm" aria-live="polite">
       <h2>אישרת את מצב הפריט<span className="pk-ok yes"><Icon name="check" />אישרת</span></h2>
-      <p className="pk-none">{theirOk ? 'שניכם אישרתם. מעדכנים…' : `מחכים לאישור של ${other}. ברגע שגם ${other} יאשר, המסירה תירשם ויופיע כאן סכום התשלום.`}</p>
+      <p className="pk-none">{theirOk ? 'שניכם אישרתם. מעדכנים…' : `מחכים לאישור של ${other}. אחרי האישור המסירה תירשם, ויופיע כאן סכום התשלום.`}</p>
     </section>
   );
   const confirm = async () => {
@@ -42,7 +42,7 @@ export function ConfirmBox({ b, other, canConfirm, myOk, theirOk, onDone, demo }
         {box(good, setGood, 'הפריט במצב טוב ותקין')}
         {box(shows, setShows, 'התמונות והסרטונים מציגים את הפריט כמו שהוא עכשיו')}
       </div>
-      {theirOk && <p className="hint-sm">{other} כבר אישר. אחרי האישור שלך המסירה נרשמת.</p>}
+      {theirOk && <p className="hint-sm">האישור של {other} כבר התקבל. אחרי האישור שלך המסירה נרשמת.</p>}
       <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
       <button type="button" className="btn-primary" disabled={!canConfirm || !good || !shows || busy} aria-busy={busy} onClick={confirm}>
         <Icon name="check" />{busy ? 'שומרים…' : 'אישור מצב הפריט'}

@@ -5,5 +5,5 @@ import { BookingsPage } from '@/components/booking/BookingsPage';
 export const metadata: Metadata = { title: 'ההזמנות שלי · 4Rent' };
 
 export default function Page() {
-  return <BookingsPage view="bookings" />;
+  return <BookingsPage />;
 }

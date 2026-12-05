@@ -1412,3 +1412,24 @@
 .stars-input button.on svg {
   fill: currentColor;
 }
+
+/* the renter's record on the site, for the owner (request rows and the booking header) */
+.bk-renter {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--teal);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.bk-renter svg {
+  width: 15px;
+  height: 15px;
+}
+
+.chat-who-txt .chat-rec {
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 600;
+}

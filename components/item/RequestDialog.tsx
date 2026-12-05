@@ -3,7 +3,7 @@
 // owner), then a success screen that says exactly what happens next.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { rangeLong } from '@/lib/booking';
+import { isoDay as iso, rangeLong } from '@/lib/booking';
 import { requestBooking } from '@/lib/bookings-client';
 import type { Item } from '@/lib/data';
 import { bookingPrice, ils, split } from '@/lib/money';
@@ -14,9 +14,9 @@ import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { errorText } from '@/lib/errors';
 
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export function RequestDialog({ it, dates, open, onClose }: { it: Item; dates: DateRange; open: boolean; onClose: () => void }) {
+/** again = a repeat booking from "להזמין שוב": the dates were picked for the renter (same length, first free). */
+export function RequestDialog({ it, dates, open, again, onClose }: { it: Item; dates: DateRange; open: boolean; again?: boolean; onClose: () => void }) {
   const s = useStore();
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,11 +41,25 @@ export function RequestDialog({ it, dates, open, onClose }: { it: Item; dates: D
     finally { setBusy(false); }
   };
 
+  /** Close the dialog and open the date picker on the page, so the renter can pick other dates. */
+  const changeDates = () => {
+    onClose();
+    setTimeout(() => {
+      const t = document.querySelector<HTMLElement>('.book .date-trigger');
+      t?.scrollIntoView({ block: 'center' });
+      t?.click();
+    }, 50);
+  };
+
   return (
     <Modal open={open} onClose={() => { if (!busy) onClose(); }} className="modal modal-sm" labelledBy="reqTitle">
       {sentId === null ? (
         <div className="modal-body publish-form req">
-          <h2 id="reqTitle">בקשה ל{owner}</h2>
+          <h2 id="reqTitle">{again ? `להזמין שוב מ${owner}` : `בקשה ל${owner}`}</h2>
+          {again && (
+            <p className="hint-sm">בחרנו את התאריכים הפנויים הקרובים, באותו אורך כמו בפעם הקודמת.{' '}
+              <button type="button" className="link-btn" onClick={changeDates}>בחירת תאריכים אחרים</button></p>
+          )}
           <div className="req-item">
             {photo
               // eslint-disable-next-line @next/next/no-img-element

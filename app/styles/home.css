@@ -147,18 +147,26 @@
   background: var(--ember-dark);
 }
 
+/* the promises under the search: one line each, wrapping as whole lines on narrow screens */
 .hero-note {
-  margin-top: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 20px;
   font-weight: 600;
   color: #17604F;
-  align-items: center;
-  white-space: nowrap;
   line-height: 1.3;
 }
 
-/* one line, the check centred on it */
+.hero-note li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+}
+
 .hero-note svg {
   width: 20px;
   height: 20px;

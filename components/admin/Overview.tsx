@@ -9,6 +9,7 @@ import type { Attention, Overview, Range } from '@/lib/admin-types';
 import { bookingHref } from '@/lib/admin-types';
 import { Icon } from '@/components/ui/Icon';
 import { Bars, BookingPill, Err, Help, Lines, Spark } from './ui';
+import { itemsText } from '@/lib/hebrew';
 
 const RANGES: [Range, string][] = [[7, '7 ימים'], [30, '30 יום'], [90, '90 יום'], [0, 'מההתחלה']];
 const span = (a: string, b: string) => `${dayName(a)} – ${dayName(b)}`;
@@ -101,7 +102,7 @@ export function AdminOverview() {
           <section className="adm-card ov-att" aria-labelledby="admAtt">
           <div className="adm-card-head">
             <h2 id="admAtt">דורש טיפול</h2>
-            <span className={`pill ${needs.length ? 'ember' : 'mint'}`}>{needs.length ? `${needs.reduce((s, a) => s + a.count, 0)} פריטים` : 'הכל תקין'}</span>
+            <span className={`pill ${needs.length ? 'ember' : 'mint'}`}>{needs.length ? itemsText(needs.reduce((s, a) => s + a.count, 0)) : 'הכל תקין'}</span>
           </div>
           <ul className="att">
             {o.attention.map(a => <AttentionRow key={a.key} a={a} onHandled={reload} />)}

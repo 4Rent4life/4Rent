@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { moreCount, NO_MORE, useStore, type MoreFilters as MF, type SortBy } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
+import { itemsText } from '@/lib/hebrew';
 
 const SORTS: [SortBy, string][] = [['best', 'מומלצים'], ['price-asc', 'מחיר: מהנמוך'], ['price-desc', 'מחיר: מהגבוה'], ['near', 'הכי קרוב'], ['rating', 'דירוג']];
 const KMS = [5, 10, 25, 50];
@@ -89,7 +90,7 @@ export function MoreFilters({ variant }: { variant: 'search' | 'bar' }) {
           </div>
           <div className="more-foot">
             <button type="button" className="dp-clear" disabled={!n} onClick={() => s.setMore(NO_MORE)}>ניקוי</button>
-            <button type="button" className="dp-done" onClick={() => { setOpen(false); s.toResults(); }}>הצגת {s.pool.length} פריטים</button>
+            <button type="button" className="dp-done" onClick={() => { setOpen(false); s.toResults(); }}>הצגת {itemsText(s.pool.length)}</button>
           </div>
         </div>
       </>}

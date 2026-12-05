@@ -7,6 +7,7 @@ import { type Confirm } from '@/components/ui/ConfirmDialog';
 import { Icon } from '@/components/ui/Icon';
 import { ContactCard } from './ContactCard';
 import { Completed } from './Completed';
+import { PickedUp } from './PickedUp';
 
 /** The banner under the chat header: where things stand and the one thing to do now. */
 export function NextStep({ b, other, busy, act, ask, onPay }: {
@@ -37,7 +38,7 @@ export function NextStep({ b, other, busy, act, ask, onPay }: {
   );
   if (b.status === 'approved' && b.role === 'renter') return (
     <div className="next-step ask" role="region" aria-label="תשלום דמי התפעול">
-      <p><b>{other} אישר שהפריט פנוי בשבילך.</b> כדי לסגור את ההזמנה משלמים עכשיו את דמי התפעול, ואז מקבלים את הטלפון וכתובת האיסוף.</p>
+      <p><b>הבקשה אושרה, הפריט פנוי בשבילך.</b> כדי לסגור את ההזמנה משלמים עכשיו את דמי התפעול, ואז מקבלים את הטלפון וכתובת האיסוף.</p>
       <div className="ns-actions">
         <button type="button" className="btn-primary" disabled={busy} onClick={onPay}><Icon name="lock" />תשלום דמי התפעול {shekels(b.deposit_agorot)}</button>
       </div>
@@ -45,7 +46,7 @@ export function NextStep({ b, other, busy, act, ask, onPay }: {
   );
   if (b.status === 'approved') return (
     <div className="next-step ok" role="status">
-      <Icon name="check" /><p><b>אישרת את ההזמנה.</b> מחכים ש{other} ישלם את דמי התפעול. אחרי התשלום תקבלו כאן את פרטי הקשר. בינתיים אפשר לתאם בצ&apos;אט.</p>
+      <Icon name="check" /><p><b>אישרת את ההזמנה.</b> מחכים שדמי התפעול ישולמו. אחרי התשלום תקבלו כאן את פרטי הקשר. בינתיים אפשר לתאם בצ&apos;אט.</p>
     </div>
   );
   if (b.status === 'paid') {
@@ -65,21 +66,7 @@ export function NextStep({ b, other, busy, act, ask, onPay }: {
       </div>
     );
   }
-  if (b.status === 'picked_up') return (
-    <div className="next-step ok" role="region" aria-label="הפריט נמסר">
-      <p><Icon name="check" /><b>הפריט נמסר, ושני הצדדים אישרו את מצבו.</b> {b.role === 'renter' ? `את ${shekels(b.pay_owner_agorot)} מעבירים ישירות ל${other}.` : `${other} מעביר לך ${shekels(b.pay_owner_agorot)} ישירות.`} <Link href={`/bookings/${b.id}/pickup`} className="link-btn">לתמונות מהמסירה</Link></p>
-      <ContactCard b={b} />
-      {b.role === 'owner' && (
-        <div className="ns-actions">
-          <button type="button" className="btn-primary" disabled={busy} onClick={() => ask({
-            title: 'הפריט חזר אליך?', ok: 'כן, הפריט חזר', cancel: 'עוד לא',
-            text: `נסמן שההשכרה הסתיימה, ותוכלו לדרג אחד את השני. אם יש בעיה במצב הפריט, כדאי לכתוב ל${other} בצ'אט לפני.`,
-            run: () => act('completed', 'ההשכרה הסתיימה. עכשיו אפשר לדרג'),
-          })}><Icon name="check" />הפריט חזר אליי</button>
-        </div>
-      )}
-    </div>
-  );
+  if (b.status === 'picked_up') return <PickedUp b={b} other={other} busy={busy} act={act} ask={ask} />;
   if (b.status === 'completed') return <Completed b={b} other={other} />;
   const st = statusInfo(b.status, b.role);
   const why = b.status === 'declined' ? `${other} לא יכול/ה בתאריכים האלה. לא חויבת בכלום.`

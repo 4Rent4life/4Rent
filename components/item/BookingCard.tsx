@@ -6,7 +6,9 @@ import { UNIT_LABEL } from '@/lib/data';
 import { ils, listPrice } from '@/lib/money';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Icon } from '@/components/ui/Icon';
-import { iso, type BookingRequest } from './useBookingRequest';
+import { isoDay as iso } from '@/lib/booking';
+import { RentVsBuy, WhyHere } from './BookingValue';
+import type { BookingRequest } from './useBookingRequest';
 
 export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
   const { dates, fees: f } = b;
@@ -15,6 +17,7 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
       <div className="book-card" ref={b.bookRef}>
         <p className="book-price"><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}</p>
         {it.ownerWeekPrice && it.unit === 'day' ? <p className="book-week">או {ils(listPrice(it.ownerWeekPrice))} לשבוע שלם</p> : null}
+        <RentVsBuy it={it} />
         <div className="f">
           <span className="field-label" id="bDatesLbl">תאריכי השכרה</span>
           <DatePicker labelId="bDatesLbl" boxed describedBy="bDatesErr" value={dates} onChange={b.pickDates}
@@ -29,7 +32,8 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
           {it.deposit ? <p className="bd-note bd-deposit"><Icon name="shield" />{it.ownerFirstName} מבקש/ת פיקדון של {ils(it.deposit)}, שמשולם לו/ה באיסוף וחוזר אליך כשהפריט מוחזר.</p> : null}
         </div>}
         <button className="btn-primary wide" type="button" onClick={b.send}>שליחת בקשת הזמנה</button>
-        <p className="m-note"><Icon name="shield" />לא תחויבו עד שבעל הפריט יאשר שהוא פנוי. אם אין תשובה תוך 24 שעות, הבקשה פגה. שם, טלפון וכתובת איסוף נחשפים אחרי התשלום.</p>
+        <p className="m-note"><Icon name="clock" />אם אין תשובה תוך 24 שעות, הבקשה פגה. שם, טלפון וכתובת איסוף נחשפים אחרי התשלום.</p>
+        <WhyHere it={it} />
       </div>
     </aside>
   );
