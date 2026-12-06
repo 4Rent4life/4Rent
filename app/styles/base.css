@@ -220,11 +220,15 @@ input[type=range] {
   background: var(--ember-dark);
 }
 
-.btn-primary.wide {
+.btn-primary.wide, .btn-ghost.wide {
   width: 100%;
 }
 
 .btn-ghost {
+  display: inline-flex;                  /* icon + text centred on one line, like .btn-primary */
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   text-decoration: none;
   border: 2px solid var(--navy);
   background: transparent;
@@ -400,12 +404,6 @@ details p {
     scroll-behavior: auto !important;
     transition: none !important;
   }
-}
-
-.btn-ghost.sm {
-  min-height: 40px;
-  padding: 0 16px;
-  font-size: 15px;
 }
 
 .demo-note {

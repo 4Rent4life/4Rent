@@ -151,13 +151,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 8px;
   color: var(--navy);
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 12px 14px;
-  margin: 0 0 14px;
+  margin: 0 0 10px;                      /* the same 10px gap as between notifications */
   box-shadow: 0 1px 2px rgba(30,51,84,.04);
 }
 
@@ -339,9 +338,9 @@ a.note-link:hover {
   background: #FFF3E6;
 }
 
-/* space between the notification cards */
+/* space between the notification cards: 10px, like the cards above them */
 .note-list > li + li {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 /* a finished rental I have not rated: stays at the top of the bell until rated */
@@ -349,7 +348,7 @@ a.note-link:hover {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 14px;
+  margin: 0 0 10px;
   padding: 12px 14px;
   border-radius: 16px;
   background: linear-gradient(135deg,#FFF4DC,#FFE7EE);

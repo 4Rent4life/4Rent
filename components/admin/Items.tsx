@@ -1,6 +1,6 @@
 'use client';
 // Listings: sort and filter every column, search by title or number, pause /
-// restore / remove / feature (each with a reason that goes to the log).
+// restore / remove / feature (each after "are you sure?", kept in the log).
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -8,7 +8,7 @@ import { adminCall, dateShort, dateTime, ils, invalidateAdmin, useAdmin } from '
 import { ITEM_ACTIONS, userHref, type ItemAction, type ItemRow } from '@/lib/admin-types';
 import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
-import { Err, ITEM_STATUS, Pill, ReasonDialog, RowMenu, useFlash } from './ui';
+import { Err, ITEM_STATUS, Pill, AdminConfirm, RowMenu, useFlash } from './ui';
 
 const UNIT: Record<string, string> = { day: 'ליום', week: 'לשבוע' };
 
@@ -52,10 +52,10 @@ export function AdminItems() {
         initial={q ? { q } : sp.get('f.status') ? { filters: { status: [sp.get('f.status')!] } } : null} defaults={{ sort: { key: 'created', dir: 'desc' } }}
         empty="לא נמצאו מודעות"
         toolbar={<label className="dt-toggle"><input type="checkbox" checked={showTest} onChange={e => setShowTest(e.target.checked)} />להציג גם פריטי דוגמה</label>} />
-      <ReasonDialog open={!!act} title={act ? `${ITEM_ACTIONS[act.a]}: ${act.it.title}` : ''}
+      <AdminConfirm open={!!act} title={act ? `${ITEM_ACTIONS[act.a]}: ${act.it.title}` : ''}
         text={act?.a === 'remove' ? 'המודעה תיעלם מהאתר ומהחיפוש. בעל הפריט יראה אותה כ"הוסרה". אפשר להחזיר אחר כך.' : act?.a === 'pause' ? 'המודעה תוסתר מהאתר עד שתוחזר.' : 'השינוי יופיע באתר תוך דקה.'}
         ok={act ? ITEM_ACTIONS[act.a] : ''} danger={act?.a === 'remove'} onClose={() => setAct(null)}
-        onConfirm={async reason => { await adminCall('itemAction', { id: act!.it.id, action: act!.a, reason }); say('בוצע'); invalidateAdmin(); reload(); }} />
+        onConfirm={async () => { await adminCall('itemAction', { id: act!.it.id, action: act!.a }); say('בוצע'); invalidateAdmin(); reload(); }} />
       {flash}
     </>
   );

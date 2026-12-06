@@ -235,8 +235,7 @@ export async function userDetail(a: A, adminId: string, id: string): Promise<Use
   };
 }
 
-export async function userAction(a: A, adminId: string, id: string, action: UserAction, reason: string) {
-  if (!reason.trim()) throw new AdminError('צריך לכתוב סיבה');
+export async function userAction(a: A, adminId: string, id: string, action: UserAction) {
   if (id === adminId && (action === 'removeAdmin' || action === 'suspend')) throw new AdminError('אי אפשר לבצע את הפעולה הזו על החשבון שלך');
   const upd = (v: Record<string, unknown>) => a.from('profiles').update(v).eq('id', id);
   let details: object = {};
@@ -268,7 +267,7 @@ export async function userAction(a: A, adminId: string, id: string, action: User
     case 'removeAdmin': await upd({ is_admin: false }); break;
     default: throw new AdminError('פעולה לא מוכרת');
   }
-  await log(a, adminId, `user.${action}`, 'user', id, reason, details);
+  await log(a, adminId, `user.${action}`, 'user', id, '', details);
   forget();
   revalidatePath('/', 'layout');
 }
@@ -283,8 +282,7 @@ export async function markHandled(a: A, adminId: string, keys: string[], note: s
 }
 
 /** Set a user's city (profiles.city_id) by locality name; logged with the old and new city. */
-export async function setUserCity(a: A, adminId: string, id: string, city: string, reason: string) {
-  if (!reason.trim()) throw new AdminError('צריך לכתוב סיבה');
+export async function setUserCity(a: A, adminId: string, id: string, city: string) {
   const name = city.trim();
   const [{ data: c }, { data: before }] = await Promise.all([
     name ? a.from('cities').select('id, name_he').eq('name_he', name).maybeSingle() : Promise.resolve({ data: null }),
@@ -295,7 +293,7 @@ export async function setUserCity(a: A, adminId: string, id: string, city: strin
   const { error } = await a.from('profiles').update({ city_id: c?.id ?? null }).eq('id', id);
   if (error) throw new AdminError(error.message);
   const from = (before.cities as unknown as { name_he: string } | null)?.name_he ?? null;
-  await log(a, adminId, 'user.setCity', 'user', id, reason, { from, to: c?.name_he ?? null });
+  await log(a, adminId, 'user.setCity', 'user', id, '', { from, to: c?.name_he ?? null });
   forget();
 }
 
@@ -312,15 +310,14 @@ export async function messageUser(a: A, adminId: string, id: string, subject: st
 // ---------------------------------------------------------------------------
 // Listings and bookings
 // ---------------------------------------------------------------------------
-export async function itemAction(a: A, adminId: string, id: number, action: ItemAction, reason: string) {
-  if (!reason.trim()) throw new AdminError('צריך לכתוב סיבה');
+export async function itemAction(a: A, adminId: string, id: number, action: ItemAction) {
   const v: Record<ItemAction, Record<string, unknown>> = {
     pause: { status: 'paused' }, activate: { status: 'active' }, remove: { status: 'removed' }, feature: { is_featured: true }, unfeature: { is_featured: false },
   };
   if (!v[action]) throw new AdminError('פעולה לא מוכרת');
   const { error } = await a.from('items').update(v[action]).eq('id', id);
   if (error) throw new AdminError(error.message);
-  await log(a, adminId, `item.${action}`, 'item', id, reason);
+  await log(a, adminId, `item.${action}`, 'item', id);
   forget();
   revalidatePath('/', 'layout');
 }
@@ -352,9 +349,8 @@ export async function bookingDetail(a: A, id: number): Promise<BookingDetail> {
   };
 }
 
-/** The chat and pickup photos of one booking. Needs a reason; always logged. */
-export async function bookingChat(a: A, adminId: string, id: number, reason: string): Promise<ChatView> {
-  if (!reason.trim()) throw new AdminError('צריך לכתוב למה צופים בצ\'אט');
+/** The chat and handover photos of one booking. Always logged. */
+export async function bookingChat(a: A, adminId: string, id: number): Promise<ChatView> {
   const [bRes, U, msgRes, mediaRes] = await Promise.all([
     a.from('bookings').select('owner_id, renter_id').eq('id', id).maybeSingle(), allUsers(a),
     a.from('booking_messages').select('id, sender_id, body, created_at').eq('booking_id', id).order('created_at'),
@@ -366,7 +362,7 @@ export async function bookingChat(a: A, adminId: string, id: number, reason: str
   const media = mediaRes.data ?? [];
   const [signed] = await Promise.all([
     media.length ? a.storage.from('handover').createSignedUrls(media.map(m => m.storage_path), 1800).then(r => r.data ?? []) : Promise.resolve([]),
-    log(a, adminId, 'booking.view_chat', 'booking', id, reason),
+    log(a, adminId, 'booking.view_chat', 'booking', id),
   ]);
   return {
     messages: (msgRes.data ?? []).map(m => ({ id: m.id, sender: nm(m.sender_id), body: m.body, created_at: m.created_at })),
@@ -375,12 +371,11 @@ export async function bookingChat(a: A, adminId: string, id: number, reason: str
   };
 }
 
-export async function bookingCancel(a: A, adminId: string, id: number, side: 'owner' | 'renter', reason: string, base: string) {
-  if (!reason.trim()) throw new AdminError('צריך לכתוב סיבה');
+export async function bookingCancel(a: A, adminId: string, id: number, side: 'owner' | 'renter', base: string) {
   const to = side === 'owner' ? 'cancelled_by_owner' : 'cancelled_by_renter';
   const { error } = await a.rpc('booking_transition', { p_booking_id: id, p_to: to });   // as the system
   if (error) throw new AdminError(error.message);
-  await log(a, adminId, 'booking.cancel', 'booking', id, reason, { as: to });
+  await log(a, adminId, 'booking.cancel', 'booking', id, '', { as: to });
   forget();
   try { await mailTransition(id, to, base); } catch (e) { console.error('admin cancel mail', e); }
 }
