@@ -10,7 +10,7 @@ import { ownerHref } from '@/lib/reviews';
 import { Icon } from '@/components/ui/Icon';
 import { BadgeChips } from '@/components/ui/BadgeChips';
 
-const joinedText = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
+const joinedText = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'short', year: 'numeric' });
 const answerText = (min: number | null | undefined, fast?: boolean) =>
   min === null || min === undefined ? (fast ? 'עונה תוך שעה' : '') : min <= 60 ? 'עונה תוך שעה' : min <= 240 ? 'עונה תוך כמה שעות' : 'עונה תוך יום';
 
@@ -32,11 +32,13 @@ export function OwnerCard({ it }: { it: Item }) {
         <b className="owner-link">הפרופיל של {it.ownerFirstName}</b>
         {stats.length > 0 && <span className="owner-stats">{stats.join(' · ')}</span>}
         <BadgeChips badges={badges} />
-        <span>
-          {it.ownerVerified && <><Icon name="shield" />מאומת · </>}
-          {it.ownerTrusted && <><Icon name="award" />משכיר אמין · </>}
-          לפרופיל ולביקורות
-        </span>
+        {(it.ownerVerified || it.ownerTrusted) && (
+          <span>
+            {it.ownerVerified && <><Icon name="shield" />מאומת</>}
+            {it.ownerVerified && it.ownerTrusted && ' · '}
+            {it.ownerTrusted && <><Icon name="award" />משכיר אמין</>}
+          </span>
+        )}
       </div>
       <Icon name="chev-l" className="go" />
     </Link>

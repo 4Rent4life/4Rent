@@ -155,7 +155,6 @@ function FewResults() {
   const widen: { label: string; run: () => void }[] = [];
   if (s.region) widen.push({ label: 'בכל הארץ', run: () => s.setPlace({ value: '', near: null }) });
   if (s.dates.start) widen.push({ label: 'בלי תאריכים', run: () => s.setDates({ start: null, end: null }) });
-  if (s.cat !== 'all') widen.push({ label: 'בכל הקטגוריות', run: () => s.setCat('all') });
   return (
     <div className={`few${none ? ' is-none' : ''}`} role="status">
       <p className="few-t"><b>{none ? 'לא מצאנו פריט שמתאים בדיוק.' : 'רק מעט פריטים מתאימים.'}</b> {widen.length ? 'רוצים לראות יותר?' : ''}</p>

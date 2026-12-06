@@ -156,7 +156,7 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records, a
                       {r.unread > 0 && <span className="pill-count" aria-hidden="true">{r.unread}</span>}
                     </span>
                   )}
-                  <span className="bk-meta"><StatusPill r={r} />{left && <span className="bk-left"><Icon name="clock" />{left} לענות</span>}</span>
+                  <span className="bk-meta"><StatusPill r={r} />{left && <span className="bk-left"><Icon name="clock" />{r.role === 'owner' ? `נותרו לך ${left} לענות` : `ל${r.other_first_name ?? 'בעל הפריט'} נותרו ${left} לענות`}</span>}</span>
                 </span>
               </Link>
               {ask && (

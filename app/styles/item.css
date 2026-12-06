@@ -170,6 +170,15 @@
   color: #17604F;
 }
 
+/* rating, member since and answer time: ONE line */
+.owner-card-lg .owner-stats {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13.5px;
+}
+
 .owner-card-lg .go {
   width: 20px;
   height: 20px;
@@ -437,7 +446,8 @@
 
 .item-about h2 {
   margin: 0 0 8px;
-  font-size: 1.05rem;
+  font-size: 1.12rem;
+  font-weight: 800;
 }
 
 .item-desc {
@@ -1040,6 +1050,21 @@
   }
   .item-rest {
     order: 3;
+  }
+  /* the description and the booking box are ONE card: the description on top, a thin line, then the price */
+  .item-grid:has(.item-about) .item-about {
+    margin-top: 16px;
+    border-bottom: 1px solid var(--line);
+    border-radius: 22px 22px 0 0;
+    padding: 18px 20px 16px;
+  }
+  .item-grid:has(.item-about) .book {
+    margin-top: 0;
+  }
+  .item-grid:has(.item-about) .book-card {
+    border-top: 0;
+    border-radius: 0 0 22px 22px;
+    clip-path: inset(0 -40px -40px -40px);
   }
 }
 

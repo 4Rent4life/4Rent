@@ -76,7 +76,7 @@ function ItemView({ it }: { it: Item }) {
                 </div>
               } />
             {demo && <p className="demo-note"><Icon name="help" />פריט לדוגמה בלבד, להמחשת האתר. התמונות להמחשה.</p>}
-            {it.description && <section className="item-about" aria-labelledby="aboutTitle"><h2 id="aboutTitle">על הפריט</h2><p className="item-desc">{it.description}</p></section>}
+            {it.description && <section className="item-about" aria-labelledby="aboutTitle"><h2 id="aboutTitle">תיאור:</h2><p className="item-desc">{it.description}</p></section>}
           </div>
           <div className="item-rest">
             <OwnerCard it={it} />
