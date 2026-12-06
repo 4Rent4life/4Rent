@@ -1205,7 +1205,7 @@ details.item-how summary::after {
 
 @media (max-width:760px) {
   .book-bar {
-    bottom: calc(55px + max(2px, calc(env(safe-area-inset-bottom) - 28px)));
+    bottom: calc(55px + 2px);
     padding-bottom: 10px;
     border-bottom: 1px solid var(--line);
   }
