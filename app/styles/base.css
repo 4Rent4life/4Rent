@@ -762,6 +762,6 @@ html, body {
 
 @media (max-width:760px) {
   body {
-    padding-bottom: calc(58px + 2px);
+    padding-bottom: calc(58px + max(2px, calc(env(safe-area-inset-bottom) - 28px)));
   }
 }
