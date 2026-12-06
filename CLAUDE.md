@@ -150,3 +150,4 @@ Israeli peer-to-peer rental marketplace. Hebrew, right-to-left. Business plan:
 - 2026-12-06 (late): a bell notification that asked for action turns white once it was clicked or the booking moved on (`lib/store/useHandledNotes.ts`, `.note.act.handled` in panel.css).
 - 2026-12-06 (late): handover photos/videos open in a dialog on our site (`components/handover/MediaThumb.tsx`), never a new browser tab.
 - 2026-12-06 (late): old handover photos (before 18:16 UTC) show without the dark time/place band drawn on them (`lib/old-stamp.ts`, cut at display time; the stored file is unchanged).
+- 2026-12-06 (late): publish address: street and number stay locked until a locality is chosen; the locality suggestions open above them (`.addr-city` z-index in publish.css).
