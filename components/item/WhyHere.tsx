@@ -1,23 +1,9 @@
 'use client';
-// What the renter gets by booking through 4Rent, shown in the item page's booking box:
-//  - RentVsBuy: "לשכור במקום לקנות", only when the owner wrote what the item costs new
-//    (items.new_price_agorot). It is the owner's estimate and says so.
-//  - WhyHere: the four things the site really does (no insurance promise: there is none).
+// The item page's booking box: what the renter gets by booking through 4Rent, only the four
+// things the site really does (no insurance promise: there is none).
 import type { Item } from '@/lib/data';
-import { UNIT_LABEL } from '@/lib/data';
-import { ils } from '@/lib/money';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
-
-export function RentVsBuy({ it }: { it: Item }) {
-  if (!it.newPrice || it.newPrice <= it.price) return null;
-  return (
-    <p className="book-buy">
-      <Icon name="sparkle" />
-      <span>לשכור במקום לקנות: לפי {it.ownerFirstName || 'המשכיר'}, פריט כזה חדש עולה כ-{ils(it.newPrice)}. כאן {ils(it.price)} {UNIT_LABEL[it.unit]}. <small>הערכה של המשכיר בלבד.</small></span>
-    </p>
-  );
-}
 
 export function WhyHere({ it }: { it: Item }) {
   const s = useStore();

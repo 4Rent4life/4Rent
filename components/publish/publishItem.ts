@@ -12,7 +12,7 @@ import type { Media } from './MediaPicker';
 
 type NewItem = {
   name: string; desc: string; cat: string; unit: PriceUnit; city: City; address: string; media: Media[];
-  price: number; week: number; deposit: number; newPrice: number;   // shekels; 0 = none
+  price: number; week: number; deposit: number;   // shekels; 0 = none
 };
 
 /** onStep gets the progress text shown on the submit button. Throws Hebrew messages for the visitor. */
@@ -31,7 +31,6 @@ export async function publishItem(f: NewItem, u: Account, onStep: (text: string)
   const { data: row, error } = await c.from('items').insert({
     category_id: f.cat, title: f.name.trim(), description: f.desc.trim(), price_agorot: Math.round(f.price * 100), price_unit: f.unit,
     week_price_agorot: f.week ? Math.round(f.week * 100) : null, deposit_agorot: f.deposit ? Math.round(f.deposit * 100) : null,
-    new_price_agorot: f.newPrice ? Math.round(f.newPrice * 100) : null,
     city_id: cityRow.id, lat: lat + jitter(), lon: lon + jitter(), status: 'draft',
   }).select('id, lat, lon, created_at').single();
   if (error || !row) throw new Error(/לאמת/.test(error?.message ?? '') ? error!.message : 'לא הצלחנו לשמור את הפריט. נסו שוב.');
@@ -71,7 +70,7 @@ export async function publishItem(f: NewItem, u: Account, onStep: (text: string)
     ownerId: u.id, ownerAvatar: u.avatar,
     rating: null, reviews: 0, views: 0, featured: false, createdAt: row.created_at,
     description: f.desc.trim() || undefined,
-    ownerWeekPrice: f.week || undefined, deposit: f.deposit || undefined, newPrice: f.newPrice || undefined,
+    ownerWeekPrice: f.week || undefined, deposit: f.deposit || undefined,
     photos: rows.filter(r => r.media_type === 'image').map(r => mediaUrl(r.storage_path)),
     videos: rows.filter(r => r.media_type === 'video').map(r => mediaUrl(r.storage_path)),
   };

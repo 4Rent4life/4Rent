@@ -1193,32 +1193,6 @@ details.item-how summary::after {
   }
 }
 
-/* booking box: "לשכור במקום לקנות" (owner's estimate of the new price) */
-.book-buy {
-  margin: -4px 0 4px;
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  padding: 9px 12px;
-  background: var(--teal-soft);
-  border-radius: 12px;
-  font-size: 14.5px;
-  line-height: 1.45;
-}
-
-.book-buy svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  color: var(--teal);
-}
-
-.book-buy small {
-  color: var(--muted);
-  font-size: 13px;
-}
-
 /* booking box: what the renter gets by booking here */
 .book-why {
   border-top: 1px solid var(--line);

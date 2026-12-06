@@ -45,7 +45,7 @@ export function nextBadge(s: BadgeStats): { badge: Badge; missing: string } | nu
 }
 
 // Renter reputation: the same idea for renters, so owners can say yes faster to someone with a
-// record on the site (renter_records / my_renter_summary, migration 21).
+// record on the site (renter_records, migration 21).
 export type RenterRecord = { rentals: number; ratingAvg: number | null; ratingCount: number };
 export type RenterBadge = { id: 'renter5' | 'renterRated'; label: string; icon: string; hint: string };
 

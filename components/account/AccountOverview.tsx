@@ -1,6 +1,6 @@
 'use client';
 // /account: the overview (requests waiting for me, live rentals, my listings and their views,
-// my record and savings as a renter).
+// my record as a renter).
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { isOpen } from '@/lib/booking';
