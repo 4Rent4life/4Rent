@@ -209,6 +209,10 @@
   font-weight: 700;
   font-size: 17px;
   line-height: 1.35;
+  /* the name is always ONE line (cut with …), the place is the second: every card has the same rows */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card-meta {
@@ -217,11 +221,20 @@
   gap: 6px;
   color: var(--muted);
   font-size: 15px;
+  min-width: 0;
 }
 
 .card-meta svg {
   width: 16px;
   height: 16px;
+  flex: none;
+}
+
+.card-meta span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .card-foot {
