@@ -347,6 +347,17 @@ a.note-link:hover {
   background: #FFF3E6;
 }
 
+/* a "waiting for you" notification that was opened or already answered: white, quiet icon */
+.note.act.handled .note-link {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.note.act.handled .note-ic {
+  background: #F3F1EE;
+  color: #6F675F;
+}
+
 /* space between the notification cards: 10px, like the cards above them */
 .note-list > li + li {
   margin-top: 10px;

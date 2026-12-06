@@ -18,6 +18,7 @@ import { useDialogs } from './useDialogs';
 import { useFavorites } from './useFavorites';
 import { useInbox } from './useInbox';
 import { useRecentSearches } from './useRecentSearches';
+import { useHandledNotes } from './useHandledNotes';
 import { useLocation } from './useLocation';
 import { useSearch } from './useSearch';
 
@@ -50,6 +51,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const uid = user?.id ?? null;
   const { favs, toggleFav } = useFavorites({ uid, userRef, requireLogin, toast });
   const inbox = useInbox(uid);
+  const handledNotes = useHandledNotes(uid, inbox.bookings);
   // every search that runs (hero, header, a suggestion) goes into "חיפושים אחרונים"
   const recentSearches = useRecentSearches(uid);
   const { addRecent } = recentSearches;
@@ -92,6 +94,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     favs, toggleFav,
     ...inbox,
     ...recentSearches,
+    ...handledNotes,
     dialogs, open, toast, toastMsg,
   };
 }
