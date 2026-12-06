@@ -65,9 +65,9 @@ export function PublishDialog() {
         setErrs(next); setFailed('');
         if (next.media) return document.getElementById('pMediaBtn')?.focus();
         if (next.name) return document.getElementById('pName')?.focus();
-        if (next.deposit) return document.getElementById('pDeposit')?.focus();
         if (next.price) return document.getElementById('pPrice')?.focus();
         if (next.week) return document.getElementById('pWeek')?.focus();
+        if (next.deposit) return document.getElementById('pDeposit')?.focus();
         if (next.city) return document.getElementById('pCity')?.focus();
         if (next.street) return document.getElementById('pStreet')?.focus();
         try {
@@ -91,10 +91,6 @@ export function PublishDialog() {
           <select id="pCat" value={cat} onChange={e => setCat(e.target.value)}>{CATS.filter(c => c.id !== 'all').map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
         <div className="f"><label htmlFor="pDesc">תיאור <span className="opt">(לא חובה)</span></label>
           <textarea id="pDesc" rows={2} maxLength={2000} placeholder="מצב הפריט, מה כלול, דגשים לשימוש" value={desc} onChange={e => setDesc(e.target.value)} /></div>
-        <div className="f"><label htmlFor="pDeposit">פיקדון <span className="opt">(אופציונלי)</span></label>
-          <input id="pDeposit" type="number" inputMode="numeric" min={0} placeholder="₪" value={deposit} onChange={e => setDeposit(e.target.value)} aria-describedby="pDepositHint" aria-invalid={!!errs.deposit || undefined} />
-          <p className="hint-sm" id="pDepositHint">השוכר משלם לך אותו באיסוף, ואת מחזיר/ה אותו כשהפריט חוזר במצב טוב. 4Rent לא מחזיקה את הכסף.</p>
-          <p className="err" role="alert">{errs.deposit}</p></div>
         <div className="f2">
           <div className="f"><label htmlFor="pPrice">מחיר <span aria-hidden="true">*</span></label>
             <input id="pPrice" type="number" inputMode="numeric" min={20} required placeholder="₪" value={price} onChange={e => setPrice(e.target.value)} aria-invalid={!!errs.price || undefined} />
@@ -114,6 +110,10 @@ export function PublishDialog() {
             : <>השוכרים יראו את המחיר שתקבעו יחד עם דמי השריון שלהם (7.5%).</>}
         </p>
         <PriceEstimate title={name} cat={cat} unit={unit} at={city} price={v} />
+        <div className="f"><label htmlFor="pDeposit">פיקדון <span className="opt">(אופציונלי)</span></label>
+          <input id="pDeposit" type="number" inputMode="numeric" min={0} placeholder="₪" value={deposit} onChange={e => setDeposit(e.target.value)} aria-describedby="pDepositHint" aria-invalid={!!errs.deposit || undefined} />
+          <p className="hint-sm" id="pDepositHint">השוכר משלם לך אותו באיסוף, ואת מחזיר/ה אותו כשהפריט חוזר במצב טוב. 4Rent לא מחזיקה את הכסף.</p>
+          <p className="err" role="alert">{errs.deposit}</p></div>
         <AddressFields city={city} setCity={c => { setCity(c); if (c) setErrs(x => ({ ...x, city: undefined })); }}
           street={street} setStreet={setStreet} num={num} setNum={setNum} errs={errs} />
         <div role="alert">{failed && <p className="form-alert"><Icon name="x" />{failed}</p>}</div>
