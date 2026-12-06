@@ -36,7 +36,7 @@ export function AdminLog() {
   return (
     <>
       <div className="adm-page-head"><h1>יומן פעולות</h1></div>
-      <p className="page-lead">כל פעולה של מנהל, וכל צפייה בפרטים פרטיים של משתמשים, נרשמות כאן: מי, מתי, על איזו רשומה, ולמה. אי אפשר למחוק רשומות.</p>
+      <p className="page-lead">כל פעולה של מנהל, וכל צפייה בפרטים פרטיים של משתמשים, נרשמות כאן: מי, מתי, ועל איזו רשומה. אי אפשר למחוק רשומות.</p>
       <Err text={err} retry={reload} />
       <DataTable id="log" rows={data ?? []} cols={cols} rowKey={l => l.id} loading={loading}
         search={l => `${l.admin} ${ACTION_LABEL[l.action] ?? l.action} ${l.reason} ${l.target_label ?? ''} ${(l.cases ?? []).map(c => c.text).join(' ')}`}
