@@ -107,9 +107,9 @@ export function sample(op: string, args: Record<string, unknown>): unknown {
       const b = bookings.find(x => x.id === Number(args.id)) ?? bookings[2];
       const d: BookingDetail = {
         booking: { ...b, request_message: 'היי! צריך את זה לסופ״ש בצפון, אפשר לאסוף ביום חמישי בערב?', owner_fee: Math.round(b.price * 0.075), renter_fee: Math.round(b.price * 0.075), vat: Math.round(b.deposit - b.deposit / 1.18), units: 2,
-          responded_at: D(3), picked_up_at: null, completed_at: null, cancelled_at: null, pickup_ok_owner_at: null, pickup_ok_renter_at: null,
+          responded_at: D(3), picked_up_at: null, completed_at: null, cancelled_at: null, terms_renter_at: D(4), terms_owner_at: D(3),
           owner_payment_sent_at: null, owner_payment_received_at: null, owner_phone: '972501234567', renter_phone: '972527654321', owner_email: 'owner@gmail.com', renter_email: 'renter@gmail.com', pickup_address: 'הרצל 12, תל אביב' },
-        payments: b.paid_at ? [{ id: 1, kind: 'charge', status: 'succeeded', amount: b.deposit, provider: 'test', created_at: b.paid_at }] : [], notes: [], log: log.slice(2, 3),
+        payments: b.paid_at ? [{ id: 1, kind: 'charge', status: 'succeeded', amount: b.deposit, provider: 'test', created_at: b.paid_at }] : [], reports: [], notes: [], log: log.slice(2, 3),
       };
       return d;
     }

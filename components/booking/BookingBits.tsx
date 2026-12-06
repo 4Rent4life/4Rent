@@ -1,6 +1,6 @@
 'use client';
 // Small pieces shared by the booking screens: the other side's photo, the item's
-// cover photo and the status pill.
+// cover photo, the status pill and which side I am (RoleTag).
 import { statusInfo, type BookingRow } from '@/lib/booking';
 import { avatarUrl, mediaUrl } from '@/lib/items';
 import { itemPhoto } from '@/lib/photos';
@@ -23,4 +23,9 @@ export const coverOf = (r: Pick<BookingRow, 'item_cover_path' | 'item_title'>, w
 export function StatusPill({ r }: { r: Pick<BookingRow, 'status' | 'role'> }) {
   const st = statusInfo(r.status, r.role);
   return <span className={`bk-pill ${st.tone}`}><Icon name={st.icon} />{st.label}</span>;
+}
+
+/** Which side I am in this booking, so nobody wonders who rents from whom. */
+export function RoleTag({ role }: { role: BookingRow['role'] }) {
+  return <span className={`bk-role ${role}`}>{role === 'owner' ? 'אני המשכיר/ה' : 'אני השוכר/ת'}</span>;
 }

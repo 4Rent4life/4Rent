@@ -284,47 +284,61 @@ select tests.fails($$select public.expire_overdue_bookings()$$, 'clients cannot 
 select tests.ok((select count(*) >= 1 from public.item_busy_ranges((select v from t where k = 'item'))),
                 'calendar shows taken dates to visitors, without booking details');
 
--- pickup day (migration 12): both sides add photos, both confirm, then picked_up
+-- handover documentation (migration 24): photos, checklist, send; the other side approves
+select tests.system();
+select tests.ok((select terms_renter_at is not null and terms_owner_at is not null from public.bookings where id = (select v from t where k = 'b1')),
+                'rental terms: accepted by the renter with the request and by the owner with the approval');
 select tests.login('11111111-1111-4111-8111-111111111111');
 select tests.fails($$select public.booking_transition((select v from t where k = 'b1'), 'picked_up')$$,
-                   'no handover without both pickup confirmations');
-select tests.fails($$select public.confirm_pickup((select v from t where k = 'b1'))$$,
-                   'pickup confirmation opens on the first rental day');
+                   'no handover before both sides documented it');
+select tests.fails($$select public.submit_handover((select v from t where k = 'b1'), 'pickup', array['photos','works','parts','return_plan'])$$,
+                   'handover documentation opens on the first rental day');
 select tests.system();
 update public.bookings set during = daterange(public.israel_today(), public.israel_today() + 3) where id = (select v from t where k = 'b1');
 select tests.login('11111111-1111-4111-8111-111111111111');
-select tests.fails($$select public.confirm_pickup((select v from t where k = 'b1'))$$,
-                   'confirming needs at least one photo or video of your own');
+select tests.fails($$select public.submit_handover((select v from t where k = 'b1'), 'pickup', array['photos','works','parts','return_plan'])$$,
+                   'sending needs at least one photo of your own');
 insert into public.booking_media (booking_id, storage_path)
-  select v, v || '/11111111-1111-4111-8111-111111111111/a.jpg' from t where k = 'b1';
-select public.confirm_pickup((select v from t where k = 'b1'));
-select tests.ok((select pickup_ok_owner_at is not null and pickup_ok_renter_at is null and status = 'paid'
-                 from public.bookings where id = (select v from t where k = 'b1')), 'owner confirmed, waiting for the renter');
+  select v, v || '/11111111-1111-4111-8111-111111111111/a' || g || '.jpg' from t, generate_series(1, 5) g where k = 'b1';
+select tests.fails($$insert into public.booking_media (booking_id, storage_path)
+                     select v, v || '/11111111-1111-4111-8111-111111111111/a6.jpg' from t where k = 'b1'$$,
+                   'at most 5 photos per side');
+select tests.fails($$select public.submit_handover((select v from t where k = 'b1'), 'pickup', array['photos','works'])$$,
+                   'every checklist line must be ticked');
+select public.submit_handover((select v from t where k = 'b1'), 'pickup', array['photos','works','parts','return_plan'], 'שריטה קטנה בצד');
+select tests.fails($$insert into public.booking_media (booking_id, storage_path)
+                     select v, v || '/11111111-1111-4111-8111-111111111111/late.jpg' from t where k = 'b1'$$,
+                   'no new media after sending (reopen first)');
 select tests.fails($$insert into public.booking_media (booking_id, storage_path)
                      select v, v || '/22222222-2222-4222-8222-222222222222/x.jpg' from t where k = 'b1'$$,
                    'media path must be in your own folder');
 select tests.login('33333333-3333-4333-8333-333333333333');
 select tests.fails($$insert into public.booking_media (booking_id, uploader_id, storage_path)
                      select v, '33333333-3333-4333-8333-333333333333', v || '/33333333-3333-4333-8333-333333333333/x.jpg' from t where k = 'b1'$$,
-                   'strangers cannot add pickup media');
+                   'strangers cannot add handover media');
 select tests.ok((select count(*) = 0 from public.booking_media where booking_id = (select v from t where k = 'b1')),
-                'strangers cannot see pickup media');
-select tests.fails($$select public.confirm_pickup((select v from t where k = 'b1'))$$, 'strangers cannot confirm');
+                'strangers cannot see handover media');
+select tests.ok((select count(*) = 0 from public.handover_reports where booking_id = (select v from t where k = 'b1')),
+                'strangers cannot see handover reports');
+select tests.fails($$select public.answer_handover((select v from t where k = 'b1'), 'pickup', 'approved')$$, 'strangers cannot answer');
 select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.fails($$select public.answer_handover((select v from t where k = 'b1'), 'pickup', 'disputed', 'לא נכון')$$,
+                   'at the pickup the answer is approval (disagreements go in your own report)');
+select public.answer_handover((select v from t where k = 'b1'), 'pickup', 'approved');
 insert into public.booking_media (booking_id, storage_path, media_type)
   select v, v || '/22222222-2222-4222-8222-222222222222/b.mp4', 'video' from t where k = 'b1';
-select tests.ok((select pickup_ok_owner_at is null from public.bookings where id = (select v from t where k = 'b1')),
-                'new media clears earlier confirmations');
-select tests.ok((select count(*) = 2 from public.booking_media where booking_id = (select v from t where k = 'b1')),
-                'both sides see all pickup media');
-select public.confirm_pickup((select v from t where k = 'b1'));
+select tests.fails($$insert into public.booking_media (booking_id, storage_path, media_type)
+                     select v, v || '/22222222-2222-4222-8222-222222222222/c.mp4', 'video' from t where k = 'b1'$$,
+                   'one video per side');
+select public.submit_handover((select v from t where k = 'b1'), 'pickup', array['photos','works','parts','return_plan']);
+select tests.ok((select status = 'paid' from public.bookings where id = (select v from t where k = 'b1')),
+                'both sent, one answer missing: still waiting');
 select tests.login('11111111-1111-4111-8111-111111111111');
-select public.confirm_pickup((select v from t where k = 'b1'));
+select tests.ok((select count(*) = 6 from public.booking_media where booking_id = (select v from t where k = 'b1')),
+                'both sides see all handover media');
+select public.answer_handover((select v from t where k = 'b1'), 'pickup', 'approved');
 select tests.ok((select status = 'picked_up' and picked_up_at is not null from public.bookings where id = (select v from t where k = 'b1')),
-                'both confirmed: the item is handed over');
-select tests.fails($$insert into public.booking_media (booking_id, storage_path)
-                     select v, v || '/11111111-1111-4111-8111-111111111111/late.jpg' from t where k = 'b1'$$,
-                   'no new pickup media after the handover');
+                'both documented and approved: the item is handed over');
 
 -- direct payment marks (migration 13)
 select tests.login('33333333-3333-4333-8333-333333333333');
@@ -355,8 +369,34 @@ select tests.ok((select bool_and(item_title is not null) from public.admin_booki
 select tests.ok((select count(*) >= 1 from public.admin_items() where not is_test), 'admin_items marks real listings');
 select tests.login('11111111-1111-4111-8111-111111111111');
 
--- return, reviews
-select public.booking_transition((select v from t where k = 'b1'), 'completed');
+-- return documentation (migration 24): the owner reports a remark, the renter disagrees; both kept
+select tests.fails($$select public.booking_transition((select v from t where k = 'b1'), 'completed')$$,
+                   'the rental closes only after the return is documented');
+insert into public.booking_media (booking_id, storage_path, stage)
+  select v, v || '/11111111-1111-4111-8111-111111111111/r1.jpg', 'return' from t where k = 'b1';
+select tests.fails($$select public.submit_handover((select v from t where k = 'b1'), 'return', array['photos','compared','parts_counted'], null, false, 'issue')$$,
+                   'a remark needs a note');
+select public.submit_handover((select v from t where k = 'b1'), 'return', array['photos','compared','parts_counted'], 'חסר נרתיק', false, 'issue');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select public.submit_handover((select v from t where k = 'b1'), 'return', array['handed_back','parts_back'], null, true);
+select public.answer_handover((select v from t where k = 'b1'), 'return', 'disputed', 'הנרתיק הוחזר בתיק');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select public.reopen_handover((select v from t where k = 'b1'), 'return');
+select tests.ok((select count(*) = 1 from public.handover_reports where booking_id = (select v from t where k = 'b1') and stage = 'return'),
+                'reopening takes my report back, with the answer to it');
+select public.submit_handover((select v from t where k = 'b1'), 'return', array['photos','compared','parts_counted'], 'חסר נרתיק', false, 'issue');
+select public.answer_handover((select v from t where k = 'b1'), 'return', 'approved');
+select tests.ok((select status = 'picked_up' from public.bookings where id = (select v from t where k = 'b1')), 'one answer still missing');
+select tests.fails($$select public.settle_overdue_handovers()$$, 'clients cannot run the 24-hour fallback');
+select tests.system();
+update public.handover_reports set submitted_at = now() - interval '25 hours' where booking_id = (select v from t where k = 'b1') and stage = 'return';
+select tests.ok(public.settle_overdue_handovers() = 1, 'the 24-hour fallback settles the return');
+select tests.ok((select status = 'completed' from public.bookings where id = (select v from t where k = 'b1')), '24 hours without an answer: the rental closes');
+select tests.ok((select answer = 'no_answer' from public.handover_reports where booking_id = (select v from t where k = 'b1') and stage = 'return' and side = 'owner'),
+                'the missing answer is recorded as no answer');
+select tests.login('11111111-1111-4111-8111-111111111111');
+
+-- reviews
 select tests.login('22222222-2222-4222-8222-222222222222');
 insert into public.reviews (booking_id, rating, body) select v, 5, 'מעולה' from t where k = 'b1';
 select tests.fails($$insert into public.reviews (booking_id, rating) select v, 4 from t where k = 'b1'$$, 'one review per side');
@@ -439,5 +479,35 @@ select tests.ok((select count(*) = 0 from information_schema.columns where table
 select tests.anon();
 select tests.fails($$select * from public.renter_records(array['22222222-2222-4222-8222-222222222222'::uuid])$$, 'visitors cannot read renter records');
 select tests.system();
+
+-- ---------------------------------------------------------------- reservation rules (migration 23)
+select tests.ok((select deposit = 6000 and pay_owner = 57000 from public.compute_fees(60000, 0.05)), 'loyalty fees for ₪600: 5% from each side');
+select tests.login('22222222-2222-4222-8222-222222222222');
+insert into t select 'b4', id from public.create_booking((select v from t where k = 'item'), public.israel_today() + 100, public.israel_today() + 100);
+insert into t select 'b5', id from public.create_booking((select v from t where k = 'item'), public.israel_today() + 102, public.israel_today() + 102);
+select tests.system();
+select public.booking_transition((select v from t where k = 'b4'), 'approved');
+select public.booking_transition((select v from t where k = 'b4'), 'paid');
+select public.booking_transition((select v from t where k = 'b5'), 'approved');
+select public.booking_transition((select v from t where k = 'b5'), 'paid');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.ok(public.renter_loyalty('11111111-1111-4111-8111-111111111111') >= 2, 'a renter sees how many rentals they had with an owner');
+insert into t select 'b6', id from public.create_booking((select v from t where k = 'item'), public.israel_today() + 104, public.israel_today() + 104);
+select tests.fails($$select public.rentals_between('22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111111')$$, 'rental counts between two people are internal');
+select tests.ok((select (renter_fee_agorot = round(price_agorot * 0.05)) = ((select public.renter_loyalty('11111111-1111-4111-8111-111111111111')) % 3 = 2)
+                 from public.bookings where id = (select v from t where k = 'b6')), 'every third rental from the same owner costs 5%');
+select tests.ok((select bool_and(not i_reviewed) from public.my_bookings((select v from t where k = 'b4'))), 'my bookings say I did not rate yet');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select public.booking_transition((select v from t where k = 'b4'), 'cancelled_by_owner');
+select tests.system();
+select tests.ok((select count(*) = 1 from public.payments where booking_id = (select v from t where k = 'b4') and kind = 'refund' and status = 'pending'
+                 and amount_agorot = (select deposit_agorot from public.bookings where id = (select v from t where k = 'b4'))), 'an owner cancellation after payment refunds the renter in full');
+select tests.ok((select reliability_strikes >= 2 and suspended_until is null from public.profiles
+                 where id = '11111111-1111-4111-8111-111111111111'), 'a second owner cancellation does not suspend by itself');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select public.booking_transition((select v from t where k = 'b5'), 'cancelled_by_renter');
+select tests.system();
+select tests.ok((select count(*) = 1 from public.payments where booking_id = (select v from t where k = 'b5') and kind = 'refund'), 'a renter cancelling within 72 hours of paying gets the fees back');
+select tests.ok((select count(*) = 4 from information_schema.columns where table_schema = 'public' and table_name = 'booking_media' and column_name in ('taken_at', 'lat', 'lon', 'accuracy_m')), 'handover photos keep when and where they were taken');
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;

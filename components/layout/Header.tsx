@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
+import { TitleSuggest } from '@/components/listings/TitleSuggest';
 import { Icon } from '@/components/ui/Icon';
 
 export function Header() {
@@ -13,6 +14,7 @@ export function Header() {
   const [text, setText] = useState(s.q);
   useEffect(() => setText(s.q), [s.q]);
   const on = !!s.user;
+  const bell = s.unreadNotes + s.chatUnread + s.rateDue.length;   // the bell badge
   // home page: the big search in the hero is the only one (phones hide this header there)
   const home = path === '/';
   return (
@@ -29,6 +31,7 @@ export function Header() {
           <label htmlFor="tq" className="sr-only">מה תרצו לשכור?</label>
           <input id="tq" type="search" placeholder="מה תרצו לשכור?" autoComplete="off"
             value={text} onChange={e => setText(e.target.value)} />
+          <TitleSuggest text={text} onPick={t => { setText(t); s.setQ(t); s.toResults(); }} />
           <button type="button" className="how-btn" onClick={() => s.open('guide', 'steps')}>
             <Icon name="help" />איך זה עובד
           </button>
@@ -47,10 +50,10 @@ export function Header() {
             {on && s.favs.size > 0 && <span className="count">{s.favs.size}</span>}
           </button>
           <button className="icon-btn" type="button" aria-haspopup="dialog"
-            aria-label={on && s.unreadNotes + s.chatUnread ? `התראות והודעות, ${s.unreadNotes + s.chatUnread} חדשות` : 'התראות והודעות'}
+            aria-label={on && bell ? `התראות והודעות, ${bell} חדשות` : 'התראות והודעות'}
             onClick={() => s.requireLogin(() => s.open('panel', 'notes'), 'כדי לראות התראות צריך להתחבר קודם.')}>
             <Icon name="bell" />
-            {on && s.unreadNotes + s.chatUnread > 0 && <span className="count" aria-hidden="true">{Math.min(99, s.unreadNotes + s.chatUnread)}</span>}
+            {on && bell > 0 && <span className="count" aria-hidden="true">{Math.min(99, bell)}</span>}
           </button>
           {on ? (
             // aria-label: the visible label is hidden on narrower screens, leaving only the photo

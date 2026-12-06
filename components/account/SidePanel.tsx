@@ -87,6 +87,14 @@ export function SidePanel() {
                   {s.chatUnread > 0 && <span className="pill-count" aria-hidden="true">{s.chatUnread}</span>}
                   <Icon name="chev-l" className="go" />
                 </Link>
+                {s.rateDue.map(b => (
+                  <Link key={b.id} href={`/bookings/${b.id}`} className="rate-due" onClick={close}>
+                    <span className="note-ic"><Icon name="star" /></span>
+                    <span><b>עוד לא דירגת את {b.other_first_name ?? (b.role === 'owner' ? 'השוכר' : 'בעל הפריט')}</b>
+                      <small>{b.item_title}. הדירוג בונה אמון לשניכם, ולוקח 10 שניות.</small></span>
+                    <Icon name="chev-l" className="go" />
+                  </Link>
+                ))}
                 {s.notes.length ? (
                   <ul className="note-list">
                     {s.notes.map(n => {

@@ -1,16 +1,18 @@
-// Approve / decline / cancel / picked up / completed, as the signed-in side.
-// booking_transition() decides who may do what; we email the other side.
+// Approve / decline / cancel, as the signed-in side. booking_transition() decides who may do
+// what; we email the other side. Approving needs the rental terms accepted (the site shows them).
+// The handover and the return move the booking on by themselves (submit_handover / answer_handover).
 import { alertStaffOwnerCancel } from '@/lib/admin-server';
 import { asUser, mailTransition, originOf } from '@/lib/booking-server';
 
-const ALLOWED = ['approved', 'declined', 'cancelled_by_renter', 'cancelled_by_owner', 'picked_up', 'completed'];
+const ALLOWED = ['approved', 'declined', 'cancelled_by_renter', 'cancelled_by_owner'];
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const c = asUser(req);
   if (!c) return Response.json({ error: 'צריך להתחבר קודם' }, { status: 401 });
   const id = Number((await params).id);
-  const { to } = await req.json().catch(() => ({})) as { to?: string };
+  const { to, terms } = await req.json().catch(() => ({})) as { to?: string; terms?: boolean };
   if (!Number.isInteger(id) || !to || !ALLOWED.includes(to)) return Response.json({ error: 'בקשה לא תקינה' }, { status: 400 });
+  if (to === 'approved' && terms !== true) return Response.json({ error: 'כדי לאשר צריך להסכים לתנאי ההשכרה' }, { status: 400 });
 
   const { data, error } = await c.rpc('booking_transition', { p_booking_id: id, p_to: to });
   if (error || !data) return Response.json({ error: error?.message || 'לא הצלחנו לעדכן. נסו שוב.' }, { status: 400 });

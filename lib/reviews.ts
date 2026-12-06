@@ -93,12 +93,11 @@ export function itemReviews(it: Item): Review[] {
   });
 }
 
-/** Everything said about a person: as an owner (their listings) and as a renter. */
-export function personReviews(key: string, items: Item[], demo = true): Review[] {
+/** Demo owners only: the sample reviews about them, as an owner (their listings) and as a
+ *  renter. Real people's reviews come from the database (lib/reviews-db.ts). */
+export function personReviews(key: string, items: Item[]): Review[] {
   const mine = items.filter(it => ownerKey(it) === key);
   if (!mine.length) return [];
-  // real people only get real reviews (none yet): no made-up "as a renter" ones
-  if (!demo) return mine.flatMap(itemReviews).sort((a, b) => b.date.localeCompare(a.date));
   const r = rng(`renter:${key}`);
   const asRenter: Review[] = Array.from({ length: 1 + Math.floor(r() * 3) }, (_, i) => ({
     id: `${key}-r${i}`, author: NAMES[Math.floor(r() * NAMES.length)], authorCity: CITIES[Math.floor(r() * CITIES.length)],

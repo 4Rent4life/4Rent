@@ -340,3 +340,46 @@ a.note-link:hover {
 .note.act.unread .note-link {
   background: #FFF3E6;
 }
+
+/* a thin line between notifications, so each one reads as its own row */
+.note-list > li + li {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+  margin-top: 4px;
+}
+
+/* a finished rental I have not rated: stays at the top of the bell until rated */
+.rate-due {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg,#FFF4DC,#FFE7EE);
+  border: 1px solid #F6D9A8;
+  color: var(--navy);
+}
+
+.rate-due .note-ic {
+  background: #FFC94D;
+  color: #7A4B00;
+}
+
+.rate-due > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.rate-due small {
+  color: var(--body-ink);
+  font-size: 13.5px;
+}
+
+.rate-due .go {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}

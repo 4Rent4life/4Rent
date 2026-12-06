@@ -3,9 +3,13 @@
 import type { PriceUnit } from './data';
 
 export const FEE = 0.075;
+/** Every third rental between the same renter and owner (3rd, 6th, 9th...): 5% from each side
+ *  (public.create_booking). */
+export const LOYAL_FEE = 0.05;
+export const feeRate = (pastRentalsWithOwner: number) => ((pastRentalsWithOwner + 1) % 3 === 0 ? LOYAL_FEE : FEE);
 
-export function split(price: number) {
-  const renterFee = Math.round(price * FEE * 100) / 100;
+export function split(price: number, rate = FEE) {
+  const renterFee = Math.round(price * rate * 100) / 100;
   const ownerFee = renterFee;
   const deposit = renterFee + ownerFee;     // paid on the site
   const rest = price - ownerFee;            // paid to the owner at pickup

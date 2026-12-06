@@ -38,7 +38,7 @@ export function AdminFinance() {
         <>
           <p className="page-lead">30 הימים האחרונים ({dayName(o.period.from)} – {dayName(o.period.to)}).</p>
           <div className="adm-kpis three">
-            <div className="adm-kpi"><span className="ic k-mint" aria-hidden="true"><Icon name="doc" /></span><div><span className="kpi-l">דמי תפעול שנגבו<Help id="h-f1">דמי התפעול שנכנסו בפועל (כולל מע״מ), פחות החזרים. בלי תשלומי בדיקה.</Help></span><b>{ils(o.kpi.fees.value)}</b></div></div>
+            <div className="adm-kpi"><span className="ic k-mint" aria-hidden="true"><Icon name="doc" /></span><div><span className="kpi-l">דמי שריון שנגבו<Help id="h-f1">דמי השריון שנכנסו בפועל (כולל מע״מ), פחות החזרים. בלי תשלומי בדיקה.</Help></span><b>{ils(o.kpi.fees.value)}</b></div></div>
             <div className="adm-kpi"><span className="ic k-sky" aria-hidden="true"><Icon name="cal" /></span><div><span className="kpi-l">הזמנות ששולמו</span><b>{o.funnel.paid}</b></div></div>
             <div className="adm-kpi"><span className="ic k-sun" aria-hidden="true"><Icon name="help" /></span><div><span className="kpi-l">תשלומי בדיקה<Help id="h-f2">תשלומים מאתר הבדיקות, בלי כסף אמיתי. לא נכנסים לדיווח.</Help></span><b>{ils(o.kpi.fees.test)}</b></div></div>
           </div>
@@ -57,8 +57,8 @@ export function AdminFinance() {
         {err && <Err text={err} />}
         <h3 className="sub-h">מה יש בקובץ</h3>
         <ol className="fin-sheets">
-          <li><b>סיכום:</b> דמי תפעול ברוטו, החזרים, נטו, מתוכם מע״מ, הכנסה לפני מע״מ, מספר הזמנות, שווי ההשכרות, ופירוט לפי חודש עם שורת סה״כ.</li>
-          <li><b>תשלומים:</b> כל תשלום בשורה: תאריך, הזמנה, פריט, שני הצדדים, סכום, מע״מ, דמי התפעול של כל צד והסכום ששולם ישירות לבעל הפריט. עם סינון בכל עמודה ושורת סה״כ.</li>
+          <li><b>סיכום:</b> דמי שריון ברוטו, החזרים, נטו, מתוכם מע״מ, הכנסה לפני מע״מ, מספר הזמנות, שווי ההשכרות, ופירוט לפי חודש עם שורת סה״כ.</li>
+          <li><b>תשלומים:</b> כל תשלום בשורה: תאריך, הזמנה, פריט, שני הצדדים, סכום, מע״מ, דמי השריון של כל צד והסכום ששולם ישירות לבעל הפריט. עם סינון בכל עמודה ושורת סה״כ.</li>
           <li><b>תשלומי בדיקה:</b> בגיליון נפרד, כדי שלא ייכנסו לדיווח בטעות.</li>
           <li><b>הסבר:</b> מה אומרים כל עמודה וכל מונח.</li>
         </ol>

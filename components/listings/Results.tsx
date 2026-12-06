@@ -1,8 +1,9 @@
 'use client';
 // The listings on the home page: carousels (recommended, new, most viewed, top rated); with
-// a filter on, one grid or the map, "related" results and help when there are few.
+// a filter on, one grid or the map, "related" results, help when there are few, and at the end
+// "עוד דברים שאולי יעניינו אותך" (a carousel of items not shown yet).
 import dynamic from 'next/dynamic';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/items';
 import { regionOfCity } from '@/lib/data';
 import { CAT, REGIONS, type Item } from '@/lib/data';
@@ -39,6 +40,14 @@ export function Results() {
       pick: l => [...l].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews).slice(0, 10) },
   ];
   const filled = rails.map(r => ({ ...r, list: r.pick(s.pool) })).filter(r => r.list.length);
+  // after search results: more to look at, not already shown (same categories first, then the most viewed)
+  const more = useMemo(() => {
+    if (!s.filtersActive) return [];
+    const shown = new Set([...s.pool, ...s.related].map(i => i.id));
+    const cats = new Set(s.pool.map(i => i.categoryId));
+    return s.items.filter(i => !shown.has(i.id))
+      .sort((a, b) => Number(cats.has(b.categoryId)) - Number(cats.has(a.categoryId)) || b.views - a.views).slice(0, 12);
+  }, [s.filtersActive, s.pool, s.related, s.items]);
   const any = filled.length > 0;
   const view = s.filtersActive ? s.view : 'list';
 
@@ -100,6 +109,19 @@ export function Results() {
           </section>
         )}
 
+        {view === 'list' && more.length > 0 && (
+          <section className="rail" aria-labelledby="rail-more">
+            <div className="rail-head">
+              <h2 id="rail-more"><Icon name="eye" className="rail-ic" />עוד דברים שאולי יעניינו אותך</h2>
+              <div className="rail-ctrl">
+                <ScrollButton target="track-more" dir={-1} label="הקודם" />
+                <ScrollButton target="track-more" dir={1} label="הבא" />
+              </div>
+            </div>
+            <RailTrack id="track-more" list={more} />
+          </section>
+        )}
+
         {any && view === 'map' && <div className="map-view"><MapView pool={s.pool} region={s.region} near={s.near} /></div>}
 
         {!any && !s.filtersActive && (
@@ -122,9 +144,9 @@ function FewResults() {
     const c = supabase();
     if (!c) return;
     const { error } = await c.from('search_alerts').insert({ q: s.q.trim(), category_id: s.cat === 'all' ? null : s.cat, region_id: regionId });
-    if (error && !/duplicate|unique/i.test(error.message)) { s.toast('לא הצלחנו לשמור את ההתראה. נסו שוב.'); return; }
+    if (error && !/duplicate|unique/i.test(error.message)) { s.toast('ההתראה לא נשמרה. נסו שוב', 'err'); return; }
     setSaved(true);
-    s.toast('נשלח לך התראה כשיתפרסם פריט מתאים');
+    s.toast('נעדכן כשיתפרסם פריט מתאים');
   }, 'כדי לקבל התראה צריך להתחבר קודם.');
   const widen: { label: string; run: () => void }[] = [];
   if (s.region) widen.push({ label: 'בכל הארץ', run: () => s.setPlace({ value: '', near: null }) });

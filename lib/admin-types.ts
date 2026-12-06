@@ -68,17 +68,25 @@ export type BookingDetail = {
   booking: BookingAdminRow & {
     request_message: string; owner_fee: number; renter_fee: number; vat: number; units: number;
     responded_at: string | null; picked_up_at: string | null; completed_at: string | null; cancelled_at: string | null;
-    pickup_ok_owner_at: string | null; pickup_ok_renter_at: string | null;
+    terms_renter_at: string | null; terms_owner_at: string | null;
     owner_payment_sent_at: string | null; owner_payment_received_at: string | null;
     owner_phone: string; renter_phone: string; owner_email: string; renter_email: string; pickup_address: string;
   };
   payments: { id: number; kind: string; status: string; amount: number; provider: string; created_at: string }[];
+  reports: HandoverReportRow[];
   notes: Note[]; log: LogRow[];
+};
+
+/** One side's handover or return documentation (migration 24), as staff see it. */
+export type HandoverReportRow = {
+  stage: 'pickup' | 'return'; side: 'owner' | 'renter'; submitted_at: string; no_media: boolean; note: string | null;
+  outcome: 'ok' | 'issue' | null; answer: 'approved' | 'disputed' | 'no_answer' | null; answer_note: string | null; answered_at: string | null;
 };
 
 export type ChatView = {
   messages: { id: number; sender: string; body: string; created_at: string }[];
-  media: { id: number; uploader: string; url: string; type: 'image' | 'video'; created_at: string }[];
+  media: { id: number; uploader: string; url: string; type: 'image' | 'video'; created_at: string;
+    stage: 'pickup' | 'return'; taken_at: string | null; lat: number | null; lon: number | null }[];   // when and where it was taken
 };
 
 export type SearchHit = { kind: 'user' | 'item' | 'booking'; id: string; title: string; sub: string; href: string };

@@ -13,8 +13,11 @@
 @import './styles/item.css';
 @import './styles/owner.css';
 @import './styles/booking.css';
+@import './styles/handover.css';
+@import './styles/popup.css';
 @import './styles/account.css';
 @import './styles/insights.css';
+@import './styles/my-items.css';
 @import './styles/panel.css';
 @import './styles/datepicker.css';
 @import './styles/publish.css';

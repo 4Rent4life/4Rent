@@ -56,7 +56,7 @@ function DetailsForm() {
       </div>
       <div className="f"><label htmlFor="dPhone">טלפון נייד</label>
         <input id="dPhone" type="tel" inputMode="tel" autoComplete="tel-national" dir="ltr" value={f.phone} onChange={set('phone')} {...bad('phone')} /></div>
-      <p className="hint-sm">אחרים רואים רק את השם הפרטי. שם המשפחה והטלפון נמסרים לצד השני רק אחרי תשלום דמי התפעול.</p>
+      <p className="hint-sm">אחרים רואים רק את השם הפרטי. שם המשפחה והטלפון נמסרים לצד השני רק אחרי תשלום דמי השריון.</p>
       <dl className="acc-details">
         <div><dt>שם משתמש</dt><dd dir="ltr">{u.username}</dd></div>
         <div><dt>מייל</dt><dd dir="ltr">{u.email}</dd></div>
@@ -77,7 +77,7 @@ function MarketingForm() {
   const flip = async (v: boolean) => {
     setBusy(true);
     try { await setMarketingConsent(uid, v); setOn(v); s.toast(v ? 'נשלח לך עדכונים ומבצעים במייל' : 'לא נשלח לך יותר מיילי שיווק'); }
-    catch (e) { s.toast(errorText(e)); }
+    catch (e) { s.toast(errorText(e), 'err'); }
     finally { setBusy(false); }
   };
   return (

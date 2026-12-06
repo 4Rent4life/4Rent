@@ -13,6 +13,7 @@ import { Modal } from '@/components/ui/Modal';
 import { CityBox, type City } from './CityBox';
 import { MediaPicker, type Media } from './MediaPicker';
 import { PriceEstimate } from './PriceEstimate';
+import { StreetBox } from './StreetBox';
 import { Published } from './Published';
 import { publishItem } from './publishItem';
 
@@ -108,8 +109,8 @@ export function PublishDialog() {
         )}
         <p className="hint" aria-live="polite">
           {v >= 20
-            ? <>באתר יוצג {ils(listPrice(v))} {UNIT_LABEL[unit]}, כולל דמי התפעול של השוכר. באיסוף תקבלו {ils(v - Math.round(v * FEE * 100) / 100)}, אחרי דמי תפעול של 7.5%.</>
-            : <>השוכרים יראו את המחיר שתקבעו יחד עם דמי התפעול שלהם (7.5%).</>}
+            ? <>באתר יוצג {ils(listPrice(v))} {UNIT_LABEL[unit]}, כולל דמי השריון של השוכר. באיסוף תקבלו {ils(v - Math.round(v * FEE * 100) / 100)}, אחרי דמי שריון של 7.5%.</>
+            : <>השוכרים יראו את המחיר שתקבעו יחד עם דמי השריון שלהם (7.5%).</>}
         </p>
         <PriceEstimate title={name} cat={cat} unit={unit} at={city} price={v} />
         <div className="f"><label htmlFor="pDesc">תיאור <span className="opt">(לא חובה)</span></label>
@@ -119,7 +120,7 @@ export function PublishDialog() {
           <p className="hint-sm" id="pDepositHint">השוכר משלם לך אותו באיסוף, ואת מחזיר/ה אותו כשהפריט חוזר במצב טוב. 4Rent לא מחזיקה את הכסף.</p>
           <p className="err" role="alert">{errs.deposit}</p></div>
         <div className="f"><label htmlFor="pAddr">כתובת לאיסוף <span aria-hidden="true">*</span></label>
-          <input id="pAddr" autoComplete="street-address" maxLength={200} placeholder="רחוב ומספר" value={address} onChange={e => setAddress(e.target.value)} aria-describedby="pAddrHint" aria-invalid={!!errs.address || undefined} />
+          <StreetBox inputId="pAddr" city={city?.name ?? null} value={address} onChange={setAddress} describedBy="pAddrHint" invalid={!!errs.address} />
           <p className="hint-sm" id="pAddrHint">נחשפת רק לשוכר, ורק אחרי שהוא משלם. במפה מוצג מיקום משוער בלבד.</p>
           <p className="err" role="alert">{errs.address}</p></div>
         <div role="alert">{failed && <p className="form-alert"><Icon name="x" />{failed}</p>}</div>

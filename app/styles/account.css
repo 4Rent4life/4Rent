@@ -53,7 +53,7 @@
   place-items: center;
   background: var(--teal-soft);
   color: #17604F;
-  font-family: var(--display);
+  font-family: var(--display); font-weight: var(--display-w);
   font-size: 2rem;
 }
 
@@ -76,40 +76,6 @@
   font-size: 12.5px;
   font-weight: 800;
   opacity: .75;
-}
-
-.my-items-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.my-items .bk-row.dim {
-  opacity: .8;
-}
-
-.my-items .bk-actions {
-  align-items: center;
-}
-
-.mi-stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13.5px;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.mi-stat svg {
-  width: 15px;
-  height: 15px;
-}
-
-.mi-stat.hot {
-  color: var(--ember-dark);
-  font-weight: 800;
 }
 
 /* ---------- personal area (/account) ---------- */
@@ -304,7 +270,7 @@
 
 .acc-tile b {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w);
   font-size: 2rem;
   line-height: 1.15;
   color: var(--navy);
@@ -350,7 +316,7 @@
 
 .acc-cta h2 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w);
   font-size: 1.35rem;
   margin: 0 0 4px;
 }
@@ -391,7 +357,7 @@
 
 .acc-card h2 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w);
   font-size: 1.3rem;
   margin: 0;
 }
@@ -483,7 +449,7 @@
 
 .acc-card .avatar-actions b {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w);
   font-size: 1.3rem;
 }
 
@@ -704,7 +670,7 @@
   .acc-hub-me b {
     display: block;
     font-family: var(--display);
-    font-weight: 400;
+    font-weight: var(--display-w);
     color: var(--navy);
     font-size: 1.6rem;
     line-height: 1.2;

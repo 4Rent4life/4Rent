@@ -21,7 +21,7 @@ const ago = (h: number) => new Date(Date.now() - h * 3600e3).toISOString();
 const base = {
   units: 2, price_unit: 'day' as const, price_agorot: 120000, deposit_agorot: 18000, pay_owner_agorot: 111000, owner_fee_agorot: 9000,
   request_message: 'היי, אשמח לשכור לסופ״ש', expires_at: null, cancelled_at: null, picked_up_at: null, completed_at: null,
-  item_cover_path: null, other_avatar_path: null, other_read_at: ago(1), last_message_mine: false,
+  item_cover_path: null, other_avatar_path: null, other_read_at: ago(1), last_message_mine: false, i_reviewed: false,
 };
 export const SAMPLE_BOOKINGS: BookingRow[] = [
   { ...base, id: 9001, role: 'renter', status: 'approved', first_day: day(3), last_day: day(4), created_at: ago(30), responded_at: ago(26), paid_at: null,
@@ -40,7 +40,7 @@ export const SAMPLE_BOOKINGS: BookingRow[] = [
 const SAMPLE_DONE: BookingRow = { ...base, id: 9005, role: 'renter', status: 'completed', first_day: day(-6), last_day: day(-4), created_at: ago(200), responded_at: ago(198), paid_at: ago(190), picked_up_at: ago(150), completed_at: ago(90),
   item_id: 1, item_title: 'אוהל משפחתי ל-6 אנשים', item_city: 'פתח תקווה', other_id: 'o5', other_first_name: 'אורי', last_message: 'תודה רבה!', last_message_at: ago(91), unread: 0 };
 SAMPLE_BOOKINGS.push(SAMPLE_DONE);
-export const SAMPLE_ITEMS = [{ id: 82, title: 'בושם', status: 'active' as const, price_agorot: 99500, price_unit: 'day', views: 26, created_at: ago(300), city: 'בחן', cover: null, week_price_agorot: 450000, deposit_agorot: 50000 }];
+export const SAMPLE_ITEMS = [{ id: 82, title: 'בושם', status: 'active' as const, price_agorot: 99500, price_unit: 'day', views: 26, created_at: ago(300), city: 'בחן', cover: null, week_price_agorot: 450000, deposit_agorot: 50000, description: '' }];
 export const SAMPLE_DEMAND = [
   { words: 'מקדחה', category_id: 'tools', searches: 9, unanswered: 4, area: 'מודיעין' },
   { words: 'מקדחות', category_id: 'tools', searches: 3, unanswered: 1, area: 'מודיעין' },

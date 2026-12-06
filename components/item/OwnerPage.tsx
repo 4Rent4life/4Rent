@@ -9,13 +9,14 @@ import { useEffect, useState } from 'react';
 import { badgeStatsOf, earnedBadges } from '@/lib/badges';
 import { avatarUrl, supabase } from '@/lib/items';
 import { isDemoItem } from '@/lib/photos';
-import { isUserId, ownerKey, personReviews } from '@/lib/reviews';
+import { isUserId, ownerKey, personReviews, type Review } from '@/lib/reviews';
+import { loadReviews } from '@/lib/reviews-db';
 import { useStore } from '@/lib/store';
 import { Card } from '@/components/listings/Card';
 import { Icon } from '@/components/ui/Icon';
 import { Reviews } from './Reviews';
 
-type Profile = { first: string; city: string | null; avatar?: string; since: string; verified: boolean; trusted: boolean };
+type Profile = { first: string; city: string | null; avatar?: string; since: string; trusted: boolean };
 
 function useProfile(key: string) {
   const [p, setP] = useState<Profile | null | undefined>(undefined);   // undefined = loading, null = none
@@ -23,17 +24,24 @@ function useProfile(key: string) {
     const c = supabase();
     if (!isUserId(key) || !c) { setP(null); return; }
     let alive = true;
-    c.from('profiles').select('first_name, avatar_path, created_at, id_verified_at, is_trusted, cities(name_he)').eq('id', key).maybeSingle()
+    c.from('profiles').select('first_name, avatar_path, created_at, is_trusted, cities(name_he)').eq('id', key).maybeSingle()
       .then(({ data }) => {
         if (!alive) return;
         if (!data) { setP(null); return; }
         const city = (data.cities as unknown as { name_he: string } | null)?.name_he ?? null;
         setP({ first: data.first_name ?? '', city, avatar: data.avatar_path ? avatarUrl(data.avatar_path) : undefined,
-          since: data.created_at, verified: !!data.id_verified_at, trusted: !!data.is_trusted });
+          since: data.created_at, trusted: !!data.is_trusted });
       }, () => { if (alive) setP(null); });
     return () => { alive = false; };
   }, [key]);
   return p;
+}
+
+/** The real reviews about one person (as an owner and as a renter). */
+function usePersonReviews(userId: string | null): Review[] {
+  const [list, setList] = useState<Review[]>([]);
+  useEffect(() => { setList([]); if (userId) loadReviews({ aboutUser: userId }).then(setList, () => {}); }, [userId]);
+  return list;
 }
 
 export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
@@ -57,12 +65,14 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
   const photo = prof ? prof.avatar : o!.ownerAvatar;
   const city = prof?.city ?? o?.city ?? null;
   const demo = mine.some(isDemoItem);
-  const reviews = o ? personReviews(ownerKey(o), s.items, demo) : [];
+  const realReviews = usePersonReviews(demo ? null : (o?.ownerId ?? (isUserId(key) ? key : null)));
+  const reviews = demo && o ? personReviews(ownerKey(o), s.items) : realReviews;
   const rentals = demo ? mine.reduce((a, it) => a + it.reviews, 0) : o?.ownerRentals ?? 0;
   // badges come from rentals made through the site (lib/badges.ts); demo owners have none
   const badges = o && !demo ? earnedBadges(badgeStatsOf(o)) : [];
   const since = prof ? new Date(prof.since) : new Date(Math.min(...mine.map(it => Date.parse(it.createdAt))) - 400 * 864e5);
-  const verified = prof ? prof.verified : !!o?.ownerVerified;
+  // publishing and booking both need a verified email, so every real account here is verified
+  const verified = !demo || !!o?.ownerVerified;
   const trusted = prof ? prof.trusted : !!o?.ownerTrusted;
   const avg = reviews.length ? (reviews.reduce((a, r) => a + r.rating, 0) / reviews.length).toFixed(1) : '–';
   return (
@@ -86,7 +96,7 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
             </dl>
           </div>
           <ul className="owner-badges">
-            {verified && <li><Icon name="shield" /><div><b>זהות מאומתת</b><span>טלפון ותעודה מזהה נבדקו</span></div></li>}
+            {verified && <li><Icon name="shield" /><div><b>חשבון מאומת</b><span>כתובת המייל אומתה</span></div></li>}
             {trusted && <li><Icon name="award" /><div><b>משכיר אמין</b><span>20+ השכרות עם דירוג גבוה</span></div></li>}
             {badges.map(b => <li key={b.id}><Icon name={b.icon} /><div><b>{b.label}</b><span>{b.hint}</span></div></li>)}
             {demo && mine.some(it => it.fast) && <li><Icon name="clock" /><div><b>עונה מהר</b><span>בדרך כלל תוך שעה</span></div></li>}

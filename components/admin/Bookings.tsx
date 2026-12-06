@@ -2,6 +2,7 @@
 // Bookings: sortable / filterable list; ?id=<booking> opens one booking on the same
 // page: both sides, money, pickup progress, payments, the chat (behind a logged
 // reason), notes and a system cancel.
+import { HandoverReports } from './HandoverReports';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -38,7 +39,7 @@ function BookingsList() {
     { key: 'owner', label: 'בעל הפריט', sort: 'text', value: b => b.owner, render: b => <Link href={userHref(b.owner_id)} className="adm-link">{b.owner}</Link> },
     { key: 'dates', label: 'תאריכי השכרה', sort: 'date', value: b => b.first_day, render: b => <span title={`${dayLong(b.first_day)} עד ${dayLong(b.last_day)}`}>{dateShort(b.first_day)} – {dateShort(b.last_day)}</span>, nowrap: true },
     { key: 'total', label: 'השוכר משלם', sort: 'number', value: b => b.deposit + b.pay_owner, render: b => ils(b.deposit + b.pay_owner), nowrap: true },
-    { key: 'fees', label: 'דמי תפעול', sort: 'number', value: b => b.deposit, render: b => ils(b.deposit), nowrap: true },
+    { key: 'fees', label: 'דמי שריון', sort: 'number', value: b => b.deposit, render: b => ils(b.deposit), nowrap: true },
     { key: 'created', label: 'נשלחה', sort: 'date', value: b => b.created_at, render: b => <span title={dateTime(b.created_at)}>{ago(b.created_at, now)}</span>, nowrap: true },
     { key: 'status', label: 'סטטוס', filter: b => b.status, filterLabel: v => STATUS[v as keyof typeof STATUS]?.label ?? v, filterOrder: Object.keys(STATUS),
       render: b => <span className="pills"><BookingPill s={b.status} />{left(b) && <span className="pill gray">{left(b)}</span>}</span> },
@@ -66,10 +67,12 @@ function AdminBooking({ id }: { id: number }) {
   if (err) return <>{back}<Err text={err} retry={reload} /></>;
   if (loading || !data) return <>{back}<div className="adm-sk" style={{ height: 400 }} /></>;
   const b = data.booking;
+  const rep = (stage: 'pickup' | 'return', side: 'owner' | 'renter') => data.reports.find(r => r.stage === stage && r.side === side)?.submitted_at ?? null;
   const steps: [string, string | null][] = [
-    ['השוכר שלח בקשה', b.created_at], ['בעל הפריט ענה', b.responded_at], ['השוכר שילם דמי תפעול', b.paid_at],
-    ['בעל הפריט אישר את מצב הפריט', b.pickup_ok_owner_at], ['השוכר אישר את מצב הפריט', b.pickup_ok_renter_at], ['הפריט נמסר', b.picked_up_at],
-    ['השוכר סימן ״העברתי תשלום״', b.owner_payment_sent_at], ['בעל הפריט סימן ״קיבלתי תשלום״', b.owner_payment_received_at], ['ההשכרה הסתיימה', b.completed_at],
+    ['השוכר שלח בקשה', b.created_at], ['בעל הפריט ענה', b.responded_at], ['השוכר שילם דמי שריון', b.paid_at],
+    ['בעל הפריט תיעד את המסירה', rep('pickup', 'owner')], ['השוכר תיעד את המסירה', rep('pickup', 'renter')], ['הפריט נמסר', b.picked_up_at],
+    ['השוכר סימן ״העברתי תשלום״', b.owner_payment_sent_at], ['בעל הפריט סימן ״קיבלתי תשלום״', b.owner_payment_received_at],
+    ['בעל הפריט תיעד את ההחזרה', rep('return', 'owner')], ['השוכר תיעד את ההחזרה', rep('return', 'renter')], ['ההשכרה הסתיימה', b.completed_at],
   ];
   const cancelled = b.cancelled_at ? `בוטלה ב-${dateTime(b.cancelled_at)}` : null;
   return (
@@ -93,11 +96,11 @@ function AdminBooking({ id }: { id: number }) {
           </section>
 
           <section className="adm-card">
-            <h2 style={{ marginBottom: 12 }}>כסף<Help id="h-money">השוכר משלם את דמי התפעול באתר (שלו ושל בעל הפריט), ואת השאר ישירות לבעל הפריט באיסוף. המע״מ כלול בדמי התפעול.</Help></h2>
+            <h2 style={{ marginBottom: 12 }}>כסף<Help id="h-money">השוכר משלם את דמי השריון באתר (שלו ושל בעל הפריט), ואת השאר ישירות לבעל הפריט באיסוף. המע״מ כלול בדמי השריון.</Help></h2>
             <dl className="adm-dl">
               <dt>המחיר שקבע בעל הפריט</dt><dd>{ils(b.price)}</dd>
               <dt>השוכר משלם בסך הכול</dt><dd>{ils(b.deposit + b.pay_owner)}</dd>
-              <dt>דמי תפעול באתר</dt><dd>{ils(b.deposit)} <small className="muted">(מהשוכר {ils(b.renter_fee)} + מבעל הפריט {ils(b.owner_fee)}, מתוכם מע״מ {ils(b.vat)})</small></dd>
+              <dt>דמי שריון באתר</dt><dd>{ils(b.deposit)} <small className="muted">(מהשוכר {ils(b.renter_fee)} + מבעל הפריט {ils(b.owner_fee)}, מתוכם מע״מ {ils(b.vat)})</small></dd>
               <dt>ישירות לבעל הפריט באיסוף</dt><dd>{ils(b.pay_owner)}</dd>
             </dl>
             <h3 className="sub-h">תשלומים באתר</h3>
@@ -110,8 +113,10 @@ function AdminBooking({ id }: { id: number }) {
             ) : <p className="muted-s">עוד לא שולם דבר באתר.</p>}
           </section>
 
+          <HandoverReports reports={data.reports} />
+
           <section className="adm-card">
-            <div className="adm-card-head"><h2>צ&apos;אט ותמונות מהאיסוף</h2>{!chat && <button type="button" className="adm-btn" onClick={() => setAskChat(true)}><Icon name="lock" />הצגה</button>}</div>
+            <div className="adm-card-head"><h2>צ&apos;אט ותמונות מהמסירה וההחזרה</h2>{!chat && <button type="button" className="adm-btn" onClick={() => setAskChat(true)}><Icon name="lock" />הצגה</button>}</div>
             {!chat ? <p className="muted-s">אלה תכתובות פרטיות, ולכן הן מוסתרות. ההצגה מבקשת סיבה ונרשמת ביומן.</p> : (
               <>
                 {chat.messages.length ? <ul className="adm-chat">{chat.messages.map(m => <li key={m.id}><small>{m.sender} · {dateTime(m.created_at)}</small><div>{m.body}</div></li>)}</ul> : <p className="adm-empty">אין הודעות</p>}
@@ -119,7 +124,10 @@ function AdminBooking({ id }: { id: number }) {
                   <li key={m.id}><a href={m.url} target="_blank" rel="noopener noreferrer" title={`${m.uploader} · ${dateTime(m.created_at)}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {m.type === 'image' ? <img src={m.url} alt={`תמונה מהאיסוף, צילם ${m.uploader}`} /> : <video src={m.url} muted playsInline preload="metadata" aria-label={`סרטון מהאיסוף, צילם ${m.uploader}`} />}
-                  </a></li>
+                  </a>
+                  <small>{m.stage === 'return' ? 'החזרה' : 'מסירה'} · {m.uploader} · {dateTime(m.taken_at ?? m.created_at)}
+                    {m.lat !== null && m.lon !== null && <> · <a href={`https://www.openstreetmap.org/?mlat=${m.lat}&mlon=${m.lon}#map=17/${m.lat}/${m.lon}`} target="_blank" rel="noopener noreferrer">מיקום</a></>}</small>
+                  </li>
                 ))}</ul>}
               </>
             )}

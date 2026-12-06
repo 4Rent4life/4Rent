@@ -15,6 +15,7 @@ export type BookingRow = {
   item_id: number; item_title: string; item_cover_path: string | null; item_city: string;
   other_id: string; other_first_name: string | null; other_avatar_path: string | null; other_read_at: string | null;
   last_message: string | null; last_message_at: string | null; last_message_mine: boolean | null; unread: number;
+  i_reviewed: boolean;   // I already rated this booking
 };
 
 export type ChatMessage = { id: number; booking_id: number; sender_id: string; body: string; created_at: string; pending?: boolean; failed?: boolean };
@@ -26,7 +27,7 @@ export function statusInfo(s: BookingStatus, role: 'owner' | 'renter'): { label:
     case 'requested': return role === 'owner' ? { label: 'מחכה לתשובה שלך', tone: 'wait', icon: 'clock' } : { label: 'ממתין לאישור', tone: 'wait', icon: 'clock' };
     case 'approved': return { label: 'אושר', tone: 'ok', icon: 'check' };
     case 'paid': return { label: 'שולם', tone: 'ok', icon: 'check' };
-    case 'picked_up': return { label: 'אצל השוכר', tone: 'ok', icon: 'key' };
+    case 'picked_up': return role === 'renter' ? { label: 'הפריט אצלי', tone: 'ok', icon: 'key' } : { label: 'הפריט אצל השוכר', tone: 'ok', icon: 'key' };
     case 'completed': return { label: 'הסתיים', tone: 'done', icon: 'star' };
     case 'declined': return { label: 'לא אושר', tone: 'bad', icon: 'x' };
     case 'expired': return { label: 'פג תוקף', tone: 'bad', icon: 'clock' };

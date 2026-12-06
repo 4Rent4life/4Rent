@@ -133,21 +133,7 @@
   margin: 8px 4px 0;
 }
 
-/* ---------- my items: money and price lines ---------- */
-.mi-stat.earn {
-  color: var(--teal);
-  font-weight: 800;
-}
-
-.mi-hint {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-/* ---------- "עריכת מחיר": what similar items cost ---------- */
+/* ---------- "עריכת פריט": what similar items cost ---------- */
 .ins-price-hint {
   display: flex;
   gap: 8px;

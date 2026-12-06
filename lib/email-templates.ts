@@ -38,7 +38,7 @@ export function approved(b: BookingData, first: string, base: string): Mail {
   const subject = `הבקשה אושרה: ${b.item_title} פנוי בתאריכים שביקשת`;
   const body = `<p>${hello(first)}</p><p>חדשות טובות! הבקשה לשכור את <b>${esc(b.item_title)}</b> ב${esc(dates)} אושרה, והפריט פנוי.</p>
     <p>הצ'אט עם ${esc(owner)} פתוח עכשיו באתר, ושם אפשר לתאם את האיסוף.</p>
-    ${facts([['מחיר ההשכרה', shekels(b.deposit_agorot + b.pay_owner_agorot)], ['דמי תפעול באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}`;
+    ${facts([['מחיר ההשכרה', shekels(b.deposit_agorot + b.pay_owner_agorot)], ['דמי שריון באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}`;
   return { subject, html: layout(subject, body, { label: `לצ'אט עם ${owner}`, href: bookingLink(base, b.id) }),
     text: `הבקשה לשכור את ${b.item_title} ב${dates} אושרה. לצ'אט עם ${owner}: ${bookingLink(base, b.id)}` };
 }
@@ -47,24 +47,24 @@ export function approved(b: BookingData, first: string, base: string): Mail {
 export function paidToRenter(b: BookingData, first: string, base: string): Mail {
   const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
   const subject = `התשלום התקבל: ${b.item_title}`;
-  const body = `<p>${hello(first)}</p><p>דמי התפעול על <b>${esc(b.item_title)}</b> ל${esc(dates)} שולמו. ההזמנה סגורה.</p>
+  const body = `<p>${hello(first)}</p><p>דמי השריון על <b>${esc(b.item_title)}</b> ל${esc(dates)} שולמו. ההזמנה סגורה.</p>
     <p>הטלפון של ${esc(owner)} וכתובת האיסוף מחכים בעמוד ההזמנה.</p>
     ${facts([['שולם באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}
     <p>ביום האיסוף נפתח בעמוד ההזמנה שלב קצר: מצלמים את הפריט, ושני הצדדים מאשרים שהוא במצב טוב.</p>`;
   return { subject, html: layout(subject, body, { label: 'לפרטי האיסוף', href: bookingLink(base, b.id) }),
-    text: `דמי התפעול על ${b.item_title} (${dates}) שולמו. פרטי האיסוף: ${bookingLink(base, b.id)}` };
+    text: `דמי השריון על ${b.item_title} (${dates}) שולמו. פרטי האיסוף: ${bookingLink(base, b.id)}` };
 }
 
 /** Operating fees paid → the owner: the booking is final. */
 export function paidToOwner(b: BookingData, first: string, base: string): Mail {
   const renter = b.renter_name || 'השוכר', dates = rangeLong(b.first, b.last);
   const subject = `ההזמנה סגורה: ${b.item_title}, ${dates}`;
-  const body = `<p>${hello(first)}</p><p>${esc(renter)} שילם את דמי התפעול, וההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} סגורה.</p>
+  const body = `<p>${hello(first)}</p><p>${esc(renter)} שילם את דמי השריון, וההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} סגורה.</p>
     <p>פרטי הקשר של ${esc(renter)} מחכים בעמוד ההזמנה.</p>
     ${facts([['תקבלו באיסוף', shekels(b.pay_owner_agorot)]])}
     <p>ביום האיסוף מצלמים את הפריט יחד ומאשרים את מצבו בעמוד ההזמנה, ואז מעבירים את התשלום.</p>`;
   return { subject, html: layout(subject, body, { label: 'לעמוד ההזמנה', href: bookingLink(base, b.id) }),
-    text: `${renter} שילם את דמי התפעול על ${b.item_title} (${dates}). ${bookingLink(base, b.id)}` };
+    text: `${renter} שילם את דמי השריון על ${b.item_title} (${dates}). ${bookingLink(base, b.id)}` };
 }
 
 export function declined(b: BookingData, first: string, base: string): Mail {
@@ -84,7 +84,7 @@ export function cancelledByRenter(b: BookingData, first: string, base: string): 
 export function cancelledByOwner(b: BookingData, first: string, base: string): Mail {
   const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
   const subject = `ההזמנה של ${b.item_title} בוטלה`;
-  const body = `<p>${hello(first)}</p><p>מצטערים, ההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} בוטלה על ידי ${esc(owner)}. אם שילמת דמי תפעול, הם יוחזרו במלואם.</p>`;
+  const body = `<p>${hello(first)}</p><p>מצטערים, ההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} בוטלה על ידי ${esc(owner)}. אם שילמת דמי שריון, הם יוחזרו במלואם.</p>`;
   return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: `${base}/#items` }), text: `ההזמנה של ${b.item_title} בוטלה על ידי ${owner}.` };
 }
 
@@ -99,6 +99,27 @@ export function reminder(b: BookingData, first: string, base: string, hoursLeft:
   const subject = `תזכורת: ${b.renter_name || 'שוכר'} מחכה לתשובה על ${b.item_title}`;
   const body = `<p>${hello(first)}</p><p>הבקשה ל${esc(rangeLong(b.first, b.last))} עדיין מחכה לך. נשארו כ-${hoursLeft} שעות לפני שהיא פגה.</p>`;
   return { subject, html: layout(subject, body, { label: 'לאישור או דחייה', href: bookingLink(base, b.id) }), text: `${b.item_title}: הבקשה מחכה לתשובה. ${bookingLink(base, b.id)}` };
+}
+
+/** A finished rental that this side has not rated yet (a day and three days after the return). */
+export function rateReminder(b: BookingData, first: string, base: string, renter: boolean): Mail {
+  const other = (renter ? b.owner_name : b.renter_name) || (renter ? 'בעל הפריט' : 'השוכר');
+  const subject = `איך היה עם ${other}? הדירוג שלך חשוב`;
+  const body = `<p>${hello(first)}</p><p>ההשכרה של <b>${esc(b.item_title)}</b> הסתיימה, ועוד לא דירגת את ${esc(other)}.</p>
+    <p><b>הדירוג הוא מה שבונה אמון ב-4Rent.</b> בזכותו ${renter ? 'שוכרים' : 'משכירים'} הבאים יודעים על מי אפשר לסמוך, ו${esc(other)} מקבל/ת את ההכרה שמגיעה לו/ה. מספיק לבחור כוכבים: זה לוקח 10 שניות.</p>`;
+  return { subject, html: layout(subject, body, { label: `לדרג את ${other}`, href: bookingLink(base, b.id) }),
+    text: `ההשכרה של ${b.item_title} הסתיימה. לדרג את ${other}: ${bookingLink(base, b.id)}` };
+}
+
+/** The other side sent their handover / return documentation and waits for an answer. */
+export function handoverReminder(b: BookingData, first: string, base: string, stage: 'pickup' | 'return', fromOwner: boolean, hoursLeft: number): Mail {
+  const other = (fromOwner ? b.owner_name : b.renter_name) || (fromOwner ? 'בעל הפריט' : 'השוכר');
+  const what = stage === 'pickup' ? 'תיעוד המסירה' : 'תיעוד ההחזרה';
+  const subject = `${other} מחכה לאישור שלך על ${what}`;
+  const body = `<p>${hello(first)}</p><p>${esc(other)} שלח/ה את ${what} של <b>${esc(b.item_title)}</b>: תמונות, רשימת בדיקה והערות.</p>
+    <p>כדאי לעבור על זה ולאשר${stage === 'return' ? ', או לכתוב אם משהו לא מדויק' : ''}. אם לא תהיה תשובה בעוד כ-${hoursLeft} שעות, ${stage === 'pickup' ? 'המסירה' : 'ההחזרה'} תירשם לפי התיעוד שנשלח.</p>`;
+  const href = `${base}/bookings/${b.id}/pickup`;
+  return { subject, html: layout(subject, body, { label: 'למעבר על התיעוד', href }), text: `${other} שלח/ה את ${what} של ${b.item_title}. לאישור: ${href}` };
 }
 
 export function expiredToRenter(b: BookingData, first: string, base: string): Mail {

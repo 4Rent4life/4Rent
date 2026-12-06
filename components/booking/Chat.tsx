@@ -89,7 +89,7 @@ export function Chat({ b, msgs, setMsgs, other, me }: {
       setMsgs(cur => [...cur.filter(m => m.id !== temp.id && m.id !== saved.id), saved]);
     } catch (e) {
       setMsgs(cur => cur.map(m => (m.id === temp.id ? { ...m, pending: false, failed: true } : m)));
-      s.toast(errorText(e, 'ההודעה לא נשלחה'));
+      s.toast(errorText(e, 'ההודעה לא נשלחה'), 'err');
     }
   };
 

@@ -46,6 +46,8 @@ export async function POST(req: Request) {
     ['הודעה חדשה בצ\'אט', T.newMessage(b, 'עמרי', base, 'נועה', 'מעולה, אז נתראה ביום חמישי ב-19:00. תודה!')],
     ['בקשה פגה (לשוכר)', T.expiredToRenter(b, 'נועה', base)],
     ['פספסת בקשה (לבעל הפריט)', T.expiredToOwner(b, 'עמרי', base)],
+    ['תזכורת לדרג (לשוכר)', T.rateReminder(b, 'עמרי', base, true)],
+    ['תזכורת לאשר תיעוד החזרה', T.handoverReminder(b, 'עמרי', base, 'return', true, 8)],
     ['הסיסמה שונתה', T.passwordChanged('עמרי', base, when)],
     ['ברוכים הבאים', T.welcome('עמרי', base)],
   ];

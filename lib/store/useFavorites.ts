@@ -5,12 +5,13 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { Account } from '../account';
 import { addFav, loadFavs, removeFav } from '../bookings-client';
 import { read, write } from './storage';
+import type { ToastKind } from './useDialogs';
 
 type Deps = {
   uid: string | null;
   userRef: RefObject<Account | null>;
   requireLogin: (action: () => void, message: string) => void;
-  toast: (text: string) => void;
+  toast: (text: string, kind?: ToastKind) => void;
 };
 
 export function useFavorites({ uid, userRef, requireLogin, toast }: Deps) {
@@ -44,10 +45,10 @@ export function useFavorites({ uid, userRef, requireLogin, toast }: Deps) {
       if (added) next.add(id); else next.delete(id);
       setFavs(next);
       if (me) write(`favs:${me}`, [...next]);
-      toast(added ? 'נשמר בפריטים שאהבתי' : 'הוסר מהפריטים שאהבתי');
+      toast(added ? 'נשמר בפריטים שאהבתי' : 'הוסר מהפריטים שאהבתי', added ? 'fav' : 'ok');
       (added ? addFav(id) : removeFav(id)).catch(() => {
         setFavs(cur => { const back = new Set(cur); if (added) back.delete(id); else back.add(id); if (me) write(`favs:${me}`, [...back]); return back; });
-        toast('לא הצלחנו לשמור. נסו שוב.');
+        toast('לא הצלחנו לשמור. נסו שוב', 'err');
       });
     }, 'כדי לשמור פריטים שאהבתם צריך להתחבר קודם.');
   }, [requireLogin, toast, userRef]);

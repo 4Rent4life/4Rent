@@ -12,13 +12,28 @@ const sb = () => {
   return c;
 };
 
+/** A fresh access token. A phone that slept keeps an expired one in memory (the auto refresh
+ *  pauses in the background), and the server would answer "not signed in": refresh first. */
+async function freshToken(force = false): Promise<string | null> {
+  const c = sb();
+  const { data: { session } } = await c.auth.getSession();
+  if (!session) return null;
+  if (!force && (session.expires_at ?? 0) * 1000 - Date.now() > 60e3) return session.access_token;
+  const { data } = await c.auth.refreshSession();
+  return data.session?.access_token ?? null;
+}
+
 async function call<T>(path: string, body: object): Promise<T> {
-  const { data: { session } } = await sb().auth.getSession();
-  if (!session) throw new Error('צריך להתחבר קודם');
-  const r = await fetch(path, {
-    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}` },
-    body: JSON.stringify(body),
-  });
+  const send = async (force: boolean) => {
+    const token = await freshToken(force);
+    if (!token) throw new Error('צריך להתחבר קודם');
+    return fetch(path, {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+  };
+  let r = await send(false);
+  if (r.status === 401) r = await send(true);   // the token was refused: refresh once and try again
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error((j as { error?: string }).error || 'משהו השתבש. נסו שוב.');
   return j as T;
@@ -29,8 +44,9 @@ const uniq = () => Math.random().toString(36).slice(2, 10);
 
 
 export const requestBooking = (itemId: number, start: Date, end: Date, message: string) =>
-  call<{ id: number }>('/api/bookings', { itemId, start: iso(start), end: iso(end), message });
-export const setBookingStatus = (id: number, to: string) => call<{ ok: true; status: string }>(`/api/bookings/${id}/status`, { to });
+  call<{ id: number }>('/api/bookings', { itemId, start: iso(start), end: iso(end), message, terms: true });   // only after the terms checkbox
+// approving is only offered after the rental terms checkbox (ApproveDialog), so it carries terms: true
+export const setBookingStatus = (id: number, to: string) => call<{ ok: true; status: string }>(`/api/bookings/${id}/status`, { to, terms: to === 'approved' });
 export const sendMessage = (id: number, body: string) => call<ChatMessage>(`/api/bookings/${id}/messages`, { body });
 
 export async function myBookings(id?: number): Promise<BookingRow[]> {
@@ -82,35 +98,24 @@ export type MyItem = {
   id: number; title: string; status: 'draft' | 'pending_review' | 'active' | 'paused' | 'rejected' | 'removed';
   price_agorot: number; price_unit: string; views: number; created_at: string;
   city: string; cover: string | null;
-  week_price_agorot: number | null; deposit_agorot: number | null;
+  week_price_agorot: number | null; deposit_agorot: number | null; description: string;
 };
 export async function myItems(uid: string): Promise<MyItem[]> {
   if (sampleMe()) return SAMPLE_ITEMS;
   const { data, error } = await sb().from('items')
-    .select('id, title, status, price_agorot, price_unit, week_price_agorot, deposit_agorot, views, created_at, cities(name_he), item_photos(storage_path, media_type, sort)')
+    .select('id, title, description, status, price_agorot, price_unit, week_price_agorot, deposit_agorot, views, created_at, cities(name_he), item_photos(storage_path, media_type, sort)')
     .eq('owner_id', uid).neq('status', 'removed').order('created_at', { ascending: false });
   if (error) throw new Error('לא הצלחנו לטעון את הפריטים שלך.');
   type Row = Omit<MyItem, 'city' | 'cover'> & { cities: { name_he: string } | { name_he: string }[] | null; item_photos: { storage_path: string; media_type: string; sort: number }[] | null };
   return ((data ?? []) as unknown as Row[]).map(r => {
     const c = Array.isArray(r.cities) ? r.cities[0] : r.cities;
     const img = (r.item_photos ?? []).filter(p => p.media_type === 'image').sort((a, b) => a.sort - b.sort)[0];
-    return { id: r.id, title: r.title, status: r.status, price_agorot: r.price_agorot, price_unit: r.price_unit, views: r.views, created_at: r.created_at,
+    return { id: r.id, title: r.title, description: r.description ?? '', status: r.status, price_agorot: r.price_agorot, price_unit: r.price_unit, views: r.views, created_at: r.created_at,
       week_price_agorot: r.week_price_agorot ?? null, deposit_agorot: r.deposit_agorot ?? null,
       city: c?.name_he ?? '', cover: img ? mediaUrl(img.storage_path) : null };
   });
 }
 /** Change the price of one of my items. Bookings already made keep the price they were made at. */
-export async function updateItemPrice(id: number, p: { price: number; unit: string; week: number | null; deposit: number | null }) {
-  const { error } = await sb().from('items').update({
-    price_agorot: Math.round(p.price * 100), price_unit: p.unit,
-    week_price_agorot: p.unit === 'day' && p.week ? Math.round(p.week * 100) : null,
-    deposit_agorot: p.deposit ? Math.round(p.deposit * 100) : null,
-  }).eq('id', id);
-  if (error) throw new Error('לא הצלחנו לשמור את המחיר. נסו שוב.');
-  const { data: { session } } = await sb().auth.getSession();
-  if (session) fetch('/api/refresh', { method: 'POST', headers: { authorization: `Bearer ${session.access_token}` } }).catch(() => {});
-}
-
 /** Pause, resume or remove one of my items; the cached pages refresh right away. */
 export async function setItemStatus(id: number, status: 'active' | 'paused' | 'removed') {
   const { error } = await sb().from('items').update({ status }).eq('id', id);
@@ -171,28 +176,8 @@ export async function bookingContact(id: number): Promise<Contact | null> {
 }
 
 // ---------------------------------------------------------------------------
-// Pickup day: photos / videos of the item and the two confirmations
+// After the handover: the rest of the price, paid directly (record only)
 // ---------------------------------------------------------------------------
-export type PickupMedia = { id: number; uploader_id: string; storage_path: string; media_type: 'image' | 'video'; created_at: string; url: string };
-export type PickupState = { ownerOk: string | null; renterOk: string | null; paySent: string | null; payReceived: string | null; media: PickupMedia[] };
-
-export async function loadPickup(id: number): Promise<PickupState> {
-  const c = sb();
-  const [{ data: b, error: e1 }, { data: rows, error: e2 }] = await Promise.all([
-    c.from('bookings').select('pickup_ok_owner_at, pickup_ok_renter_at, owner_payment_sent_at, owner_payment_received_at').eq('id', id).maybeSingle(),
-    c.from('booking_media').select('id, uploader_id, storage_path, media_type, created_at').eq('booking_id', id).eq('stage', 'pickup').order('created_at'),
-  ]);
-  if (e1 || e2) throw new Error('לא הצלחנו לטעון. נסו לרענן.');
-  const list = (rows ?? []) as Omit<PickupMedia, 'url'>[];
-  // private bucket: short-lived links, only the two sides can get them
-  const { data: signed } = list.length
-    ? await c.storage.from('handover').createSignedUrls(list.map(m => m.storage_path), 3600)
-    : { data: [] as { path: string | null; signedUrl: string }[] };
-  const urlOf = (p: string) => signed?.find(x => x.path === p)?.signedUrl ?? '';
-  return { ownerOk: b?.pickup_ok_owner_at ?? null, renterOk: b?.pickup_ok_renter_at ?? null,
-    paySent: b?.owner_payment_sent_at ?? null, payReceived: b?.owner_payment_received_at ?? null, media: list.map(m => ({ ...m, url: urlOf(m.storage_path) })) };
-}
-
 /** Only the two marks for the rest of the price ("העברתי" / "קיבלתי"), for the booking page. */
 export async function loadPaymentMarks(id: number): Promise<{ sent: string | null; received: string | null }> {
   if (sampleMe()) return { sent: new Date(Date.now() - 36e5).toISOString(), received: null };
@@ -200,26 +185,6 @@ export async function loadPaymentMarks(id: number): Promise<{ sent: string | nul
   return { sent: data?.owner_payment_sent_at ?? null, received: data?.owner_payment_received_at ?? null };
 }
 
-export async function addPickupMedia(id: number, uid: string, file: Blob, kind: 'image' | 'video', extension: string) {
-  const c = sb();
-  const path = `${id}/${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extension}`;
-  const up = await c.storage.from('handover').upload(path, file, { contentType: kind === 'image' ? 'image/jpeg' : (file as File).type || 'video/mp4', upsert: false });
-  if (up.error) throw new Error('ההעלאה נכשלה. בדקו את החיבור ונסו שוב.');
-  const { error } = await c.from('booking_media').insert({ booking_id: id, storage_path: path, media_type: kind });
-  if (error) { await c.storage.from('handover').remove([path]); throw new Error('לא הצלחנו לשמור את הקובץ. נסו שוב.'); }
-}
-
-export async function removePickupMedia(m: Pick<PickupMedia, 'id' | 'storage_path'>) {
-  const c = sb();
-  const { error } = await c.from('booking_media').delete().eq('id', m.id);
-  if (error) throw new Error('לא הצלחנו להסיר. נסו שוב.');
-  await c.storage.from('handover').remove([m.storage_path]);
-}
-
-export async function confirmPickup(id: number) {
-  const { error } = await sb().rpc('confirm_pickup', { p_booking_id: id });
-  if (error) throw new Error(error.message || 'לא הצלחנו לשמור את האישור. נסו שוב.');
-}
 /** Renter: "I paid the owner". Owner: "I received it". (The rest of the price never goes through us.) */
 export async function markOwnerPayment(id: number) {
   const { error } = await sb().rpc('mark_owner_payment', { p_booking_id: id });

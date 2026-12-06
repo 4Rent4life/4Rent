@@ -8,7 +8,7 @@ import 'server-only';
 import { revalidatePath } from 'next/cache';
 import type {
   Attention, BookingAdminRow, BookingDetail, ChatView, EmailRow, ItemAction, ItemRow, LogRow, Note, Overview, Range, SearchHit,
-  UserAction, UserDetail, UserRow,
+  HandoverReportRow, UserAction, UserDetail, UserRow,
 } from './admin-types';
 import { bookingHref, itemHref, userHref } from './admin-types';
 import { mailTransition } from './booking-server';
@@ -181,7 +181,7 @@ export async function overview(a: A, range: Range): Promise<Overview> {
       explain: 'בעל הפריט עוד לא ענה. אחרי 24 שעות בלי תשובה הבקשה פגה והשוכר הולך למקום אחר, אז כדאי לתת דחיפה קטנה.',
       items: waiting.slice(0, 5).map(b => ({ key: `waiting:${b.id}`, title: b.item, sub: `${b.renter} מחכה לתשובה מ${b.owner}`, href: bookingHref(b.id), tag: hoursLeft(b.expires_at) })) },
     { key: 'unpaid', label: 'אושרו ולא שולמו (יותר מיום)', count: unpaid.length, href: '/admin/bookings?f.status=approved', keys: unpaid.map(b => `unpaid:${b.id}`),
-      explain: 'בעל הפריט אישר, אבל השוכר עוד לא שילם את דמי התפעול. כל עוד התשלום באתר במצב בדיקה, זה צפוי.',
+      explain: 'בעל הפריט אישר, אבל השוכר עוד לא שילם את דמי השריון. כל עוד התשלום באתר במצב בדיקה, זה צפוי.',
       items: unpaid.slice(0, 5).map(b => ({ key: `unpaid:${b.id}`, title: b.item, sub: `${b.renter} ← ${b.owner}`, href: bookingHref(b.id) })) },
     { key: 'ownerCancels', label: 'ביטולים של בעלי פריטים (7 ימים)', count: ownerCancels.length, href: '/admin/bookings?f.status=cancelled_by_owner', keys: ownerCancels.map(b => `cancel:${b.id}`),
       explain: 'בעל הפריט ביטל אחרי שאישר. השוכר נשאר בלי הפריט, ולבעל הפריט נרשמה נקודת אמינות. כדאי לבדוק מה קרה.',
@@ -326,10 +326,11 @@ export async function itemAction(a: A, adminId: string, id: number, action: Item
 }
 
 export async function bookingDetail(a: A, id: number): Promise<BookingDetail> {
-  const [B, U, bRes, payRes, noteList, logList] = await Promise.all([
+  const [B, U, bRes, payRes, repRes, noteList, logList] = await Promise.all([
     allBookings(a), allUsers(a),
     a.from('bookings').select('*').eq('id', id).maybeSingle(),
     a.from('payments').select('id, kind, status, amount_agorot, provider, created_at').eq('booking_id', id).order('created_at'),
+    a.from('handover_reports').select('stage, side, submitted_at, no_media, note, outcome, answer, answer_note, answered_at').eq('booking_id', id).order('submitted_at'),
     notes(a, 'booking', String(id)), logFor(a, 'booking', String(id)),
   ]);
   const b = bRes.data, row = B.find(x => x.id === id);
@@ -341,11 +342,12 @@ export async function bookingDetail(a: A, id: number): Promise<BookingDetail> {
     booking: {
       ...base, request_message: b.request_message, owner_fee: b.owner_fee_agorot, renter_fee: b.renter_fee_agorot, vat: b.vat_included_agorot, units: b.units,
       responded_at: b.responded_at, picked_up_at: b.picked_up_at, completed_at: b.completed_at, cancelled_at: b.cancelled_at,
-      pickup_ok_owner_at: b.pickup_ok_owner_at, pickup_ok_renter_at: b.pickup_ok_renter_at,
+      terms_renter_at: b.terms_renter_at, terms_owner_at: b.terms_owner_at,
       owner_payment_sent_at: b.owner_payment_sent_at, owner_payment_received_at: b.owner_payment_received_at,
       owner_phone: o?.phone ?? '', renter_phone: r?.phone ?? '', owner_email: o?.email ?? '', renter_email: r?.email ?? '', pickup_address: ip?.pickup_address ?? '',
     },
     payments: (payRes.data ?? []).map(p => ({ id: p.id, kind: p.kind, status: p.status, amount: p.amount_agorot, provider: p.provider, created_at: p.created_at })),
+    reports: (repRes.data ?? []) as HandoverReportRow[],
     notes: noteList, log: logList,
   };
 }
@@ -356,7 +358,7 @@ export async function bookingChat(a: A, adminId: string, id: number, reason: str
   const [bRes, U, msgRes, mediaRes] = await Promise.all([
     a.from('bookings').select('owner_id, renter_id').eq('id', id).maybeSingle(), allUsers(a),
     a.from('booking_messages').select('id, sender_id, body, created_at').eq('booking_id', id).order('created_at'),
-    a.from('booking_media').select('id, uploader_id, storage_path, media_type, created_at').eq('booking_id', id).order('created_at'),
+    a.from('booking_media').select('id, uploader_id, storage_path, media_type, created_at, stage, taken_at, lat, lon').eq('booking_id', id).order('created_at'),
   ]);
   const b = bRes.data;
   if (!b) throw new AdminError('ההזמנה לא נמצאה', 404);
@@ -368,7 +370,8 @@ export async function bookingChat(a: A, adminId: string, id: number, reason: str
   ]);
   return {
     messages: (msgRes.data ?? []).map(m => ({ id: m.id, sender: nm(m.sender_id), body: m.body, created_at: m.created_at })),
-    media: media.map(m => ({ id: m.id, uploader: nm(m.uploader_id), url: signed.find(s => s.path === m.storage_path)?.signedUrl ?? '', type: m.media_type as 'image' | 'video', created_at: m.created_at })),
+    media: media.map(m => ({ id: m.id, uploader: nm(m.uploader_id), url: signed.find(s => s.path === m.storage_path)?.signedUrl ?? '', type: m.media_type as 'image' | 'video', created_at: m.created_at,
+      stage: m.stage as 'pickup' | 'return', taken_at: m.taken_at as string | null, lat: m.lat as number | null, lon: m.lon as number | null })),
   };
 }
 

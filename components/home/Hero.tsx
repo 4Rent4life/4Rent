@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { DatePicker } from '@/components/ui/DatePicker';
+import { TitleSuggest } from '@/components/listings/TitleSuggest';
 import { Icon } from '@/components/ui/Icon';
 import { LocationBox, type Place } from './LocationBox';
 import { MoreFilters } from '@/components/listings/MoreFilters';
@@ -28,7 +29,7 @@ export function Hero() {
             <button type="button" className="hero-how" onClick={() => s.open('guide', 'steps')}>איך זה עובד?</button>
           </div>
           <h1>למה לקנות משהו<br />שתשתמשו בו פעם אחת?</h1>
-          <p className="lead">מקדחה לסופ״ש, אוהל לטיול או מצלמה לחתונה – שוכרים מאנשים באזור שלכם, לתאריכים שלכם, במחיר שמוצג מראש.</p>
+          <p className="lead">שוכרים מאנשים באזור שלכם, לתאריכים שלכם במחיר שמתאים לכם</p>
 
           <form className="search" role="search" aria-label="חיפוש פריט להשכרה"
             onSubmit={e => { e.preventDefault(); s.setQ(q); s.setPlace(place); s.toResults(); }}>
@@ -37,6 +38,7 @@ export function Hero() {
               <div className="input-wrap"><Icon name="search" />
                 <input id="q" type="search" placeholder="מצלמה, אוהל…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} />
               </div>
+              <TitleSuggest text={q} onPick={t => { setQ(t); s.setQ(t); s.setPlace(place); s.toResults(); }} />
             </div>
             <div className="field">
               <label htmlFor="region">איפה?</label>
@@ -49,10 +51,6 @@ export function Hero() {
             <button className="search-btn" type="submit"><Icon name="search" />חיפוש</button>
             <div className="search-foot"><MoreFilters variant="search" /></div>
           </form>
-          <ul className="hero-note" aria-label="מה מובטח">
-            <li><Icon name="check" />לא משלמים עד שהמשכיר מאשר</li>
-            <li><Icon name="check" />המסירה מתועדת בתמונות</li>
-          </ul>
         </div>
 
         <div className="mosaic" aria-hidden="true">
