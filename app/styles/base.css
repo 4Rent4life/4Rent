@@ -225,6 +225,7 @@ input[type=range] {
 }
 
 .btn-ghost {
+  text-decoration: none;
   border: 2px solid var(--navy);
   background: transparent;
   font-weight: 700;

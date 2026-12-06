@@ -104,6 +104,7 @@
   gap: 14px;
   padding: 14px;
   color: inherit;
+  text-decoration: none;
   align-items: flex-start;
 }
 
@@ -1172,6 +1173,7 @@
   .bk-one .bk-grid {
     display: flex;
     flex-direction: column;
+    align-items: stretch;                /* every part is exactly the screen width, never wider */
     flex: 1;
     min-height: 0;
     gap: 8px;
@@ -1241,6 +1243,9 @@
   .chat-info svg {
     width: 18px;
     height: 18px;
+  }
+  .chat-head .bk-role {
+    display: none;
   }
 }
 

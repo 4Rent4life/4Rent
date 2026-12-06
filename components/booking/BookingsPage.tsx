@@ -11,14 +11,14 @@ import { errorText } from '@/lib/errors';
 import { renterLine, type RenterRecord } from '@/lib/badges';
 import { useMineCtx } from './useMine';
 import { useRenterRecords } from './useRenterRecords';
-import { Avatar, coverOf, RoleTag, StatusPill } from './BookingBits';
+import { Avatar, coverOf, StatusPill } from './BookingBits';
 import { ApproveDialog } from './ApproveDialog';
 
 type Tab = 'upcoming' | 'past';
 
 const TABS: Tab[] = ['upcoming', 'past'];
 
-const TAB_LABEL: Record<Tab, string> = { upcoming: 'הזמנות עתידיות', past: 'הזמנות קודמות' };
+const TAB_LABEL: Record<Tab, string> = { upcoming: 'הזמנות קיימות', past: 'הזמנות קודמות' };
 
 /** Requests to me and my rentals. */
 export function BookingsPage() {
@@ -128,7 +128,7 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records }:
           // paid or the item is out now: the handover page (documenting the pickup, then the return)
           const handover = r.status === 'paid' || r.status === 'picked_up';
           const payNow = r.role === 'renter' && r.status === 'approved';
-          const record = r.role === 'owner' ? renterLine(records?.get(r.other_id)) : null;
+          const record = r.role === 'owner' && r.status === 'requested' ? renterLine(records?.get(r.other_id)) : null;
           return (
             <li key={r.id} className={`bk-row${r.unread ? ' unread' : ''}${ask ? ' ask' : ''}`}>
               <Link href={`/bookings/${r.id}`} className="bk-main" aria-label={`${r.item_title}, ${r.other_first_name ?? ''}, ${rangeShort(r.first_day, r.last_day)}, ${statusInfo(r.status, r.role).label}${r.unread ? `, ${r.unread} חדשות` : ''}`}>
@@ -152,7 +152,7 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records }:
                       {r.unread > 0 && <span className="pill-count" aria-hidden="true">{r.unread}</span>}
                     </span>
                   )}
-                  <span className="bk-meta"><RoleTag role={r.role} /><StatusPill r={r} />{left && <span className="bk-left"><Icon name="clock" />{left} לענות</span>}</span>
+                  <span className="bk-meta"><StatusPill r={r} />{left && <span className="bk-left"><Icon name="clock" />{left} לענות</span>}</span>
                 </span>
               </Link>
               {ask && (

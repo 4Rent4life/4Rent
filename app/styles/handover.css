@@ -281,7 +281,7 @@
 }
 
 /* ---------------------------------------------------------------- big checkbox rows */
-.tick {
+.hd-tick {
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -294,14 +294,14 @@
   transition: border-color .15s, background-color .15s;
 }
 
-.tick input {
+.hd-tick input {
   position: absolute;
   opacity: 0;
   width: 1px;
   height: 1px;
 }
 
-.tick-box {
+.hd-tick-box {
   flex: none;
   display: grid;
   place-items: center;
@@ -315,16 +315,16 @@
   transition: background-color .15s, border-color .15s;
 }
 
-.tick-box svg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.hd-tick-box svg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
-.tick-txt {
+.hd-tick-txt {
   font-size: 17px;
   font-weight: 700;
   color: var(--navy);
   line-height: 1.45;
 }
 
-.tick-txt small {
+.hd-tick-txt small {
   display: block;
   margin-top: 2px;
   font-size: 15px;
@@ -332,12 +332,12 @@
   color: var(--muted);
 }
 
-.tick.on { border-color: var(--teal); background: #F4FBF8; }
-.tick.on .tick-box { background: var(--teal); border-color: var(--teal); color: #fff; }
-.tick:has(input:focus-visible) { outline: 3px solid var(--sun); outline-offset: 2px; }
-.tick.warn { border-style: dashed; background: #FFFCF4; margin-top: 14px; }
-.tick.warn.on { border-color: #C89A2E; border-style: solid; background: #FFF6E0; }
-.tick.warn.on .tick-box { background: #B7861C; border-color: #B7861C; }
+.hd-tick.on { border-color: var(--teal); background: #F4FBF8; }
+.hd-tick.on .hd-tick-box { background: var(--teal); border-color: var(--teal); color: #fff; }
+.hd-tick:has(input:focus-visible) { outline: 3px solid var(--sun); outline-offset: 2px; }
+.hd-tick.warn { border-style: dashed; background: #FFFCF4; margin-top: 14px; }
+.hd-tick.warn.on { border-color: #C89A2E; border-style: solid; background: #FFF6E0; }
+.hd-tick.warn.on .hd-tick-box { background: #B7861C; border-color: #B7861C; }
 
 /* ---------------------------------------------------------------- the photo grid */
 .shots {
@@ -513,7 +513,7 @@
   color: var(--muted);
 }
 
-.terms-card .tick { margin-top: 14px; }
+.terms-card .hd-tick { margin-top: 14px; }
 .terms-card.compact { padding: 14px 16px; }
 .terms-card.compact dt, .terms-card.compact dd { font-size: 14.5px; }
 
@@ -709,5 +709,5 @@
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .tick, .tick-box, .cam-shutter span { transition: none; }
+  .hd-tick, .hd-tick-box, .cam-shutter span { transition: none; }
 }
