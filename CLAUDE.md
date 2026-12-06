@@ -43,7 +43,11 @@ Israeli peer-to-peer rental marketplace. Hebrew, right-to-left. Business plan:
   component file well before ~250 lines); a header comment on every file saying what it is.
   No leftover code: delete unused components, functions, CSS rules and comments that describe
   history instead of the code. Fix a style in its own area file, never with an override in
-  another file. Map of the code: `ARCHITECTURE.md` (keep it current).
+  another file.
+- Never break what exists (user rule 2026-12-06): new class names carry their area's prefix
+  (`hd-` handover, `addr` publish…) so they never style another area (a generic `.tick` once
+  restyled the chat's read receipts). Before pushing any visual change: `npm run style:snapshot`
+  before and after and `npm run style:compare`; every difference must be one that was meant. Map of the code: `ARCHITECTURE.md` (keep it current).
 
 ## Layout
 - Next.js 16 app (App Router, TypeScript, React 19) at the project root. `npm run dev` (port 3000), `npm run build`, `npm run typecheck`, `npm test` (Vitest unit tests in `tests/`).

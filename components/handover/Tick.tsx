@@ -8,12 +8,12 @@ export function Tick({ checked, onChange, children, hint, disabled, tone }: {
   tone?: 'warn';   // the waiver: a quieter amber row, so it never looks like the normal way
 }) {
   return (
-    <label className={`tick${checked ? ' on' : ''}${tone ? ` ${tone}` : ''}`}>
+    <label className={`hd-tick${checked ? ' on' : ''}${tone ? ` ${tone}` : ''}`}>
       <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.target.checked)} />
-      <span className="tick-box" aria-hidden="true">
+      <span className="hd-tick-box" aria-hidden="true">
         <svg viewBox="0 0 24 24" style={{ width: 18, height: 18 }}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
       </span>
-      <span className="tick-txt">{children}{hint && <small>{hint}</small>}</span>
+      <span className="hd-tick-txt">{children}{hint && <small>{hint}</small>}</span>
     </label>
   );
 }

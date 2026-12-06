@@ -16,15 +16,15 @@ export function PickedUp({ b, other }: { b: BookingRow; other: string }) {
   const sum = shekels(b.pay_owner_agorot);
   const renter = b.role === 'renter';
   const pay = !marks ? ''
-    : marks.received ? (renter ? `התשלום של ${sum} ל${other} הוסדר.` : `אישרת שקיבלת את ${sum}.`)
-    : marks.sent ? (renter ? `סימנת שהעברת את ${sum}, ומחכים לאישור הקבלה.` : `התשלום של ${sum} סומן כמועבר. קיבלת? אפשר לאשר בעמוד המסירה.`)
-    : (renter ? `את ${sum} מעבירים ישירות ל${other}.` : `את ${sum} מקבלים ישירות מ${other}.`);
+    : marks.received ? 'התשלום הוסדר.'
+    : marks.sent ? (renter ? 'סימנת שהעברת. מחכים לאישור.' : `${other} סימן/ה שהעביר/ה ${sum}.`)
+    : (renter ? `${sum} מעבירים ישירות ל${other}.` : `${sum} מקבלים ישירות מ${other}.`);
   return (
     <div className="next-step ok" role="region" aria-label="הפריט נמסר">
-      <p><Icon name="check" /><b>הפריט נמסר, ושני הצדדים תיעדו את מצבו.</b> {pay}</p>
+      <p><Icon name="check" /><b>הפריט נמסר ותועד.</b> {pay}</p>
       <ContactCard b={b} />
       <div className="ns-actions">
-        <Link href={`/bookings/${b.id}/pickup`} className="btn-primary"><Icon name="camera" />{renter ? 'החזרתי את הפריט: תיעוד ההחזרה' : 'הפריט חזר אליי: תיעוד ההחזרה'}</Link>
+        <Link href={`/bookings/${b.id}/pickup`} className="btn-primary"><Icon name="camera" />תיעוד ההחזרה</Link>
       </div>
     </div>
   );
