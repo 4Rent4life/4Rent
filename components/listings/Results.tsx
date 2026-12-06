@@ -56,9 +56,8 @@ export function Results() {
   const parts: string[] = [];
   if (s.cat !== 'all') parts.push(CAT[s.cat].label);
   if (s.q.trim()) parts.push(`״${s.q.trim()}״`);
-  if (s.region) parts.push(regionLabel(s.region));   // "כל הארץ" is the default, so it is only named when nothing else is
+  parts.push(regionLabel(s.region));
   if (s.dates.start) parts.push(rangeText(s.dates));
-  if (!parts.length) parts.push(regionLabel(s.region));
 
   return (
     <section className="rails" id="items" aria-label="פריטים להשכרה">
