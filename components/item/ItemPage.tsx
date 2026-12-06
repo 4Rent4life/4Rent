@@ -5,7 +5,6 @@ import { scrollPageTo } from '@/lib/scroll';
 import Link from 'next/link';
 import { useEffect, useMemo } from 'react';
 import { CAT, type Item } from '@/lib/data';
-import { kmText } from '@/lib/geo';
 import { supabase } from '@/lib/items';
 import { isDemoItem, itemPhotos } from '@/lib/photos';
 import { goesWith, similarTo } from '@/lib/related';
@@ -39,7 +38,6 @@ function ItemView({ it }: { it: Item }) {
   const demo = isDemoItem(it);
   const others = s.items.filter(x => x.id !== it.id && ownerKey(x) === ownerKey(it));
   const fav = !!s.user && s.favs.has(it.id);
-  const d = s.distTo(it);
   const mine = !!s.user && it.ownerId === s.user.id;   // my own item: nothing about booking
 
   // open at the top and count the view
@@ -66,9 +64,8 @@ function ItemView({ it }: { it: Item }) {
           <div className="item-top">
             <h1 className="item-title">{it.title}</h1>
             <p className="item-sub">
-              {it.rating !== null && <><Icon name="star" /><b>{it.rating.toFixed(1)}</b> <a href="#revTitle">({it.reviews} ביקורות)</a> · </>}
-              <span className="item-place"><Icon name="pin" />{it.city}{d !== null && <> · {kmText(d)} {s.near ? `מ${s.region.slice(2)}` : 'ממך'}</>}</span>
-              <span className="item-views"> · <Icon name="eye" />{it.views.toLocaleString('he-IL')} צפיות</span>
+              {it.rating !== null && <span className="item-rate"><Icon name="star" /><b>{it.rating.toFixed(1)}</b> <a href="#revTitle">({it.reviews} ביקורות)</a></span>}
+              <span className="item-views"><Icon name="eye" />{it.views.toLocaleString('he-IL')} צפיות</span>
             </p>
             <Gallery photos={itemPhotos(it, 1100)} thumbs={itemPhotos(it, 180)} videos={it.videos} alt={it.title}
               fallback={<div className={`gal-fallback ${c.media}`}><Icon name={c.icon} /></div>}
@@ -79,7 +76,7 @@ function ItemView({ it }: { it: Item }) {
                 </div>
               } />
             {demo && <p className="demo-note"><Icon name="help" />פריט לדוגמה בלבד, להמחשת האתר. התמונות להמחשה.</p>}
-            {it.description && <p className="item-desc">{it.description}</p>}
+            {it.description && <section className="item-about" aria-labelledby="aboutTitle"><h2 id="aboutTitle">על הפריט</h2><p className="item-desc">{it.description}</p></section>}
           </div>
           <div className="item-rest">
             <OwnerCard it={it} />

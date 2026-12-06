@@ -83,11 +83,18 @@
 .item-sub {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 16px;
   flex-wrap: wrap;
   margin-top: 8px;
   color: var(--muted);
   font-weight: 600;
+}
+
+.item-rate, .item-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 .item-sub svg {
@@ -95,7 +102,7 @@
   height: 16px;
 }
 
-.item-sub > svg:first-child {
+.item-rate svg {
   fill: var(--sun);
   stroke: var(--sun);
 }
@@ -106,28 +113,6 @@
 
 .item-sub a {
   color: inherit;
-}
-
-/* place and views stay on ONE line: the place is cut with … before anything wraps */
-.item-sub {
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-
-.item-place {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.item-views {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex: none;
 }
 
 .item-main .demo-note {
@@ -441,11 +426,26 @@
   color: #fff;
 }
 
+/* the owner's description: a soft card with its own small title */
+.item-about {
+  margin-top: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 18px 18px;
+}
+
+.item-about h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
 .item-desc {
-  margin-top: 14px;
+  margin: 0;
   white-space: pre-line;
   line-height: 1.7;
   max-width: 42em;
+  overflow-wrap: anywhere;
 }
 
 .gal-thumbs img {
@@ -1043,6 +1043,24 @@
   }
 }
 
+/* pickup place, right under the price */
+.book-place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.book-place svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ember);
+  flex: none;
+}
+
 .book-week {
   margin: -2px 0 10px;
   color: var(--muted);
@@ -1147,40 +1165,6 @@
 }
 
 /* booking box: what the renter gets by booking here */
-.book-why {
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-}
-
-.book-why h3 {
-  margin: 0 0 8px;
-  font-size: 15px;
-}
-
-.book-why ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.book-why li {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-}
-
-.book-why svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--teal);
-}
-
 /* the item page when the item is mine (components/item/MineCard.tsx) */
 .mine-card {
   display: flex;

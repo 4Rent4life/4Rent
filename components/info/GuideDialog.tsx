@@ -62,8 +62,8 @@ export function GuideDialog() {
 
 
         <section className="g-sec g-trust" id="g-trust" aria-labelledby="g-trust-h">
-          <h3 id="g-trust-h" className="g-h">כך 4Rent מלווה את ההשכרה</h3>
-          <p className="g-sub">כך זה קורה בצורה בטוחה ואמינה, מהבקשה הראשונה ועד שהפריט חוזר הביתה.</p>
+          <h3 id="g-trust-h" className="g-h">4Rent לצידכם לאורך כל ההשכרה</h3>
+          <p className="g-sub">ההשכרה מתנהלת בצורה בטוחה ואמינה, מהבקשה הראשונה ועד שהפריט חוזר הביתה.</p>
           <div className="trust-grid">
             <ul className="layers">
               {[

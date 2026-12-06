@@ -50,14 +50,15 @@ export function Results() {
   }, [s.filtersActive, s.pool, s.related, s.items]);
   const any = filled.length > 0;
   const view = s.filtersActive ? s.view : 'list';
-  // the one grid of results (a filter is on, list view): the extra filters and the "few results" help sit under its title
+  // the one grid of results (a filter is on, list view): the extra filters sit under its title and the "few results" help under the cards
   const showAll = any && view === 'list' && s.filtersActive;
 
   const parts: string[] = [];
   if (s.cat !== 'all') parts.push(CAT[s.cat].label);
   if (s.q.trim()) parts.push(`״${s.q.trim()}״`);
-  parts.push(regionLabel(s.region));
+  if (s.region) parts.push(regionLabel(s.region));   // "כל הארץ" is the default, so it is only named when nothing else is
   if (s.dates.start) parts.push(rangeText(s.dates));
+  if (!parts.length) parts.push(regionLabel(s.region));
 
   return (
     <section className="rails" id="items" aria-label="פריטים להשכרה">
@@ -85,8 +86,8 @@ export function Results() {
           <section className="rail" aria-labelledby="rail-all">
             <div className="rail-head"><h2 id="rail-all"><Icon name="grid" className="rail-ic" />כל התוצאות</h2></div>
             <div className="all-tools"><MoreFilters variant="bar" /></div>
-            {s.pool.length <= 3 && <FewResults />}
             <ul className="results-grid">{s.pool.map(it => <Card key={it.id} it={it} />)}</ul>
+            {s.pool.length <= 3 && <FewResults />}
           </section>
         )}
 
