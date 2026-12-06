@@ -55,7 +55,7 @@ type Row = {
   owner_id?: string | null; owner_avatar_path?: string | null;
   deposit_agorot?: number | null; week_price_agorot?: number | null; views_week?: number; rentals_30d?: number;
   owner_joined?: string | null; owner_rentals?: number; owner_rating?: number | null; owner_rating_count?: number;
-  owner_response_min?: number | null; new_price_agorot?: number | null;
+  owner_response_min?: number | null;
 };
 
 const toItem = (r: Row): Item => {
@@ -77,7 +77,6 @@ const toItem = (r: Row): Item => {
     ownerJoined: r.owner_joined ?? undefined, ownerRentals: r.owner_rentals ?? undefined,
     ownerRating: r.owner_rating === null || r.owner_rating === undefined ? null : Number(r.owner_rating),
     ownerRatingCount: r.owner_rating_count ?? 0, ownerResponseMin: r.owner_response_min ?? null,
-    newPrice: r.new_price_agorot ? r.new_price_agorot / 100 : undefined,
   };
 };
 

@@ -168,26 +168,9 @@
   margin-top: 2px;
 }
 
-/* ---------- the renter's record and savings (personal area overview) ---------- */
+/* ---------- the renter's record (personal area) ---------- */
 .acc-renter {
   margin: 18px 0;
-}
-
-.acc-saved {
-  margin: 0 0 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.acc-saved b {
-  font-size: 1.35rem;
-  color: var(--teal);
-}
-
-.acc-saved span {
-  color: var(--muted);
-  font-size: 14px;
 }
 
 .acc-renter-line {

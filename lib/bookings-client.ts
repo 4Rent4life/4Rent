@@ -82,12 +82,12 @@ export type MyItem = {
   id: number; title: string; status: 'draft' | 'pending_review' | 'active' | 'paused' | 'rejected' | 'removed';
   price_agorot: number; price_unit: string; views: number; created_at: string;
   city: string; cover: string | null;
-  week_price_agorot: number | null; deposit_agorot: number | null; new_price_agorot: number | null;
+  week_price_agorot: number | null; deposit_agorot: number | null;
 };
 export async function myItems(uid: string): Promise<MyItem[]> {
   if (sampleMe()) return SAMPLE_ITEMS;
   const { data, error } = await sb().from('items')
-    .select('id, title, status, price_agorot, price_unit, week_price_agorot, deposit_agorot, new_price_agorot, views, created_at, cities(name_he), item_photos(storage_path, media_type, sort)')
+    .select('id, title, status, price_agorot, price_unit, week_price_agorot, deposit_agorot, views, created_at, cities(name_he), item_photos(storage_path, media_type, sort)')
     .eq('owner_id', uid).neq('status', 'removed').order('created_at', { ascending: false });
   if (error) throw new Error('לא הצלחנו לטעון את הפריטים שלך.');
   type Row = Omit<MyItem, 'city' | 'cover'> & { cities: { name_he: string } | { name_he: string }[] | null; item_photos: { storage_path: string; media_type: string; sort: number }[] | null };
@@ -95,17 +95,16 @@ export async function myItems(uid: string): Promise<MyItem[]> {
     const c = Array.isArray(r.cities) ? r.cities[0] : r.cities;
     const img = (r.item_photos ?? []).filter(p => p.media_type === 'image').sort((a, b) => a.sort - b.sort)[0];
     return { id: r.id, title: r.title, status: r.status, price_agorot: r.price_agorot, price_unit: r.price_unit, views: r.views, created_at: r.created_at,
-      week_price_agorot: r.week_price_agorot ?? null, deposit_agorot: r.deposit_agorot ?? null, new_price_agorot: r.new_price_agorot ?? null,
+      week_price_agorot: r.week_price_agorot ?? null, deposit_agorot: r.deposit_agorot ?? null,
       city: c?.name_he ?? '', cover: img ? mediaUrl(img.storage_path) : null };
   });
 }
 /** Change the price of one of my items. Bookings already made keep the price they were made at. */
-export async function updateItemPrice(id: number, p: { price: number; unit: string; week: number | null; deposit: number | null; newPrice: number | null }) {
+export async function updateItemPrice(id: number, p: { price: number; unit: string; week: number | null; deposit: number | null }) {
   const { error } = await sb().from('items').update({
     price_agorot: Math.round(p.price * 100), price_unit: p.unit,
     week_price_agorot: p.unit === 'day' && p.week ? Math.round(p.week * 100) : null,
     deposit_agorot: p.deposit ? Math.round(p.deposit * 100) : null,
-    new_price_agorot: p.newPrice ? Math.round(p.newPrice * 100) : null,
   }).eq('id', id);
   if (error) throw new Error('לא הצלחנו לשמור את המחיר. נסו שוב.');
   const { data: { session } } = await sb().auth.getSession();

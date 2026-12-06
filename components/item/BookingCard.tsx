@@ -7,7 +7,7 @@ import { ils, listPrice } from '@/lib/money';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Icon } from '@/components/ui/Icon';
 import { isoDay as iso } from '@/lib/booking';
-import { RentVsBuy, WhyHere } from './BookingValue';
+import { WhyHere } from './WhyHere';
 import type { BookingRequest } from './useBookingRequest';
 
 export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
@@ -17,7 +17,6 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
       <div className="book-card" ref={b.bookRef}>
         <p className="book-price"><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}</p>
         {it.ownerWeekPrice && it.unit === 'day' ? <p className="book-week">או {ils(listPrice(it.ownerWeekPrice))} לשבוע שלם</p> : null}
-        <RentVsBuy it={it} />
         <div className="f">
           <span className="field-label" id="bDatesLbl">תאריכי השכרה</span>
           <DatePicker labelId="bDatesLbl" boxed describedBy="bDatesErr" value={dates} onChange={b.pickDates}

@@ -41,8 +41,6 @@ export type Item = {
   ownerRating?: number | null;
   ownerRatingCount?: number;
   ownerResponseMin?: number | null;  // typical minutes to answer a request
-  // migration 21
-  newPrice?: number;        // shekels: what the owner says it costs new (their estimate)
 };
 
 export const UNIT_LABEL: Record<PriceUnit, string> = {

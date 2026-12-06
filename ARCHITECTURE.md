@@ -58,9 +58,9 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `ui/` | Building blocks used everywhere: Modal, Icon (+ generated `icon-defs.ts`), ConfirmDialog, DatePicker, Skeletons, ScrollButton, BadgeChips (owner and renter badge chips) |
 | `home/` | Hero search, Categories, Faq, LocationBox (the place type-ahead) |
 | `listings/` | Results (carousels / grid), Card, MoreFilters ("מסננים נוספים"), MapView |
-| `item/` | ItemPage and its parts: Gallery, OwnerCard, Reviews (+ `useItemReviews`), ItemRails (similar / rented together / owner's items), BookingCard + BookBar (+ `useBookingRequest`, and `useAgain` for "להזמין שוב" = `?again=<days>`), BookingValue (RentVsBuy from the owner's new price, WhyHere = what booking here gives), RequestDialog (rebook: "בחירת תאריכים אחרים" opens the page's date picker), ShareDialog. Also OwnerPage (`/owner/[key]`). |
+| `item/` | ItemPage and its parts: Gallery, OwnerCard, Reviews (+ `useItemReviews`), ItemRails (similar / rented together / owner's items), BookingCard + BookBar (+ `useBookingRequest`, and `useAgain` for "להזמין שוב" = `?again=<days>`), WhyHere (what booking through 4Rent gives), RequestDialog (rebook: "בחירת תאריכים אחרים" opens the page's date picker), ShareDialog. Also OwnerPage (`/owner/[key]`). |
 | `auth/` | AuthDialogs (sign-in + the dialog frame), SignUp, ResetPassword, PasswordInput, GoogleButton, GateDialog ("יש להתחבר קודם"), CompleteProfileDialog (new Google accounts) |
-| `account/` | AccountArea (the `/account` frame), AccountOverview, RenterRecord (renter record, badges and "חסכת כ-₪X השנה", on the overview and the phone menu), AccountChats, AccountFavorites, AccountDetails, AvatarPicker, MyItemsPage ("המודעות שלי" = OwnerTotals: money + badges, DemandNearYou: searches nearby, MyItems: the list, PriceDialog; data from `useOwnerInsights`), SidePanel (bell / favourites panel) |
+| `account/` | AccountArea (the `/account` frame), AccountOverview, RenterRecord (my record and badges as a renter, on the overview and the phone menu), AccountChats, AccountFavorites, AccountDetails, AvatarPicker, MyItemsPage ("המודעות שלי" = OwnerTotals: money + badges, DemandNearYou: searches nearby, MyItems: the list, PriceDialog; data from `useOwnerInsights`), SidePanel (bell / favourites panel) |
 | `booking/` | BookingsPage (list) + `useMine` + `useRenterRecords` (the renter's record on owner rows and the booking header); BookingPage (one booking) with NextStep (+ PickedUp while the item is with the renter), Chat, PayDialog, ContactCard, Completed, BookingDetails; PickupPage with MediaCard, PayCard, ConfirmBox; BookingBits (shared small pieces) |
 | `publish/` | PublishDialog (form + checks), PriceEstimate (similar real listings nearby and an income estimate from their real rentals, labelled as an estimate), MediaPicker (photos/videos), `publishItem.ts` (the database writes), Published (the "הפריט באוויר" screen), CityBox |
 | `info/` | GuideDialog ("איך זה עובד"), LegalDialog (the frame) + LegalTexts (the texts and company details) |
@@ -88,7 +88,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `badges.ts` | Owner and renter badges, earned only from rentals through the site, the next one to aim for, and the one-line renter record for owners (pure, tested) |
 | `demand.ts` | Searches near an owner merged by concept; price and income hints from similar real (non-demo) listings nearby (pure, tested) |
 | `insights.ts` | Loading the owner insights (migration 20) and logging searches |
-| `renter.ts` | Loading renter records (`renter_records`) and my renter summary with this year's savings (`my_renter_summary`, migration 21) |
+| `renter.ts` | Loading renter records (`renter_records`): renters who asked me, and my own record |
 | `hebrew.ts` | Hebrew wording helpers (`itemsText`: "פריט אחד" / "3 פריטים") |
 | `scroll.ts` | Scrolling the page (window on computers, `<body>` on phones) |
 | `useLoop.ts` | The endless carousel hook |
