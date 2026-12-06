@@ -177,7 +177,7 @@
 /* the locality's suggestions open over the street and number boxes, never under them */
 .addr-city {
   position: relative;
-  z-index: 3;
+  z-index: 10;            /* above the street box, whose .city-box has z-index 6 */
 }
 
 /* street and number wait until a locality is chosen */
