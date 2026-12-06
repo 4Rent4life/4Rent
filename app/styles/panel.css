@@ -195,9 +195,11 @@
   position: relative;
   gap: 12px;
   padding: 12px 10px;
-  border-radius: 14px;
+  border-radius: 16px;
   align-items: flex-start;
   padding-inline-start: 20px;
+  background: #fff;                      /* every notification is its own card */
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 a.note-link:hover b {
@@ -325,27 +327,21 @@ a.note-link:hover {
   box-shadow: inset 0 0 0 1px #F6DFC9;
 }
 
-.note.act + .note.act {
-  margin-top: 6px;
-}
-
 .note.act .note-top b {
   color: var(--navy);
 }
 
 .note.unread .note-link {
-  background: none;
+  background: #fff;
 }
 
 .note.act.unread .note-link {
   background: #FFF3E6;
 }
 
-/* a thin line between notifications, so each one reads as its own row */
+/* space between the notification cards */
 .note-list > li + li {
-  border-top: 1px solid var(--line);
-  padding-top: 4px;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 /* a finished rental I have not rated: stays at the top of the bell until rated */
