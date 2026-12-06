@@ -29,7 +29,7 @@ export function DemandNearYou({ demand, area, titles, onPublish }: {
           );
         })}
       </ul>
-      <p className="hint-sm">חיפושים בטווח ה-15 ק״מ ממך</p>
+      <p className="hint-sm">חיפושים טרנדיים בטווח ה-15 ק״מ ממך</p>
     </section>
   );
 }
