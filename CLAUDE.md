@@ -157,3 +157,4 @@ Israeli peer-to-peer rental marketplace. Hebrew, right-to-left. Business plan:
 - 2026-12-06 (late): migration 26 pushed to Supabase (checks pass remotely). Booking header: the renter's record line wraps instead of being cut.
 - 2026-12-06 (late): admin log intro no longer says it records the reason (the reason box is gone); the notes column stays for old rows and the cases of a handled alert.
 - 2026-12-06 (late): admin log has no notes column any more (old reasons and handled-alert cases are no longer shown; the reason is still stored and shown on a user's / booking's own history).
+- 2026-12-06 (late): footer links are 44px-high touch targets on touch screens (layout.css, pointer:coarse).

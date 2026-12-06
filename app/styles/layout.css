@@ -282,6 +282,18 @@
   color: var(--ember-dark);
 }
 
+/* touch screens: every footer link is a 44px-high target (the gap moves into the link) */
+@media (pointer:coarse) {
+  .footer-grid nav {
+    gap: 0;
+  }
+  .footer-grid nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 .footer-bottom {
   border-top: 1px solid var(--line);
   margin-top: 36px;
