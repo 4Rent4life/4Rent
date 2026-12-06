@@ -35,8 +35,8 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
           </div>
         </div>
         <div className="card-body">
-          <h3 className="card-title">{it.title}</h3>
-          <div className="card-meta"><Icon name="pin" />{it.city} · {it.ownerFirstName}</div>
+          <h3 className="card-title" title={it.title}>{it.title}</h3>
+          <div className="card-meta"><Icon name="pin" /><span>{it.city} · {it.ownerFirstName}</span></div>
           {proof && <div className={`card-proof p-${proof.ic}`}><Icon name={proof.ic} />{proof.t}</div>}
           <div className="card-foot">
             <span className="price">{ils(it.price)} <small>{UNIT_LABEL[it.unit]}</small></span>
