@@ -1,18 +1,23 @@
 'use client';
-// The booking details: item, dates, money and the cancel link.
+// The booking details: item, dates, money, the steps, and the photos from the start of the
+// rental once the item was handed over.
 import Link from 'next/link';
 import { isOpen, rangeLong, shekels, type BookingRow } from '@/lib/booking';
 import { paymentsMode } from '@/lib/bookings-client';
 import { UNIT_LABEL } from '@/lib/data';
 import { coverOf } from './BookingBits';
 import { Icon } from '@/components/ui/Icon';
+import { useStore } from '@/lib/store';
+import { StartPhotos } from './StartPhotos';
 
 export function Details({ b, other }: { b: BookingRow; other: string }) {
+  const s = useStore();
   const photo = coverOf(b, 320);
+  const pct = Math.round((b.owner_fee_agorot / b.price_agorot) * 1000) / 10;   // 7.5, or 5 on a third rental
   const steps = [
     { label: 'נשלחה בקשה', done: true },
     { label: 'בעל הפריט אישר', done: !!b.responded_at && b.status !== 'declined' },
-    { label: 'תשלום דמי התפעול', done: !!b.paid_at, soon: !b.paid_at && paymentsMode() === 'off' },
+    { label: 'שריון הפריט', done: !!b.paid_at, soon: !b.paid_at && paymentsMode() === 'off' },
     { label: 'איסוף: צילום ואישור מצב הפריט', done: !!b.picked_up_at },
     { label: 'החזרה', done: !!b.completed_at },
   ];
@@ -31,10 +36,10 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
         <div><dt>{b.role === 'owner' ? 'שוכר/ת' : 'בעל/ת הפריט'}</dt><dd>{other}</dd></div>
         <div><dt>{b.role === 'renter' ? 'מחיר ההשכרה' : 'המחיר שקבעת'}</dt><dd>{shekels(b.role === 'renter' ? b.deposit_agorot + b.pay_owner_agorot : b.price_agorot)} <small>({b.units} × {UNIT_LABEL[b.price_unit].replace(/^ל/, '')})</small></dd></div>
         {b.role === 'renter' ? (<>
-          <div className="sub"><dt>דמי תפעול באתר</dt><dd>{shekels(b.deposit_agorot)}</dd></div>
+          <div className="sub"><dt>דמי שריון באתר</dt><dd>{shekels(b.deposit_agorot)}</dd></div>
           <div className="sub"><dt>ל{other} באיסוף</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
         </>) : (<>
-          <div className="sub"><dt>דמי תפעול (7.5%)</dt><dd>−{shekels(b.owner_fee_agorot)}</dd></div>
+          <div className="sub"><dt>דמי שריון ({pct}%)</dt><dd>−{shekels(b.owner_fee_agorot)}</dd></div>
           <div className="sub total"><dt>תקבל/י באיסוף</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
         </>)}
       </dl>
@@ -49,6 +54,7 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
           ))}
         </ol>
       )}
+      {(b.status === 'picked_up' || b.status === 'completed') && s.user && <StartPhotos bookingId={b.id} me={s.user.id} other={other} />}
     </div>
   );
 }

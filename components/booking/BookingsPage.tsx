@@ -11,7 +11,8 @@ import { errorText } from '@/lib/errors';
 import { renterLine, type RenterRecord } from '@/lib/badges';
 import { useMineCtx } from './useMine';
 import { useRenterRecords } from './useRenterRecords';
-import { Avatar, coverOf, StatusPill } from './BookingBits';
+import { Avatar, coverOf, RoleTag, StatusPill } from './BookingBits';
+import { ApproveDialog } from './ApproveDialog';
 
 type Tab = 'upcoming' | 'past';
 
@@ -26,10 +27,12 @@ export function BookingsPage() {
   const [tab, setTab] = useState<Tab>('upcoming');
   const [acting, setActing] = useState<number | null>(null);
   const [confirming, setConfirming] = useState<Confirm | null>(null);
+  const [approving, setApproving] = useState<BookingRow | null>(null);   // the rental terms first
 
   const pending = mine.owner.filter(r => r.status === 'requested').length;
 
   const answer = async (r: BookingRow, to: 'approved' | 'declined', sure = false) => {
+    if (to === 'approved' && !sure) { setApproving(r); return; }
     if (to === 'declined' && !sure) {
       setConfirming({ title: 'הפריט לא פנוי בתאריכים האלה?', danger: true, ok: 'כן, לדחות', cancel: 'חזרה',
         text: `נשלח ל${r.other_first_name ?? 'השוכר'} הודעה שהפריט לא פנוי. הוא/היא לא חויב/ה בכלום.`, run: () => answer(r, to, true) });
@@ -38,9 +41,9 @@ export function BookingsPage() {
     setActing(r.id);
     try {
       await setBookingStatus(r.id, to);
-      s.toast(to === 'approved' ? `אישרת. ${r.other_first_name ?? 'השוכר'} קיבל/ה הודעה, והצ'אט ביניכם פתוח` : 'הבקשה נדחתה');
-      await load(); s.refreshInbox();
-    } catch (e) { s.toast(errorText(e)); }
+      s.toast(to === 'approved' ? 'אישרת. הצ׳אט ביניכם פתוח' : 'הבקשה נדחתה');
+      setApproving(null); await load(); s.refreshInbox();
+    } catch (e) { s.toast(errorText(e), 'err'); }
     finally { setActing(null); }
   };
 
@@ -98,6 +101,7 @@ export function BookingsPage() {
         )}
       </section>
       <ConfirmDialog c={confirming} onClose={() => setConfirming(null)} />
+      <ApproveDialog b={approving} open={!!approving} busy={acting !== null} onClose={() => setApproving(null)} onApprove={() => approving && answer(approving, 'approved', true)} />
     </>
   );
 }
@@ -121,7 +125,8 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records }:
           // before the chat opens: the request note; afterwards a button into the chat (no message preview)
           const preview = chat ? null
             : r.request_message ? `״${r.request_message}״` : r.role === 'owner' ? 'בקשה חדשה להשכרה' : 'בקשה נשלחה';
-          const pickupDay = r.status === 'paid' && r.first_day.slice(0, 10) <= new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+          // paid or the item is out now: the handover page (documenting the pickup, then the return)
+          const handover = r.status === 'paid' || r.status === 'picked_up';
           const payNow = r.role === 'renter' && r.status === 'approved';
           const record = r.role === 'owner' ? renterLine(records?.get(r.other_id)) : null;
           return (
@@ -147,7 +152,7 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records }:
                       {r.unread > 0 && <span className="pill-count" aria-hidden="true">{r.unread}</span>}
                     </span>
                   )}
-                  <span className="bk-meta"><StatusPill r={r} />{left && <span className="bk-left"><Icon name="clock" />{left} לענות</span>}</span>
+                  <span className="bk-meta"><RoleTag role={r.role} /><StatusPill r={r} />{left && <span className="bk-left"><Icon name="clock" />{left} לענות</span>}</span>
                 </span>
               </Link>
               {ask && (
@@ -158,9 +163,9 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records }:
               )}
               {chat && (
                 <div className="bk-actions">
-                  {pickupDay && <Link href={`/bookings/${r.id}/pickup`} className="btn-primary sm"><Icon name="camera" />יום האיסוף</Link>}
-                  {payNow && <Link href={`/bookings/${r.id}`} className="btn-primary sm"><Icon name="lock" />לתשלום דמי התפעול</Link>}
-                  <Link href={`/bookings/${r.id}`} className={`${pickupDay || payNow ? 'btn-ghost' : 'btn-primary'} sm bk-chat-btn`}
+                  {handover && <Link href={`/bookings/${r.id}/pickup`} className="btn-primary sm"><Icon name="camera" />{r.status === 'paid' ? 'תיעוד המסירה' : 'תיעוד ההחזרה'}</Link>}
+                  {payNow && <Link href={`/bookings/${r.id}`} className="btn-primary sm"><Icon name="lock" />לשריון הפריט</Link>}
+                  <Link href={`/bookings/${r.id}`} className={`${handover || payNow ? 'btn-ghost' : 'btn-primary'} sm bk-chat-btn`}
                     aria-label={`כניסה לצ'אט עם ${r.other_first_name ?? ''}${r.unread ? `, ${r.unread} הודעות חדשות` : ''}`}>
                     <Icon name="chat" />כניסה לצ&apos;אט{r.unread > 0 && <span className="pill-count" aria-hidden="true">{r.unread}</span>}
                   </Link>

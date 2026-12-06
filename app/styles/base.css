@@ -2,12 +2,6 @@
    form fields and alerts, avatars, loading skeletons.
    Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
 
-/* the ₪ sign: Secular One draws it badly, so headings and prices take it from Assistant
-   (the body font; its Hebrew file is copied to public/fonts, OFL licence). Safari ignores
-   local() system fonts, so it must be a real file. The weight range makes the variable font draw
-   it bold (the display text asks for 400, the browser clamps it into 760-800). */
-@font-face{font-family:"Shekel";src:url("/fonts/assistant-hebrew.woff2") format("woff2");unicode-range:U+20AA;font-weight:760 800;font-display:block;size-adjust:90%}
-
 /* 4Rent — warm peer-to-peer rental marketplace */
 :root {
   --navy: #1E3354;
@@ -25,7 +19,10 @@
   --line: #EFE2D4;
   --muted: #6B5A4E;
   --body-ink: #4A3A2E;
-  --display: "Shekel",var(--font-secular),var(--font-assistant),system-ui,sans-serif;
+  /* headings, prices and big numbers: Rubik, two weights only, one per role */
+  --display: var(--font-rubik),var(--font-assistant),system-ui,sans-serif;
+  --display-w: 700;       /* page and section headings, prices, big numbers */
+  --display-w-sub: 600;   /* small headings inside cards and guides */
   --body: var(--font-assistant),system-ui,"Segoe UI",sans-serif;
   --r-sm: 10px;
   --r-md: 16px;
@@ -78,7 +75,7 @@ svg {
 
 h1, h2, h3 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w);
   line-height: 1.2;
   margin: 0;
 }
@@ -243,7 +240,7 @@ input[type=range] {
   color: #17604F;
   display: grid;
   place-items: center;
-  font-family: var(--display);
+  font-family: var(--display); font-weight: var(--display-w);
   font-size: 1.3rem;
   flex: none;
 }
@@ -273,7 +270,7 @@ summary::-webkit-details-marker {
 
 summary::after {
   content: "+";
-  font-family: var(--display);
+  font-family: var(--display); font-weight: var(--display-w-sub);
   font-size: 1.6rem;
   color: var(--ember);
   line-height: 1;

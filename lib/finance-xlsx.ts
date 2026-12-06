@@ -56,7 +56,7 @@ export async function buildFinanceXlsx(input: { from: string; to: string; adminN
 
   const wb = new ExcelJS.Workbook();
   wb.creator = '4Rent'; wb.created = new Date();
-  wb.title = `4Rent – דוח כספים ${heDate(from)} עד ${heDate(to)}`; wb.subject = 'דמי תפעול, החזרים ומע״מ';
+  wb.title = `4Rent – דוח כספים ${heDate(from)} עד ${heDate(to)}`; wb.subject = 'דמי שריון, החזרים ומע״מ';
   const sheet = (n: string) => wb.addWorksheet(n, { views: [{ rightToLeft: true, showGridLines: false }] });
   const font = (o: Partial<ExcelJS.Font> = {}): Partial<ExcelJS.Font> => ({ name: 'Arial', size: 11, color: { argb: INK }, ...o });
   const table = { theme: 'TableStyleMedium2' as const, showRowStripes: true };
@@ -70,15 +70,15 @@ export async function buildFinanceXlsx(input: { from: string; to: string; adminN
   s.getCell('A4').value = 'כל הסכומים בשקלים וכוללים מע״מ, אלא אם כתוב אחרת. תשלומי בדיקה לא נכללים כאן: הם בגיליון נפרד.'; s.getCell('A4').font = font({ color: { argb: MUTED } });
   const KPI_START = 6;
   const kpi: [string, number | ExcelJS.CellFormulaValue, string, string][] = [
-    ['דמי תפעול שנגבו (ברוטו)', gross, ILS, 'סך כל החיובים באתר: 7.5% מהשוכר ועוד 7.5% מבעל הפריט, כולל מע״מ.'],
-    ['החזרים', refunds, ILS, 'דמי תפעול שהוחזרו לשוכרים, למשל כשבעל הפריט ביטל. מופיע במינוס.'],
-    ['דמי תפעול נטו (כולל מע״מ)', { formula: `B${KPI_START + 1}+B${KPI_START + 2}`, result: net }, ILS, 'מה שנשאר ל-4Rent: ברוטו פחות החזרים.'],
-    ['מתוכם מע״מ (18%)', { formula: `ROUND(B${KPI_START + 3}-B${KPI_START + 3}/1.18,2)`, result: Math.round((net - net / 1.18) * 100) / 100 }, ILS, 'החלק של המע״מ בתוך דמי התפעול (4Rent סופגת את המע״מ מתוך ה-15%).'],
+    ['דמי שריון שנגבו (ברוטו)', gross, ILS, 'סך כל החיובים באתר: 7.5% מהשוכר ועוד 7.5% מבעל הפריט, כולל מע״מ.'],
+    ['החזרים', refunds, ILS, 'דמי שריון שהוחזרו לשוכרים, למשל כשבעל הפריט ביטל. מופיע במינוס.'],
+    ['דמי שריון נטו (כולל מע״מ)', { formula: `B${KPI_START + 1}+B${KPI_START + 2}`, result: net }, ILS, 'מה שנשאר ל-4Rent: ברוטו פחות החזרים.'],
+    ['מתוכם מע״מ (18%)', { formula: `ROUND(B${KPI_START + 3}-B${KPI_START + 3}/1.18,2)`, result: Math.round((net - net / 1.18) * 100) / 100 }, ILS, 'החלק של המע״מ בתוך דמי השריון (4Rent סופגת את המע״מ מתוך ה-15%).'],
     ['הכנסה ללא מע״מ (נטו)', { formula: `B${KPI_START + 3}-B${KPI_START + 4}`, result: Math.round(net / 1.18 * 100) / 100 }, ILS, 'ההכנסה של 4Rent אחרי שמורידים ממנה את המע״מ: מה שנשאר לה בפועל.'],
-    ['הזמנות ששולמו', paidBookings.length, '0', 'מספר ההזמנות שדמי התפעול שלהן שולמו בתקופה.'],
-    ['שווי ההשכרות', gmv, ILS, 'כמה שילמו השוכרים בסך הכול על ההזמנות האלה: דמי התפעול ועוד התשלום לבעל הפריט.'],
+    ['הזמנות ששולמו', paidBookings.length, '0', 'מספר ההזמנות שדמי השריון שלהן שולמו בתקופה.'],
+    ['שווי ההשכרות', gmv, ILS, 'כמה שילמו השוכרים בסך הכול על ההזמנות האלה: דמי השריון ועוד התשלום לבעל הפריט.'],
     ['שולם ישירות לבעלי הפריטים', direct, ILS, 'עבר ישירות מהשוכר לבעל הפריט באיסוף. לא עובר דרך 4Rent ואינו הכנסה שלה.'],
-    ['שיעור דמי התפעול מתוך שווי ההשכרות', { formula: `IF(B${KPI_START + 7}=0,0,B${KPI_START + 3}/B${KPI_START + 7})`, result: gmv ? net / gmv : 0 }, '0.0%', 'כמה מכל שקל של השכרה נשאר ל-4Rent.'],
+    ['שיעור דמי השריון מתוך שווי ההשכרות', { formula: `IF(B${KPI_START + 7}=0,0,B${KPI_START + 3}/B${KPI_START + 7})`, result: gmv ? net / gmv : 0 }, '0.0%', 'כמה מכל שקל של השכרה נשאר ל-4Rent.'],
   ];
   s.addTable({ name: 'טבלת_מדדים', ref: `A${KPI_START}`, headerRow: true, style: table,
     columns: [{ name: 'מדד', filterButton: false }, { name: 'ערך', filterButton: false }, { name: 'מה זה אומר', filterButton: false }],
@@ -101,7 +101,7 @@ export async function buildFinanceXlsx(input: { from: string; to: string; adminN
   const MONTH_HEAD = MONTH_TITLE + 1;
   s.addTable({ name: 'טבלת_חודשים', ref: `A${MONTH_HEAD}`, headerRow: true, totalsRow: true, style: table,
     columns: cols([
-      { name: 'חודש', totalsRowLabel: 'סה״כ' }, { name: 'מספר חיובים', totalsRowFunction: 'sum', totalsRowResult: msum(1) }, { name: 'דמי תפעול ברוטו', totalsRowFunction: 'sum', totalsRowResult: msum(2) },
+      { name: 'חודש', totalsRowLabel: 'סה״כ' }, { name: 'מספר חיובים', totalsRowFunction: 'sum', totalsRowResult: msum(1) }, { name: 'דמי שריון ברוטו', totalsRowFunction: 'sum', totalsRowResult: msum(2) },
       { name: 'החזרים', totalsRowFunction: 'sum', totalsRowResult: msum(3) }, { name: 'נטו כולל מע״מ', totalsRowFunction: 'sum', totalsRowResult: msum(4) }, { name: 'מע״מ', totalsRowFunction: 'sum', totalsRowResult: msum(5) }, { name: 'ללא מע״מ', totalsRowFunction: 'sum', totalsRowResult: msum(6) },
     ]),
     rows: monthRows });
@@ -109,7 +109,7 @@ export async function buildFinanceXlsx(input: { from: string; to: string; adminN
 
   // 2 + 3. one row per payment: real, then test ------------------------------
   const HEAD = ['תאריך ושעה', 'מספר תשלום', 'מספר הזמנה', 'פריט', 'שוכר', 'בעל הפריט', 'סוג', 'מצב התשלום', 'סכום', 'מתוכו מע״מ', 'ללא מע״מ',
-    'דמי תפעול מהשוכר', 'דמי תפעול מבעל הפריט', 'המחיר שקבע בעל הפריט', 'שולם ישירות לבעל הפריט', 'תאריכי השכרה', 'סטטוס הזמנה'];
+    'דמי שריון מהשוכר', 'דמי שריון מבעל הפריט', 'המחיר שקבע בעל הפריט', 'שולם ישירות לבעל הפריט', 'תאריכי השכרה', 'סטטוס הזמנה'];
   const WIDTH = [18, 12, 12, 30, 18, 18, 9, 12, 13, 13, 13, 17, 19, 20, 22, 26, 15];
   const ledger = (title: string, tname: string, list: typeof rows, note: string) => {
     const w = sheet(title);
@@ -133,13 +133,13 @@ export async function buildFinanceXlsx(input: { from: string; to: string; adminN
   g.columns = [{ width: 30 }, { width: 110 }];
   g.getCell('A1').value = 'מה כל עמודה ומונח אומרים'; g.getCell('A1').font = font({ size: 14, bold: true, color: { argb: NAVY } });
   const terms: [string, string][] = [
-    ['דמי תפעול', 'העמלה של 4Rent: 7.5% מהשוכר ועוד 7.5% מבעל הפריט, 15% בסך הכול. כוללת מע״מ (4Rent סופגת אותו). נגבית באתר אחרי שבעל הפריט מאשר.'],
+    ['דמי שריון', 'העמלה של 4Rent: 7.5% מהשוכר ועוד 7.5% מבעל הפריט, 15% בסך הכול. כוללת מע״מ (4Rent סופגת אותו). נגבית באתר אחרי שבעל הפריט מאשר.'],
     ['סכום', 'מה שנגבה או הוחזר בתשלום הזה. החזר מופיע במינוס.'],
     ['מתוכו מע״מ', 'החלק של המע״מ (18%) בתוך הסכום.'],
     ['ללא מע״מ', 'הסכום אחרי שמורידים ממנו את המע״מ: ההכנסה נטו של 4Rent מהתשלום הזה.'],
-    ['המחיר שקבע בעל הפריט', 'המחיר שבעל הפריט ביקש על כל תקופת ההשכרה, לפני דמי התפעול.'],
-    ['שולם ישירות לבעל הפריט', 'המחיר פחות דמי התפעול של בעל הפריט. השוכר משלם אותו ישירות באיסוף, והכסף לא עובר דרך 4Rent.'],
-    ['שווי ההשכרות', 'כל מה שהשוכרים שילמו על ההזמנות: דמי התפעול באתר ועוד התשלום הישיר לבעלי הפריטים.'],
+    ['המחיר שקבע בעל הפריט', 'המחיר שבעל הפריט ביקש על כל תקופת ההשכרה, לפני דמי השריון.'],
+    ['שולם ישירות לבעל הפריט', 'המחיר פחות דמי השריון של בעל הפריט. השוכר משלם אותו ישירות באיסוף, והכסף לא עובר דרך 4Rent.'],
+    ['שווי ההשכרות', 'כל מה שהשוכרים שילמו על ההזמנות: דמי השריון באתר ועוד התשלום הישיר לבעלי הפריטים.'],
     ['תשלומי בדיקה', 'תשלומים שבוצעו באתר הבדיקות בלי כסף אמיתי. מופיעים בגיליון נפרד ולא נכללים בסיכום.'],
     ['סטטוס הזמנה', 'מה קרה להזמנה אחר כך: נמסרה, הסתיימה, בוטלה וכו׳.'],
   ];

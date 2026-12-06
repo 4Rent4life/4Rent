@@ -94,6 +94,7 @@
 .owner-stats dd {
   margin: 0;
   font-family: var(--display);
+  font-weight: var(--display-w);
   font-size: 1.4rem;
   display: flex;
   align-items: center;

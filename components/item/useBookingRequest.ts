@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { UNIT_LABEL, type Item } from '@/lib/data';
 import { isFree, supabase } from '@/lib/items';
-import { bookingPrice, ils, renterPrice, split } from '@/lib/money';
+import { bookingPrice, FEE, feeRate, ils, renterPrice, split } from '@/lib/money';
 import { isDemoItem } from '@/lib/photos';
 import { useStore, type DateRange } from '@/lib/store';
 import { rangeDays } from '@/components/ui/DatePicker';
@@ -27,6 +27,13 @@ export function useBookingRequest(it: Item) {
   const bookRef = useRef<HTMLDivElement>(null);
   const [bookSeen, setBookSeen] = useState(false);
   const demo = isDemoItem(it);
+  // the third rental from the same owner (3rd, 6th...) has lower fees
+  const [rate, setRate] = useState(FEE);
+  useEffect(() => {
+    setRate(FEE);
+    if (!s.user || demo || !it.ownerId || it.ownerId === s.user.id) return;
+    supabase()?.rpc('renter_loyalty', { p_owner: it.ownerId }).then(({ data }) => { if (typeof data === 'number') setRate(feeRate(data)); }, () => {});
+  }, [s.user, demo, it.ownerId]);
 
   // taken days, for the calendar (dates only, never who booked)
   useEffect(() => {
@@ -69,10 +76,10 @@ export function useBookingRequest(it: Item) {
 
   const days = rangeDays(dates);
   // fees come from the owner's price; renters see totals with their 7.5% already inside
-  const fees = split(bookingPrice(it, days));
+  const fees = split(bookingPrice(it, days), rate);
   // cards show the price rounded up to whole shekels; here the exact amount the renter pays
   const weeks = it.unit === 'day' && it.ownerWeekPrice && days >= 7 ? Math.floor(days / 7) : 0;
-  const basis = weeks
+  const basis = rate < FEE ? 'מחיר ההשכרה, עם הטבת השכרה שלישית' : weeks
     ? `${weeks === 1 ? 'שבוע' : `${weeks} שבועות`}${days % 7 ? ` + ${days % 7 === 1 ? 'יום' : `${days % 7} ימים`}` : ''} (מחיר שבועי)`
     : it.unit === 'day' && days > 1 ? `${ils(renterPrice(it.ownerPrice))} × ${days} ימים` : `מחיר ההשכרה (${UNIT_LABEL[it.unit]})`;
   const shownErr = err || (busy ? 'הפריט תפוס בחלק מהתאריכים האלה. בחרו תאריכים אחרים.' : '');
@@ -82,8 +89,7 @@ export function useBookingRequest(it: Item) {
     if (!dates.start) { setErr('בחרו תאריכי השכרה כדי לשלוח בקשה'); document.querySelector<HTMLElement>('.book .date-trigger')?.focus(); return; }
     if (busy) return;
     s.requireLogin(() => {
-      if (demo) { s.toast('זה פריט לדוגמה בלבד, אי אפשר להזמין אותו. נסו פריט אמיתי מהאתר.'); return; }
-      if (s.user && it.ownerId === s.user.id) { s.toast('זה פריט שלך. אפשר לראות בקשות עליו בהזמנות שלי.'); return; }
+      if (demo) { s.toast('פריט לדוגמה: אי אפשר להזמין אותו', 'err'); return; }
       setAsking(true);
     }, 'כדי לשלוח בקשת הזמנה צריך להתחבר קודם.');
   };
@@ -91,7 +97,7 @@ export function useBookingRequest(it: Item) {
   const { requireLogin } = s;
   const askAgain = useCallback(() => requireLogin(() => setAsking(true), 'כדי להזמין שוב צריך להתחבר קודם.'), [requireLogin]);
   const again = useAgain(busyDays, busyReady, setDates, askAgain);
-  return { dates, pickDates, busyDays, fees, basis, shownErr, send, asking, again, closeRequest: () => setAsking(false), bookRef, bookSeen };
+  return { dates, pickDates, busyDays, fees, rate, basis, shownErr, send, asking, again, closeRequest: () => setAsking(false), bookRef, bookSeen };
 }
 
 export type BookingRequest = ReturnType<typeof useBookingRequest>;

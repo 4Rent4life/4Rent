@@ -26,7 +26,7 @@ export function BottomNav() {
   const router = useRouter();
   if (path.startsWith('/admin')) return null;
   const on = !!s.user;
-  const unread = on ? s.unreadNotes + s.chatUnread : 0;
+  const unread = on ? s.unreadNotes + s.chatUnread + s.rateDue.length : 0;
   const search = () => {
     if (path === '/' && focusSearch()) return;
     router.push('/');

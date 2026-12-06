@@ -15,6 +15,7 @@ import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
 import { BookBar, BookingCard } from './BookingCard';
 import { Gallery } from './Gallery';
+import { MineCard } from './MineCard';
 import { MiniRail, OwnerItems } from './ItemRails';
 import { OwnerCard } from './OwnerCard';
 import { RequestDialog } from './RequestDialog';
@@ -40,6 +41,7 @@ function ItemView({ it }: { it: Item }) {
   const others = s.items.filter(x => x.id !== it.id && ownerKey(x) === ownerKey(it));
   const fav = !!s.user && s.favs.has(it.id);
   const d = s.distTo(it);
+  const mine = !!s.user && it.ownerId === s.user.id;   // my own item: nothing about booking
 
   // open at the top and count the view
   useEffect(() => {
@@ -91,15 +93,15 @@ function ItemView({ it }: { it: Item }) {
               <div><Icon name="eye" /><span>צפיות</span><b>{it.views.toLocaleString('he-IL')}</b></div>
             </section>
 
-            <details className="item-how">
+            {!mine && <details className="item-how">
               <summary><h2>איך משכירים את הפריט</h2><Icon name="chev-d" className="item-how-go" /></summary>
               <ol>
                 <li>בוחרים תאריכים ושולחים בקשה. לא משלמים כלום עדיין.</li>
                 <li>{it.ownerFirstName} מאשר/ת שהפריט פנוי, בדרך כלל תוך כמה שעות.</li>
-                <li>משלמים באתר את דמי התפעול, ומקבלים טלפון וכתובת איסוף.</li>
+                <li>משלמים באתר את דמי השריון, ומקבלים טלפון וכתובת איסוף.</li>
                 <li>את היתרה משלמים ל{it.ownerFirstName} באיסוף.</li>
               </ol>
-            </details>
+            </details>}
 
             <Reviews list={reviews} title="ביקורות על הפריט" demo={demo} />
 
@@ -109,11 +111,13 @@ function ItemView({ it }: { it: Item }) {
           </div>
         </div>
 
-        <BookingCard it={it} b={b} />
+        {mine ? <MineCard it={it} /> : <BookingCard it={it} b={b} />}
       </div>
 
-      <RequestDialog it={it} dates={b.dates} open={b.asking} again={b.again} onClose={b.closeRequest} />
-      <BookBar it={it} b={b} />
+      {!mine && <>
+        <RequestDialog it={it} dates={b.dates} open={b.asking} again={b.again} rate={b.rate} onClose={b.closeRequest} />
+        <BookBar it={it} b={b} />
+      </>}
     </main>
   );
 }

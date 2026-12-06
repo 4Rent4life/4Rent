@@ -8,6 +8,7 @@ import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { errorText } from '@/lib/errors';
+import { COMPANY } from '@/components/info/LegalTexts';
 
 // Google sign-up, last step: Google gave the name and a verified email; the site still needs
 // the mobile phone (the contact after payment) and the terms. It cannot be skipped: the only
@@ -49,7 +50,7 @@ export function CompleteProfileDialog() {
     } catch (e2) {
       const field = (e2 as { field?: string }).field;
       if (field && ids[field]) { setErrs({ [field]: errorText(e2) }); document.getElementById(ids[field])?.focus(); }
-      else setAlert(errorText(e2));
+      else setAlert(`${errorText(e2)} אם זה חוזר, כתבו לנו ל-${COMPANY.email}.`);
     } finally { setBusy(false); }
   };
   return (

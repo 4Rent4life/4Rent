@@ -206,6 +206,7 @@
 .pop-txt .pop-price {
   color: var(--navy);
   font-family: var(--display);
+  font-weight: var(--display-w);
   font-size: 1.15rem;
 }
 

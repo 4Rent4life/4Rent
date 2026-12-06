@@ -1,129 +1,5 @@
-/* "איך זה עובד" guide dialog: steps, cost calculator and receipt, trust, owners.
+/* "איך זה עובד" guide dialog: steps, trust, owners.
    Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
-
-.calc-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 56px;
-  align-items: center;
-}
-
-.calc-copy p {
-  margin-top: 14px;
-  color: var(--body-ink);
-  max-width: 34em;
-}
-
-.range-label {
-  display: block;
-  margin-top: 28px;
-  font-weight: 700;
-}
-
-/* dd is direction:ltr: left = the receipt's outer edge */
-.range-label output {
-  font-family: var(--display);
-  font-size: 1.6rem;
-  color: var(--ember-dark);
-  margin-inline-start: 6px;
-  display: inline-block;
-  min-width: 5.2em;
-  font-variant-numeric: tabular-nums;
-}
-
-.range-ends {
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.receipt {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: #fff;
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-2);
-  overflow: hidden;
-}
-
-.receipt-col {
-  padding: 28px 26px;
-}
-
-.receipt-col.owner {
-  background: var(--teal-soft);
-}
-
-.receipt h3 {
-  margin-bottom: 14px;
-}
-
-.receipt dl {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.receipt dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: baseline;
-}
-
-.receipt dt {
-  font-weight: 600;
-}
-
-.receipt dd {
-  direction: ltr;
-  unicode-bidi: isolate;
-  margin: 0;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  min-width: 5.4em;
-  text-align: left;
-}
-
-.receipt .sm dt {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: -8px;
-}
-
-.receipt .total {
-  border-top: 2px dashed var(--line);
-  padding-top: 12px;
-  margin-top: 4px;
-}
-
-.receipt .owner .total {
-  border-color: #B9DDCF;
-}
-
-.receipt .total dt {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 1.1rem;
-}
-
-.receipt .total dd {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 1.5rem;
-}
-
-.receipt-col:first-child .total dd {
-  color: var(--ember-dark);
-}
-
-.owner .total dd {
-  color: var(--teal);
-}
 
 /* ---------- trust ---------- */
 .trust {
@@ -320,6 +196,8 @@
   padding: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3,auto);   /* 1-2-3 down the first column, 4-5-6 beside them */
+  grid-auto-flow: column;
   gap: 18px 28px;
 }
 
@@ -339,6 +217,7 @@
   background: var(--peach);
   color: var(--ember-dark);
   font-family: var(--display);
+  font-weight: var(--display-w);
   font-size: 1.3rem;
 }
 
@@ -442,28 +321,22 @@
 
 .guide .steps h4 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w-sub);
   font-size: 1.15rem;
   margin: 0 0 2px;
 }
 
-.guide .receipt h4, .guide .promises h4 {
+.guide .promises h4 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w-sub);
   font-size: 1.2rem;
   margin: 0 0 12px;
 }
 
-/* price calculator: the guide is narrow, so the receipt goes under the slider at full width,
-   and amounts get a fixed width so moving the slider never re-wraps the labels */
-.guide .calc-grid {
-  grid-template-columns: minmax(0,1fr);
-  gap: 28px;
-}
 
 .guide .layers h4 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w-sub);
   font-size: 1.1rem;
   margin: 0;
 }
@@ -491,21 +364,12 @@
 }
 
 @media (max-width:900px) {
-  .calc-grid, .trust-grid {
+  .trust-grid {
     grid-template-columns: 1fr;
     gap: 32px;
   }
   .owner-card {
     transform: none;
-  }
-  .steps {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width:600px) {
-  .receipt {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -547,4 +411,23 @@
 /* trust sections ("משכירים לזרים?"): green, the colour of "safe", instead of the warm brown/orange */
 .g-trust .g-sub {
   color: #A6E6D1;
+}
+
+/* phones: still two columns of three; the number sits above its text so both columns fit */
+@media (max-width:600px) {
+  .steps {
+    gap: 16px 14px;
+  }
+  .steps li {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .steps .n {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+  }
+  .guide .steps p {
+    font-size: 14px;
+  }
 }

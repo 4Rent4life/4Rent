@@ -3,7 +3,7 @@
 // the short price bar at the bottom of the screen. State comes from useBookingRequest.
 import type { Item } from '@/lib/data';
 import { UNIT_LABEL } from '@/lib/data';
-import { ils, listPrice } from '@/lib/money';
+import { FEE, ils, listPrice } from '@/lib/money';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Icon } from '@/components/ui/Icon';
 import { isoDay as iso } from '@/lib/booking';
@@ -17,6 +17,7 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
       <div className="book-card" ref={b.bookRef}>
         <p className="book-price"><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}</p>
         {it.ownerWeekPrice && it.unit === 'day' ? <p className="book-week">או {ils(listPrice(it.ownerWeekPrice))} לשבוע שלם</p> : null}
+        {b.rate < FEE && <p className="book-loyal"><Icon name="award" />זו ההשכרה השלישית שלך מ{it.ownerFirstName}: דמי שריון של 5% בלבד במקום 7.5%.</p>}
         <div className="f">
           <span className="field-label" id="bDatesLbl">תאריכי השכרה</span>
           <DatePicker labelId="bDatesLbl" boxed describedBy="bDatesErr" value={dates} onChange={b.pickDates}
@@ -25,9 +26,9 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
         </div>
         {!dates.start ? <p className="bd-empty"><Icon name="cal" />בחרו תאריכים כדי לראות את המחיר הסופי</p> : <div className="breakdown">
           <div><span>{b.basis}</span><span>{ils(f.total)}</span></div>
-          <div><span>דמי תפעול<span aria-hidden="true">*</span></span><span>{ils(f.deposit)}</span></div>
+          <div><span>דמי שריון<span aria-hidden="true">*</span></span><span>{ils(f.deposit)}</span></div>
           <div><span>תשלום ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
-          <p className="bd-note"><span aria-hidden="true">* </span>דמי התפעול משולמים רק לאחר אישור זמינות מ{it.ownerFirstName} ושריון התאריכים</p>
+          <p className="bd-note"><span aria-hidden="true">* </span>דמי השריון משולמים רק לאחר אישור זמינות מ{it.ownerFirstName} ושריון התאריכים</p>
           {it.deposit ? <p className="bd-note bd-deposit"><Icon name="shield" />{it.ownerFirstName} מבקש/ת פיקדון של {ils(it.deposit)}, שמשולם לו/ה באיסוף וחוזר אליך כשהפריט מוחזר.</p> : null}
         </div>}
         <button className="btn-primary wide" type="button" onClick={b.send}>שליחת בקשת הזמנה</button>

@@ -1,8 +1,9 @@
 'use client';
 // /account/items ("המודעות שלי"): what renting brought the owner and their badges
 // (OwnerTotals), what people nearby search for (DemandNearYou), then the list of items
-// (ItemsList) with pause / restore / remove and "עריכת מחיר" (PriceDialog).
-import { useMemo, useState } from 'react';
+// (ItemsList) with pause / restore / remove and "עריכת פריט" (EditItemDialog). ?edit=<id>
+// opens the edit dialog for that item (the link on my own item's page).
+import { useEffect, useMemo, useState } from 'react';
 import { isOpen } from '@/lib/booking';
 import { setItemStatus, type MyItem } from '@/lib/bookings-client';
 import { priceHint } from '@/lib/demand';
@@ -14,7 +15,7 @@ import { useMineCtx } from '@/components/booking/useMine';
 import { DemandNearYou } from './DemandNearYou';
 import { ItemsList } from './MyItems';
 import { OwnerTotals } from './OwnerTotals';
-import { PriceDialog } from './PriceDialog';
+import { EditItemDialog } from './EditItemDialog';
 import { useOwnerInsights } from './useOwnerInsights';
 
 export function MyItemsPage() {
@@ -23,7 +24,13 @@ export function MyItemsPage() {
   const { summary, stats, demand, area } = useOwnerInsights(!!s.user);
   const [acting, setActing] = useState<number | null>(null);
   const [confirming, setConfirming] = useState<Confirm | null>(null);
-  const [pricing, setPricing] = useState<MyItem | null>(null);
+  const [editing, setEditing] = useState<MyItem | null>(null);
+  // ?edit=<id>: open that item's edit dialog once the list is in
+  useEffect(() => {
+    const editId = Number(new URLSearchParams(location.search).get('edit'));
+    const it = editId && items?.find(x => x.id === editId);
+    if (it) { setEditing(it); history.replaceState(null, '', '/account/items'); }
+  }, [items]);
 
   // what similar items near each of mine cost (only listed items have a place on the map)
   const hints = useMemo(() => {
@@ -50,7 +57,7 @@ export function MyItemsPage() {
       await setItemStatus(it.id, to);
       s.toast(to === 'paused' ? 'הפריט הושהה ולא מופיע באתר' : to === 'active' ? 'הפריט חזר להופיע באתר' : 'הפריט הוסר');
       await load();
-    } catch (e) { s.toast(errorText(e)); }
+    } catch (e) { s.toast(errorText(e), 'err'); }
     finally { setActing(null); }
   };
 
@@ -68,11 +75,11 @@ export function MyItemsPage() {
         <>
           {items.length > 0 && <OwnerTotals summary={summary} stats={stats} />}
           <DemandNearYou demand={demand} area={area} titles={items.map(i => i.title)} onPublish={publish} />
-          <ItemsList items={items} bookings={mine.owner} stats={stats} hints={hints} acting={acting} onAction={itemAction} onPublish={publish} onPrice={setPricing} />
+          <ItemsList items={items} bookings={mine.owner} stats={stats} hints={hints} acting={acting} onAction={itemAction} onPublish={publish} onEdit={setEditing} />
         </>
       )}
-      <PriceDialog it={pricing} hint={pricing ? hints.get(pricing.id) ?? null : null} onClose={() => setPricing(null)}
-        onSaved={async () => { setPricing(null); s.toast('המחיר עודכן'); await load(); }} />
+      <EditItemDialog it={editing} hint={editing ? hints.get(editing.id) ?? null : null} onClose={() => setEditing(null)}
+        onSaved={async () => { setEditing(null); s.toast('השינויים נשמרו'); await load(); }} />
       <ConfirmDialog c={confirming} onClose={() => setConfirming(null)} />
     </>
   );

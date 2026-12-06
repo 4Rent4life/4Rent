@@ -90,11 +90,12 @@ export async function mailNewMessage(id: number, senderId: string, text: string,
 
 /**
  * Scheduled job (every 5 minutes): reminders to owners who have not answered
- * (after 1, 6 and 18 hours), expire requests after 24 hours and tell both sides.
+ * (after 1, 6 and 18 hours), expire requests after 24 hours and tell both sides, and ask
+ * both sides to rate a finished rental they have not rated (after 1 and 3 days).
  */
 export async function runBookingJobs() {
   const a = admin();
-  if (!a) return { reminders: 0, expired: 0 };
+  if (!a) return { reminders: 0, expired: 0, rateAsks: 0, handoverAsks: 0 };
   await a.rpc('expire_overdue_bookings');
   let reminders = 0, expired = 0;
   const base = siteUrl();
@@ -120,6 +121,38 @@ export async function runBookingJobs() {
     if (await mailUser(g.renter_id, 'booking_update', `expired:${g.id}`, first => T.expiredToRenter(b, first, base))) expired++;
     await mailUser(g.owner_id, 'booking_update', `expired-owner:${g.id}`, first => T.expiredToOwner(b, first, base));
   }
-  return { reminders, expired };
+  // finished rentals not rated yet: a reminder a day and three days after the return, per side
+  let rateAsks = 0;
+  const tenDays = new Date(Date.now() - 10 * 864e5).toISOString();
+  const { data: done } = await a.from('bookings').select('id, renter_id, owner_id, completed_at').eq('status', 'completed').gte('completed_at', tenDays);
+  for (const d of done ?? []) {
+    const days = (Date.now() - Date.parse(d.completed_at)) / 864e5;
+    const round = days >= 3 ? 2 : days >= 1 ? 1 : 0;
+    if (!round) continue;
+    const { data: rated } = await a.from('reviews').select('reviewer_id').eq('booking_id', d.id);
+    const b = await info(d.id);
+    if (!b) continue;
+    for (const [uid, renter] of [[d.renter_id, true], [d.owner_id, false]] as const) {
+      if (rated?.some(r => r.reviewer_id === uid)) continue;
+      if (await mailUser(uid, 'reminder', `rate:${d.id}:${uid}:${round}`, first => T.rateReminder(b, first, base, renter))) rateAsks++;
+    }
+  }
+  // a sent handover / return report nobody answered: remind the other side 2 and 16 hours after
+  // it was sent (the 24-hour fallback in the database moves the booking on after that)
+  let handoverAsks = 0;
+  const { data: open } = await a.from('handover_reports').select('booking_id, stage, side, submitted_at, bookings(status, owner_id, renter_id)').is('answer', null);
+  for (const r of (open ?? []) as unknown as { booking_id: number; stage: 'pickup' | 'return'; side: 'owner' | 'renter'; submitted_at: string; bookings: { status: string; owner_id: string; renter_id: string } | null }[]) {
+    const bk = r.bookings;
+    if (!bk || bk.status !== (r.stage === 'pickup' ? 'paid' : 'picked_up')) continue;
+    const hours = (Date.now() - Date.parse(r.submitted_at)) / 36e5;
+    const round = hours >= 16 ? 2 : hours >= 2 ? 1 : 0;
+    if (!round || hours >= 24) continue;
+    const b = await info(r.booking_id);
+    if (!b) continue;
+    const to = r.side === 'owner' ? bk.renter_id : bk.owner_id;
+    const key = `handover:${r.booking_id}:${r.stage}:${r.side}:${Date.parse(r.submitted_at)}:${round}`;
+    if (await mailUser(to, 'reminder', key, first => T.handoverReminder(b, first, base, r.stage, r.side === 'owner', Math.max(1, Math.round(24 - hours))))) handoverAsks++;
+  }
+  return { reminders, expired, rateAsks, handoverAsks };
 }
 export { UNIT };

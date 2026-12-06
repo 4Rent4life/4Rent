@@ -1,20 +1,23 @@
 'use client';
-// Pickup day: "העברתי" / "קיבלתי" for the rest of the price (paid directly, record only).
+// Handover page: "העברתי" / "קיבלתי" for the rest of the price (paid directly, record only).
 import { useState, type ReactNode } from 'react';
 import { shekels, type BookingRow } from '@/lib/booking';
-import { markOwnerPayment, type PickupState } from '@/lib/bookings-client';
+import { markOwnerPayment } from '@/lib/bookings-client';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
 import { errorText } from '@/lib/errors';
 
+/** The two marks for the rest of the price (null while loading). */
+export type PayMarks = { sent: string | null; received: string | null };
+
 /** After the handover: the amount paid directly to the owner, and the two marks (העברתי / קיבלתי). */
-export function PayCard({ b, other, p, onDone, back, demo }: {
-  b: BookingRow; other: string; p: PickupState | null; onDone: () => void; back: ReactNode; demo?: boolean;
+export function PayCard({ b, other, marks, onDone, back, demo }: {
+  b: BookingRow; other: string; marks: PayMarks | null; onDone: () => void; back: ReactNode; demo?: boolean;
 }) {
   const s = useStore();
   const [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const renter = b.role === 'renter';
-  const sent = p?.paySent ?? null, got = p?.payReceived ?? null;
+  const sent = marks?.sent ?? null, got = marks?.received ?? null;
   const when = (iso: string) => new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
   const mark = async () => {
     if (demo) { s.toast('זו תצוגה לדוגמה'); return; }

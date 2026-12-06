@@ -235,6 +235,7 @@
 
 .book-price b {
   font-family: var(--display);
+  font-weight: var(--display-w);
   font-size: 1.7rem;
   color: var(--navy);
 }
@@ -548,6 +549,7 @@
 
 .rev-avg b {
   font-family: var(--display);
+  font-weight: var(--display-w);
   font-size: 2.4rem;
   line-height: 1;
 }
@@ -735,6 +737,7 @@
   }
   .book-bar b {
     font-family: var(--display);
+    font-weight: var(--display-w);
     font-size: 1.3rem;
     color: var(--navy);
   }
@@ -1227,3 +1230,54 @@ details.item-how summary::after {
   height: 18px;
   color: var(--teal);
 }
+
+/* the item page when the item is mine (components/item/MineCard.tsx) */
+.mine-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mine-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.mine-tag svg, .mine-views svg { width: 16px; height: 16px; }
+
+.mine-card .book-price { margin: 0; }
+.mine-card .hint-sm { margin: 0; }
+
+.mine-views {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* the third rental from the same owner: lower fees (BookingCard) */
+.book-loyal {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 8px 0 4px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+.book-loyal svg { flex: none; width: 18px; height: 18px; margin-top: 2px; }

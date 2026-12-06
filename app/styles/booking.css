@@ -19,7 +19,7 @@
 
 .bk-head h1 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w);
   font-size: clamp(1.7rem,1.3rem + 1.2vw,2.3rem);
   margin: 0;
 }
@@ -271,7 +271,7 @@
 
 .bk-empty h1, .bk-empty h2 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w);
   margin: 0;
   font-size: 1.6rem;
 }
@@ -726,6 +726,7 @@
   list-style: none;
   cursor: pointer;
   font-family: var(--display);
+  font-weight: var(--display-w);
   font-size: 1.2rem;
   padding: 12px 0 8px;
   display: flex;
@@ -1018,67 +1019,7 @@
   margin-inline-start: 2px;
 }
 
-/* pickup day page */
-.pk-page {
-  padding-block: 8px 60px;
-}
-
-.pk-head {
-  margin: 18px 0 6px;
-}
-
-.pk-head h1 {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: clamp(1.6rem,1.3rem + 1vw,2.2rem);
-  margin: 0;
-}
-
-.pk-head p {
-  margin: 4px 0 0;
-  color: var(--muted);
-}
-
-.pk-steps {
-  list-style: none;
-  margin: 14px 0 18px;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.pk-steps li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--r-pill);
-  background: #fff;
-  border: 1px solid var(--line);
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.pk-steps li.done {
-  background: var(--teal-soft);
-  border-color: #BFE3D6;
-  color: #17604F;
-}
-
-.pk-steps li svg {
-  width: 15px;
-  height: 15px;
-}
-
-.pk-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-items: start;
-}
-
+/* the handover page's cards (PayCard) and the start photos grid (StartPhotos) */
 .pk-card {
   background: #fff;
   border: 1px solid var(--line);
@@ -1092,7 +1033,7 @@
 
 .pk-card h2 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: var(--display-w);
   font-size: 1.25rem;
   margin: 0;
   display: flex;
@@ -1154,45 +1095,10 @@
   height: 100%;
 }
 
-.pk-media .media-kind {
-  position: absolute;
-  bottom: 6px;
-  inset-inline-start: 6px;
-  background: rgba(31,42,68,.8);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: var(--r-pill);
-}
-
-.pk-media .media-x {
-  position: absolute;
-  top: 6px;
-  inset-inline-end: 6px;
-}
-
 .pk-none {
   margin: 0;
   color: var(--muted);
   font-size: 15px;
-}
-
-.pk-add {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.pk-confirm {
-  margin-top: 16px;
-}
-
-.pk-confirm .checks {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 4px 0;
 }
 
 .pk-pay {
@@ -1203,19 +1109,13 @@
 
 .pk-pay .amount {
   font-family: var(--display);
+  font-weight: var(--display-w);
   font-size: 2rem;
   color: var(--navy);
   margin: 0;
 }
 
-@media (max-width:760px) {
-  .pk-grid {
-    grid-template-columns: minmax(0,1fr);
-  }
-  .pk-card {
-    padding: 16px;
-  }
-}
+
 
 .pk-marks {
   list-style: none;
@@ -1257,10 +1157,6 @@
   opacity: .45;
   cursor: not-allowed;
   box-shadow: none;
-}
-
-.pk-confirm .checks .remember {
-  margin: 0;
 }
 
 @media (max-width:600px) {
@@ -1432,4 +1328,24 @@
   color: var(--teal);
   font-size: 13px;
   font-weight: 600;
+}
+
+/* which side I am in a booking: navy outline for "I rent it out", ember outline for "I rent it" */
+.bk-role {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid currentColor;
+  white-space: nowrap;
+}
+
+.bk-role.owner {
+  color: var(--navy);
+}
+
+.bk-role.renter {
+  color: var(--ember-dark);
 }

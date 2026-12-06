@@ -13,21 +13,23 @@ import { rangeDays } from '@/components/ui/DatePicker';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { errorText } from '@/lib/errors';
+import { TermsCard } from '@/components/handover/TermsCard';
 
 
 /** again = a repeat booking from "להזמין שוב": the dates were picked for the renter (same length, first free). */
-export function RequestDialog({ it, dates, open, again, onClose }: { it: Item; dates: DateRange; open: boolean; again?: boolean; onClose: () => void }) {
+export function RequestDialog({ it, dates, open, again, rate, onClose }: { it: Item; dates: DateRange; open: boolean; again?: boolean; rate: number; onClose: () => void }) {
   const s = useStore();
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [sentId, setSentId] = useState<number | null>(null);
-  useEffect(() => { if (open) { setErr(''); setSentId(null); } }, [open]);
+  const [terms, setTerms] = useState(false);
+  useEffect(() => { if (open) { setErr(''); setSentId(null); setTerms(false); } }, [open]);
 
   if (!dates.start) return null;
   const start = dates.start, end = dates.end ?? dates.start;
   const days = rangeDays(dates);
-  const f = split(bookingPrice(it, days));   // f.total = what the renter pays in all
+  const f = split(bookingPrice(it, days), rate);   // f.total = what the renter pays in all
   const owner = it.ownerFirstName || 'בעל הפריט';
   const photo = itemPhoto(it, 160);
 
@@ -70,7 +72,7 @@ export function RequestDialog({ it, dates, open, again, onClose }: { it: Item; d
           <dl className="req-facts">
             <div><dt><Icon name="cal" />תאריכים</dt><dd>{rangeLong(iso(start), iso(end))}</dd></div>
             <div><dt>מחיר ההשכרה</dt><dd>{ils(f.total)}</dd></div>
-            <div className="sub"><dt>דמי תפעול באתר, רק אחרי שהבקשה מאושרת</dt><dd>{ils(f.deposit)}</dd></div>
+            <div className="sub"><dt>דמי שריון באתר, רק אחרי שהבקשה מאושרת</dt><dd>{ils(f.deposit)}</dd></div>
             <div className="sub"><dt>ל{owner} באיסוף</dt><dd>{ils(f.rest)}</dd></div>
           </dl>
           <div className="f">
@@ -79,9 +81,10 @@ export function RequestDialog({ it, dates, open, again, onClose }: { it: Item; d
               placeholder="למשל: לטיול משפחתי בגליל, נוח לי לאסוף ביום חמישי בערב" aria-describedby="reqNoteHint" />
             <p className="hint-sm" id="reqNoteHint">מספרי טלפון ומיילים מוסתרים עד התשלום, כדי לשמור על שניכם.</p>
           </div>
+          <TermsCard accepted={terms} onAccept={setTerms} compact />
           <p className="req-promise"><Icon name="shield" />לא תחויבו עכשיו. {owner} יקבל/תקבל מייל, ויש לו/ה 24 שעות לאשר שהפריט פנוי.</p>
           <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
-          <button type="button" className="btn-primary wide" onClick={send} disabled={busy} aria-busy={busy}>{busy ? 'שולחים…' : 'שליחת הבקשה'}</button>
+          <button type="button" className="btn-primary wide" onClick={send} disabled={busy || !terms} aria-busy={busy}>{busy ? 'שולחים…' : 'שליחת הבקשה'}</button>
         </div>
       ) : (
         <div className="modal-body req-done" aria-live="polite">

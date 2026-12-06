@@ -77,11 +77,11 @@ export function AdminOverview() {
         </div>
 
         <div className="adm-kpis">
-          <Kpi id="fees" icon="doc" tone="k-mint" label="דמי תפעול שנגבו" value={ils(o.kpi.fees.value)}
-            help="כמה דמי תפעול נכנסו בפועל בתקופה (7.5% מהשוכר ועוד 7.5% מבעל הפריט, כולל מע״מ), פחות החזרים. תשלומי בדיקה לא נספרים כאן."
+          <Kpi id="fees" icon="doc" tone="k-mint" label="דמי שריון שנגבו" value={ils(o.kpi.fees.value)}
+            help="כמה דמי שריון נכנסו בפועל בתקופה (7.5% מהשוכר ועוד 7.5% מבעל הפריט, כולל מע״מ), פחות החזרים. תשלומי בדיקה לא נספרים כאן."
             cmp={cmp(o.kpi.fees.value, o.kpi.fees.prev, ils)} sub={o.kpi.fees.test ? `ועוד ${ils(o.kpi.fees.test)} בתשלומי בדיקה (לא כסף אמיתי)` : undefined} />
           <section className="adm-funnel" aria-labelledby="admFunnel">
-            <h2 id="admFunnel">משפך ההמרה<Help id="h-funnel">מתוך כל הבקשות שנשלחו בתקופה: כמה בעלי הפריטים אישרו, כמה שוכרים שילמו את דמי התפעול, וכמה הגיעו למסירה בפועל. ככה רואים איפה אנשים נושרים.</Help></h2>
+            <h2 id="admFunnel">משפך ההמרה<Help id="h-funnel">מתוך כל הבקשות שנשלחו בתקופה: כמה בעלי הפריטים אישרו, כמה שוכרים שילמו את דמי השריון, וכמה הגיעו למסירה בפועל. ככה רואים איפה אנשים נושרים.</Help></h2>
             <div className="big">{pct(f.pickedUp)}%<small>מהבקשות הגיעו למסירה</small></div>
             <ol className="adm-steps">
               {([['בקשות שנשלחו', f.requested], ['בעל הפריט אישר', f.approved], ['השוכר שילם', f.paid], ['הפריט נמסר', f.pickedUp]] as const).map(([l, n], i) => (

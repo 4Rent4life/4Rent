@@ -8,7 +8,7 @@ import { isOpen, type BookingRow, type ChatMessage } from '@/lib/booking';
 import { loadMessages, markRead, myBookings, setBookingStatus, watchBooking } from '@/lib/bookings-client';
 import { profileHref } from '@/lib/reviews';
 import { useStore } from '@/lib/store';
-import { Avatar, StatusPill } from './BookingBits';
+import { Avatar, RoleTag, StatusPill } from './BookingBits';
 import { ConfirmDialog, type Confirm } from '@/components/ui/ConfirmDialog';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
@@ -64,6 +64,8 @@ export function BookingPage({ id }: { id: number }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [b?.id, b?.status, msgs.length, uid]);
 
+  // while the saved sign-in is still being read, show the loading shape, not "please sign in"
+  if (!s.user && !s.authReady) return <main id="main" className="wrap bk-page"><div className="chat-shell sk" aria-busy="true" aria-label="טוען את ההזמנה" /></main>;
   if (!s.user) return (
     <main id="main" className="wrap bk-page">
       <div className="bk-empty">
@@ -91,7 +93,7 @@ export function BookingPage({ id }: { id: number }) {
   const act = async (to: string, done: string) => {
     setBusy(true);
     try { await setBookingStatus(b.id, to); s.toast(done); await loadBooking(); s.refreshInbox(); }
-    catch (e) { s.toast(errorText(e)); }
+    catch (e) { s.toast(errorText(e), 'err'); }
     finally { setBusy(false); }
   };
   const ask = (c: Confirm) => { setInfo(false); setConfirming(c); };
@@ -105,7 +107,7 @@ export function BookingPage({ id }: { id: number }) {
         run: () => act('cancelled_by_renter', 'ההזמנה בוטלה'),
       } : {
         title: 'לבטל הזמנה שכבר אישרת?', danger: true, ok: 'כן, לבטל', cancel: 'לא, להשאיר',
-        text: `${other} סומך/ת על האישור שלך. ביטול אחרי אישור נרשם כ"נקודת אמינות": 2 ביטולים = השעיה ל-30 יום.`,
+        text: `${other} סומך/ת על האישור שלך ותכנן/ה לפיו. ביטול אחרי אישור נרשם לך כ"נקודת אמינות": זה נשאר בחשבון שלך, ונקודות אמינות עלולות להוביל להשעיה או להסרה מהאתר.`,
         run: () => act('cancelled_by_owner', 'ההזמנה בוטלה'),
       })}>ביטול {b.status === 'requested' ? 'הבקשה' : 'ההזמנה'}</button>
     </div>
@@ -128,6 +130,7 @@ export function BookingPage({ id }: { id: number }) {
                 {record && <span className="chat-rec">{record}</span>}
               </span>
             </Link>
+            <RoleTag role={b.role} />
             <StatusPill r={b} />
             <button type="button" className="chat-info" aria-haspopup="dialog" onClick={() => setInfo(true)}>
               <Icon name="doc" /><span>פרטים</span>
