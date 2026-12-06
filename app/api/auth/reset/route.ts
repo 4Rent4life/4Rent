@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   const { username } = await req.json().catch(() => ({})) as { username?: string };
   const name = typeof username === 'string' ? username.trim().toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 20) : '';
   if (!name) return Response.json({ ok: true });
-  if (limited(`reset:ip:${clientIp(req)}`, 20, 60 * 60e3) || limited(`reset:user:${name}`, 6, 60 * 60e3)) {
+  if (await limited(`reset:ip:${clientIp(req)}`, 20, 60 * 60e3) || await limited(`reset:user:${name}`, 6, 60 * 60e3)) {
     console.warn('reset: rate limited');
     return Response.json({ ok: true });
   }

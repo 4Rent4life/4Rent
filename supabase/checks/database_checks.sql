@@ -509,5 +509,10 @@ select public.booking_transition((select v from t where k = 'b5'), 'cancelled_by
 select tests.system();
 select tests.ok((select count(*) = 1 from public.payments where booking_id = (select v from t where k = 'b5') and kind = 'refund'), 'a renter cancelling within 72 hours of paying gets the fees back');
 select tests.ok((select count(*) = 4 from information_schema.columns where table_schema = 'public' and table_name = 'booking_media' and column_name in ('taken_at', 'lat', 'lon', 'accuracy_m')), 'handover photos keep when and where they were taken');
+select tests.ok(not public.rate_hit('check:rate', 2, 60) and not public.rate_hit('check:rate', 2, 60) and public.rate_hit('check:rate', 2, 60), 'the third try inside a window is over the limit');
+select tests.ok(not public.rate_hit('check:other', 2, 60), 'another key has its own count');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.fails($$select public.rate_hit('check:rate', 2, 60)$$, 'a signed-in user cannot touch the rate limits');
+select tests.system();
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;

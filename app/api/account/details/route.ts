@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   const a = admin();
   if (!a || !token) return Response.json({ error: 'צריך להתחבר מחדש' }, { status: 401 });
-  if (limited(`details:${clientIp(req)}`, 20, 10 * 60e3)) return Response.json({ error: 'יותר מדי שינויים. נסו שוב בעוד כמה דקות.' }, { status: 429 });
+  if (await limited(`details:${clientIp(req)}`, 20, 10 * 60e3)) return Response.json({ error: 'יותר מדי שינויים. נסו שוב בעוד כמה דקות.' }, { status: 429 });
   const { data: { user } } = await a.auth.getUser(token);
   if (!user) return Response.json({ error: 'צריך להתחבר מחדש' }, { status: 401 });
 

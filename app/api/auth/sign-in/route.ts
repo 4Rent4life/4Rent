@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   if (typeof username !== 'string' || typeof password !== 'string' || !username || !password)
     return Response.json({ error: WRONG }, { status: 400 });
   const name = username.trim().toLowerCase().slice(0, 40);
-  if (limited(`in:ip:${clientIp(req)}`, 20, 15 * 60e3) || limited(`in:user:${name}`, 8, 15 * 60e3))
+  if (await limited(`in:ip:${clientIp(req)}`, 20, 15 * 60e3) || await limited(`in:user:${name}`, 8, 15 * 60e3))
     return Response.json({ error: 'יותר מדי ניסיונות. נסו שוב בעוד רבע שעה.' }, { status: 429 });
 
   try {
