@@ -30,7 +30,7 @@ export function HandoverView({ b, data, uid, err, load, demo }: {
 
   const back = <Link href={`/bookings/${b.id}`} className="link-btn">חזרה להזמנה ולצ&apos;אט</Link>;
   const screen = (icon: string, title: string, text: string) => (
-    <main id="main" className="wrap bk-page"><div className="bk-empty">
+    <main id="main" className="wrap bk-page hd-screen"><div className="bk-empty">
       <span className="bk-empty-ic"><Icon name={icon} /></span><h1>{title}</h1><p>{text}</p>{back}
     </div></main>
   );

@@ -159,3 +159,4 @@ Israeli peer-to-peer rental marketplace. Hebrew, right-to-left. Business plan:
 - 2026-12-06 (late): admin log has no notes column any more (old reasons and handled-alert cases are no longer shown; the reason is still stored and shown on a user's / booking's own history).
 - 2026-12-06 (late): footer links are 44px-high touch targets on touch screens (layout.css, pointer:coarse).
 - 2026-12-06 (late): phones: less empty space between the last FAQ question and the footer (home.css, .faq padding-bottom 24px).
+- 2026-12-06 (late): the short handover screens (not yet / cancelled) no longer reserve 60vh: the footer follows the content (`hd-screen` in handover.css).

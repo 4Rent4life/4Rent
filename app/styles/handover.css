@@ -70,6 +70,11 @@ details.done-compare {
   scroll-snap-align: start;
 }
 
+/* the short "not yet / cancelled" screens: the footer follows the content, no tall empty area */
+.hd-screen {
+  min-height: 0;
+}
+
 /* ---------------------------------------------------------------- the page */
 .hd-page {
   max-width: 640px;
