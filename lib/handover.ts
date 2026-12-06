@@ -28,7 +28,7 @@ export function checklist(stage: Stage, side: Side, noMedia: boolean): { key: st
     { key: 'parts', text: 'כל האביזרים והחלקים שסיכמנו נמסרו' },
     { key: 'return_plan', text: 'סיכמנו מתי ואיפה מחזירים את הפריט' }];
   if (side === 'owner') return [...photos,
-    { key: 'compared', text: 'השוויתי את הפריט לתיעוד מהמסירה', hint: 'התמונות מהמסירה מופיעות למעלה.' },
+    { key: 'compared', text: 'השוויתי את הפריט לתיעוד מהמסירה' },
     { key: 'parts_counted', text: 'בדקתי שכל האביזרים והחלקים חזרו' }];
   return [...photos,
     { key: 'handed_back', text: 'החזרתי את הפריט לבעליו' },
