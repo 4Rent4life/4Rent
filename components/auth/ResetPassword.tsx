@@ -56,7 +56,7 @@ export function Reset({ onDone, go }: StepProps) {
             <p className="err" role="alert">{errs.code}</p></div>
           <div className="f"><label htmlFor="rsPass">סיסמה חדשה</label>
             <PasswordInput id="rsPass" value={p} onChange={setP} autoComplete="new-password" />
-            <p className="hint-sm">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p><p className="err" role="alert">{errs.pass}</p></div>
+            {errs.pass !== PASS_MSG && <p className="hint-sm">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p>}<p className="err" role="alert">{errs.pass}</p></div>
           <button className="btn-primary wide" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'שומרים…' : 'שמירת הסיסמה'}</button>
           <div className="auth-links">
             <button type="button" className="link-btn" onClick={() => { setStep(1); setErrs({}); setCode(''); }}>שם משתמש אחר</button>

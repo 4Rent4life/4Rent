@@ -101,7 +101,7 @@ export function SignUp({ onDone }: StepProps) {
             <p className={`hint-sm user-hint ${hint.tone}`} id="upUserHint" aria-live="polite">{hint.text}</p></div>
           <div className="f"><label htmlFor="upPass">סיסמה</label>
             <PasswordInput id="upPass" value={f.pass} onChange={v => setF(x => ({ ...x, pass: v }))} autoComplete="new-password" describedBy="upPassHint" invalid={!!errs.pass} />
-            <p className="hint-sm" id="upPassHint">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p><p className="err" role="alert">{errs.pass}</p></div>
+            {errs.pass !== PASS_MSG && <p className="hint-sm" id="upPassHint">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p>}<p className="err" role="alert">{errs.pass}</p></div>
           <div className="f"><label htmlFor="upEmail">מייל</label>
             <input id="upEmail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} dir="ltr" value={f.email} onChange={set('email')} aria-describedby="upEmailHint" aria-invalid={!!errs.email || undefined} />
             <p className="hint-sm" id="upEmailHint">נשלח למייל קוד אימות בן 6 ספרות.</p><p className="err" role="alert">{errs.email}</p></div>
