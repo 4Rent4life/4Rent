@@ -55,7 +55,7 @@ export function StreetBox({ city, value, onChange, inputId, nextId, invalid, des
     <div className="loc city-box" ref={box}>
       <div className="input-wrap">
         <input id={inputId} type="text" role="combobox" autoComplete="off" spellCheck={false} maxLength={200}
-          placeholder={city ? 'שם הרחוב' : 'קודם יישוב'}
+          placeholder={city ? 'שם הרחוב' : 'קודם יש לבחור יישוב'} disabled={!city}
           aria-expanded={shown} aria-controls={listId} aria-autocomplete="list" aria-invalid={invalid || undefined} aria-describedby={describedBy}
           aria-activedescendant={shown ? `${listId}-${active}` : undefined}
           value={value}
