@@ -3,7 +3,7 @@
 // the photos from the start to compare, and "להזמין שוב" for the renter while the item is listed.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { type BookingRow } from '@/lib/booking';
+import { type BookingRow, againHref } from '@/lib/booking';
 import { supabase } from '@/lib/items';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
@@ -39,9 +39,7 @@ export function Completed({ b, other }: { b: BookingRow; other: string }) {
     s.toast('תודה! הדירוג נשמר');
     s.refreshInbox();
   };
-  // one tap: the item page picks the nearest free dates of the same length and opens the request
-  const days = Math.round((Date.parse(b.last_day.slice(0, 10)) - Date.parse(b.first_day.slice(0, 10))) / 864e5) + 1;
-  const again = b.role === 'renter' && listed && <Link href={`/item/${b.item_id}?again=${days}`} className={mine ? 'btn-primary sm' : 'btn-ghost sm'}><Icon name="cal" />להזמין שוב</Link>;
+  const again = b.role === 'renter' && listed && <Link href={againHref(b)} className={mine ? 'btn-primary sm' : 'btn-ghost sm'}><Icon name="cal" />להזמין שוב</Link>;
   const compare = s.user && (
     <details className="done-compare">
       <summary>התמונות מתחילת ההשכרה, להשוואה</summary>

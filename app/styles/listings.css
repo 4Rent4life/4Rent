@@ -844,3 +844,105 @@
 .suggest button:hover, .suggest button:focus-visible {
   background: var(--peach);
 }
+
+/* "חיפושים אחרונים" under an empty search box (components/listings/RecentSearches.tsx):
+   a small card with a heading row and one row per search, like a search engine's history */
+.rs-box {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline: 0;                       /* exactly the search field's width */
+  z-index: 30;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-2);
+  padding: 6px 0;
+  text-align: start;
+}
+
+.rs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 14px 6px;
+}
+
+.rs-head b {
+  font-size: 13.5px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.rs-clear {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ember-dark);
+  min-height: 32px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.rs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rs-list li {
+  display: flex;
+  align-items: center;
+}
+
+.rs-pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15.5px;
+  color: var(--navy);
+  text-align: start;
+  cursor: pointer;
+}
+
+.rs-pick svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--muted);
+}
+
+.rs-pick span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rs-del {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.rs-del svg {
+  width: 16px;
+  height: 16px;
+}
+
+.rs-pick:hover, .rs-pick:focus-visible, .rs-del:hover, .rs-del:focus-visible {
+  background: var(--page);
+}

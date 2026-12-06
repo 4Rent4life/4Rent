@@ -39,19 +39,53 @@
   font-weight: 800;
 }
 
-/* after the rental: the start photos folded under the rating */
-.done-compare {
-  margin-top: 12px;
+/* after the rental: the start photos folded under the rating. Its own small frame (not the
+   site's big FAQ "details" card) and one row of equal thumbnails that scrolls sideways, so
+   the photos always stay inside the frame, also in the phone chat's banner. */
+details.done-compare {
+  flex: none;                            /* its own full row, in the row banner and the column rating box */
+  width: 100%;
+  min-width: 0;
+  margin: 4px 0 0;
+  background: #fff;
+  border: 1px solid rgba(23,96,79,.18);
+  border-radius: 14px;
+  overflow: hidden;
 }
 
 .done-compare summary {
-  cursor: pointer;
-  font-weight: 700;
+  padding: 10px 14px;
+  font-size: 14.5px;
   color: var(--navy);
 }
 
+.done-compare summary::after {
+  font-size: 1.25rem;
+}
+
 .done-compare .start-photos {
-  margin-top: 10px;
+  padding: 0 14px 14px;
+}
+
+.done-compare .pk-media {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.done-compare .pk-media li {
+  flex: 0 0 112px;
+  height: 112px;
+  scroll-snap-align: start;
+}
+
+.done-compare .pk-stamp {
+  white-space: nowrap;                   /* the date stays one line on the small photo */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---------------------------------------------------------------- the page */

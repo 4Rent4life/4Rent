@@ -176,6 +176,12 @@
   min-width: 0;
 }
 
+.inbox-link small, .rate-due small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .inbox-link small {
   color: var(--muted);
   font-size: 13.5px;
@@ -303,6 +309,9 @@ a.note-link:hover {
   line-height: 1.5;
   color: var(--body-ink);
   margin: 0;
+  white-space: nowrap;                   /* every notification is one short line (lib/note-text.ts) */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* notifications by kind: waiting for you (warm), done (green), info (grey); orange dot = unread */

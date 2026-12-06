@@ -17,6 +17,7 @@ import { useAccount } from './useAccount';
 import { useDialogs } from './useDialogs';
 import { useFavorites } from './useFavorites';
 import { useInbox } from './useInbox';
+import { useRecentSearches } from './useRecentSearches';
 import { useLocation } from './useLocation';
 import { useSearch } from './useSearch';
 
@@ -49,6 +50,10 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const uid = user?.id ?? null;
   const { favs, toggleFav } = useFavorites({ uid, userRef, requireLogin, toast });
   const inbox = useInbox(uid);
+  // every search that runs (hero, header, a suggestion) goes into "חיפושים אחרונים"
+  const recentSearches = useRecentSearches(uid);
+  const { addRecent } = recentSearches;
+  useEffect(() => { if (search.q) addRecent(search.q); }, [search.q, addRecent]);
 
   const { clearFilters } = search;
   const toTop = (smooth = false) => requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -86,6 +91,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
     requireLogin, runPending: account.runPending,
     favs, toggleFav,
     ...inbox,
+    ...recentSearches,
     dialogs, open, toast, toastMsg,
   };
 }
