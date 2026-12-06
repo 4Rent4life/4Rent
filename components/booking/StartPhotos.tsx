@@ -4,7 +4,6 @@
 // the item with how it was handed over. Shows nothing when there are none.
 import { useEffect, useState } from 'react';
 import { loadHandoverMedia, type HandoverMedia } from '@/lib/handover-media';
-import { stampShort, stampText } from '@/lib/live-photo';
 
 export function StartPhotos({ bookingId, me, other, title = 'התמונות מתחילת ההשכרה' }: {
   bookingId: number; me: string; other: string; title?: string;
@@ -25,7 +24,6 @@ export function StartPhotos({ bookingId, me, other, title = 'התמונות מת
                 : <video src={`${m.url}#t=0.1`} muted playsInline preload="metadata" />}
             </a>
             <span className="pk-who">{m.uploader_id === me ? 'שלי' : other}</span>
-            {m.taken_at && <span className="pk-stamp" title={stampText({ taken_at: m.taken_at, lat: m.lat, lon: m.lon })}>{stampShort({ taken_at: m.taken_at, lat: m.lat, lon: m.lon })}</span>}
           </li>
         ))}
       </ul>

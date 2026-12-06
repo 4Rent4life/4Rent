@@ -4,7 +4,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { DatePicker } from '@/components/ui/DatePicker';
-import { TitleSuggest } from '@/components/listings/TitleSuggest';
 import { RecentSearches } from '@/components/listings/RecentSearches';
 import { Icon } from '@/components/ui/Icon';
 import { LocationBox, type Place } from './LocationBox';
@@ -40,7 +39,6 @@ export function Hero() {
               <div className="input-wrap"><Icon name="search" />
                 <input id="q" type="search" placeholder="מצלמה, אוהל…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onFocus={() => setQFocus(true)} onBlur={() => setQFocus(false)} />
               </div>
-              <TitleSuggest text={q} onPick={t => { setQ(t); s.setQ(t); s.setPlace(place); s.toResults(); }} />
               <RecentSearches show={qFocus && !q.trim()} onPick={t => { setQ(t); s.setQ(t); s.setPlace(place); (document.activeElement as HTMLElement | null)?.blur(); s.toResults(); }} />
             </div>
             <div className="field">

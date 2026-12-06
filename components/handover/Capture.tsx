@@ -1,11 +1,11 @@
 'use client';
 // The two big camera buttons of the photo step. A photo opens the phone's camera (live only:
-// a file from the gallery is refused), gets its date/time/place stamp, and is shown full size
+// a file from the gallery is refused), its time and place are saved with it (never shown), and it is shown full size
 // with "keep" or "take again" before it is saved. The video is recorded in the page
 // (VideoRecorder). Saved files go to the phone's storage first (useShots), then up.
 import { useRef, useState } from 'react';
 import type { Stamp } from '@/lib/handover-media';
-import { isFresh, makeStamp, stampImage } from '@/lib/live-photo';
+import { isFresh, makeStamp, shrinkPhoto } from '@/lib/live-photo';
 import { checkMedia } from '@/lib/media';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
@@ -28,7 +28,7 @@ export function Capture({ photosLeft, videoLeft, onSave }: { photosLeft: number;
     setBusy(true);
     try {
       const stamp = await makeStamp(f);
-      const blob = await stampImage(f, stamp);
+      const blob = await shrinkPhoto(f);
       setReview({ kind: 'image', blob, ext: 'jpg', stamp, url: URL.createObjectURL(blob) });
     } catch { setErr('לא הצלחנו לקרוא את התמונה. נסו לצלם שוב.'); }
     finally { setBusy(false); }

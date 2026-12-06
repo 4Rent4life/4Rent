@@ -3,6 +3,7 @@
 // page: both sides, money, pickup progress, payments, the chat (behind a logged
 // confirm, logged), notes and a system cancel.
 import { HandoverReports } from './HandoverReports';
+import { HandoverMedia } from './HandoverMedia';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -120,15 +121,7 @@ function AdminBooking({ id }: { id: number }) {
             {!chat ? <p className="muted-s">אלה תכתובות פרטיות, ולכן הן מוסתרות. ההצגה נרשמת ביומן הפעולות.</p> : (
               <>
                 {chat.messages.length ? <ul className="adm-chat">{chat.messages.map(m => <li key={m.id}><small>{m.sender} · {dateTime(m.created_at)}</small><div>{m.body}</div></li>)}</ul> : <p className="adm-empty">אין הודעות</p>}
-                {chat.media.length > 0 && <ul className="adm-media">{chat.media.map(m => (
-                  <li key={m.id}><a href={m.url} target="_blank" rel="noopener noreferrer" title={`${m.uploader} · ${dateTime(m.created_at)}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {m.type === 'image' ? <img src={m.url} alt={`תמונה מהאיסוף, צילם ${m.uploader}`} /> : <video src={m.url} muted playsInline preload="metadata" aria-label={`סרטון מהאיסוף, צילם ${m.uploader}`} />}
-                  </a>
-                  <small>{m.stage === 'return' ? 'החזרה' : 'מסירה'} · {m.uploader} · {dateTime(m.taken_at ?? m.created_at)}
-                    {m.lat !== null && m.lon !== null && <> · <a href={`https://www.openstreetmap.org/?mlat=${m.lat}&mlon=${m.lon}#map=17/${m.lat}/${m.lon}`} target="_blank" rel="noopener noreferrer">מיקום</a></>}</small>
-                  </li>
-                ))}</ul>}
+                <HandoverMedia media={chat.media} />
               </>
             )}
           </section>

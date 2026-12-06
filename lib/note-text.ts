@@ -1,7 +1,8 @@
 // The bell shows every notification on one line: the item name as the title and one short line
 // under it. The database writes longer texts (and older rows still carry older wording), so this
 // file turns each known text into its short line; anything unknown keeps only its first
-// sentence. Add a line here when the database gets a new notification text.
+// sentence. A new notification text in a migration makes tests/note-text.test.ts fail until
+// it has its short line here.
 
 const SHORT: [RegExp, string][] = [
   [/^יש לך 24 שעות/, 'יש לך 24 שעות לענות'],
