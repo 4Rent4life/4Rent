@@ -153,6 +153,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `useSearch.ts` | The search state and its result lists (rules in `lib/search.ts`) |
 | `useSearchLog.ts` | Logs each distinct search once (no user id) for "מה מחפשים באזור שלך" |
 | `useRecentSearches.ts` | "חיפושים אחרונים": the person's last searches, in this browser per account |
+| `useHandledNotes.ts` | which "waiting for you" bell notifications are done (clicked, or the booking moved on): they turn white |
 | `useAccount.ts` | The signed-in account, profile photo, `requireLogin` ("sign in first, then do it") |
 | `useFavorites.ts` | The hearts |
 | `useInbox.ts` | The bell, unread chats, my bookings and finished rentals not rated yet (`rateDue`), live |

@@ -99,6 +99,7 @@ export function SidePanel() {
                 {s.notes.length ? (
                   <ul className="note-list">
                     {s.notes.map(n => {
+                      const handled = noteTone(n) === 'act' && s.isHandled(n);   // done: shown white
                       const inner = (
                         <>
                           <span className="note-ic"><Icon name={noteIcon(n)} /></span>
@@ -106,13 +107,13 @@ export function SidePanel() {
                             <span className="note-top"><b>{n.title}</b><small>{whenShort(n.created_at)}</small></span>
                             {n.body && <p>{noteLine(n.body)}</p>}
                           </div>
-                          {noteTone(n) === 'act' && <span className="sr-only">דורש פעולה שלך. </span>}
+                          {noteTone(n) === 'act' && !handled && <span className="sr-only">דורש פעולה שלך. </span>}
                           {!n.read_at && <span className="note-new" aria-hidden="true" />}
                         </>
                       );
                       return (
-                        <li key={n.id} className={`note ${noteTone(n)}${n.read_at ? '' : ' unread'}`}>
-                          {n.link ? <Link href={n.link} className="note-link" onClick={close}>{inner}</Link> : <div className="note-link">{inner}</div>}
+                        <li key={n.id} className={`note ${noteTone(n)}${handled ? ' handled' : ''}${n.read_at ? '' : ' unread'}`}>
+                          {n.link ? <Link href={n.link} className="note-link" onClick={() => { s.markOpened(n.id); close(); }}>{inner}</Link> : <div className="note-link">{inner}</div>}
                         </li>
                       );
                     })}
