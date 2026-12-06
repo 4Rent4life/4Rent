@@ -195,26 +195,28 @@
   margin: 26px 0 26px;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: repeat(3,auto);   /* 1-2-3 down the first column, 4-5-6 beside them */
-  grid-auto-flow: column;
-  gap: 18px 28px;
+  gap: 12px;                            /* one step per row, 1 to 6 top to bottom */
+  max-width: 680px;
 }
 
 .steps li {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   align-items: flex-start;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 16px 18px;
 }
 
 .steps .n {
   flex: none;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: var(--peach);
+  background: var(--apricot);
   color: var(--ember-dark);
   font-family: var(--display);
   font-weight: var(--display-w);
@@ -238,6 +240,7 @@
   display: none;
   flex-direction: column;
   overflow: hidden;
+  background: #FBF3EA;                  /* warm sand: calm, not clinical white */
 }
 
 .guide[open] {
@@ -251,7 +254,7 @@
   padding: 18px 24px;
   border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
-  background: #fff;
+  background: #FBF3EA;
 }
 
 .guide-top h2 {
@@ -413,21 +416,18 @@
   color: #A6E6D1;
 }
 
-/* phones: still two columns of three; the number sits above its text so both columns fit */
+/* phones: the same rows, a little tighter */
 @media (max-width:600px) {
   .steps {
-    gap: 16px 14px;
+    gap: 10px;
   }
   .steps li {
-    flex-direction: column;
-    gap: 6px;
+    gap: 14px;
+    padding: 14px;
   }
   .steps .n {
-    width: 36px;
-    height: 36px;
-    font-size: 1.1rem;
-  }
-  .guide .steps p {
-    font-size: 14px;
+    width: 38px;
+    height: 38px;
+    font-size: 1.15rem;
   }
 }
