@@ -113,6 +113,9 @@
 
 /* big buttons: 56px tall, the full width on phones */
 .hd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   min-height: 56px;
   padding-inline: 22px;
   font-size: 18px;
