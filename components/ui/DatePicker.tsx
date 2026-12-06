@@ -194,7 +194,7 @@ export function DatePicker({ value, onChange, labelId, boxed, describedBy, place
               }}>
               {rows.map((row, ri) => (
                 <tr key={ri}>{row.map((d, ci) => {
-                  if (!d) return <td key={ci} role="gridcell" />;
+                  if (!d) return <td key={ci} role="gridcell" className="dp-blank" />;
                   const busyDay = !!isBusy?.(d) && d >= today;
                   const past = d < today || busyDay;
                   const t = d.getTime();

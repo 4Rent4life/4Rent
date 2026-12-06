@@ -304,6 +304,20 @@
 
 .results-bar .filter-state {
   margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: nowrap;                    /* name, count and "ניקוי" always on ONE line */
+  white-space: nowrap;
+}
+
+.results-bar .filter-state b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;              /* a long search is cut with …, the count stays */
+}
+
+.results-bar .filter-state .fs-count, .results-bar .filter-state .link-btn {
+  flex: none;
 }
 
 .view-toggle {

@@ -174,10 +174,21 @@
 }
 
 .bk-item svg {
-  width: 18px;
+  width: 20px;
   height: 18px;
   color: var(--muted);
   flex: none;
+}
+
+/* the avatar, the calendar and the status icon share one 20px column, one above the other */
+.bk-row .bk-meta .bk-pill {
+  padding-inline-start: 4px;
+  margin-inline-start: -4px;
+}
+
+.bk-row .bk-meta .bk-pill svg {
+  width: 20px;
+  height: 14px;
 }
 
 .bk-bottom {

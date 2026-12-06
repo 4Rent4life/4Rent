@@ -1,22 +1,25 @@
 'use client';
-// The item page's booking box (dates, price breakdown, "שליחת בקשת הזמנה") and, on phones,
+// The item page's booking box (price and pickup place, dates, price breakdown, "שליחת בקשת הזמנה") and, on phones,
 // the short price bar at the bottom of the screen. State comes from useBookingRequest.
 import type { Item } from '@/lib/data';
 import { UNIT_LABEL } from '@/lib/data';
+import { kmText } from '@/lib/geo';
 import { FEE, ils, listPrice } from '@/lib/money';
+import { useStore } from '@/lib/store';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Icon } from '@/components/ui/Icon';
 import { isoDay as iso } from '@/lib/booking';
-import { WhyHere } from './WhyHere';
 import type { BookingRequest } from './useBookingRequest';
 
 export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
   const { dates, fees: f } = b;
+  const s = useStore(), d = s.distTo(it);
   return (
     <aside className="book" aria-label="הזמנה">
       <div className="book-card" ref={b.bookRef}>
         <p className="book-price"><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}</p>
         {it.ownerWeekPrice && it.unit === 'day' ? <p className="book-week">או {ils(listPrice(it.ownerWeekPrice))} לשבוע שלם</p> : null}
+        <p className="book-place"><Icon name="pin" />איסוף: {it.city}{d !== null && <> · {kmText(d)} {s.near ? `מ${s.region.slice(2)}` : 'ממך'}</>}</p>
         {b.rate < FEE && <p className="book-loyal"><Icon name="award" />זו ההשכרה השלישית שלך מ{it.ownerFirstName}: דמי שריון של 5% בלבד במקום 7.5%.</p>}
         <div className="f">
           <span className="field-label" id="bDatesLbl">תאריכי השכרה</span>
@@ -34,7 +37,6 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
         <button className="btn-primary wide" type="button" onClick={b.send}>שליחת בקשת הזמנה{it.ownerFirstName ? ` ל${it.ownerFirstName}` : ''}</button>
         <p className="m-note"><Icon name="clock" />במידה והמשכיר אינו מגיב תוך 24 שעות, בקשתך תיסגר עקב חוסר זמינותו.</p>
         <p className="m-note"><Icon name="lock" />שמו של המשכיר, מספר הטלפון שלו וכתובת האיסוף המדויקת נחשפים לאחר תשלום דמי השריון.</p>
-        <WhyHere it={it} />
       </div>
     </aside>
   );
