@@ -1,8 +1,9 @@
 'use client';
 // A grid of handover photos and videos: uploaded ones, and mine that still wait on the phone
-// (marked "בטלפון") or were refused (with the reason). Each opens full size; mine can be deleted
+// (marked "בטלפון") or were refused (with the reason). Each opens full size on our site; mine can be deleted
 // until the report is sent.
 import { Icon } from '@/components/ui/Icon';
+import { MediaThumb } from './MediaThumb';
 
 export type GridShot = {
   key: string; url: string; kind: 'image' | 'video';
@@ -17,12 +18,7 @@ export function ShotGrid({ shots, label }: { shots: GridShot[]; label: string })
         const name = `${s.kind === 'image' ? 'תמונה' : 'סרטון'} ${i + 1}`;
         return (
           <li key={s.key} className={s.state}>
-            <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${name}, פתיחה בגודל מלא`}>
-              {s.kind === 'image'
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={s.url} alt="" loading="lazy" />
-                : <video src={`${s.url}#t=0.1`} muted playsInline preload="metadata" />}
-            </a>
+            <MediaThumb url={s.url} kind={s.kind} name={name} />
             {s.kind === 'video' && <span className="shot-kind"><Icon name="video" />סרטון</span>}
             {s.who && <span className="shot-who">{s.who}</span>}
             {s.state === 'wait' && <span className="shot-state"><Icon name="offline" />בטלפון, יעלה כשתהיה קליטה</span>}

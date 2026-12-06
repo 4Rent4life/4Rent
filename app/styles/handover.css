@@ -726,3 +726,18 @@ details.hd-record[open] {
 @media (prefers-reduced-motion:reduce) {
   .hd-tick, .hd-tick-box, .cam-shutter span { transition: none; }
 }
+
+/* ---------- full-size photo / video viewer (MediaThumb) ---------- */
+.modal.hd-viewer {
+  width: min(900px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  background: #111;
+  display: grid;
+  place-items: center;
+}
+.hd-viewer img, .hd-viewer video {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 24px);
+  object-fit: contain;
+}
