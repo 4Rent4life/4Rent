@@ -9,7 +9,7 @@ import { ils, split } from '@/lib/money';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
 
-const ONE: Record<PriceUnit, string> = { day: 'ליום אחד', weekend: 'לסופ״ש אחד', week: 'לשבוע אחד', event: 'לאירוע אחד' };
+const ONE: Record<PriceUnit, string> = { day: 'ליום אחד', week: 'לשבוע אחד' };
 
 export function PriceEstimate({ title, cat, unit, at, price }: {
   title: string; cat: string; unit: PriceUnit; at: { lat: number; lon: number } | null; price: number;

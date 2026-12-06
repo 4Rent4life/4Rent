@@ -26,9 +26,7 @@ export const listPrice = (ownerPrice: number) => Math.ceil(Math.round(renterPric
 
 // How many price units a date span costs (same as public.price_units()).
 export function priceUnits(unit: PriceUnit, days: number) {
-  if (unit === 'day') return Math.max(days, 1);
-  if (unit === 'week') return Math.max(Math.ceil(days / 7), 1);
-  return 1;
+  return unit === 'week' ? Math.max(Math.ceil(days / 7), 1) : Math.max(days, 1);
 }
 
 /** What the owner's price comes to for a span of days (same as public.booking_price()):

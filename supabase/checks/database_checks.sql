@@ -63,8 +63,7 @@ select tests.ok((select (renter_fee, owner_fee, vat_included, deposit, pay_owner
 select tests.ok((select deposit = 5400 and pay_owner = 33300 from public.compute_fees(36000)), 'fees for ₪360: deposit ₪54, owner gets ₪333');
 select tests.ok((select deposit = 2 * renter_fee and renter_fee = owner_fee from public.compute_fees(4500)),
                 'odd amounts: both sides pay the same fee');
-select tests.ok(public.price_units('week', 8) = 2 and public.price_units('day', 3) = 3
-                and public.price_units('event', 5) = 1, 'price units per unit type');
+select tests.ok(public.price_units('week', 8) = 2 and public.price_units('day', 3) = 3, 'price units per unit type');
 
 -- ---------------------------------------------------------------- signup trigger
 select tests.ok((select count(*) = 4 from public.profiles where id::text like '_1111111%' or id::text like '_2222222%'
@@ -436,7 +435,8 @@ select tests.ok(public.booking_price(10000, 50000, 'day', 7) = 50000, 'a full we
 select tests.ok(public.booking_price(10000, 50000, 'day', 9) = 70000, 'week + 2 days');
 select tests.ok(public.booking_price(10000, 50000, 'day', 13) = 100000, 'leftover days never cost more than another week');
 select tests.ok(public.booking_price(10000, null, 'day', 9) = 90000, 'no weekly price: days');
-select tests.ok(public.booking_price(30000, null, 'weekend', 3) = 30000, 'weekend item: one unit');
+select tests.ok(not exists (select 1 from public.items where price_unit not in ('day', 'week'))
+                and exists (select 1 from pg_constraint where conname = 'items_price_unit_day_or_week'), 'listings are per day or per week only');
 select tests.ok((select count(*) >= 0 from public.busy_item_ids(public.israel_today(), public.israel_today() + 2)), 'busy_item_ids runs');
 select tests.ok((select (select v from t where k = 'item') in (select * from public.busy_item_ids(public.israel_today() + 45, public.israel_today() + 46))) is not null, 'busy_item_ids answers for a range');
 select public.increment_item_views((select v from t where k = 'item'));

@@ -12,7 +12,7 @@ import { Modal } from '@/components/ui/Modal';
 import { errorText } from '@/lib/errors';
 import { BlockedDates } from './BlockedDates';
 
-export const UNIT_SHORT: Record<string, string> = { day: 'ליום', weekend: 'לסופ״ש', week: 'לשבוע', event: 'לאירוע' };
+export const UNIT_SHORT: Record<string, string> = { day: 'ליום', week: 'לשבוע' };
 
 export function EditItemDialog({ it, hint, onClose, onSaved }: {
   it: MyItem | null; hint: { median: number; count: number } | null; onClose: () => void; onSaved: () => void;

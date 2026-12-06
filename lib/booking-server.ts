@@ -6,7 +6,7 @@ import { admin } from './server';
 import * as T from './email-templates';
 import { mailUser, siteUrl } from './mail';
 
-const UNIT: Record<string, string> = { day: 'ליום', weekend: 'לסופ״ש', week: 'לשבוע', event: 'לאירוע' };
+const UNIT: Record<string, string> = { day: 'ליום', week: 'לשבוע' };
 
 /** A Supabase client that acts as the user behind this request (RLS and RPC rules apply). */
 export function asUser(req: Request) {

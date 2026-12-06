@@ -5,7 +5,7 @@ import { itemLive, staffNewItem, type ItemData } from '@/lib/email-templates';
 import { mailStaff, mailUser } from '@/lib/mail';
 import { admin } from '@/lib/server';
 
-const UNIT: Record<string, string> = { day: 'ליום', weekend: 'לסופ״ש', week: 'לשבוע', event: 'לאירוע' };
+const UNIT: Record<string, string> = { day: 'ליום', week: 'לשבוע' };
 
 export async function POST(req: Request) {
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');

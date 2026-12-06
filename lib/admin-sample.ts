@@ -19,7 +19,7 @@ const users: UserRow[] = NAMES.map((n, i) => ({
 }));
 const items: ItemRow[] = TITLES.map((t, i) => ({
   id: 100 + i, title: t, status: i === 3 ? 'paused' : i === 8 ? 'removed' : 'active', category: CATS[i],
-  city: CITIES[i % CITIES.length], price: [9000, 6000, 25000, 18000, 7000, 12000, 15000, 6000, 7000, 22000][i], unit: i === 3 ? 'event' : 'day', views: 40 + i * 53, featured: i % 4 === 0,
+  city: CITIES[i % CITIES.length], price: [9000, 6000, 25000, 18000, 7000, 12000, 15000, 6000, 7000, 22000][i], unit: i === 3 ? 'week' : 'day', views: 40 + i * 53, featured: i % 4 === 0,
   created_at: D(i * 2 + 1), owner_id: `u${i % 12}`, owner: `${NAMES[i % 12]} ${LAST[i % 12]}`, cover: null, bookings: (i * 2) % 5, test: false,
 }));
 const bookings: BookingAdminRow[] = Array.from({ length: 18 }, (_, i) => {

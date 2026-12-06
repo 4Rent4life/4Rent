@@ -10,7 +10,7 @@ import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
 import { Err, ITEM_STATUS, Pill, ReasonDialog, RowMenu, useFlash } from './ui';
 
-const UNIT: Record<string, string> = { day: 'ליום', weekend: 'לסופ״ש', week: 'לשבוע', event: 'לאירוע' };
+const UNIT: Record<string, string> = { day: 'ליום', week: 'לשבוע' };
 
 export function AdminItems() {
   const sp = useSearchParams();

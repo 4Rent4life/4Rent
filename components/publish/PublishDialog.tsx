@@ -17,7 +17,7 @@ import { StreetBox } from './StreetBox';
 import { Published } from './Published';
 import { publishItem } from './publishItem';
 
-const UNITS: PriceUnit[] = ['day', 'weekend', 'week', 'event'];
+const UNITS: PriceUnit[] = ['day', 'week'];
 
 export function PublishDialog() {
   const s = useStore();
