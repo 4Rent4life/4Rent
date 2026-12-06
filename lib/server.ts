@@ -29,16 +29,27 @@ export async function emailForUsername(username: string): Promise<string | null>
   return (data as string | null) ?? null;
 }
 
-// Simple fixed-window rate limit. Per server instance only (serverless instances
-// don't share memory), so it slows guessing down; Supabase Auth has its own limits on top.
+// Rate limit shared by every server instance: the count lives in the database (rate_hit,
+// migration 26). If the database cannot be reached it falls back to a count in this instance's
+// memory, so a database hiccup never blocks sign-in and the limit still slows guessing down.
 const hits = new Map<string, { n: number; until: number }>();
-export function limited(key: string, max: number, windowMs: number): boolean {
+function limitedHere(key: string, max: number, windowMs: number): boolean {
   const now = Date.now();
   const h = hits.get(key);
   if (!h || h.until < now) { hits.set(key, { n: 1, until: now + windowMs }); return false; }
   h.n += 1;
   if (hits.size > 5000) for (const [k, v] of hits) if (v.until < now) hits.delete(k);
   return h.n > max;
+}
+
+/** true = too many tries for this key inside the window. */
+export async function limited(key: string, max: number, windowMs: number): Promise<boolean> {
+  const a = admin();
+  if (a) {
+    const { data, error } = await a.rpc('rate_hit', { p_key: key, p_max: max, p_window_seconds: Math.ceil(windowMs / 1000) });
+    if (!error && typeof data === 'boolean') return data;
+  }
+  return limitedHere(key, max, windowMs);
 }
 
 export const clientIp = (req: Request) =>

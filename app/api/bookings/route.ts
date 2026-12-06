@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (!Number.isInteger(itemId) || !start || !end || !DAY.test(start) || !DAY.test(end))
     return Response.json({ error: 'בחרו תאריכים' }, { status: 400 });
   if (terms !== true) return Response.json({ error: 'כדי לשלוח בקשה צריך להסכים לתנאי ההשכרה' }, { status: 400 });
-  if (limited(`book:${clientIp(req)}`, 15, 60 * 60e3)) return Response.json({ error: 'שלחתם הרבה בקשות. נסו שוב בעוד שעה.' }, { status: 429 });
+  if (await limited(`book:${clientIp(req)}`, 15, 60 * 60e3)) return Response.json({ error: 'שלחתם הרבה בקשות. נסו שוב בעוד שעה.' }, { status: 429 });
 
   const { data, error } = await c.rpc('create_booking', {
     p_item_id: itemId, p_start: start, p_end: end, p_message: (message ?? '').slice(0, 1000),

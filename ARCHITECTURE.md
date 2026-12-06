@@ -132,7 +132,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `account.ts` | Sign-up, sign-in, reset, profile (browser side) |
 | `booking.ts` | Booking types, labels and date formats shared by pages and server (`isoDay`: a date as YYYY-MM-DD) |
 | `bookings-client.ts` | Browser calls to the booking API routes |
-| `booking-server.ts`, `server.ts` | Server-only helpers for the API routes (service role, rate limits, booking emails) |
+| `booking-server.ts`, `server.ts` | Server-only helpers for the API routes (service role, rate limits kept in the database, booking emails) |
 | `mail.ts`, `email-templates.ts` | Sending email (once per event, logged) and every email's text |
 | `admin-client.ts`, `admin-server.ts`, `admin-types.ts`, `finance-xlsx.ts`, `admin-sample.ts` | The staff area: browser cache, server actions, shapes, Excel export, local sample data |
 | `errors.ts` | `errorText()`: the message to show when something failed |
@@ -185,6 +185,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `notification_prefs`, `notification_log` | Per-user channel choices; every email sent (once per event) |
 | `search_alerts` | "קבלו התראה כשיתפרסם" |
 | `search_log` | Anonymous searches (90 days) for owner demand insights |
+| `rate_limits` | Tries counted per key for sign-in, reset, booking requests (`rate_hit()`, service role only; migration 26) |
 | `reports` | Users' reports of listings |
 | `admin_log`, `admin_notes`, `admin_handled` | Staff: action log, internal notes, cases marked handled (server only) |
 

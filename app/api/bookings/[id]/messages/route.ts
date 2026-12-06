@@ -13,7 +13,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const text = (body ?? '').trim();
   if (!Number.isInteger(id) || !text) return Response.json({ error: 'ההודעה ריקה' }, { status: 400 });
   if (text.length > 2000) return Response.json({ error: 'ההודעה ארוכה מדי (עד 2,000 תווים)' }, { status: 400 });
-  if (limited(`msg:${clientIp(req)}`, 60, 10 * 60e3)) return Response.json({ error: 'שלחתם הרבה הודעות ברצף. חכו רגע ונסו שוב.' }, { status: 429 });
+  if (await limited(`msg:${clientIp(req)}`, 60, 10 * 60e3)) return Response.json({ error: 'שלחתם הרבה הודעות ברצף. חכו רגע ונסו שוב.' }, { status: 429 });
 
   const { data: { user } } = await c.auth.getUser();
   if (!user) return Response.json({ error: 'צריך להתחבר קודם' }, { status: 401 });

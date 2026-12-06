@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     return Response.json({ error: BAD }, { status: 400 });
   if (!PASS_RE.test(password)) return Response.json({ error: 'הסיסמה צריכה לפחות 8 תווים, עם אות אחת וספרה אחת' }, { status: 400 });
   const name = username.trim().toLowerCase().slice(0, 40);
-  if (limited(`confirm:ip:${clientIp(req)}`, 20, 15 * 60e3) || limited(`confirm:user:${name}`, 6, 15 * 60e3))
+  if (await limited(`confirm:ip:${clientIp(req)}`, 20, 15 * 60e3) || await limited(`confirm:user:${name}`, 6, 15 * 60e3))
     return Response.json({ error: 'יותר מדי ניסיונות. נסו שוב בעוד רבע שעה.' }, { status: 429 });
 
   try {
