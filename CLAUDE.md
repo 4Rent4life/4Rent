@@ -154,3 +154,4 @@ Israeli peer-to-peer rental marketplace. Hebrew, right-to-left. Business plan:
 - 2026-12-06 (late): bottom bar בית/חיפוש while the finger-flick momentum is still scrolling down: the page is held still (body overflow hidden) during the glide up, so the downward run stops (`glidePageTo` in lib/scroll.ts; not yet checked on a real iPhone).
 - 2026-12-06 (late): admin booking page: handover photos/videos also open in a dialog on our site (MediaThumb), not a new tab.
 - 2026-12-06 (late): rate limits now live in the database (migration 26 `rate_limits` + `rate_hit()`, `limited()` in lib/server.ts is async; falls back to instance memory if the DB call fails). Migration 26 passes the local checks; NOT yet pushed to Supabase (needs the user's OK).
+- 2026-12-06 (late): migration 26 pushed to Supabase (checks pass remotely). Booking header: the renter's record line wraps instead of being cut.
