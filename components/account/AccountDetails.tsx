@@ -1,9 +1,10 @@
 'use client';
-// /account/details: photo, name, phone, password and marketing messages.
+// /account/details: photo, name, phone, username (UsernameChange) and marketing messages.
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { fmtPhone, marketingConsent, saveDetails, setMarketingConsent } from '@/lib/account';
 import { useStore } from '@/lib/store';
 import { AvatarPicker } from './AvatarPicker';
+import { UsernameChange } from './UsernameChange';
 import { Icon } from '@/components/ui/Icon';
 import { errorText } from '@/lib/errors';
 
@@ -21,6 +22,7 @@ export function AccountDetails() {
           <AvatarPicker />
         </section>
         <DetailsForm key={`${u.first}|${u.last}|${u.phone}`} />
+        <section className="acc-card" aria-label="שם משתמש"><UsernameChange /></section>
         <MarketingForm />
       </div>
     </>
@@ -58,10 +60,9 @@ function DetailsForm() {
         <input id="dPhone" type="tel" inputMode="tel" autoComplete="tel-national" dir="ltr" value={f.phone} onChange={set('phone')} {...bad('phone')} /></div>
       <p className="hint-sm">אחרים רואים רק את השם הפרטי. שם המשפחה והטלפון נמסרים לצד השני רק אחרי תשלום דמי השריון.</p>
       <dl className="acc-details">
-        <div><dt>שם משתמש</dt><dd dir="ltr">{u.username}</dd></div>
         <div><dt>מייל</dt><dd dir="ltr">{u.email}</dd></div>
       </dl>
-      <p className="hint-sm">אי אפשר לשנות כאן שם משתמש או מייל. צריך לשנות? כתבו לנו דרך &quot;צור קשר&quot; בתחתית האתר.</p>
+      <p className="hint-sm">שם המשתמש משנים בכרטיס למטה. את המייל אי אפשר לשנות כאן. צריך? כתבו לנו דרך &quot;צור קשר&quot; בתחתית האתר.</p>
       <div role="alert" id="dErr">{err && <p className="form-alert"><Icon name="x" />{err.text}</p>}</div>
       <button className="btn-primary" type="submit" disabled={busy || !dirty} aria-busy={busy}>{busy ? 'שומרים…' : 'שמירת השינויים'}</button>
     </form>

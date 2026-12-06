@@ -49,6 +49,8 @@ export async function POST(req: Request) {
     ['תזכורת לדרג (לשוכר)', T.rateReminder(b, 'עמרי', base, true)],
     ['תזכורת לאשר תיעוד החזרה', T.handoverReminder(b, 'עמרי', base, 'return', true, 8)],
     ['הסיסמה שונתה', T.passwordChanged('עמרי', base, when)],
+    ['קוד לשינוי שם משתמש', T.usernameCode('עמרי', '123456', 'omri.new')],
+    ['שם המשתמש שונה', T.usernameChanged('עמרי', 'omri', 'omri.new', base, when)],
     ['ברוכים הבאים', T.welcome('עמרי', base)],
   ];
 
