@@ -78,7 +78,7 @@ export function cancelledByRenter(b: BookingData, first: string, base: string): 
   const renter = b.renter_name || 'השוכר', dates = rangeLong(b.first, b.last);
   const subject = `ההזמנה של ${b.item_title} בוטלה`;
   const body = `<p>${hello(first)}</p><p>ההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} בוטלה על ידי ${esc(renter)}. התאריכים פנויים שוב להזמנות אחרות.</p>`;
-  return { subject, html: layout(subject, body, { label: 'להזמנות שלי', href: `${base}/bookings` }), text: `ההזמנה של ${b.item_title} (${dates}) בוטלה על ידי ${renter}.` };
+  return { subject, html: layout(subject, body, { label: 'להשכרות שלי', href: `${base}/bookings` }), text: `ההזמנה של ${b.item_title} (${dates}) בוטלה על ידי ${renter}.` };
 }
 
 export function cancelledByOwner(b: BookingData, first: string, base: string): Mail {
@@ -133,8 +133,8 @@ export function expiredToOwner(b: BookingData, first: string, base: string): Mai
   const subject = `פספסת בקשה מ${renter} על ${b.item_title}`;
   const body = `<p>${hello(first)}</p><p>הגיעה בקשה מ${esc(renter)} לשכור את <b>${esc(b.item_title)}</b> ל${esc(rangeLong(b.first, b.last))}, אבל היא פגה כי לא התקבלה תשובה תוך 24 שעות.</p>
     <p>תשובה מהירה עוזרת למצוא שוכרים. בפעם הבאה שתגיע בקשה, אפשר לאשר או לדחות בלחיצה אחת, גם מהטלפון.</p>
-    <p style="font-size:14px;color:#6B5A4E">הפריט כבר לא זמין לתקופה? אפשר להשהות אותו ב״ההזמנות שלי״ ← ״הפריטים שלי״, ואז לא יגיעו בקשות.</p>`;
-  return { subject, html: layout(subject, body, { label: 'להזמנות שלי', href: `${base}/bookings` }), text: `הבקשה של ${renter} על ${b.item_title} פגה בלי תשובה. ${base}/bookings` };
+    <p style="font-size:14px;color:#6B5A4E">הפריט כבר לא זמין לתקופה? אפשר להשהות אותו ב״ההשכרות שלי״ ← ״הפריטים שלי״, ואז לא יגיעו בקשות.</p>`;
+  return { subject, html: layout(subject, body, { label: 'להשכרות שלי', href: `${base}/bookings` }), text: `הבקשה של ${renter} על ${b.item_title} פגה בלי תשובה. ${base}/bookings` };
 }
 
 // ---------------------------------------------------------------- items
@@ -169,7 +169,7 @@ export function itemLive(it: ItemData, first: string, link: string, base: string
       ${btn(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`, 'שיתוף בפייסבוק', '#1877F2')}
     </p>
     <p style="margin:6px 0 0;font-size:14px;color:#6B5A4E">או העתיקו את הקישור: <a href="${link}">${link}</a></p>
-    <p style="margin:14px 0 0;font-size:14px;color:#6B5A4E">אפשר להשהות או להסיר את הפריט בכל רגע, ב״ההזמנות שלי״ ← ״הפריטים שלי״.</p>`,
+    <p style="margin:14px 0 0;font-size:14px;color:#6B5A4E">אפשר להשהות או להסיר את הפריט בכל רגע, ב״ההשכרות שלי״ ← ״הפריטים שלי״.</p>`,
     { label: 'לצפייה בפריט', href: link });
   return { subject: `הפריט שלך באוויר: ${it.title}`, html, text: `${it.title} פורסם ב-4Rent. לצפייה ולשיתוף: ${link}\nלניהול הפריטים: ${base}/bookings` };
 }

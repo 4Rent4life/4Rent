@@ -40,7 +40,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `/item/[id]` | Item page: gallery, owner, booking card, reviews, similar items (my own item: MineCard) | `components/item/ItemPage.tsx` |
 | `/owner/[key]` | Owner's public profile: items, badges, reviews | `components/item/OwnerPage.tsx` |
 | `/account` | Personal area overview (phone: the menu) | `components/account/AccountOverview.tsx` in `AccountArea.tsx` |
-| `/account/bookings` | "ההזמנות שלי": current / past, answer requests, rebook | `components/booking/BookingsPage.tsx` |
+| `/account/bookings` | "ההשכרות שלי": current / past, answer requests, rebook | `components/booking/BookingsPage.tsx` |
 | `/account/chats` | All chats | `components/account/AccountChats.tsx` |
 | `/account/items` | "המודעות שלי": money, cards, edit (`?edit=<id>`) | `components/account/MyItemsPage.tsx` |
 | `/account/favorites` | Saved items | `components/account/AccountFavorites.tsx` |

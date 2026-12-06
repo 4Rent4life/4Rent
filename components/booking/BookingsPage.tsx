@@ -18,7 +18,7 @@ type Tab = 'upcoming' | 'past';
 
 const TABS: Tab[] = ['upcoming', 'past'];
 
-const TAB_LABEL: Record<Tab, string> = { upcoming: 'הזמנות קיימות', past: 'הזמנות קודמות' };
+const TAB_LABEL: Record<Tab, string> = { upcoming: 'השכרות קיימות', past: 'השכרות קודמות' };
 
 /** Requests to me and my rentals. */
 export function BookingsPage() {
@@ -68,8 +68,8 @@ export function BookingsPage() {
   return (
     <>
       <div className="bk-head">
-        <h1>ההזמנות שלי</h1>
-        <div className="bk-tabs" role="tablist" aria-label="סוג ההזמנות"
+        <h1>ההשכרות שלי</h1>
+        <div className="bk-tabs" role="tablist" aria-label="סוג ההשכרות"
           onKeyDown={e => { if (e.key === 'ArrowLeft') step(1); if (e.key === 'ArrowRight') step(-1); }}>
           {TABS.map(t => {
             const badge = t === 'upcoming' ? upcomingBadge : 0;
@@ -87,7 +87,7 @@ export function BookingsPage() {
         {failed}{loading}
         {rows && tab === 'upcoming' && (
           <>
-            <BkList title="בקשות להשכרה אליי" rows={toMe} acting={acting} onAnswer={answer} records={records}
+            <BkList title="מושכר ממני" rows={toMe} acting={acting} onAnswer={answer} records={records}
               empty={<>כשמישהו יבקש לשכור פריט שלך, הבקשה תופיע כאן ויישלח מייל. <button type="button" className="link-btn" onClick={() => s.open('publish', true)}>לפרסום פריט</button></>} />
             <BkList title="בקשות שהגשתי" rows={fromMe}
               empty={<>מוצאים פריט, בוחרים תאריכים ושולחים בקשה. התשובה תגיע לכאן. <Link href="/#items" className="link-btn">לחיפוש פריטים</Link></>} />
@@ -138,14 +138,17 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records, a
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={photo} alt="" loading="lazy" />
                     : <Icon name="key" />}
-                  <Avatar name={r.other_first_name} path={r.other_avatar_path} size={26} />
                 </span>
                 <span className="bk-txt">
                   <span className="bk-top">
-                    <b>{r.other_first_name ?? '—'}</b>
+                    <b>{r.item_title}</b>
                     <small>{whenShort(r.last_message_at ?? r.created_at)}</small>
                   </span>
-                  <span className="bk-item">{r.item_title} · {rangeShort(r.first_day, r.last_day)}</span>
+                  <span className="bk-who">
+                    <Avatar name={r.other_first_name} path={r.other_avatar_path} size={20} />
+                    {r.role === 'owner' ? 'בהשכרה ל' : 'שוכרים מ'}{r.other_first_name ?? (r.role === 'owner' ? 'השוכר' : 'בעל הפריט')}
+                  </span>
+                  <span className="bk-item"><Icon name="cal" />{rangeShort(r.first_day, r.last_day)}</span>
                   {record && <span className="bk-renter"><Icon name="user" />{record}</span>}
                   {preview && (
                     <span className="bk-bottom">

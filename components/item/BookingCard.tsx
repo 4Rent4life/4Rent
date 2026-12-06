@@ -28,11 +28,12 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
           <div><span>{b.basis}</span><span>{ils(f.total)}</span></div>
           <div><span>דמי שריון<span aria-hidden="true">*</span></span><span>{ils(f.deposit)}</span></div>
           <div><span>תשלום ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
-          <p className="bd-note"><span aria-hidden="true">* </span>דמי השריון משולמים רק לאחר אישור זמינות מ{it.ownerFirstName} ושריון התאריכים</p>
+          <p className="bd-note"><span aria-hidden="true">* </span>דמי השריון משולמים רק לאחר אישור זמינות מ{it.ownerFirstName} לתאריכים שנבחרו</p>
           {it.deposit ? <p className="bd-note bd-deposit"><Icon name="shield" />{it.ownerFirstName} מבקש/ת פיקדון של {ils(it.deposit)}, שמשולם לו/ה באיסוף וחוזר אליך כשהפריט מוחזר.</p> : null}
         </div>}
-        <button className="btn-primary wide" type="button" onClick={b.send}>שליחת בקשת הזמנה</button>
-        <p className="m-note"><Icon name="clock" />אם אין תשובה תוך 24 שעות, הבקשה פגה. שם, טלפון וכתובת איסוף נחשפים אחרי התשלום.</p>
+        <button className="btn-primary wide" type="button" onClick={b.send}>שליחת בקשת הזמנה{it.ownerFirstName ? ` ל${it.ownerFirstName}` : ''}</button>
+        <p className="m-note"><Icon name="clock" />במידה והמשכיר אינו מגיב תוך 24 שעות, בקשתך תיסגר עקב חוסר זמינותו.</p>
+        <p className="m-note"><Icon name="lock" />שמו של המשכיר, מספר הטלפון שלו וכתובת האיסוף המדויקת נחשפים לאחר תשלום דמי השריון.</p>
         <WhyHere it={it} />
       </div>
     </aside>

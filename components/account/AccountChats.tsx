@@ -25,7 +25,7 @@ export function AccountChats() {
           <span className="bk-empty-ic"><Icon name="chat" /></span>
           <h2>עוד אין צ&apos;אטים</h2>
           <p>הצ&apos;אט נפתח אחרי שבעל הפריט מאשר שהפריט פנוי בתאריכים. מאותו רגע אפשר לתאם כאן את האיסוף.</p>
-          <Link href="/account/bookings" className="btn-primary">להזמנות שלי</Link>
+          <Link href="/account/bookings" className="btn-primary">להשכרות שלי</Link>
         </div>
       )}
       {chats.length > 0 && (

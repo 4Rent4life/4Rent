@@ -50,7 +50,7 @@ export function HandoverPage({ id }: { id: number }) {
     <main id="main" className="wrap bk-page"><div className="bk-empty">
       <span className="bk-empty-ic"><Icon name="help" /></span><h1>ההזמנה לא נמצאה</h1>
       {err && <p>{err}</p>}
-      <Link href="/account/bookings" className="btn-primary">להזמנות שלי</Link>
+      <Link href="/account/bookings" className="btn-primary">להשכרות שלי</Link>
     </div></main>
   );
   return <HandoverView b={b} data={data} uid={uid!} err={err} load={load} />;

@@ -50,6 +50,8 @@ export function Results() {
   }, [s.filtersActive, s.pool, s.related, s.items]);
   const any = filled.length > 0;
   const view = s.filtersActive ? s.view : 'list';
+  // the one grid of results (a filter is on, list view): the extra filters and the "few results" help sit under its title
+  const showAll = any && view === 'list' && s.filtersActive;
 
   const parts: string[] = [];
   if (s.cat !== 'all') parts.push(CAT[s.cat].label);
@@ -66,7 +68,7 @@ export function Results() {
               <b>{parts.join(' · ')}</b> <span className="fs-count">{itemsText(s.pool.length)}</span>{' '}
               <button type="button" className="link-btn" onClick={s.clearFilters}>ניקוי</button>
             </p>
-            <MoreFilters variant="bar" />
+            {view === 'map' && <MoreFilters variant="bar" />}
             <div className="view-toggle" role="group" aria-label="תצוגת תוצאות">
               {(['list', 'map'] as const).map(v => (
                 <button key={v} type="button" className={`vt-btn${view === v ? ' is-on' : ''}`} aria-pressed={view === v} onClick={() => s.setView(v)}>
@@ -77,11 +79,13 @@ export function Results() {
           </div>
         )}
 
-        {s.filtersActive && s.pool.length <= 3 && <FewResults />}
+        {s.filtersActive && s.pool.length <= 3 && !showAll && <FewResults />}
 
-        {any && view === 'list' && s.filtersActive && (
+        {showAll && (
           <section className="rail" aria-labelledby="rail-all">
             <div className="rail-head"><h2 id="rail-all"><Icon name="grid" className="rail-ic" />כל התוצאות</h2></div>
+            <div className="all-tools"><MoreFilters variant="bar" /></div>
+            {s.pool.length <= 3 && <FewResults />}
             <ul className="results-grid">{s.pool.map(it => <Card key={it.id} it={it} />)}</ul>
           </section>
         )}
