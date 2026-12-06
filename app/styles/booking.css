@@ -1335,6 +1335,9 @@
   color: var(--teal);
   font-size: 13px;
   font-weight: 600;
+  white-space: normal;                   /* the whole line shows (wraps), never cut with … */
+  overflow: visible;
+  text-overflow: clip;
 }
 
 /* which side I am in a booking: navy outline for "I rent it out", ember outline for "I rent it" */
