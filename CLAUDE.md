@@ -151,3 +151,4 @@ Israeli peer-to-peer rental marketplace. Hebrew, right-to-left. Business plan:
 - 2026-12-06 (late): handover photos/videos open in a dialog on our site (`components/handover/MediaThumb.tsx`), never a new browser tab.
 - 2026-12-06 (late): old handover photos (before 18:16 UTC) show without the dark time/place band drawn on them (`lib/old-stamp.ts`, cut at display time; the stored file is unchanged).
 - 2026-12-06 (late): publish address: street and number stay locked until a locality is chosen; the locality suggestions open above them (`.addr-city` z-index in publish.css).
+- 2026-12-06 (late): bottom bar בית/חיפוש while the finger-flick momentum is still scrolling down: the page is held still (body overflow hidden) during the glide up, so the downward run stops (`glidePageTo` in lib/scroll.ts; not yet checked on a real iPhone).
