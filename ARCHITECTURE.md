@@ -139,6 +139,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `errors.ts` | `errorText()`: the message to show when something failed |
 | `badges.ts` | Owner and renter badges, earned only from rentals through the site, the next one to aim for, and the one-line renter record for owners (pure, tested) |
 | `demand.ts` | Searches near an owner merged by concept; price and income hints from similar real (non-demo) listings nearby (pure, tested) |
+| `offensive.ts` | `isOffensive(text)`: the list of offensive words; such searches are left out of "מה מחפשים באזור שלך" (still logged) |
 | `insights.ts` | Loading the owner insights (migration 20) and logging searches |
 | `renter.ts` | Loading renter records (`renter_records`): renters who asked me, and my own record |
 | `note-text.ts` | The bell's one short line per notification (maps the database texts) |

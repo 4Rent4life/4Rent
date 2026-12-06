@@ -35,6 +35,10 @@ describe('demand near the owner', () => {
     expect(d[0]).toMatchObject({ label: 'מקדחה', searches: 12, unanswered: 5 });
     expect(d[1].label).toBe('אוהל');
   });
+  it('leaves offensive searches out, with or without a Hebrew prefix, but keeps ordinary words', () => {
+    const d = demandByConcept([row('מניאק', 9), row('בחרא', 5), row('buy FUCK now', 4), row('כוס זכוכית', 3), row('סקסופון', 2), row('אוהל', 1)]);
+    expect(d.map(x => x.label)).toEqual(['כוס זכוכית', 'סקסופון', 'אוהל']);
+  });
   it('knows when the owner already offers it', () => {
     const [drill] = demandByConcept([row('מקדחה', 5)]);
     expect(offersConcept(['מקדחה רוטטת בוש'], drill)).toBe(true);

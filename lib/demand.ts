@@ -4,15 +4,17 @@
 import type { Item } from './data';
 import { km } from './geo';
 import { isDemoItem } from './photos';
+import { isOffensive } from './offensive';
 import { conceptsOf, conceptsOfWord } from './related';
 
 export type DemandRow = { words: string; category_id: string | null; searches: number; unanswered: number; area: string | null };
 export type Demand = { label: string; searches: number; unanswered: number; concept: string | null };
 
-/** Searches merged by concept, the most searched word as the label, most searched first. */
+/** Searches merged by concept, the most searched word as the label, most searched first. Offensive words are left out. */
 export function demandByConcept(rows: DemandRow[]): Demand[] {
   const groups = new Map<string, Demand & { top: number }>();
   for (const r of rows) {
+    if (isOffensive(r.words)) continue;
     const concept = conceptsOfWord(r.words)[0]?.id ?? null;
     const key = concept ?? `w:${r.words}`;
     const g = groups.get(key);
