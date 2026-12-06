@@ -227,6 +227,7 @@ try {
         result[`${vpName}/${key}`] = await dump(page);
         if (MATCH) matches[`${vpName}/${key}`] = await matchIn(page);
         if (ALIGN) aligned[`${vpName}/${key}`] = await page.evaluate(alignCheck);
+        if (ALIGN) { const w = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (w > 1) aligned[`${vpName}/${key}`].push(`overflowX ${w}px  the page scrolls sideways`); }
         await page.screenshot({ path: path.join(here, 'out', name, `${vpName}-${key}.png`), fullPage: false }).catch(() => {});
         process.stdout.write('.');
       } catch (e) {

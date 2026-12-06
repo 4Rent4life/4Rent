@@ -19,11 +19,11 @@
   --line: #EFE2D4;
   --muted: #6B5A4E;
   --body-ink: #4A3A2E;
-  /* headings, prices and big numbers: Rubik, two weights only, one per role */
-  --display: var(--font-rubik),var(--font-assistant),system-ui,sans-serif;
+  /* Rubik everywhere (user decision 2026-12-06); --display is for headings, prices and big numbers */
+  --display: var(--font-rubik),system-ui,"Segoe UI",sans-serif;
   --display-w: 700;       /* page and section headings, prices, big numbers */
   --display-w-sub: 600;   /* small headings inside cards and guides */
-  --body: var(--font-assistant),system-ui,"Segoe UI",sans-serif;
+  --body: var(--font-rubik),system-ui,"Segoe UI",sans-serif;
   --r-sm: 10px;
   --r-md: 16px;
   --r-lg: 26px;

@@ -1,7 +1,7 @@
 // The frame of every page: fonts, the icon sprite, the store (StoreProvider) with the
 // listings loaded once, header, footer, phone bottom bar and the site-wide dialogs.
 import type { Metadata, Viewport } from 'next';
-import { Assistant, Rubik } from 'next/font/google';
+import { Rubik } from 'next/font/google';
 import { IconSprite } from '@/components/ui/Icon';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -15,9 +15,8 @@ import { loadItems } from '@/lib/items';
 import { StoreProvider } from '@/lib/store';
 import './globals.css';
 
-const assistant = Assistant({ subsets: ['hebrew', 'latin'], weight: ['400', '600', '700', '800'], variable: '--font-assistant', display: 'swap' });
-// headings: only the two weights the CSS uses (--display-w 700, --display-w-sub 600)
-const rubik = Rubik({ subsets: ['hebrew', 'latin'], weight: ['600', '700'], variable: '--font-rubik', display: 'swap' });
+// the one font of the site (user decision 2026-12-06): headings, body text, buttons; the weights the CSS uses
+const rubik = Rubik({ subsets: ['hebrew', 'latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-rubik', display: 'swap' });
 
 export const metadata: Metadata = {
   title: '4Rent',
@@ -35,7 +34,7 @@ export const revalidate = 60;
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { items, source } = await loadItems();
   return (
-    <html lang="he" dir="rtl" className={`${assistant.variable} ${rubik.variable}`} suppressHydrationWarning>
+    <html lang="he" dir="rtl" className={rubik.variable} suppressHydrationWarning>
       <head>
         {/* the colour-theme test is over: forget a theme a browser may still remember */}
         <script dangerouslySetInnerHTML={{ __html: "try{localStorage.removeItem('4rent:theme')}catch(e){}" }} />
