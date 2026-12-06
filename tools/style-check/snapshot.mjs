@@ -13,6 +13,7 @@
 // Snapshots go to tools/style-check/out/<name>.json (gitignored). Uses the installed
 // Chrome through playwright-core, so no browser is downloaded.
 import { chromium } from 'playwright-core';
+import { alignCheck } from './align-check.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -154,6 +155,9 @@ const MATCH = process.env.MATCH_SELECTORS ? JSON.parse(fs.readFileSync(process.e
 const matches = {};
 // Optional: ONLY=phone/auth-in,phone/filters runs just those states (to redo a few)
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+// Optional: ALIGN=1 also lists icons/text that are not centred (align-check.mjs) in out/<name>-align.txt
+const ALIGN = process.env.ALIGN === '1';
+const aligned = {};
 // hover/focus/etc. and pseudo-elements are removed, so a selector matches every element it
 // could ever style (a wider match only makes the check more careful)
 const STATEFUL = /::?(hover|focus-visible|focus-within|focus|active|visited|disabled|checked|placeholder|before|after|backdrop|-webkit-[\w-]+|marker|selection)(?![\w-])/g;
@@ -222,6 +226,7 @@ try {
         await page.waitForTimeout(400);
         result[`${vpName}/${key}`] = await dump(page);
         if (MATCH) matches[`${vpName}/${key}`] = await matchIn(page);
+        if (ALIGN) aligned[`${vpName}/${key}`] = await page.evaluate(alignCheck);
         await page.screenshot({ path: path.join(here, 'out', name, `${vpName}-${key}.png`), fullPage: false }).catch(() => {});
         process.stdout.write('.');
       } catch (e) {
@@ -236,6 +241,7 @@ try {
 fs.mkdirSync(path.join(here, 'out'), { recursive: true });
 fs.writeFileSync(path.join(here, 'out', `${name}.json`), JSON.stringify(result));
 if (MATCH) fs.writeFileSync(path.join(here, 'out', `${name}-matches.json`), JSON.stringify(matches));
+if (ALIGN) fs.writeFileSync(path.join(here, 'out', `${name}-align.txt`), Object.entries(aligned).filter(([, v]) => v.length).map(([k, v]) => [`## ${k}`, ...v].join('\n')).join('\n\n'));
 const errs = Object.entries(result).filter(([, v]) => v.error);
 console.log(`\n${Object.keys(result).length} states saved to out/${name}.json; ${errs.length} failed`);
 for (const [k, v] of errs) console.log('  ', k, v.error);

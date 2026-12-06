@@ -930,7 +930,9 @@
     padding-inline-start: 12px;
   }
   .bk-actions > * {
-    flex: 1;
+    flex: 1 1 0;                         /* two equal buttons, each label on one line */
+    padding-inline: 10px;
+    white-space: nowrap;
   }
 }
 

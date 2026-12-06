@@ -190,17 +190,17 @@ export function Spark({ values, color }: { values: number[]; color: string }) {
   );
 }
 
-/** Confirm a sensitive action; the reason is required and kept in the admin log. */
-export function ReasonDialog({ open, title, text, ok, danger, extra, onClose, onConfirm, noReason, canConfirm = true }: {
-  open: boolean; title: string; text: string; ok: string; danger?: boolean; extra?: ReactNode; noReason?: boolean; canConfirm?: boolean;
-  onClose: () => void; onConfirm: (reason: string) => Promise<void>;
+/** "Are you sure?" before a staff action. Every action is kept in the admin log (who, what, when). */
+export function AdminConfirm({ open, title, text, ok, danger, extra, onClose, onConfirm, canConfirm = true }: {
+  open: boolean; title: string; text: string; ok: string; danger?: boolean; extra?: ReactNode; canConfirm?: boolean;
+  onClose: () => void; onConfirm: () => Promise<void>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [reason, setReason] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState('');
-  const uid = useId(), reasonId = `r${uid}`, titleId = `t${uid}`;
+  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const titleId = `t${useId()}`;
   useEffect(() => {
     const d = ref.current; if (!d) return;
-    if (open && !d.open) { setReason(''); setErr(''); d.showModal(); }
+    if (open && !d.open) { setErr(''); d.showModal(); }
     if (!open && d.open) d.close();
   }, [open]);
   return (
@@ -209,17 +209,11 @@ export function ReasonDialog({ open, title, text, ok, danger, extra, onClose, on
         <h2 id={titleId}>{title}</h2>
         <p>{text}</p>
         {extra}
-        {!noReason && (
-          <div className="adm-field">
-            <label htmlFor={reasonId}>סיבה (נשמרת ביומן הפעולות)</label>
-            <textarea id={reasonId} rows={3} value={reason} onChange={e => setReason(e.target.value)} autoFocus />
-          </div>
-        )}
         {err && <p className="adm-err" role="alert">{err}</p>}
         <div className="row">
           <button type="button" className="adm-btn" onClick={onClose} disabled={busy}>ביטול</button>
-          <button type="button" className={`adm-btn ${danger ? 'danger' : 'primary'}`} disabled={busy || !canConfirm || (!noReason && !reason.trim())} aria-busy={busy}
-            onClick={async () => { setBusy(true); setErr(''); try { await onConfirm(reason.trim()); onClose(); } catch (e) { setErr(errorText(e, 'משהו השתבש')); } finally { setBusy(false); } }}>
+          <button type="button" className={`adm-btn ${danger ? 'danger' : 'primary'}`} disabled={busy || !canConfirm} aria-busy={busy}
+            onClick={async () => { setBusy(true); setErr(''); try { await onConfirm(); onClose(); } catch (e) { setErr(errorText(e, 'משהו השתבש')); } finally { setBusy(false); } }}>
             {busy ? 'מבצעים…' : ok}
           </button>
         </div>

@@ -41,9 +41,9 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const items = data.items?.length ?? 0, favs = s.favs.size;
   const nav: { href: string; label: string; icon: string; badge?: number; count?: number; sub?: string }[] = [
     { href: '/account', label: 'סקירה כללית', icon: 'grid' },
-    { href: '/account/bookings', label: 'ההזמנות שלי', icon: 'cal', badge: pending, sub: pending ? `${pending} בקשות מחכות לתשובה שלך` : 'בקשות והשכרות' },
-    { href: '/account/chats', label: 'צ\'אטים', icon: 'chat', badge: s.chatUnread, sub: s.chatUnread ? `${s.chatUnread} הודעות חדשות` : 'שיחות עם משכירים ושוכרים' },
-    { href: '/account/items', label: 'המודעות שלי', icon: 'key', count: data.items?.length, sub: items ? `${items} מודעות` : 'עוד לא פרסמת' },
+    { href: '/account/bookings', label: 'ההזמנות שלי', icon: 'cal', badge: pending, sub: pending ? (pending === 1 ? 'בקשה אחת מחכה לתשובה שלך' : `${pending} בקשות מחכות לתשובה שלך`) : 'בקשות והשכרות' },
+    { href: '/account/chats', label: 'צ\'אטים', icon: 'chat', badge: s.chatUnread, sub: s.chatUnread ? (s.chatUnread === 1 ? 'הודעה חדשה אחת' : `${s.chatUnread} הודעות חדשות`) : 'שיחות עם משכירים ושוכרים' },
+    { href: '/account/items', label: 'המודעות שלי', icon: 'key', count: data.items?.length, sub: items ? (items === 1 ? 'מודעה אחת' : `${items} מודעות`) : 'עוד לא פרסמת' },
     { href: '/account/favorites', label: 'פריטים שאהבתי', icon: 'heart', count: s.favs.size, sub: favs ? (favs === 1 ? 'פריט אחד שמור' : `${favs} פריטים שמורים`) : 'עוד לא שמרת' },
     { href: '/account/details', label: 'עדכון פרטים', icon: 'user', sub: 'שם, טלפון ותמונה' },
     ...(u.admin ? [{ href: '/admin', label: 'ניהול האתר', icon: 'shield', sub: 'למנהלים' }] : []),

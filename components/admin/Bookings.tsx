@@ -1,7 +1,7 @@
 'use client';
 // Bookings: sortable / filterable list; ?id=<booking> opens one booking on the same
 // page: both sides, money, pickup progress, payments, the chat (behind a logged
-// reason), notes and a system cancel.
+// confirm, logged), notes and a system cancel.
 import { HandoverReports } from './HandoverReports';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -11,7 +11,7 @@ import { ACTION_LABEL, bookingHref, itemHref, userHref, type BookingAdminRow, ty
 import { isOpen } from '@/lib/booking';
 import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
-import { BookingPill, Err, Help, Notes, ReasonDialog, STATUS, useFlash } from './ui';
+import { BookingPill, Err, Help, Notes, AdminConfirm, STATUS, useFlash } from './ui';
 
 export function AdminBookings() {
   const sp = useSearchParams();
@@ -117,7 +117,7 @@ function AdminBooking({ id }: { id: number }) {
 
           <section className="adm-card">
             <div className="adm-card-head"><h2>צ&apos;אט ותמונות מהמסירה וההחזרה</h2>{!chat && <button type="button" className="adm-btn" onClick={() => setAskChat(true)}><Icon name="lock" />הצגה</button>}</div>
-            {!chat ? <p className="muted-s">אלה תכתובות פרטיות, ולכן הן מוסתרות. ההצגה מבקשת סיבה ונרשמת ביומן.</p> : (
+            {!chat ? <p className="muted-s">אלה תכתובות פרטיות, ולכן הן מוסתרות. ההצגה נרשמת ביומן הפעולות.</p> : (
               <>
                 {chat.messages.length ? <ul className="adm-chat">{chat.messages.map(m => <li key={m.id}><small>{m.sender} · {dateTime(m.created_at)}</small><div>{m.body}</div></li>)}</ul> : <p className="adm-empty">אין הודעות</p>}
                 {chat.media.length > 0 && <ul className="adm-media">{chat.media.map(m => (
@@ -157,13 +157,13 @@ function AdminBooking({ id }: { id: number }) {
         </aside>
       </div>
 
-      <ReasonDialog open={askChat} title="הצגת הצ'אט והתמונות" text="אלה תכתובות פרטיות בין שני משתמשים. הצפייה נרשמת ביומן הפעולות עם הסיבה." ok="הצגה" onClose={() => setAskChat(false)}
-        onConfirm={async reason => { setChat(await adminCall<ChatView>('bookingChat', { id: b.id, reason })); }} />
-      <ReasonDialog open={cancel} title={`ביטול הזמנה #${b.id}`} danger ok="ביטול ההזמנה" onClose={() => setCancel(false)}
+      <AdminConfirm open={askChat} title="הצגת הצ'אט והתמונות" text="אלה תכתובות פרטיות בין שני משתמשים. בטוח/ה שרוצה לצפות? הצפייה נרשמת ביומן הפעולות." ok="הצגה" onClose={() => setAskChat(false)}
+        onConfirm={async () => { setChat(await adminCall<ChatView>('bookingChat', { id: b.id })); }} />
+      <AdminConfirm open={cancel} title={`ביטול הזמנה #${b.id}`} danger ok="ביטול ההזמנה" onClose={() => setCancel(false)}
         text="ההזמנה תבוטל ושני הצדדים יקבלו מייל. בחרו מי נחשב כמבטל:"
         extra={<div className="adm-field"><select value={side} onChange={e => setSide(e.target.value as 'renter' | 'owner')} aria-label="מי נחשב כמבטל">
           <option value="renter">השוכר (בלי נקודת אמינות)</option><option value="owner">בעל הפריט (נרשמת לו נקודת אמינות)</option></select></div>}
-        onConfirm={async reason => { await adminCall('bookingCancel', { id: b.id, side, reason }); say('ההזמנה בוטלה'); invalidateAdmin(); reload(); }} />
+        onConfirm={async () => { await adminCall('bookingCancel', { id: b.id, side }); say('ההזמנה בוטלה'); invalidateAdmin(); reload(); }} />
       {flash}
     </>
   );

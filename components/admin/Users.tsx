@@ -9,7 +9,7 @@ import { ACTION_LABEL, USER_ACTIONS, bookingHref, itemHref, type UserAction, typ
 import { CityBox, type City } from '@/components/publish/CityBox';
 import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
-import { Avatar, BookingPill, Err, ITEM_STATUS, Notes, Pill, ReasonDialog, useFlash } from './ui';
+import { Avatar, BookingPill, Err, ITEM_STATUS, Notes, Pill, AdminConfirm, useFlash } from './ui';
 
 const TAG: Record<string, { label: string; tone: string }> = {
   suspended: { label: 'מושעה', tone: 'ember' }, admin: { label: 'מנהל', tone: 'violet' }, verified: { label: 'זהות מאומתת', tone: 'mint' },
@@ -151,7 +151,7 @@ function AdminUser({ id }: { id: string }) {
               <button type="button" className="adm-btn primary" onClick={() => setMail(true)}><Icon name="mail" />שליחת מייל</button>
               {actions.map(a => <button key={a} type="button" className={`adm-btn${a === 'suspend' || a === 'removeAdmin' ? ' danger' : ''}`} onClick={() => setAct(a)}>{USER_ACTIONS[a]}</button>)}
             </div>
-            <p className="muted-s" style={{ marginTop: 10 }}>כל פעולה מבקשת סיבה ונרשמת ביומן.</p>
+            <p className="muted-s" style={{ marginTop: 10 }}>כל פעולה מבקשת אישור ונרשמת ביומן.</p>
           </section>
           <Notes type="user" id={u.id} initial={data.notes} />
           <section className="adm-card">
@@ -162,11 +162,11 @@ function AdminUser({ id }: { id: string }) {
         </aside>
       </div>
 
-      <ReasonDialog open={!!act} title={act ? `${USER_ACTIONS[act]}: ${u.first} ${u.last}` : ''} text={(act && texts[act]) || 'הפעולה תירשם ביומן הפעולות.'}
+      <AdminConfirm open={!!act} title={act ? `${USER_ACTIONS[act]}: ${u.first} ${u.last}` : ''} text={(act && texts[act]) || 'הפעולה תירשם ביומן הפעולות.'}
         ok={act ? USER_ACTIONS[act] : ''} danger={act === 'suspend' || act === 'removeAdmin'} onClose={() => setAct(null)}
-        onConfirm={async reason => { await adminCall('userAction', { id: u.id, action: act, reason }); done('בוצע'); }} />
+        onConfirm={async () => { await adminCall('userAction', { id: u.id, action: act }); done('בוצע'); }} />
       <CityDialog open={cityEdit} name={u.first} current={u.city} onClose={() => setCityEdit(false)}
-        onSave={async (city, reason) => { await adminCall('userCity', { id: u.id, city, reason }); done(city ? `העיר עודכנה ל${city}` : 'העיר נמחקה'); }} />
+        onSave={async city => { await adminCall('userCity', { id: u.id, city }); done(city ? `העיר עודכנה ל${city}` : 'העיר נמחקה'); }} />
       <MailDialog open={mail} name={u.first} onClose={() => setMail(false)} onSend={async (subject, body) => { await adminCall('message', { id: u.id, subject, body }); done('המייל נשלח'); }} />
       {flash}
     </>
@@ -176,8 +176,8 @@ function AdminUser({ id }: { id: string }) {
 function MailDialog({ open, name, onClose, onSend }: { open: boolean; name: string; onClose: () => void; onSend: (s: string, b: string) => Promise<void> }) {
   const [subject, setSubject] = useState(''), [body, setBody] = useState('');
   return (
-    <ReasonDialog open={open} title={`מייל ל${name}`} text="המייל יישלח מכתובת 4Rent, בעיצוב של האתר, ויירשם ביומן." ok="שליחה" onClose={onClose}
-      noReason canConfirm={!!subject.trim() && !!body.trim()}
+    <AdminConfirm open={open} title={`מייל ל${name}`} text="המייל יישלח מכתובת 4Rent, בעיצוב של האתר, ויירשם ביומן." ok="שליחה" onClose={onClose}
+      canConfirm={!!subject.trim() && !!body.trim()}
       extra={<>
         <div className="adm-field"><label htmlFor="mSub">נושא</label><input id="mSub" value={subject} onChange={e => setSubject(e.target.value)} /></div>
         <div className="adm-field"><label htmlFor="mBody">תוכן</label><textarea id="mBody" rows={6} value={body} onChange={e => setBody(e.target.value)} /></div>
@@ -187,13 +187,13 @@ function MailDialog({ open, name, onClose, onSend }: { open: boolean; name: stri
 }
 
 /** Change a user's city: pick a locality from the full list (same search as the publish form). */
-function CityDialog({ open, name, current, onClose, onSave }: { open: boolean; name: string; current: string | null; onClose: () => void; onSave: (city: string, reason: string) => Promise<void> }) {
+function CityDialog({ open, name, current, onClose, onSave }: { open: boolean; name: string; current: string | null; onClose: () => void; onSave: (city: string) => Promise<void> }) {
   const [city, setCity] = useState<City | null>(null);
   return (
-    <ReasonDialog open={open} title={`העיר של ${name}`} ok="שמירה" onClose={() => { setCity(null); onClose(); }}
+    <AdminConfirm open={open} title={`העיר של ${name}`} ok="שמירה" onClose={() => { setCity(null); onClose(); }}
       text={`עכשיו: ${current ?? 'לא ידועה'}. העיר מופיעה ליד השם בפרופיל ובכרטיס המשתמש.`}
       canConfirm={!!city}
       extra={<div className="adm-field adm-city"><label htmlFor="admCity">עיר חדשה</label><CityBox inputId="admCity" value={city} onChange={setCity} /></div>}
-      onConfirm={async reason => { await onSave(city!.name, reason); setCity(null); }} />
+      onConfirm={async () => { await onSave(city!.name); setCity(null); }} />
   );
 }

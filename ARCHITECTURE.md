@@ -45,7 +45,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `supabase/checks/` | Plain-SQL checks of the database rules. |
 | `tests/` | Unit tests of the pure logic (`npm test`). |
 | `tools/db-test/` | Runs migrations + seed + checks on a throwaway local Postgres (`npm test` inside it). |
-| `tools/style-check/` | Before/after style snapshots, to prove a CSS or component refactor changed nothing on screen. |
+| `tools/style-check/` | Before/after style snapshots, to prove a CSS or component refactor changed nothing on screen; `ALIGN=1` also lists icon/text that is not centred (`align-check.mjs`). |
 | `tools/localities/` | Rebuilds `lib/localities.json` (all Israeli localities). |
 | `docs/` | Step-by-step guides for the owner (Supabase, accounts, Google sign-in, deploy). |
 | `legacy/` | The original static prototype. Not part of the app. |
