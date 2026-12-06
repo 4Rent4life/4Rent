@@ -24,6 +24,13 @@ export const stampText = (s: Pick<Stamp, 'taken_at' | 'lat' | 'lon'>) => {
   return s.lat !== null && s.lon !== null ? `${when} · ${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}` : `${when} · מיקום לא זמין`;
 };
 
+/** The short line under a small photo: date and time, and whether the place was saved (the full
+ *  coordinates are drawn on the photo itself). */
+export const stampShort = (s: Pick<Stamp, 'taken_at' | 'lat' | 'lon'>) => {
+  const when = new Date(s.taken_at).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return `${when} · ${s.lat !== null && s.lon !== null ? 'מיקום נשמר' : 'בלי מיקום'}`;
+};
+
 /** The photo, at most 1600 px, with a dark band at the bottom: "4Rent · <date time> · <place>". */
 export async function stampImage(file: File, stamp: Stamp): Promise<Blob> {
   const url = URL.createObjectURL(file);

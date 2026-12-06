@@ -29,7 +29,7 @@ export function eventFor(b: BookingRow): BookingEvent | null {
     case 'cancelled_by_renter': return renter ? null : { id: key, tone: 'calm', icon: 'x', title: `${other} ביטל/ה את ההזמנה`,
       text: `התאריכים של ${b.item_title} פנויים שוב להשכרה.`, cta: { label: 'להזמנה', href: page } };
     case 'picked_up': return { id: key, tone: 'good', icon: 'checks', title: 'המסירה נרשמה',
-      text: `שניכם אישרתם את מצב ${b.item_title}. ${renter ? 'השכרה נעימה!' : 'כשהפריט חוזר, לוחצים כאן על "הפריט חזר אליי".'}`, cta: { label: 'להזמנה', href: page } };
+      text: `שניכם אישרתם את מצב ${b.item_title}. ${renter ? 'השכרה נעימה! כשמחזירים, מתעדים גם את ההחזרה מעמוד ההזמנה.' : 'כשהפריט חוזר, מתעדים גם את ההחזרה מעמוד ההזמנה.'}`, cta: { label: 'להזמנה', href: page } };
     case 'completed': return b.i_reviewed ? null : { id: key, tone: 'party', icon: 'star', title: 'ההשכרה הסתיימה!',
       text: `איך היה עם ${other}? הדירוג שלך הוא מה שבונה אמון ב-4Rent, לשניכם ולכל מי שיבוא אחריכם. זה לוקח 10 שניות.`,
       cta: { label: `לדרג את ${other}`, href: `${page}#review-${b.id}` } };
