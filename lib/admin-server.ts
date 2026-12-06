@@ -403,49 +403,16 @@ async function logFor(a: A, type: string, id: string): Promise<LogRow[]> {
   const n = await authorNames(a, (data ?? []).map(r => r.admin_id));
   return (data ?? []).map(r => ({ id: r.id, at: r.created_at, admin: n.get(r.admin_id ?? '') ?? '', action: r.action, target_type: r.target_type, target_id: r.target_id, reason: r.reason }));
 }
-const whenIL = (iso: string) => `${new Date(iso).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric' })} בשעה ${new Date(iso).toLocaleTimeString('he-IL', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit' })}`;
-
-/**
- * The cases behind "סימון כטופל" entries, described for the log: when each one
- * started and what it was (e.g. "29.11, 23:39 · מייל 'פריט חדש (לצוות)' לא נשלח · Gmail סירב…").
- * Built when the log is read, so older entries get it too.
- */
-async function describeCases(a: A, keys: string[]): Promise<Map<string, { at: string; text: string }>> {
-  const out = new Map<string, { at: string; text: string }>();
-  const ids = (p: string) => keys.filter(k => k.startsWith(`${p}:`)).map(k => Number(k.split(':')[1]));
-  const mailIds = ids('mail'), bookingIds = [...new Set([...ids('waiting'), ...ids('unpaid'), ...ids('cancel')])];
-  const [mails, B] = await Promise.all([
-    mailIds.length ? a.from('notification_log').select('id, created_at, dedupe_key, error, user_id, profiles(first_name)').in('id', mailIds).then(r => r.data ?? []) : Promise.resolve([]),
-    bookingIds.length ? allBookings(a) : Promise.resolve([] as BRow[]),
-  ]);
-  for (const m of mails) {
-    const to = m.user_id ? ((m.profiles as unknown as { first_name: string } | null)?.first_name ?? 'משתמש') : 'צוות 4Rent';
-    out.set(`mail:${m.id}`, { at: m.created_at, text: `מייל ״${mailKind(m.dedupe_key)}״ ל${to} לא נשלח · ${explainMailError(m.error) ?? 'סיבה לא ידועה'}` });
-  }
-  for (const k of keys) {
-    const [kind, id] = k.split(':');
-    const bk = B.find(x => x.id === Number(id));
-    if (!bk || kind === 'mail') continue;
-    if (kind === 'waiting') out.set(k, { at: bk.created_at, text: `הזמנה #${bk.id} (${bk.item}): ${bk.renter} חיכה לתשובה מ${bk.owner}` });
-    if (kind === 'unpaid') out.set(k, { at: bk.responded_at ?? bk.created_at, text: `הזמנה #${bk.id} (${bk.item}): אושרה ולא שולמה` });
-    if (kind === 'cancel') out.set(k, { at: bk.cancelled_at ?? bk.created_at, text: `הזמנה #${bk.id} (${bk.item}): ${bk.owner} ביטל אחרי שאישר ל${bk.renter}` });
-  }
-  return out;
-}
-
 export async function adminLog(a: A): Promise<LogRow[]> {
-  const { data } = await a.from('admin_log').select('id, created_at, admin_id, action, target_type, target_id, reason, details').order('created_at', { ascending: false }).limit(1000);
+  const { data } = await a.from('admin_log').select('id, created_at, admin_id, action, target_type, target_id, reason').order('created_at', { ascending: false }).limit(1000);
   const rows = data ?? [];
-  const keys = rows.filter(r => r.action === 'attention.handled').flatMap(r => ((r.details as { keys?: string[] } | null)?.keys ?? []));
   const userTargets = rows.filter(r => r.target_type === 'user').map(r => r.target_id);
-  const [n, cases, U] = await Promise.all([authorNames(a, rows.map(r => r.admin_id)), describeCases(a, keys), userTargets.length ? allUsers(a) : Promise.resolve([] as UserRow[])]);
+  const [n, U] = await Promise.all([authorNames(a, rows.map(r => r.admin_id)), userTargets.length ? allUsers(a) : Promise.resolve([] as UserRow[])]);
   return rows.map(r => {
     const u = r.target_type === 'user' ? U.find(x => x.id === r.target_id) : null;
-    const ks = r.action === 'attention.handled' ? ((r.details as { keys?: string[] } | null)?.keys ?? []) : [];
     return {
       id: r.id, at: r.created_at, admin: n.get(r.admin_id ?? '') ?? '', action: r.action, target_type: r.target_type, target_id: r.target_id, reason: r.reason,
       target_label: u ? `${u.first} ${u.last}`.trim() : undefined,
-      cases: ks.map(k => cases.get(k)).filter((c): c is { at: string; text: string } => !!c).map(c => ({ at: c.at, when: whenIL(c.at), text: c.text })),
     };
   });
 }
