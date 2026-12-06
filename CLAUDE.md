@@ -156,3 +156,4 @@ Israeli peer-to-peer rental marketplace. Hebrew, right-to-left. Business plan:
 - 2026-12-06 (late): rate limits now live in the database (migration 26 `rate_limits` + `rate_hit()`, `limited()` in lib/server.ts is async; falls back to instance memory if the DB call fails). Migration 26 passes the local checks; NOT yet pushed to Supabase (needs the user's OK).
 - 2026-12-06 (late): migration 26 pushed to Supabase (checks pass remotely). Booking header: the renter's record line wraps instead of being cut.
 - 2026-12-06 (late): admin log intro no longer says it records the reason (the reason box is gone); the notes column stays for old rows and the cases of a handled alert.
+- 2026-12-06 (late): admin log has no notes column any more (old reasons and handled-alert cases are no longer shown; the reason is still stored and shown on a user's / booking's own history).

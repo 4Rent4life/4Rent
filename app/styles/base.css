@@ -745,11 +745,6 @@ html:has(dialog[open]) {
   }
 }
 
-/* admin log: the notes column keeps a readable width (rows were getting very tall on phones) */
-.log-notes {
-  min-width: 240px;
-}
-
 /* "ואם משהו משתבש": what protects you, so green too */
 [data-autofocus]:focus {
   outline: none;

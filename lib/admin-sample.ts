@@ -36,9 +36,6 @@ const log: LogRow[] = [
   { id: 2, at: D(0, 3), admin: 'עומר', action: 'item.feature', target_type: 'item', target_id: '100', reason: 'פריט פופולרי לקראת החגים' },
   { id: 3, at: D(1, 2), admin: 'עמרי', action: 'booking.view_chat', target_type: 'booking', target_id: '2003', reason: 'פנייה של השוכר על מצב הפריט' },
   { id: 4, at: D(2, 5), admin: 'עומר', action: 'export.finance', target_type: 'export', target_id: null, reason: '2026-11-01 עד 2026-11-30' },
-  { id: 5, at: D(0, 0.5), admin: 'עמרי', action: 'attention.handled', target_type: 'system', target_id: null, reason: '', cases: [
-    { at: D(1, 0), when: '29.11 בשעה 23:39', text: 'מייל ״פריט חדש (לצוות)״ לצוות 4Rent לא נשלח · Gmail סירב להתחברות של חשבון השליחה. צריך לבדוק את סיסמת האפליקציה (SMTP_PASS) בהגדרות Netlify.' },
-    { at: D(1, 0), when: '29.11 בשעה 23:39', text: 'מייל ״פריט חדש (לצוות)״ לצוות 4Rent לא נשלח · Gmail סירב להתחברות של חשבון השליחה. צריך לבדוק את סיסמת האפליקציה (SMTP_PASS) בהגדרות Netlify.' }] },
 ];
 const KINDS = ['בקשה חדשה (לבעל הפריט)', 'הבקשה אושרה (לשוכר)', 'הודעה חדשה בצ\'אט', 'ברוכים הבאים', 'תזכורת לבעל הפריט', 'פריט חדש (לצוות)'];
 const emails: EmailRow[] = Array.from({ length: 24 }, (_, i) => ({

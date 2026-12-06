@@ -1,5 +1,5 @@
 'use client';
-// Every admin action and every look at private data: who, what, on which record, when, and notes.
+// Every admin action and every look at private data: who, what, on which record, and when.
 import Link from 'next/link';
 import { ago, dateTime, useAdmin, useNow } from '@/lib/admin-client';
 import { ACTION_LABEL, bookingHref, itemHref, userHref, type LogRow } from '@/lib/admin-types';
@@ -20,18 +20,6 @@ export function AdminLog() {
     { key: 'action', label: 'פעולה', filter: l => l.action, filterLabel: v => ACTION_LABEL[v] ?? v, render: l => <b>{ACTION_LABEL[l.action] ?? l.action}</b> },
     { key: 'target', label: 'יעד הפעולה', filter: l => l.target_type, filterLabel: v => TARGET[v] ?? v,
       render: l => { const h = href(l); return h ? <Link href={h} className="adm-link">{targetText(l)}</Link> : targetText(l); } },
-    { key: 'notes', label: 'הערות',
-      render: l => (
-        <div className="log-notes">
-          {l.reason && <span>{l.reason}</span>}
-          {!!l.cases?.length && (
-            <ul>
-              {l.cases.map((c, i) => <li key={i}><b>{c.when}</b> · {c.text}</li>)}
-            </ul>
-          )}
-          {!l.reason && !l.cases?.length && <span className="muted">—</span>}
-        </div>
-      ) },
   ];
   return (
     <>
@@ -39,7 +27,7 @@ export function AdminLog() {
       <p className="page-lead">כל פעולה של מנהל, וכל צפייה בפרטים פרטיים של משתמשים, נרשמות כאן: מי, מתי, ועל איזו רשומה. אי אפשר למחוק רשומות.</p>
       <Err text={err} retry={reload} />
       <DataTable id="log" rows={data ?? []} cols={cols} rowKey={l => l.id} loading={loading}
-        search={l => `${l.admin} ${ACTION_LABEL[l.action] ?? l.action} ${l.reason} ${l.target_label ?? ''} ${(l.cases ?? []).map(c => c.text).join(' ')}`}
+        search={l => `${l.admin} ${ACTION_LABEL[l.action] ?? l.action} ${l.target_label ?? ''}`}
         searchLabel="חיפוש ביומן" defaults={{ sort: { key: 'at', dir: 'desc' } }} empty="עוד אין פעולות ביומן" />
     </>
   );
