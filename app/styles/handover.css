@@ -4,18 +4,6 @@
    chat and after the rental (components/booking/StartPhotos.tsx). Large type and large targets:
    everything here has to be easy at a car park, with one hand. */
 
-.pk-stamp {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  padding: 3px 6px;
-  font-size: 10.5px;
-  line-height: 1.3;
-  color: #fff;
-  background: linear-gradient(transparent, rgba(20,28,45,.75));
-  pointer-events: none;
-}
-
 /* the photos from the start of the rental (StartPhotos) */
 .start-photos h3 {
   margin: 0 0 8px;
@@ -80,12 +68,6 @@ details.done-compare {
   flex: 0 0 112px;
   height: 112px;
   scroll-snap-align: start;
-}
-
-.done-compare .pk-stamp {
-  white-space: nowrap;                   /* the date stays one line on the small photo */
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* ---------------------------------------------------------------- the page */
@@ -422,18 +404,6 @@ details.done-compare {
 .shot-state { top: auto; bottom: 30px; inset-inline-end: 6px; line-height: 1.3; background: #FFF6E0; color: #6E4D00; }
 .shot-state.err { background: #FDECEA; color: #8E2A17; }
 
-.shot-stamp {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  padding: 10px 7px 4px;
-  font-size: 11px;
-  line-height: 1.3;
-  color: #fff;
-  background: linear-gradient(transparent, rgba(20,28,45,.8));
-  pointer-events: none;
-}
-
 .shot-x {
   position: absolute;
   top: 6px;
@@ -631,16 +601,27 @@ details.done-compare {
 .hd-gate p { margin: 0 0 16px; color: var(--body-ink); }
 .hd-gate .hd-btn { width: 100%; }
 
-.hd-record {
+/* a finished stage, folded: a card with the same 18px inside on every side, so the title, the
+   ✕/+ and the reports below it line up */
+details.hd-record {
   margin-top: 16px;
+  padding: 0 18px;
+  border-radius: 18px;
+}
+
+details.hd-record[open] {
+  padding-bottom: 18px;
 }
 
 .hd-record summary {
-  cursor: pointer;
-  padding: 12px 0;
+  padding: 16px 0;
   font-weight: 800;
   font-size: 18px;
   color: var(--navy);
+}
+
+.hd-record summary::after {
+  font-size: 1.5rem;
 }
 
 .hd-page .pk-pay { margin-bottom: 16px; }

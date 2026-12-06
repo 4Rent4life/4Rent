@@ -1,5 +1,8 @@
 // The bell's one-line texts (lib/note-text.ts): known database texts get their short line,
-// old wording never shows, anything else keeps only its first sentence.
+// old wording never shows, anything else keeps only its first sentence. The last block reads
+// every notification text in supabase/migrations, so a new one fails until it has a short line.
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { noteLine } from '@/lib/note-text';
 
@@ -17,4 +20,26 @@ describe('noteLine', () => {
     expect(noteLine('פריט חדש להשכרה בחיפה. כדאי לבדוק לפני שמישהו אחר יזמין.')).toBe('פריט חדש להשכרה בחיפה');
     expect(noteLine('בוזואים')).toBe('בוזואים');
   });
+});
+
+// Guard: every notification text a migration writes must come out as one short line in the
+// bell. A new text in a migration fails here until it gets its short line in lib/note-text.ts.
+const MAX = 28;
+function migrationTexts(): string[] {
+  const dir = path.join(process.cwd(), 'supabase', 'migrations');
+  const out = new Set<string>();
+  for (const f of fs.readdirSync(dir)) {
+    const sql = fs.readFileSync(path.join(dir, f), 'utf8');
+    for (const call of sql.split('notify_user(').slice(1)) {
+      const args = call.slice(0, call.indexOf(');') + 1);
+      for (const m of args.matchAll(/'([^']*[א-ת][^']*\.)'/g)) out.add(m[1]);
+    }
+  }
+  return [...out];
+}
+
+describe('every notification text in the database is one short line', () => {
+  const texts = migrationTexts();
+  it('finds the texts', () => expect(texts.length).toBeGreaterThan(10));
+  it.each(texts)('%s', t => expect(noteLine(t).length).toBeLessThanOrEqual(MAX));
 });

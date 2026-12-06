@@ -800,49 +800,9 @@
   font-size: 15px;
 }
 
-/* search suggestions under "מה מחפשים" and the header search (components/listings/TitleSuggest.tsx):
-   one row of up to three names, split by thin lines, like a phone keyboard's suggestions */
+/* the search fields hold "חיפושים אחרונים" (below) */
 .field-what, .top-search {
   position: relative;
-}
-
-.suggest {
-  position: absolute;
-  top: calc(100% + 6px);
-  inset-inline-start: 0;
-  width: max(100%, min(440px, calc(100vw - 32px)));
-  z-index: 30;
-  display: flex;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--shadow-2);
-  overflow: hidden;
-}
-
-.suggest button {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 12px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--navy);
-  background: none;
-  border: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-
-.suggest button + button {
-  border-inline-start: 1px solid var(--line);
-}
-
-.suggest button:hover, .suggest button:focus-visible {
-  background: var(--peach);
 }
 
 /* "חיפושים אחרונים" under an empty search box (components/listings/RecentSearches.tsx):

@@ -113,7 +113,10 @@ export function sample(op: string, args: Record<string, unknown>): unknown {
       };
       return d;
     }
-    case 'bookingChat': return { messages: [{ id: 1, sender: 'מאיה (שוכר)', body: 'היי, אפשר לאסוף ב-19:00?', created_at: D(2) }, { id: 2, sender: 'איתי (בעל הפריט)', body: 'בטח, נתראה!', created_at: D(2, 9) }], media: [] } as ChatView;
+    case 'bookingChat': return { messages: [{ id: 1, sender: 'מאיה (שוכר)', body: 'היי, אפשר לאסוף ב-19:00?', created_at: D(2) }, { id: 2, sender: 'איתי (בעל הפריט)', body: 'בטח, נתראה!', created_at: D(2, 9) }], media: [
+      { id: 1, uploader: 'איתי (בעל הפריט)', url: 'https://picsum.photos/seed/4rent-a/600/450', type: 'image', created_at: D(1), stage: 'pickup', taken_at: D(1), lat: 32.08531, lon: 34.78177, accuracy_m: 12 },
+      { id: 2, uploader: 'מאיה (שוכר)', url: 'https://picsum.photos/seed/4rent-b/600/450', type: 'image', created_at: D(0), stage: 'return', taken_at: D(0), lat: null, lon: null, accuracy_m: null },
+    ] } as ChatView;
     case 'notes': case 'addNote': return [];
     case 'log': return log;
     case 'export': return { base64: '', filename: 'sample.xlsx', rows: 0, real: 0, test: 0 };

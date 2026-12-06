@@ -86,7 +86,7 @@ export type HandoverReportRow = {
 export type ChatView = {
   messages: { id: number; sender: string; body: string; created_at: string }[];
   media: { id: number; uploader: string; url: string; type: 'image' | 'video'; created_at: string;
-    stage: 'pickup' | 'return'; taken_at: string | null; lat: number | null; lon: number | null }[];   // when and where it was taken
+    stage: 'pickup' | 'return'; taken_at: string | null; lat: number | null; lon: number | null; accuracy_m: number | null }[];   // when and where it was taken
 };
 
 export type SearchHit = { kind: 'user' | 'item' | 'booking'; id: string; title: string; sub: string; href: string };

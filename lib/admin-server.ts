@@ -354,7 +354,7 @@ export async function bookingChat(a: A, adminId: string, id: number): Promise<Ch
   const [bRes, U, msgRes, mediaRes] = await Promise.all([
     a.from('bookings').select('owner_id, renter_id').eq('id', id).maybeSingle(), allUsers(a),
     a.from('booking_messages').select('id, sender_id, body, created_at').eq('booking_id', id).order('created_at'),
-    a.from('booking_media').select('id, uploader_id, storage_path, media_type, created_at, stage, taken_at, lat, lon').eq('booking_id', id).order('created_at'),
+    a.from('booking_media').select('id, uploader_id, storage_path, media_type, created_at, stage, taken_at, lat, lon, accuracy_m').eq('booking_id', id).order('created_at'),
   ]);
   const b = bRes.data;
   if (!b) throw new AdminError('ההזמנה לא נמצאה', 404);
@@ -367,7 +367,7 @@ export async function bookingChat(a: A, adminId: string, id: number): Promise<Ch
   return {
     messages: (msgRes.data ?? []).map(m => ({ id: m.id, sender: nm(m.sender_id), body: m.body, created_at: m.created_at })),
     media: media.map(m => ({ id: m.id, uploader: nm(m.uploader_id), url: signed.find(s => s.path === m.storage_path)?.signedUrl ?? '', type: m.media_type as 'image' | 'video', created_at: m.created_at,
-      stage: m.stage as 'pickup' | 'return', taken_at: m.taken_at as string | null, lat: m.lat as number | null, lon: m.lon as number | null })),
+      stage: m.stage as 'pickup' | 'return', taken_at: m.taken_at as string | null, lat: m.lat as number | null, lon: m.lon as number | null, accuracy_m: m.accuracy_m as number | null })),
   };
 }
 

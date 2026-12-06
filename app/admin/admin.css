@@ -177,10 +177,16 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 .adm-chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow: auto; }
 .adm-chat li { background: var(--panel); border-radius: 12px; padding: 9px 12px; }
 .adm-chat small { color: var(--muted); font-size: 12px; }
-.adm-media { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
-.adm-media img, .adm-media video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; }
-.adm-media small { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
-.adm-media small a { color: inherit; text-decoration: underline; }
+/* handover photos on the booking page (HandoverMedia): by stage, each with who/when/where */
+.adm-mstage { margin-top: 16px; }
+.adm-mstage h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.adm-media { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.adm-media li { background: var(--card-2); border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; }
+.adm-media img, .adm-media video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.adm-mfacts { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; }
+.adm-mfacts dt { color: var(--muted); }
+.adm-mfacts dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.adm-mfacts a { color: inherit; text-decoration: underline; }
 
 /* dialog */
 .adm-dialog { border: 0; padding: 0; background: transparent; color: var(--text); max-width: 460px; width: calc(100% - 32px); }

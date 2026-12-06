@@ -38,8 +38,7 @@ export function ReportCard({ bookingId, stage, r, media, mine, name, other, open
       {r.outcome && <p className={`hd-outcome ${r.outcome}`}><Icon name={r.outcome === 'ok' ? 'check' : 'eye'} />{r.outcome === 'ok' ? 'הפריט חזר תקין' : 'הפריט חזר עם הערה או פער'}</p>}
       {r.no_media
         ? <p className="hd-note warn"><Icon name="eye" />{mine ? 'בחרת לא לצלם' : `${name} בחר/ה לא לצלם`}</p>
-        : <ShotGrid label="הצילומים" shots={media.map(m => ({ key: `m${m.id}`, url: m.url, kind: m.media_type, state: 'up',
-            stamp: m.taken_at ? { taken_at: m.taken_at, lat: m.lat, lon: m.lon } : null }))} />}
+        : <ShotGrid label="הצילומים" shots={media.map(m => ({ key: `m${m.id}`, url: m.url, kind: m.media_type, state: 'up' }))} />}
       <ul className="hd-done">{lines.filter(l => r.checks.includes(l.key)).map(l => <li key={l.key}><Icon name="check" />{l.text}</li>)}</ul>
       {r.note && <blockquote className="hd-quote"><Icon name="doc" />{r.note}</blockquote>}
 

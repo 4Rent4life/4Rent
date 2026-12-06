@@ -32,6 +32,49 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 - Fix a style in its own area file (`app/styles/<area>.css`), never with an override elsewhere.
 - Keep this map current.
 
+## Pages (what the user sees → file)
+
+| Address | Screen | File |
+| --- | --- | --- |
+| `/` | Home: hero search, categories, listing carousels / results, map, FAQ | `app/page.tsx` → `components/home/*`, `components/listings/Results.tsx` |
+| `/item/[id]` | Item page: gallery, owner, booking card, reviews, similar items (my own item: MineCard) | `components/item/ItemPage.tsx` |
+| `/owner/[key]` | Owner's public profile: items, badges, reviews | `components/item/OwnerPage.tsx` |
+| `/account` | Personal area overview (phone: the menu) | `components/account/AccountOverview.tsx` in `AccountArea.tsx` |
+| `/account/bookings` | "ההזמנות שלי": current / past, answer requests, rebook | `components/booking/BookingsPage.tsx` |
+| `/account/chats` | All chats | `components/account/AccountChats.tsx` |
+| `/account/items` | "המודעות שלי": cards, money, demand nearby, edit (`?edit=<id>`) | `components/account/MyItemsPage.tsx` |
+| `/account/favorites` | Saved items | `components/account/AccountFavorites.tsx` |
+| `/account/details` | Name, phone, photo, password, marketing | `components/account/AccountDetails.tsx` |
+| `/bookings/[id]` | One booking: status banner, chat, pay, contact card, rating | `components/booking/BookingPage.tsx` |
+| `/bookings/[id]/pickup` | Handover and return documentation (4 steps, both sides) | `components/handover/HandoverPage.tsx` |
+| `/bookings` | Old link → `/account/bookings` | `app/bookings/page.tsx` |
+| `/auth/callback` | Back from Google sign-in | `app/auth/callback/page.tsx` |
+| `/admin` … | Staff area: overview, users, items (`/admin/items`), bookings, finance, emails, log | `components/admin/*` |
+| `/dev/pickup` | DEV ONLY: handover page with sample data | `app/dev/pickup/page.tsx` |
+
+Dialogs over any page (mounted in `components/layout/Dialogs.tsx`): sign-in / sign-up / reset
+(`auth/`), publish (`publish/PublishDialog.tsx`), guide "איך זה עובד" and legal texts (`info/`),
+bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`booking/EventPopup.tsx`).
+
+## API routes (`app/api/`, server side)
+
+| Route | What it does |
+| --- | --- |
+| `auth/sign-in` | Username + password sign-in (looks up the email with the service role, rate-limited) |
+| `auth/reset`, `auth/reset/confirm` | Forgot password: email a code, then check it and set the new password |
+| `auth/sync-phone`, `auth/welcome` | Copy the sign-up phone into Supabase Auth; the welcome email once |
+| `account/complete` | Last step of a new Google account (name, phone, terms) |
+| `account/details` | Change first name, last name and phone |
+| `bookings` | New booking request (`create_booking`) + email to the owner |
+| `bookings/[id]/status` | Approve / decline / cancel (`booking_transition`) + email to the other side |
+| `bookings/[id]/pay` | Pay the reservation fees (TEST MODE only) → paid, contact revealed, emails |
+| `bookings/[id]/messages` | Send a chat message + email the other side (at most every 30 min) |
+| `items/published` | After publishing: email the staff, refresh the cached home page |
+| `refresh` | Refresh cached pages after a profile change (photo) |
+| `cron/bookings` | Every 5 min from the database: reminders, expiry and handover emails |
+| `admin` | Every staff action: `POST { op, ... }`, checks is_admin, service role (`lib/admin-server.ts`) |
+| `dev/email-test` | Sends every email template to the staff (needs the cron key) |
+
 ## Folders
 
 | Folder | What is in it |
@@ -57,7 +100,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `layout/` | Header, Footer, phone bottom bar (BottomNav), the site-wide dialogs mount (Dialogs), Toast (one line, an icon by kind: ok / fav / err), location banner, ScrollKeeper |
 | `ui/` | Building blocks used everywhere: Modal, Icon (+ generated `icon-defs.ts`), ConfirmDialog, DatePicker, Skeletons, ScrollButton, BadgeChips (owner and renter badge chips) |
 | `home/` | Hero search, Categories, Faq, LocationBox (the place type-ahead) |
-| `listings/` | Results (carousels / grid, and "עוד דברים שאולי יעניינו אותך" after search results), Card, MoreFilters ("מסננים נוספים"), MapView, RecentSearches ("חיפושים אחרונים" under an empty search box), TitleSuggest (names of items on the site while typing a search, `lib/suggest.ts`) |
+| `listings/` | Results (carousels / grid, and "עוד דברים שאולי יעניינו אותך" after search results), Card, MoreFilters ("מסננים נוספים"), MapView, RecentSearches ("חיפושים אחרונים" under an empty search box) |
 | `item/` | ItemPage and its parts: Gallery, OwnerCard, Reviews (+ `useItemReviews`), ItemRails (similar / rented together / owner's items), BookingCard + BookBar (+ `useBookingRequest`: dates, busy days, fees with the third-rental rate; and `useAgain` for "להזמין שוב" = `?again=<days>`), WhyHere (what booking through 4Rent gives), RequestDialog (rebook: "בחירת תאריכים אחרים" opens the page's date picker), ShareDialog, MineCard (the page of my own item: no booking, links to edit it). Also OwnerPage (`/owner/[key]`). |
 | `auth/` | AuthDialogs (sign-in + the dialog frame), SignUp, ResetPassword, PasswordInput, GoogleButton, GateDialog ("יש להתחבר קודם"), CompleteProfileDialog (new Google accounts) |
 | `account/` | AccountArea (the `/account` frame), AccountOverview, RenterRecord (my record and badges as a renter, on the overview and the phone menu), AccountChats, AccountFavorites, AccountDetails, AvatarPicker, MyItemsPage ("המודעות שלי" = OwnerTotals: money + badges, DemandNearYou: searches nearby, MyItems: one card per listing, EditItemDialog: "עריכת פריט" + BlockedDates; `?edit=<id>` opens it; data from `useOwnerInsights`), SidePanel (bell / favourites panel) |
@@ -65,7 +108,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `handover/` | Handover and return documentation (`/bookings/[id]/pickup`): HandoverPage → HandoverView (both sides' reports, ReportCard: approve / dispute / reopen) and Wizard (4 steps, draft kept in localStorage: StepPhotos with Capture + VideoRecorder + ShotGrid via `useShots`, StepCheck, StepNote, StepSend); TermsCard (the rental terms, with the "I agree" Tick at request and approval); Tick (big checkbox) |
 | `publish/` | PublishDialog (form + checks), PriceEstimate (similar real listings nearby and an income estimate from their real rentals, labelled as an estimate), MediaPicker (photos/videos), `publishItem.ts` (the database writes), Published (the "הפריט באוויר" screen), AddressFields ("כתובת לאיסוף": CityBox, then StreetBox = street suggestions of the chosen locality from `public/streets/`, built by `tools/streets/build.mjs`, then the house number) |
 | `info/` | GuideDialog ("איך זה עובד"), LegalDialog (the frame) + LegalTexts (the texts and company details) |
-| `admin/` | The staff area (`/admin`), its own design (`app/admin/admin.css`); DataTable is its sortable/filterable table |
+| `admin/` | The staff area (`/admin`), its own design (`app/admin/admin.css`); DataTable is its sortable/filterable table; HandoverMedia = the handover photos with who/when/where (never shown to users) |
 
 ### lib/
 
@@ -82,9 +125,8 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `item-edit.ts` | "עריכת פריט": saving a listing's details and its blocked dates (`availability_blocks`) |
 | `handover.ts` | Handover rules shared by the screens: limits (5 photos + 1 video), the checklists, the rental terms text, calls to `submit_handover` / `answer_handover` / `reopen_handover` |
 | `handover-queue.ts` | Photos and videos saved in the browser (IndexedDB `4rent-handover`) until they upload, so no signal loses nothing |
-| `handover-media.ts`, `live-photo.ts` | Handover and return photos (private bucket): load, add, remove; live-only check and the date/time/place stamp |
+| `handover-media.ts`, `live-photo.ts` | Handover and return photos (private bucket): load, add, remove; live-only check, shrinking; time and place saved with each photo, never shown to users |
 | `booking-events.ts` | Which booking changes get a big popup, and their texts (pure, tested) |
-| `suggest.ts` | Search suggestions from item names (pure, tested) |
 | `media.ts` | Picked photos/videos: size limits, shrinking before upload |
 | `account.ts` | Sign-up, sign-in, reset, profile (browser side) |
 | `booking.ts` | Booking types, labels and date formats shared by pages and server (`isoDay`: a date as YYYY-MM-DD) |
@@ -118,6 +160,43 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `useDialogs.ts` | Which site-wide dialog is open, and the toast |
 | `storage.ts` | Safe localStorage helpers |
 
+## Database (`supabase/migrations/`)
+
+| Table | What it holds |
+| --- | --- |
+| `profiles` | Public part of each account: first name, city, photo, rating, verified/suspended, is_admin |
+| `profile_private` | Private part (owner only): username, last name, phone, terms, marketing |
+| `items` | Listings: title, category, price per day/week, week price, deposit, status, views |
+| `item_private` | Pickup address (revealed to the renter only after payment) |
+| `item_photos` | Listing photos/videos (bucket `item-photos`), first = card photo |
+| `item_view_days` | Views per item per day ("נצפה X פעמים השבוע") |
+| `availability_blocks` | Dates the owner blocked |
+| `categories`, `regions`, `cities` | Reference data (categories, regions, all 1,315 localities) |
+| `bookings` | Rental requests and their status, prices and fees (changed only by `booking_transition`) |
+| `booking_messages` | Chat messages (masked until paid) |
+| `booking_media` | Handover/return photos and videos (bucket `handover`) + time, place, accuracy |
+| `handover_reports` | Each side's pickup / return report and the other side's answer |
+| `payments` | Reservation-fee payments and refunds (server only) |
+| `reviews` | Mutual ratings after a rental |
+| `favorites` | Hearts |
+| `notifications` | The bell |
+| `notification_prefs`, `notification_log` | Per-user channel choices; every email sent (once per event) |
+| `search_alerts` | "קבלו התראה כשיתפרסם" |
+| `search_log` | Anonymous searches (90 days) for owner demand insights |
+| `reports` | Users' reports of listings |
+| `admin_log`, `admin_notes`, `admin_handled` | Staff: action log, internal notes, cases marked handled (server only) |
+
+**Functions the site calls** (security definer, the rules live here): `search_items`,
+`create_booking`, `booking_transition`, `my_bookings`, `get_booking_contact`, `prepare_message`,
+`mark_booking_read`, `mark_owner_payment`, `submit_handover` / `answer_handover` / `reopen_handover`,
+`item_is_busy` / `item_busy_ranges` / `busy_item_ids`, `increment_item_views`, `username_available`,
+`renter_records`, `renter_loyalty`, `owner_demand` / `owner_item_stats` / `owner_summary`, `log_search`,
+`admin_users` / `admin_items` / `admin_bookings` / `admin_jobs` (service role).
+**Internal**: `compute_fees` and `booking_price` (money), `rentals_between` (every third rental),
+`run_booking_jobs` (cron: `expire_overdue_bookings` + `settle_overdue_handovers`), `notify_user` and the
+`notify_*` triggers (bell rows), `guard_item` (who may publish), `handle_new_user` (sign-up),
+`mask_contacts` (hide phones/emails before payment).
+
 ## How a few things work end to end
 
 **Search.** The visitor's choices live in `lib/store/useSearch.ts`; the rules (word forms,
@@ -133,7 +212,7 @@ sets it active; `app/api/items/published` emails the staff and rebuilds the home
 
 **Booking.** Item page (`useBookingRequest`) → `RequestDialog` → `app/api/bookings`
 (create_booking + email) → owner answers on the booking page → `app/api/bookings/[id]/status`
-→ payment of the operating fees (`/pay`, test mode for now) → contact details revealed →
+→ payment of the reservation fees, "דמי שריון" (`/pay`, test mode for now) → contact details revealed →
 handover documentation by both sides (`handover_reports`; approved by the other side or after 24 h) → picked_up → return documentation → completed → reviews. Status changes only through the SQL function
 `booking_transition()`.
 

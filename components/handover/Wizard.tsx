@@ -38,9 +38,9 @@ export function Wizard({ b, stage, uid, other, media, reload, demo }: {
   useEffect(() => { if (first.current) { first.current = false; return; } head.current?.focus(); head.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, [d.step]);
 
   const grid: GridShot[] = [
-    ...media.map(m => ({ key: `m${m.id}`, url: m.url, kind: m.media_type, stamp: m.taken_at ? { taken_at: m.taken_at, lat: m.lat, lon: m.lon } : null, state: 'up' as const,
+    ...media.map(m => ({ key: `m${m.id}`, url: m.url, kind: m.media_type, state: 'up' as const,
       onRemove: demo ? undefined : () => removeHandoverMedia(m).then(reload, e => setErr(errorText(e))) })),
-    ...shots.local.map(l => ({ key: `l${l.id}`, url: l.url, kind: l.kind, stamp: l.stamp, state: l.error ? 'err' as const : 'wait' as const,
+    ...shots.local.map(l => ({ key: `l${l.id}`, url: l.url, kind: l.kind, state: l.error ? 'err' as const : 'wait' as const,
       error: l.error, onRemove: () => shots.remove(l.id) })),
   ];
   const ok = grid.filter(g => g.state !== 'err');

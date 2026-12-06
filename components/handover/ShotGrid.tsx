@@ -1,13 +1,11 @@
 'use client';
 // A grid of handover photos and videos: uploaded ones, and mine that still wait on the phone
 // (marked "בטלפון") or were refused (with the reason). Each opens full size; mine can be deleted
-// until the report is sent. Every file shows when and where it was taken.
-import { stampShort, stampText } from '@/lib/live-photo';
+// until the report is sent.
 import { Icon } from '@/components/ui/Icon';
 
 export type GridShot = {
   key: string; url: string; kind: 'image' | 'video';
-  stamp: { taken_at: string; lat: number | null; lon: number | null } | null;
   state: 'up' | 'wait' | 'err'; error?: string; who?: string; onRemove?: () => void;
 };
 
@@ -29,7 +27,6 @@ export function ShotGrid({ shots, label }: { shots: GridShot[]; label: string })
             {s.who && <span className="shot-who">{s.who}</span>}
             {s.state === 'wait' && <span className="shot-state"><Icon name="offline" />בטלפון, יעלה כשתהיה קליטה</span>}
             {s.state === 'err' && <span className="shot-state err" role="alert">{s.error || 'לא עלה'}</span>}
-            {s.stamp && <span className="shot-stamp" title={stampText(s.stamp)}>{stampShort(s.stamp)}</span>}
             {s.onRemove && (
               <button type="button" className="shot-x" onClick={s.onRemove} aria-label={`מחיקת ${name}`}><Icon name="trash" /></button>
             )}
