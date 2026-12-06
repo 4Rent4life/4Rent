@@ -320,6 +320,13 @@
   flex: none;
 }
 
+/* phones: the place matters more than the count, so the count goes when the line is tight */
+@media (max-width:480px) {
+  .results-bar .filter-state .fs-count {
+    display: none;
+  }
+}
+
 .view-toggle {
   display: inline-flex;
   background: #fff;
