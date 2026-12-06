@@ -10,10 +10,10 @@ import { FEE, ils, listPrice } from '@/lib/money';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
-import { CityBox, type City } from './CityBox';
+import { AddressFields } from './AddressFields';
+import type { City } from './CityBox';
 import { MediaPicker, type Media } from './MediaPicker';
 import { PriceEstimate } from './PriceEstimate';
-import { StreetBox } from './StreetBox';
 import { Published } from './Published';
 import { publishItem } from './publishItem';
 
@@ -25,11 +25,11 @@ export function PublishDialog() {
   const [cat, setCat] = useState(CATS.find(c => c.id !== 'all')!.id);
   const [city, setCity] = useState<City | null>(null);
   const [unit, setUnit] = useState<PriceUnit>('day');
-  const [desc, setDesc] = useState(''), [address, setAddress] = useState('');
+  const [desc, setDesc] = useState(''), [street, setStreet] = useState(''), [num, setNum] = useState('');
   const [week, setWeek] = useState(''), [deposit, setDeposit] = useState('');
   const [done, setDone] = useState<Item | null>(null);     // published: the "what now" screen
   const [media, setMedia] = useState<Media[]>([]);
-  const [errs, setErrs] = useState<{ name?: string; price?: string; media?: string; address?: string; city?: string; week?: string; deposit?: string }>({});
+  const [errs, setErrs] = useState<{ name?: string; price?: string; media?: string; street?: string; city?: string; week?: string; deposit?: string }>({});
   const [busy, setBusy] = useState(''), [failed, setFailed] = useState('');
   const open = s.dialogs.publish && !!s.user;
 
@@ -40,7 +40,7 @@ export function PublishDialog() {
 
   const reset = () => {
     media.forEach(m => URL.revokeObjectURL(m.url));
-    setName(''); setPrice(''); setDesc(''); setAddress(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day'); setCity(null); setWeek(''); setDeposit(''); setDone(null);
+    setName(''); setPrice(''); setDesc(''); setStreet(''); setNum(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day'); setCity(null); setWeek(''); setDeposit(''); setDone(null);
   };
   const close = () => { if (busy) return; s.open('publish', false); reset(); };
   const v = +price || 0;
@@ -57,21 +57,21 @@ export function PublishDialog() {
           media: !hasPhoto ? 'צריך להוסיף לפחות תמונה אחת של הפריט' : undefined,
           name: name.trim().length < 3 ? 'כתבו שם לפריט, לפחות 3 תווים' : undefined,
           price: !(v >= 20) ? 'מחיר מינימלי הוא ₪20' : v > 100000 ? 'המחיר גבוה מדי' : undefined,
-          city: !city ? 'בחרו יישוב מהרשימה: התחילו להקליד ולחצו על השם' : undefined,
-          address: address.trim().length < 4 ? 'כתבו כתובת לאיסוף (רחוב ומספר)' : undefined,
+          city: !city ? 'בחרו יישוב מהרשימה: מתחילים להקליד ולוחצים על השם' : undefined,
+          street: city && street.trim().length < 2 ? 'כתבו את הרחוב (ואם יש, את מספר הבית)' : undefined,
           week: w && (w < 20 || w > 100000) ? 'מחיר שבועי בין ₪20 ל-₪100,000' : w && v && w >= v * 7 ? 'המחיר השבועי צריך להיות נמוך משבעה ימים במחיר יומי' : undefined,
           deposit: dep && dep > 100000 ? 'הפיקדון גבוה מדי' : undefined,
         };
         setErrs(next); setFailed('');
         if (next.media) return document.getElementById('pMediaBtn')?.focus();
         if (next.name) return document.getElementById('pName')?.focus();
-        if (next.price) return document.getElementById('pPrice')?.focus();
-        if (next.city) return document.getElementById('pCity')?.focus();
-        if (next.week) return document.getElementById('pWeek')?.focus();
         if (next.deposit) return document.getElementById('pDeposit')?.focus();
-        if (next.address) return document.getElementById('pAddr')?.focus();
+        if (next.price) return document.getElementById('pPrice')?.focus();
+        if (next.week) return document.getElementById('pWeek')?.focus();
+        if (next.city) return document.getElementById('pCity')?.focus();
+        if (next.street) return document.getElementById('pStreet')?.focus();
         try {
-          const item = await publishItem({ name, desc, cat, unit, city: city!, address, media, price: v, week: w, deposit: dep}, s.user!, setBusy);
+          const item = await publishItem({ name, desc, cat, unit, city: city!, address: `${street.trim()} ${num.trim()}`.trim(), media, price: v, week: w, deposit: dep}, s.user!, setBusy);
           s.addItem(item);
           setBusy(''); setDone(item);
         } catch (e2) {
@@ -87,13 +87,14 @@ export function PublishDialog() {
         <div className="f"><label htmlFor="pName">שם הפריט <span aria-hidden="true">*</span></label>
           <input id="pName" required maxLength={80} placeholder="לדוגמה: אוהל ל-4 אנשים" value={name} onChange={e => setName(e.target.value)} aria-invalid={!!errs.name || undefined} />
           <p className="err" role="alert">{errs.name}</p></div>
-        <div className="f2">
-          <div className="f"><label htmlFor="pCat">קטגוריה</label>
-            <select id="pCat" value={cat} onChange={e => setCat(e.target.value)}>{CATS.filter(c => c.id !== 'all').map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
-          <div className="f"><label htmlFor="pCity">יישוב <span aria-hidden="true">*</span></label>
-            <CityBox inputId="pCity" value={city} onChange={c => { setCity(c); if (c) setErrs(x => ({ ...x, city: undefined })); }} invalid={!!errs.city} describedBy="pCityErr" />
-            <p className="err" id="pCityErr" role="alert">{errs.city}</p></div>
-        </div>
+        <div className="f"><label htmlFor="pCat">קטגוריה</label>
+          <select id="pCat" value={cat} onChange={e => setCat(e.target.value)}>{CATS.filter(c => c.id !== 'all').map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
+        <div className="f"><label htmlFor="pDesc">תיאור <span className="opt">(לא חובה)</span></label>
+          <textarea id="pDesc" rows={2} maxLength={2000} placeholder="מצב הפריט, מה כלול, דגשים לשימוש" value={desc} onChange={e => setDesc(e.target.value)} /></div>
+        <div className="f"><label htmlFor="pDeposit">פיקדון <span className="opt">(אופציונלי)</span></label>
+          <input id="pDeposit" type="number" inputMode="numeric" min={0} placeholder="₪" value={deposit} onChange={e => setDeposit(e.target.value)} aria-describedby="pDepositHint" aria-invalid={!!errs.deposit || undefined} />
+          <p className="hint-sm" id="pDepositHint">השוכר משלם לך אותו באיסוף, ואת מחזיר/ה אותו כשהפריט חוזר במצב טוב. 4Rent לא מחזיקה את הכסף.</p>
+          <p className="err" role="alert">{errs.deposit}</p></div>
         <div className="f2">
           <div className="f"><label htmlFor="pPrice">מחיר <span aria-hidden="true">*</span></label>
             <input id="pPrice" type="number" inputMode="numeric" min={20} required placeholder="₪" value={price} onChange={e => setPrice(e.target.value)} aria-invalid={!!errs.price || undefined} />
@@ -113,16 +114,8 @@ export function PublishDialog() {
             : <>השוכרים יראו את המחיר שתקבעו יחד עם דמי השריון שלהם (7.5%).</>}
         </p>
         <PriceEstimate title={name} cat={cat} unit={unit} at={city} price={v} />
-        <div className="f"><label htmlFor="pDesc">תיאור <span className="opt">(לא חובה)</span></label>
-          <textarea id="pDesc" rows={3} maxLength={2000} placeholder="מצב הפריט, מה כלול, דגשים לשימוש" value={desc} onChange={e => setDesc(e.target.value)} /></div>
-        <div className="f"><label htmlFor="pDeposit">פיקדון <span className="opt">(אופציונלי)</span></label>
-          <input id="pDeposit" type="number" inputMode="numeric" min={0} placeholder="₪" value={deposit} onChange={e => setDeposit(e.target.value)} aria-describedby="pDepositHint" aria-invalid={!!errs.deposit || undefined} />
-          <p className="hint-sm" id="pDepositHint">השוכר משלם לך אותו באיסוף, ואת מחזיר/ה אותו כשהפריט חוזר במצב טוב. 4Rent לא מחזיקה את הכסף.</p>
-          <p className="err" role="alert">{errs.deposit}</p></div>
-        <div className="f"><label htmlFor="pAddr">כתובת לאיסוף <span aria-hidden="true">*</span></label>
-          <StreetBox inputId="pAddr" city={city?.name ?? null} value={address} onChange={setAddress} describedBy="pAddrHint" invalid={!!errs.address} />
-          <p className="hint-sm" id="pAddrHint">נחשפת רק לשוכר, ורק אחרי שהוא משלם. במפה מוצג מיקום משוער בלבד.</p>
-          <p className="err" role="alert">{errs.address}</p></div>
+        <AddressFields city={city} setCity={c => { setCity(c); if (c) setErrs(x => ({ ...x, city: undefined })); }}
+          street={street} setStreet={setStreet} num={num} setNum={setNum} errs={errs} />
         <div role="alert">{failed && <p className="form-alert"><Icon name="x" />{failed}</p>}</div>
         <button className="btn-primary wide" type="submit" disabled={!!busy} aria-busy={!!busy}>{busy || 'פרסום הפריט'}</button>
         <p className="hint-sm center">הפריט מתפרסם מיד ומופיע ב״חדש להשכרה״.</p>

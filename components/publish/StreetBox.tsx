@@ -1,7 +1,7 @@
 'use client';
-// Pickup address in the publish form: suggests the streets of the chosen locality (government
+// The street box of the pickup address: suggests the streets of the chosen locality (government
 // streets list, public/streets/, built by tools/streets/build.mjs) while typing. Picking a
-// street fills it in and leaves room for the house number. Free typing still works: small
+// street fills it in and moves on to the house number box. Free typing still works: small
 // localities have no street list.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
@@ -19,8 +19,8 @@ async function streetsOf(city: string): Promise<string[]> {
   return streetsCache.get(code)!;
 }
 
-export function StreetBox({ city, value, onChange, inputId, invalid, describedBy }: {
-  city: string | null; value: string; onChange: (v: string) => void; inputId: string; invalid?: boolean; describedBy?: string;
+export function StreetBox({ city, value, onChange, inputId, nextId, invalid, describedBy }: {
+  city: string | null; value: string; onChange: (v: string) => void; inputId: string; nextId: string; invalid?: boolean; describedBy?: string;
 }) {
   const [streets, setStreets] = useState<string[]>([]);
   const [open, setOpen] = useState(false), [active, setActive] = useState(0);
@@ -50,12 +50,12 @@ export function StreetBox({ city, value, onChange, inputId, invalid, describedBy
   }, [open]);
 
   const shown = open && opts.length > 0;
-  const pick = (st: string) => { onChange(`${st} `); setOpen(false); document.getElementById(inputId)?.focus(); };
+  const pick = (st: string) => { onChange(st); setOpen(false); document.getElementById(nextId)?.focus(); };
   return (
     <div className="loc city-box" ref={box}>
-      <div className="input-wrap"><Icon name="home" />
+      <div className="input-wrap">
         <input id={inputId} type="text" role="combobox" autoComplete="off" spellCheck={false} maxLength={200}
-          placeholder={city ? 'רחוב ומספר' : 'קודם בוחרים יישוב, ואז רחוב ומספר'}
+          placeholder={city ? 'שם הרחוב' : 'קודם יישוב'}
           aria-expanded={shown} aria-controls={listId} aria-autocomplete="list" aria-invalid={invalid || undefined} aria-describedby={describedBy}
           aria-activedescendant={shown ? `${listId}-${active}` : undefined}
           value={value}

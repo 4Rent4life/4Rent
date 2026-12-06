@@ -102,6 +102,101 @@
   overflow-y: auto;
 }
 
+/* publish form: "כתובת לאיסוף" = locality, street and number in one quiet card */
+.addr {
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: #FFFCF8;
+  padding: 10px 14px 6px;
+  margin: 4px 0 14px;
+  min-width: 0;
+}
+
+.addr legend {
+  padding: 0 6px;
+  margin-inline-start: -6px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.addr-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 76px;
+  gap: 8px;
+  align-items: end;
+}
+
+.addr-grid > div {
+  min-width: 0;
+}
+
+.addr-grid label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 2px 4px;
+}
+
+.addr-num input {
+  width: 100%;
+  text-align: center;
+}
+
+.addr-grid .f {
+  margin: 0;
+}
+
+.addr .input-wrap > svg {
+  display: none;                         /* the labels say what each box is */
+}
+
+/* the locality's "clear" button sits inside its box */
+.addr .input-wrap {
+  position: relative;
+}
+
+.addr .input-wrap input {
+  padding-inline-end: 40px;
+}
+
+.addr .loc-clear {
+  position: absolute;
+  inset-inline-end: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+}
+
+.addr .loc-list {
+  min-width: 230px;
+}
+
+.addr-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.addr-hint svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+/* phones: the locality on its own row, street and number under it */
+@media (max-width:600px) {
+  .addr-grid {
+    grid-template-columns: 1fr 72px;
+  }
+  .addr-city {
+    grid-column: 1 / -1;
+  }
+}
+
 /* after publishing */
 .published {
   text-align: center;
