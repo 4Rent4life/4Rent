@@ -18,7 +18,7 @@ export function StartPhotos({ bookingId, me, other, title = 'התמונות מת
       <ul className="pk-media">
         {list.map((m, i) => (
           <li key={m.id}>
-            <MediaThumb url={m.url} kind={m.media_type} name={`${m.media_type === 'image' ? 'תמונה' : 'סרטון'} ${i + 1}`} />
+            <MediaThumb url={m.url} kind={m.media_type} uploadedAt={m.created_at} name={`${m.media_type === 'image' ? 'תמונה' : 'סרטון'} ${i + 1}`} />
             <span className="pk-who">{m.uploader_id === me ? 'שלי' : other}</span>
           </li>
         ))}

@@ -126,6 +126,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `handover.ts` | Handover rules shared by the screens: limits (5 photos + 1 video), the checklists, the rental terms text, calls to `submit_handover` / `answer_handover` / `reopen_handover` |
 | `handover-queue.ts` | Photos and videos saved in the browser (IndexedDB `4rent-handover`) until they upload, so no signal loses nothing |
 | `handover-media.ts`, `live-photo.ts` | Handover and return photos (private bucket): load, add, remove; live-only check, shrinking; time and place saved with each photo, never shown to users |
+| `old-stamp.ts` | cuts the dark time/place band off handover photos taken before 2026-12-06 18:16 UTC (it was drawn into the pixels) when they are shown |
 | `booking-events.ts` | Which booking changes get a big popup, and their texts (pure, tested) |
 | `media.ts` | Picked photos/videos: size limits, shrinking before upload |
 | `account.ts` | Sign-up, sign-in, reset, profile (browser side) |
