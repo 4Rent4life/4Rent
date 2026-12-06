@@ -79,8 +79,6 @@ export function Results() {
           </div>
         )}
 
-        {s.filtersActive && s.pool.length <= 3 && !showAll && <FewResults />}
-
         {showAll && (
           <section className="rail" aria-labelledby="rail-all">
             <div className="rail-head"><h2 id="rail-all"><Icon name="grid" className="rail-ic" />כל התוצאות</h2></div>
@@ -127,6 +125,9 @@ export function Results() {
         )}
 
         {any && view === 'map' && <div className="map-view"><MapView pool={s.pool} region={s.region} near={s.near} /></div>}
+
+        {/* few results: the help comes AFTER what there is (cards or map), never before it */}
+        {s.filtersActive && s.pool.length <= 3 && !showAll && <FewResults />}
 
         {!any && !s.filtersActive && (
           <div className="empty">
