@@ -38,7 +38,7 @@ export function statusInfo(s: BookingStatus, role: 'owner' | 'renter'): { label:
 export const isOpen = (s: BookingStatus) => ['requested', 'approved', 'paid', 'picked_up'].includes(s);
 export const chatOpen = (s: BookingStatus) => ['approved', 'paid', 'picked_up'].includes(s);
 
-// "הזמנות קיימות" / "הזמנות קודמות": by status and by the last rental day (Israel time)
+// "השכרות קיימות" / "השכרות קודמות": by status and by the last rental day (Israel time)
 const todayIso = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 type Dated = { status: BookingStatus; last_day: string };
 /** Still ahead: open and the last day has not passed. */

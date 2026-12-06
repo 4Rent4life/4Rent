@@ -63,7 +63,7 @@ export function HandoverView({ b, data, uid, err, load, demo }: {
   return (
     <main id="main" className="wrap hd-page">
       <nav className="crumbs" aria-label="מיקום בעמוד">
-        <Link href="/account/bookings">ההזמנות שלי</Link><Icon name="chev-l" />
+        <Link href="/account/bookings">ההשכרות שלי</Link><Icon name="chev-l" />
         <Link href={`/bookings/${b.id}`}>{b.item_title}</Link><Icon name="chev-l" /><span aria-current="page">מסירה והחזרה</span>
       </nav>
       <header className="hd-head">

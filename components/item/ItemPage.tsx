@@ -1,13 +1,12 @@
 'use client';
-// The page of one listing (/item/[id]): photos, description, owner, facts, reviews, related
-// rows and the booking box. The pieces live next to it in components/item/.
+// The page of one listing (/item/[id]): photos, description, owner, reviews, related rows and
+// the booking box. The pieces live next to it in components/item/.
 import { scrollPageTo } from '@/lib/scroll';
 import Link from 'next/link';
 import { useEffect, useMemo } from 'react';
-import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
+import { CAT, type Item } from '@/lib/data';
 import { kmText } from '@/lib/geo';
 import { supabase } from '@/lib/items';
-import { ils, listPrice } from '@/lib/money';
 import { isDemoItem, itemPhotos } from '@/lib/photos';
 import { goesWith, similarTo } from '@/lib/related';
 import { ownerKey } from '@/lib/reviews';
@@ -68,7 +67,8 @@ function ItemView({ it }: { it: Item }) {
             <h1 className="item-title">{it.title}</h1>
             <p className="item-sub">
               {it.rating !== null && <><Icon name="star" /><b>{it.rating.toFixed(1)}</b> <a href="#revTitle">({it.reviews} ביקורות)</a> · </>}
-              <Icon name="pin" />{it.city}{d !== null && <> · {kmText(d)} {s.near ? `מ${s.region.slice(2)}` : 'ממך'}</>}
+              <span className="item-place"><Icon name="pin" />{it.city}{d !== null && <> · {kmText(d)} {s.near ? `מ${s.region.slice(2)}` : 'ממך'}</>}</span>
+              <span className="item-views"> · <Icon name="eye" />{it.views.toLocaleString('he-IL')} צפיות</span>
             </p>
             <Gallery photos={itemPhotos(it, 1100)} thumbs={itemPhotos(it, 180)} videos={it.videos} alt={it.title}
               fallback={<div className={`gal-fallback ${c.media}`}><Icon name={c.icon} /></div>}
@@ -79,29 +79,10 @@ function ItemView({ it }: { it: Item }) {
                 </div>
               } />
             {demo && <p className="demo-note"><Icon name="help" />פריט לדוגמה בלבד, להמחשת האתר. התמונות להמחשה.</p>}
+            {it.description && <p className="item-desc">{it.description}</p>}
           </div>
           <div className="item-rest">
-            {it.description && <p className="item-desc">{it.description}</p>}
-
             <OwnerCard it={it} />
-
-            <section className="item-facts" aria-label="פרטי הפריט">
-              <div><Icon name={c.icon} /><span>קטגוריה</span><b>{c.label}</b></div>
-              <div><Icon name="cal" /><span>מחיר</span><b>{ils(it.price)} {UNIT_LABEL[it.unit]}{it.ownerWeekPrice && it.unit === 'day' ? <small> · {ils(listPrice(it.ownerWeekPrice))} לשבוע</small> : null}</b></div>
-              {it.deposit ? <div><Icon name="shield" /><span>פיקדון</span><b>{ils(it.deposit)}</b></div> : null}
-              <div><Icon name="pin" /><span>איסוף</span><b>{it.city}</b></div>
-              <div><Icon name="eye" /><span>צפיות</span><b>{it.views.toLocaleString('he-IL')}</b></div>
-            </section>
-
-            {!mine && <details className="item-how">
-              <summary><h2>איך משכירים את הפריט</h2><Icon name="chev-d" className="item-how-go" /></summary>
-              <ol>
-                <li>בוחרים תאריכים ושולחים בקשה. לא משלמים כלום עדיין.</li>
-                <li>{it.ownerFirstName} מאשר/ת שהפריט פנוי, בדרך כלל תוך כמה שעות.</li>
-                <li>משלמים באתר את דמי השריון, ומקבלים טלפון וכתובת איסוף.</li>
-                <li>את היתרה משלמים ל{it.ownerFirstName} באיסוף.</li>
-              </ol>
-            </details>}
 
             <Reviews list={reviews} title="ביקורות על הפריט" demo={demo} />
 

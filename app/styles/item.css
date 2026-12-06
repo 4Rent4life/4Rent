@@ -95,7 +95,7 @@
   height: 16px;
 }
 
-.item-sub svg:first-child {
+.item-sub > svg:first-child {
   fill: var(--sun);
   stroke: var(--sun);
 }
@@ -106,6 +106,28 @@
 
 .item-sub a {
   color: inherit;
+}
+
+/* place and views stay on ONE line: the place is cut with … before anything wraps */
+.item-sub {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.item-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
 }
 
 .item-main .demo-note {
@@ -138,6 +160,11 @@
   gap: 2px;
 }
 
+.owner-card-lg b.owner-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .owner-card-lg b {
   font-size: 1.08rem;
 }
@@ -163,54 +190,9 @@
   height: 20px;
 }
 
-/* the facts tiles: one row of equal tiles on wide screens, whatever their number */
-.item-facts {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0,1fr);
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.item-facts div {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.item-facts svg {
-  width: 20px;
-  height: 20px;
-  color: var(--ember);
-}
-
-.item-facts span {
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.item-facts b {
-  font-size: 15px;
-}
-
-.item-how {
-  margin-top: 30px;
-}
-
-.item-how h2, .reviews h2, .item-more h2 {
+.reviews h2, .item-more h2 {
   font-size: 1.3rem;
   margin-bottom: 10px;
-}
-
-.item-how ol {
-  margin: 0;
-  padding-inline-start: 22px;
-  line-height: 1.8;
 }
 
 .book {
@@ -703,20 +685,6 @@
   .gal-dots {
     display: flex;
   }
-  .item-facts {
-    grid-auto-flow: row;
-    grid-template-columns: 1fr 1fr;
-  }
-  /* an odd last tile takes the whole row (one line: icon, label, value), so the grid stays even */
-  .item-facts div:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-  }
-  .item-facts div:last-child:nth-child(odd) b {
-    margin-inline-start: auto;
-  }
   .rev-list {
     grid-template-columns: 1fr;
   }
@@ -1051,29 +1019,6 @@
   color: var(--ember);
 }
 
-details.item-how summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-  min-height: 44px;
-}
-
-details.item-how summary::-webkit-details-marker {
-  display: none;
-}
-
-.item-how-go {
-  transition: transform .2s var(--ease);
-  color: var(--muted);
-}
-
-details.item-how[open] .item-how-go {
-  transform: rotate(180deg);
-}
-
 @media (max-width:760px) {
   .item-page ~ .loc-prompt, .item-page ~ * .loc-prompt {
     bottom: calc(150px + env(safe-area-inset-bottom));
@@ -1103,12 +1048,6 @@ details.item-how[open] .item-how-go {
   color: var(--muted);
   font-weight: 600;
   font-size: 15px;
-}
-
-.item-facts small {
-  font-weight: 600;
-  color: var(--muted);
-  font-size: .85em;
 }
 
 .bd-deposit {
@@ -1197,10 +1136,6 @@ details.item-how[open] .item-how-go {
 .item-top, .item-rest, .item-main, .mini-rail, .mini-rail ul {
   min-width: 0;
   max-width: 100%;
-}
-
-details.item-how summary::after {
-  display: none;
 }
 
 @media (max-width:760px) {

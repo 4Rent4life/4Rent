@@ -144,7 +144,7 @@ export function DatePicker({ value, onChange, labelId, boxed, describedBy, place
   const focusInView = focus.getMonth() === m && focus.getFullYear() === y ? focus : firstSelectable(view);
   const a = value.start, b = value.end ?? hover;
   const cells: (Date | null)[] = [...Array(first.getDay()).fill(null), ...Array.from({ length: daysIn }, (_, i) => new Date(y, m, i + 1))];
-  while (cells.length % 7) cells.push(null);
+  while (cells.length < 42) cells.push(null);   // always six rows, so every month has the same height
   const rows: (Date | null)[][] = [];
   for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
 

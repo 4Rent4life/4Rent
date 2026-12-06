@@ -1,5 +1,5 @@
 'use client';
-// "מושכר על ידי ..." on the item page: the owner's photo, stats (rating, rentals, joined,
+// "הפרופיל של ..." on the item page: the owner's photo, stats (rating, rentals, joined,
 // how fast they answer), the badges earned from rentals through 4Rent, and a link to their
 // profile page.
 import Link from 'next/link';
@@ -29,7 +29,7 @@ export function OwnerCard({ it }: { it: Item }) {
         ? <img src={it.ownerAvatar} alt="" />
         : it.ownerFirstName.slice(0, 1)}</span>
       <div>
-        <b>מושכר על ידי {it.ownerFirstName}</b>
+        <b className="owner-link">הפרופיל של {it.ownerFirstName}</b>
         {stats.length > 0 && <span className="owner-stats">{stats.join(' · ')}</span>}
         <BadgeChips badges={badges} />
         <span>

@@ -49,6 +49,10 @@
   align-items: flex-start;
 }
 
+.m-note + .m-note {
+  margin-top: 8px;
+}
+
 .m-note svg {
   width: 18px;
   height: 18px;

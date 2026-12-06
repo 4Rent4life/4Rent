@@ -111,6 +111,7 @@
   cursor: pointer;
   transition: box-shadow .2s,border-color .2s;
   width: 100%;
+  min-width: 0;
 }
 
 .card:hover {
@@ -414,6 +415,17 @@
   gap: 20px;
 }
 
+/* a long card name must never widen its column */
+.results-grid > li {
+  min-width: 0;
+}
+
+/* "מסננים נוספים" under the "כל התוצאות" title */
+.all-tools {
+  display: flex;
+  margin: 0 0 12px;
+}
+
 /* more filters */
 .more {
   position: relative;
@@ -650,7 +662,7 @@
 
 @media (max-width:760px) {
   .results-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 12px;
   }
 }
