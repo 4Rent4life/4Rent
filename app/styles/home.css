@@ -445,6 +445,13 @@
   padding-block: 72px;
 }
 
+/* phones: the footer has its own top padding, so less empty space under the last question */
+@media (max-width:760px) {
+  .faq {
+    padding-bottom: 24px;
+  }
+}
+
 /* the FAQ reads best as a narrow column, on every screen */
 .faq-wrap {
   max-width: 820px;
