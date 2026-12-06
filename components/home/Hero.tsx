@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { TitleSuggest } from '@/components/listings/TitleSuggest';
+import { RecentSearches } from '@/components/listings/RecentSearches';
 import { Icon } from '@/components/ui/Icon';
 import { LocationBox, type Place } from './LocationBox';
 import { MoreFilters } from '@/components/listings/MoreFilters';
@@ -14,6 +15,7 @@ export function Hero() {
   const [q, setQ] = useState(s.q);
   const [place, setPlace] = useState<Place>({ value: s.region, near: s.near });
   useEffect(() => setQ(s.q), [s.q]);
+  const [qFocus, setQFocus] = useState(false);   // an empty, focused box shows "חיפושים אחרונים"
   useEffect(() => setPlace({ value: s.region, near: s.near }), [s.region, s.near]);
 
   return (
@@ -36,9 +38,10 @@ export function Hero() {
             <div className="field field-what">
               <label htmlFor="q">מה מחפשים?</label>
               <div className="input-wrap"><Icon name="search" />
-                <input id="q" type="search" placeholder="מצלמה, אוהל…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} />
+                <input id="q" type="search" placeholder="מצלמה, אוהל…" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onFocus={() => setQFocus(true)} onBlur={() => setQFocus(false)} />
               </div>
               <TitleSuggest text={q} onPick={t => { setQ(t); s.setQ(t); s.setPlace(place); s.toResults(); }} />
+              <RecentSearches show={qFocus && !q.trim()} onPick={t => { setQ(t); s.setQ(t); s.setPlace(place); (document.activeElement as HTMLElement | null)?.blur(); s.toResults(); }} />
             </div>
             <div className="field">
               <label htmlFor="region">איפה?</label>

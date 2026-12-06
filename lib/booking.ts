@@ -58,6 +58,8 @@ export const rangeLong = (a: string, b: string) => (a === b ? dayLong(a) : `${da
 export const dayMid = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'long' });
 /** How many rental days (both ends included). */
 export const daysIn = (a: string, b: string) => Math.round((D(b).getTime() - D(a).getTime()) / 864e5) + 1;
+/** "להזמין שוב": the item page picks the nearest free dates of the same length and opens the request. */
+export const againHref = (r: { item_id: number; first_day: string; last_day: string }) => `/item/${r.item_id}?again=${daysIn(r.first_day, r.last_day)}`;
 export const daysText = (n: number) => (n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : `${n} ימים`);
 export const shekels =(agorot: number) => `₪${(agorot / 100).toLocaleString('he-IL', { minimumFractionDigits: agorot % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 

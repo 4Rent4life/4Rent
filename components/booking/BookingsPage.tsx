@@ -2,7 +2,7 @@
 // My bookings (/account/bookings): requests to me and my rentals, with tabs by status.
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { chatOpen, didNotHappen, isUpcoming, rangeShort, tookPlace, statusInfo, timeLeft, whenShort, type BookingRow } from '@/lib/booking';
+import { againHref, chatOpen, didNotHappen, isUpcoming, rangeShort, tookPlace, statusInfo, timeLeft, whenShort, type BookingRow } from '@/lib/booking';
 import { setBookingStatus } from '@/lib/bookings-client';
 import { useStore } from '@/lib/store';
 import { ConfirmDialog, type Confirm } from '@/components/ui/ConfirmDialog';
@@ -95,7 +95,7 @@ export function BookingsPage() {
         )}
         {rows && tab === 'past' && (
           <>
-            <BkList title="הסתיימו בהצלחה" rows={done} muted empty="השכרות שהתקיימו יופיעו כאן אחרי התאריכים שלהן." />
+            <BkList title="הסתיימו בהצלחה" rows={done} muted again={new Set(s.items.map(i => i.id))} empty="השכרות שהתקיימו יופיעו כאן אחרי התאריכים שלהן." />
             <BkList title="בוטלו או לא יצאו לפועל" rows={gone} muted empty="אין הזמנות שבוטלו." />
           </>
         )}
@@ -106,11 +106,12 @@ export function BookingsPage() {
   );
 }
 
-export function BkList({ title, rows, acting, onAnswer, muted, empty, records }: {
+export function BkList({ title, rows, acting, onAnswer, muted, empty, records, again }: {
   title: string; rows: BookingRow[]; acting?: number | null; muted?: boolean;
   onAnswer?: (r: BookingRow, to: 'approved' | 'declined') => void;   // without it: rows only, no answer buttons
   empty?: ReactNode;                                                   // shown under the title when there are no rows
   records?: Map<string, RenterRecord>;                                 // owner rows: the renter's record on the site
+  again?: Set<number>;                                                 // finished rentals: items still listed get "להזמין שוב"
 }) {
   if (!rows.length) return empty ? <><h2 className="bk-sub">{title}</h2><p className="bk-none">{empty}</p></> : null;
   return (
@@ -159,6 +160,11 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records }:
                 <div className="bk-actions">
                   <button type="button" className="btn-primary sm" disabled={acting === r.id} onClick={() => onAnswer?.(r, 'approved')}><Icon name="check" />פנוי, מאשר/ת</button>
                   <button type="button" className="btn-ghost sm" disabled={acting === r.id} onClick={() => onAnswer?.(r, 'declined')}>לא פנוי</button>
+                </div>
+              )}
+              {again && r.role === 'renter' && again.has(r.item_id) && (
+                <div className="bk-actions">
+                  <Link href={againHref(r)} className="btn-primary sm"><Icon name="cal" />להזמין שוב</Link>
                 </div>
               )}
               {chat && (

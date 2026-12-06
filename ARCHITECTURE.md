@@ -57,7 +57,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `layout/` | Header, Footer, phone bottom bar (BottomNav), the site-wide dialogs mount (Dialogs), Toast (one line, an icon by kind: ok / fav / err), location banner, ScrollKeeper |
 | `ui/` | Building blocks used everywhere: Modal, Icon (+ generated `icon-defs.ts`), ConfirmDialog, DatePicker, Skeletons, ScrollButton, BadgeChips (owner and renter badge chips) |
 | `home/` | Hero search, Categories, Faq, LocationBox (the place type-ahead) |
-| `listings/` | Results (carousels / grid, and "עוד דברים שאולי יעניינו אותך" after search results), Card, MoreFilters ("מסננים נוספים"), MapView, TitleSuggest (names of items on the site while typing a search, `lib/suggest.ts`) |
+| `listings/` | Results (carousels / grid, and "עוד דברים שאולי יעניינו אותך" after search results), Card, MoreFilters ("מסננים נוספים"), MapView, RecentSearches ("חיפושים אחרונים" under an empty search box), TitleSuggest (names of items on the site while typing a search, `lib/suggest.ts`) |
 | `item/` | ItemPage and its parts: Gallery, OwnerCard, Reviews (+ `useItemReviews`), ItemRails (similar / rented together / owner's items), BookingCard + BookBar (+ `useBookingRequest`: dates, busy days, fees with the third-rental rate; and `useAgain` for "להזמין שוב" = `?again=<days>`), WhyHere (what booking through 4Rent gives), RequestDialog (rebook: "בחירת תאריכים אחרים" opens the page's date picker), ShareDialog, MineCard (the page of my own item: no booking, links to edit it). Also OwnerPage (`/owner/[key]`). |
 | `auth/` | AuthDialogs (sign-in + the dialog frame), SignUp, ResetPassword, PasswordInput, GoogleButton, GateDialog ("יש להתחבר קודם"), CompleteProfileDialog (new Google accounts) |
 | `account/` | AccountArea (the `/account` frame), AccountOverview, RenterRecord (my record and badges as a renter, on the overview and the phone menu), AccountChats, AccountFavorites, AccountDetails, AvatarPicker, MyItemsPage ("המודעות שלי" = OwnerTotals: money + badges, DemandNearYou: searches nearby, MyItems: one card per listing, EditItemDialog: "עריכת פריט" + BlockedDates; `?edit=<id>` opens it; data from `useOwnerInsights`), SidePanel (bell / favourites panel) |
@@ -97,6 +97,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `demand.ts` | Searches near an owner merged by concept; price and income hints from similar real (non-demo) listings nearby (pure, tested) |
 | `insights.ts` | Loading the owner insights (migration 20) and logging searches |
 | `renter.ts` | Loading renter records (`renter_records`): renters who asked me, and my own record |
+| `note-text.ts` | The bell's one short line per notification (maps the database texts) |
 | `hebrew.ts` | Hebrew wording helpers (`itemsText`: "פריט אחד" / "3 פריטים") |
 | `scroll.ts` | Scrolling the page (window on computers, `<body>` on phones) |
 | `useLoop.ts` | The endless carousel hook |
@@ -109,6 +110,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `index.tsx` | `StoreProvider` / `useStore()`: puts the hooks together, holds the listings, "back to home" |
 | `useSearch.ts` | The search state and its result lists (rules in `lib/search.ts`) |
 | `useSearchLog.ts` | Logs each distinct search once (no user id) for "מה מחפשים באזור שלך" |
+| `useRecentSearches.ts` | "חיפושים אחרונים": the person's last searches, in this browser per account |
 | `useAccount.ts` | The signed-in account, profile photo, `requireLogin` ("sign in first, then do it") |
 | `useFavorites.ts` | The hearts |
 | `useInbox.ts` | The bell, unread chats, my bookings and finished rentals not rated yet (`rateDue`), live |

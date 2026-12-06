@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { TitleSuggest } from '@/components/listings/TitleSuggest';
+import { RecentSearches } from '@/components/listings/RecentSearches';
 import { Icon } from '@/components/ui/Icon';
 
 export function Header() {
@@ -13,6 +14,7 @@ export function Header() {
   const path = usePathname();
   const [text, setText] = useState(s.q);
   useEffect(() => setText(s.q), [s.q]);
+  const [focus, setFocus] = useState(false);   // an empty, focused box shows "חיפושים אחרונים"
   const on = !!s.user;
   const bell = s.unreadNotes + s.chatUnread + s.rateDue.length;   // the bell badge
   // home page: the big search in the hero is the only one (phones hide this header there)
@@ -30,8 +32,9 @@ export function Header() {
           <Icon name="search" />
           <label htmlFor="tq" className="sr-only">מה תרצו לשכור?</label>
           <input id="tq" type="search" placeholder="מה תרצו לשכור?" autoComplete="off"
-            value={text} onChange={e => setText(e.target.value)} />
+            value={text} onChange={e => setText(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} />
           <TitleSuggest text={text} onPick={t => { setText(t); s.setQ(t); s.toResults(); }} />
+          <RecentSearches show={focus && !text.trim()} onPick={t => { setText(t); s.setQ(t); (document.activeElement as HTMLElement | null)?.blur(); s.toResults(); }} />
           <button type="button" className="how-btn" onClick={() => s.open('guide', 'steps')}>
             <Icon name="help" />איך זה עובד
           </button>

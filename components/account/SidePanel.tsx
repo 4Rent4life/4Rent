@@ -6,6 +6,7 @@ import { whenShort } from '@/lib/booking';
 import { CAT, UNIT_LABEL } from '@/lib/data';
 import { ils } from '@/lib/money';
 import { useStore } from '@/lib/store';
+import { noteLine } from '@/lib/note-text';
 import { Icon } from '@/components/ui/Icon';
 
 /**
@@ -83,7 +84,7 @@ export function SidePanel() {
               <>
                 <Link href="/account/bookings" className="inbox-link" onClick={close}>
                   <span className="note-ic"><Icon name="chat" /></span>
-                  <span><b>ההזמנות וההודעות שלי</b><small>{s.chatUnread ? `${s.chatUnread} הודעות שלא נקראו` : 'בקשות, אישורים וצ\'אט'}</small></span>
+                  <span><b>ההזמנות וההודעות שלי</b><small>{s.chatUnread ? (s.chatUnread === 1 ? 'הודעה אחת שלא נקראה' : `${s.chatUnread} הודעות שלא נקראו`) : 'בקשות, אישורים וצ\'אט'}</small></span>
                   {s.chatUnread > 0 && <span className="pill-count" aria-hidden="true">{s.chatUnread}</span>}
                   <Icon name="chev-l" className="go" />
                 </Link>
@@ -91,7 +92,7 @@ export function SidePanel() {
                   <Link key={b.id} href={`/bookings/${b.id}`} className="rate-due" onClick={close}>
                     <span className="note-ic"><Icon name="star" /></span>
                     <span><b>עוד לא דירגת את {b.other_first_name ?? (b.role === 'owner' ? 'השוכר' : 'בעל הפריט')}</b>
-                      <small>{b.item_title}. הדירוג בונה אמון לשניכם, ולוקח 10 שניות.</small></span>
+                      <small>{b.item_title} · לוקח 10 שניות</small></span>
                     <Icon name="chev-l" className="go" />
                   </Link>
                 ))}
@@ -103,7 +104,7 @@ export function SidePanel() {
                           <span className="note-ic"><Icon name={noteIcon(n)} /></span>
                           <div className="note-txt">
                             <span className="note-top"><b>{n.title}</b><small>{whenShort(n.created_at)}</small></span>
-                            {n.body && <p>{n.body}</p>}
+                            {n.body && <p>{noteLine(n.body)}</p>}
                           </div>
                           {noteTone(n) === 'act' && <span className="sr-only">דורש פעולה שלך. </span>}
                           {!n.read_at && <span className="note-new" aria-hidden="true" />}
