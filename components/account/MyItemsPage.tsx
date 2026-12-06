@@ -1,8 +1,9 @@
 'use client';
 // /account/items ("המודעות שלי"): what renting brought the owner and their badges
-// (OwnerTotals), what people nearby search for (DemandNearYou), then the list of items
+// (OwnerTotals), then the list of items
 // (ItemsList) with pause / restore / remove and "עריכת פריט" (EditItemDialog). ?edit=<id>
-// opens the edit dialog for that item (the link on my own item's page).
+// opens the edit dialog for that item (the link on my own item's page). Last comes what people
+// nearby search for (DemandNearYou).
 import { useEffect, useMemo, useState } from 'react';
 import { isOpen } from '@/lib/booking';
 import { setItemStatus, type MyItem } from '@/lib/bookings-client';
@@ -74,8 +75,8 @@ export function MyItemsPage() {
       {items && (
         <>
           {items.length > 0 && <OwnerTotals summary={summary} stats={stats} />}
-          <DemandNearYou demand={demand} area={area} titles={items.map(i => i.title)} onPublish={publish} />
           <ItemsList items={items} bookings={mine.owner} stats={stats} hints={hints} acting={acting} onAction={itemAction} onPublish={publish} onEdit={setEditing} />
+          <DemandNearYou demand={demand} area={area} titles={items.map(i => i.title)} onPublish={publish} />
         </>
       )}
       <EditItemDialog it={editing} hint={editing ? hints.get(editing.id) ?? null : null} onClose={() => setEditing(null)}
