@@ -7,7 +7,7 @@ import { MediaThumb } from './MediaThumb';
 
 export type GridShot = {
   key: string; url: string; kind: 'image' | 'video';
-  state: 'up' | 'wait' | 'err'; error?: string; who?: string; onRemove?: () => void;
+  state: 'up' | 'wait' | 'err'; error?: string; who?: string; uploadedAt?: string; onRemove?: () => void;
 };
 
 export function ShotGrid({ shots, label }: { shots: GridShot[]; label: string }) {
@@ -18,7 +18,7 @@ export function ShotGrid({ shots, label }: { shots: GridShot[]; label: string })
         const name = `${s.kind === 'image' ? 'תמונה' : 'סרטון'} ${i + 1}`;
         return (
           <li key={s.key} className={s.state}>
-            <MediaThumb url={s.url} kind={s.kind} name={name} />
+            <MediaThumb url={s.url} kind={s.kind} name={name} uploadedAt={s.uploadedAt} />
             {s.kind === 'video' && <span className="shot-kind"><Icon name="video" />סרטון</span>}
             {s.who && <span className="shot-who">{s.who}</span>}
             {s.state === 'wait' && <span className="shot-state"><Icon name="offline" />בטלפון, יעלה כשתהיה קליטה</span>}
