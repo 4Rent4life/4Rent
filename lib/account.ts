@@ -250,6 +250,12 @@ async function postAuthed(path: string, body: object) {
 export const saveDetails = (d: { first: string; last: string; phone: string }) =>
   postAuthed('/api/account/details', { first: d.first.trim(), last: d.last.trim(), phone: digits(d.phone) });
 
+/** Username change, step 1: email a code to the account's email. */
+export const requestUsernameChange = (username: string) => postAuthed('/api/account/username', { username: norm(username) });
+/** Step 2: the emailed code makes the new username the account's. */
+export const confirmUsernameChange = (username: string, code: string) =>
+  postAuthed('/api/account/username/confirm', { username: norm(username), code: code.trim() });
+
 export async function marketingConsent(uid: string): Promise<boolean> {
   const { data } = await sb().from('profile_private').select('marketing_opt_in_at').eq('user_id', uid).maybeSingle();
   return !!data?.marketing_opt_in_at;

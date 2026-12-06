@@ -28,6 +28,23 @@
   font-weight: 700;
 }
 
+/* ---------- change username (UsernameChange) ---------- */
+.uc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uc .btn-ghost {
+  align-self: flex-start;
+}
+
+.uc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 /* ---------- profile photo ---------- */
 .avatar-picker {
   display: flex;

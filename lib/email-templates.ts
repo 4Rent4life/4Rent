@@ -186,6 +186,26 @@ export function passwordChanged(first: string, base: string, when: string): Mail
   return { subject: 'הסיסמה שלך ב-4Rent שונתה', html, text: `הסיסמה שלך ב-4Rent שונתה (${when}). לא אתה? אפס סיסמה מיד${contact ? ` וכתוב ל-${contact}` : ''}.` };
 }
 
+export function usernameCode(first: string, code: string, newName: string): Mail {
+  const html = layout('קוד לשינוי שם המשתמש', `
+    <p>${hello(first)}</p>
+    <p>ביקשת לשנות את שם המשתמש שלך ב-4Rent ל-<b dir="ltr">${esc(newName)}</b>. הקוד לאישור:</p>
+    <p style="margin:14px 0;font-size:30px;font-weight:bold;letter-spacing:6px;direction:ltr;text-align:center;color:#1F2A44">${esc(code)}</p>
+    <p>הקוד תקף לכמה דקות. כתבו אותו באזור האישי כדי לסיים את השינוי.</p>
+    <p style="font-size:14px;color:#6B5A4E">לא ביקשת? אפשר להתעלם מהמייל, ושום דבר לא ישתנה.</p>`);
+  return { subject: 'קוד לשינוי שם המשתמש ב-4Rent', html, text: `קוד לשינוי שם המשתמש ל-${newName}: ${code}. לא ביקשת? אפשר להתעלם.` };
+}
+
+export function usernameChanged(first: string, oldName: string, newName: string, base: string, when: string): Mail {
+  const contact = contactEmail();
+  const html = layout('שם המשתמש שלך שונה', `
+    <p>${hello(first)}</p>
+    <p>שם המשתמש שלך ב-4Rent שונה עכשיו (${esc(when)}) מ-<b dir="ltr">${esc(oldName)}</b> ל-<b dir="ltr">${esc(newName)}</b>. מעכשיו נכנסים עם השם החדש.</p>
+    <p style="padding:12px 14px;background:#FDECEA;border-radius:12px;color:#7A1F17"><b>לא שינית?</b> אפסו את הסיסמה מיד (״כניסה״ ← ״שכחתי סיסמה״)${contact ? ` וכתבו לנו ל-<a href="mailto:${contact}">${contact}</a>` : ''}.</p>`,
+    { label: 'לאתר 4Rent', href: base }, 'מייל אבטחה. נשלח לכל שינוי שם משתמש, ואי אפשר לבטל אותו.');
+  return { subject: 'שם המשתמש שלך ב-4Rent שונה', html, text: `שם המשתמש שלך שונה מ-${oldName} ל-${newName} (${when}). לא אתה? אפס סיסמה מיד${contact ? ` וכתוב ל-${contact}` : ''}.` };
+}
+
 export function welcome(first: string, base: string): Mail {
   const step = (n: number, title: string, text: string) =>
     `<tr><td dir="rtl" align="right" style="vertical-align:top;padding:6px 0 6px 12px;direction:rtl"><span style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#C2501A;color:#fff;font-weight:bold">${n}</span></td>
