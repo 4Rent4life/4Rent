@@ -13,8 +13,8 @@ const loadLocs = async () => (cache ??= (await import('@/lib/localities.json')).
 // same matching as LocationBox: ignore quotes, hyphens and doubled vav/yod
 const norm = (s: string) => s.replace(/[״"'׳`’]/g, '').replace(/[-–־]/g, ' ').replace(/יי/g, 'י').replace(/וו/g, 'ו').replace(/\s+/g, ' ').trim();
 
-export function CityBox({ value, onChange, inputId, invalid, describedBy }: {
-  value: City | null; onChange: (c: City | null) => void; inputId: string; invalid?: boolean; describedBy?: string;
+export function CityBox({ value, onChange, inputId, invalid, describedBy, placeholder = 'התחילו להקליד את שם היישוב' }: {
+  value: City | null; onChange: (c: City | null) => void; inputId: string; invalid?: boolean; describedBy?: string; placeholder?: string;
 }) {
   const [text, setText] = useState(value?.name ?? '');
   const [open, setOpen] = useState(false);
@@ -52,7 +52,7 @@ export function CityBox({ value, onChange, inputId, invalid, describedBy }: {
   return (
     <div className="loc city-box" ref={box}>
       <div className="input-wrap"><Icon name="pin" />
-        <input id={inputId} type="text" role="combobox" autoComplete="off" spellCheck={false} placeholder="התחילו להקליד את שם היישוב"
+        <input id={inputId} type="text" role="combobox" autoComplete="off" spellCheck={false} placeholder={placeholder}
           aria-expanded={!!searching} aria-controls={listId} aria-autocomplete="list" aria-invalid={invalid || undefined} aria-describedby={describedBy}
           aria-activedescendant={searching && opts[active] ? `${listId}-${active}` : undefined}
           value={text}
