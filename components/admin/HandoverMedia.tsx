@@ -3,6 +3,7 @@
 // users never see: who took it, the exact time it was taken, and where (coordinates, accuracy
 // and a map link) as saved in booking_media. Shown only after "הצגה" (logged).
 import type { ChatView } from '@/lib/admin-types';
+import { MediaThumb } from '@/components/handover/MediaThumb';
 
 type Media = ChatView['media'][number];
 const STAGES: [Media['stage'], string][] = [['pickup', 'מסירה'], ['return', 'החזרה']];
@@ -40,10 +41,7 @@ export function HandoverMedia({ media }: { media: Media[] }) {
             <h3>{label} · {list.length}</h3>
             <ul className="adm-media">{list.map(m => (
               <li key={m.id}>
-                <a href={m.url} target="_blank" rel="noopener noreferrer" aria-label={`${m.type === 'image' ? 'תמונה' : 'סרטון'} מה${label}, פתיחה בגודל מלא`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {m.type === 'image' ? <img src={m.url} alt="" /> : <video src={`${m.url}#t=0.1`} muted playsInline preload="metadata" />}
-                </a>
+                <MediaThumb url={m.url} kind={m.type} name={`${m.type === 'image' ? 'תמונה' : 'סרטון'} מה${label}`} />
                 <Facts m={m} />
               </li>
             ))}</ul>
