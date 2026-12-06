@@ -1,7 +1,8 @@
 // Route /item/[id]: renders ItemPage (components/item/ItemPage.tsx).
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { UNIT_LABEL } from '@/lib/data';
-import { loadItems } from '@/lib/items';
+import { loadItems, supabase } from '@/lib/items';
 import { ils } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
 import { ItemPage } from '@/components/item/ItemPage';
@@ -28,6 +29,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  return <ItemPage id={Number(id)} />;
+  const id = Number((await params).id);
+  // an address of an item that does not exist (or is not listed) is a real 404, not an empty page with status 200;
+  // the listing may be newer than the cached list, so ask the database before giving up
+  const { items, source } = await loadItems();
+  if (source === 'supabase' && !items.some(it => it.id === id)) {
+    const { data } = Number.isInteger(id) ? await supabase()!.from('items').select('id').eq('id', id).eq('status', 'active').maybeSingle() : { data: null };
+    if (!data) notFound();
+  }
+  return <ItemPage id={id} />;
 }

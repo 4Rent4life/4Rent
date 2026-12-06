@@ -161,3 +161,4 @@ Israeli peer-to-peer rental marketplace. Hebrew, right-to-left. Business plan:
 - 2026-12-06 (late): phones: less empty space between the last FAQ question and the footer (home.css, .faq padding-bottom 24px).
 - 2026-12-06 (late): the short handover screens (not yet / cancelled) no longer reserve 60vh: the footer follows the content (`hd-screen` in handover.css).
 - 2026-12-06 (late): sign-up and reset: the password hint hides while the same rule is shown as the error (no sentence twice).
+- 2026-12-06 (late): /item/<unknown id> is a real not-found page (app/item/[id]/page.tsx asks the database before giving up) with a noindex tag; the HTTP status stays 200 because loading.tsx streams the page first (same for /owner/<unknown>).
