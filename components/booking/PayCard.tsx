@@ -23,7 +23,7 @@ export function PayCard({ b, other, marks, onDone, back, demo }: {
     if (demo) { s.toast('זו תצוגה לדוגמה'); return; }
     setBusy(true); setErr('');
     try { await markOwnerPayment(b.id); s.toast(renter ? 'סימנת שהתשלום הועבר' : 'אישרת שהתשלום התקבל'); onDone(); }
-    catch (e) { setErr(errorText(e, 'לא הצלחנו לשמור. נסו שוב.')); }
+    catch (e) { setErr(errorText(e, 'הסימון לא נשמר, כנראה בגלל חיבור לא יציב. בדקו את החיבור ונסו שוב.')); }
     finally { setBusy(false); }
   };
   return (

@@ -66,7 +66,7 @@ export async function loadReports(id: number): Promise<Report[]> {
 
 const rpc = async (fn: string, args: Record<string, unknown>) => {
   const { error } = await sb().rpc(fn, args);
-  if (error) throw new Error(error.message || 'לא הצלחנו לשמור. נסו שוב.');
+  if (error) throw new Error(error.message || 'התיעוד לא נשמר, כנראה בגלל חיבור לא יציב. בדקו את החיבור ונסו שוב.');
 };
 
 export const submitReport = (id: number, stage: Stage, r: { checks: string[]; note: string; noMedia: boolean; outcome: 'ok' | 'issue' | null }) =>

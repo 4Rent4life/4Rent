@@ -35,7 +35,7 @@ async function call<T>(path: string, body: object): Promise<T> {
   let r = await send(false);
   if (r.status === 401) r = await send(true);   // the token was refused: refresh once and try again
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((j as { error?: string }).error || 'משהו השתבש. נסו שוב.');
+  if (!r.ok) throw new Error((j as { error?: string }).error || 'משהו השתבש אצלנו. בדקו את החיבור ונסו שוב בעוד רגע.');
   return j as T;
 }
 

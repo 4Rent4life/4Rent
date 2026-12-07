@@ -52,7 +52,7 @@ export async function setProfilePhoto(uid: string, photo: Blob, oldPath?: string
   const c = sb();
   const path = `${uid}/${Date.now()}.jpg`;
   const up = await c.storage.from('avatars').upload(path, photo, { contentType: 'image/jpeg', upsert: false });
-  if (up.error) throw new Error('ההעלאה נכשלה. נסו שוב.');
+  if (up.error) throw new Error('התמונה לא עלתה, כנראה בגלל חיבור לא יציב. בדקו את החיבור ונסו שוב.');
   const { error } = await c.from('profiles').update({ avatar_path: path }).eq('id', uid);
   if (error) { await c.storage.from('avatars').remove([path]); throw new Error('לא הצלחנו לשמור את התמונה. נסו שוב.'); }
   if (oldPath) c.storage.from('avatars').remove([oldPath]).then(() => {}, () => {});

@@ -58,7 +58,7 @@ export function Wizard({ b, stage, uid, other, media, reload, demo }: {
     try {
       await submitReport(b.id, stage, { checks: d.checks, note: d.note.trim(), noMedia, outcome: stage === 'return' && side === 'owner' ? d.outcome : null });
       s.toast(`התיעוד נשלח ל${other}`); reload(); s.refreshInbox();
-    } catch (e) { setErr(errorText(e, 'לא הצלחנו לשלוח. נסו שוב.')); }
+    } catch (e) { setErr(errorText(e, 'התיעוד לא נשלח, כנראה בגלל חיבור לא יציב. מה שצילמתם נשמר בטלפון. בדקו את החיבור ונסו שוב.')); }
     finally { setBusy(false); }
   };
 

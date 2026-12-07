@@ -30,9 +30,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     booking_id: id, kind: 'charge', status: 'succeeded', amount_agorot: b.deposit_agorot, provider: 'test', provider_ref: ref,
     raw: { note: 'test mode: no money moved' },
   });
-  if (payErr) return Response.json({ error: 'התשלום לא נרשם. נסו שוב.' }, { status: 500 });
+  if (payErr) return Response.json({ error: 'התשלום לא נרשם בגלל תקלה אצלנו. נסו שוב בעוד רגע, ואם זה חוזר כתבו לנו.' }, { status: 500 });
   const { error } = await a.rpc('booking_transition', { p_booking_id: id, p_to: 'paid' });   // as the system
-  if (error) return Response.json({ error: error.message || 'התשלום לא נרשם. נסו שוב.' }, { status: 400 });
+  if (error) return Response.json({ error: error.message || 'התשלום לא נרשם בגלל תקלה אצלנו. נסו שוב בעוד רגע, ואם זה חוזר כתבו לנו.' }, { status: 400 });
   try { await mailTransition(id, 'paid', originOf(req)); } catch (e) { console.error('mailTransition paid', e); }
   return Response.json({ ok: true, status: 'paid', test: true });
 }

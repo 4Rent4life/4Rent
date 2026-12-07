@@ -23,7 +23,7 @@ export function ReportCard({ bookingId, stage, r, media, mine, name, other, open
   const run = async (f: () => Promise<void>, done: string) => {
     if (demo) { s.toast('זו תצוגה לדוגמה'); return; }
     setBusy(true); setErr('');
-    try { await f(); s.toast(done); reload(); s.refreshInbox(); } catch (e) { setErr(errorText(e, 'לא הצלחנו לשמור. נסו שוב.')); }
+    try { await f(); s.toast(done); reload(); s.refreshInbox(); } catch (e) { setErr(errorText(e, 'התשובה לא נשמרה, כנראה בגלל חיבור לא יציב. בדקו את החיבור ונסו שוב.')); }
     finally { setBusy(false); }
   };
   const lines = checklist(stage, r.side, r.no_media);
