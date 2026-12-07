@@ -47,6 +47,14 @@ export type BookingAdminRow = {
   price: number; deposit: number; pay_owner: number; paid_at: string | null; test: boolean;
 };
 
+/** A report from a user about a listing, a person or a booking chat. */
+export type ReportRow = {
+  id: number; at: string; status: 'open' | 'in_review' | 'resolved' | 'dismissed'; reason: string; details: string;
+  reporter: string; reporter_id: string; about: string; href: string;   // about: what was reported, in words
+};
+export const REPORT_ACTIONS = { review: 'בטיפול', resolve: 'טופל', dismiss: 'לא נמצאה בעיה' } as const;
+export type ReportAction = keyof typeof REPORT_ACTIONS;
+
 export type EmailRow = {
   id: number; at: string; status: 'queued' | 'sent' | 'failed' | 'fallback'; kind: string; to: string; user_id: string | null;
   error: string | null; why: string | null;   // why: the failure in plain Hebrew, with what to do
@@ -105,6 +113,7 @@ export const ACTION_LABEL: Record<string, string> = {
   ...Object.fromEntries(Object.entries(USER_ACTIONS).map(([k, v]) => [`user.${k}`, v])),
   ...Object.fromEntries(Object.entries(ITEM_ACTIONS).map(([k, v]) => [`item.${k}`, v])),
   'booking.cancel': 'ביטול הזמנה', 'booking.view_chat': 'צפייה בצ\'אט ובתמונות', 'user.message': 'שליחת מייל למשתמש',
+  ...Object.fromEntries(Object.entries(REPORT_ACTIONS).map(([k, v]) => [`report.${k}`, `דיווח: ${v}`])),
   'user.view_private': 'צפייה בכרטיס משתמש', 'attention.handled': 'סימון כטופל', 'user.setCity': 'עדכון עיר', 'note.add': 'הוספת הערה', 'export.finance': 'ייצוא כספים לאקסל',
 };
 

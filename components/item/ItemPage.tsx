@@ -11,6 +11,7 @@ import { goesWith, similarTo } from '@/lib/related';
 import { ownerKey } from '@/lib/reviews';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
+import { ReportButton } from '@/components/report/ReportButton';
 import { BookBar, BookingCard } from './BookingCard';
 import { Gallery } from './Gallery';
 import { MineCard } from './MineCard';
@@ -78,6 +79,7 @@ function ItemView({ it }: { it: Item }) {
               } />
             {demo && <p className="demo-note"><Icon name="help" />פריט לדוגמה בלבד, להמחשת האתר. התמונות להמחשה.</p>}
             {it.description && <section className="item-about" aria-labelledby="aboutTitle"><h2 id="aboutTitle">תיאור:</h2><p className="item-desc">{it.description}</p></section>}
+            {!demo && <p className="rp-line"><ReportButton type="item" target={String(it.id)} label="דיווח על המודעה" subject="המודעה" /></p>}
           </div>
           <div className="item-rest">
             <OwnerCard it={it} />

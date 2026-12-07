@@ -100,6 +100,7 @@ export function sample(op: string, args: Record<string, unknown>): unknown {
     case 'items': return items;
     case 'bookings': return bookings;
     case 'emails': return emails;
+    case 'reports': return [{ id: 1, at: D(1), status: 'open', reason: 'מודעה מטעה', details: 'התמונות לא של הפריט', reporter: 'מאיה', reporter_id: 'u1', about: 'מודעה: מקדחה', href: '/admin/items?id=1' }];
     case 'booking': {
       const b = bookings.find(x => x.id === Number(args.id)) ?? bookings[2];
       const d: BookingDetail = {

@@ -13,6 +13,7 @@ import { isUserId, ownerKey, personReviews, type Review } from '@/lib/reviews';
 import { loadReviews } from '@/lib/reviews-db';
 import { useStore } from '@/lib/store';
 import { Card } from '@/components/listings/Card';
+import { ReportButton } from '@/components/report/ReportButton';
 import { Icon } from '@/components/ui/Icon';
 import { Reviews } from './Reviews';
 
@@ -103,6 +104,9 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
             <li><Icon name="cal" /><div><b>ב-4Rent מאז</b><span>{since.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' })}</span></div></li>
           </ul>
           <p className="owner-private"><Icon name="lock" />שם המשפחה והטלפון נחשפים רק אחרי תשלום על הזמנה.</p>
+          {!demo && (o?.ownerId ?? (isUserId(key) ? key : null)) && (
+            <p className="rp-line"><ReportButton type="profile" target={(o?.ownerId ?? key)} label="דיווח על המשתמש" subject={first} /></p>
+          )}
         </aside>
         <div className="owner-main">
           <section aria-labelledby="ownItems">

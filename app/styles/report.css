@@ -1,0 +1,17 @@
+/* The "דיווח" link (components/report/ReportButton.tsx) and its dialog. */
+.rp-line { margin: 14px 0 0; }
+.rp-link {
+  background: none; border: 0; padding: 0; min-height: 24px;
+  font: inherit; font-size: 14px; color: var(--muted, #6b7280); text-decoration: underline; cursor: pointer;
+}
+.rp-link:hover { color: var(--navy, #1f2a44); }
+.rp-reasons { border: 0; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.rp-reasons legend { padding: 0; margin-bottom: 6px; }
+.rp-opt {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px;
+  border: 1.5px solid var(--line, #e5e7eb); border-radius: 12px; cursor: pointer; font-size: 16px;
+}
+.rp-opt:has(input:checked) { border-color: var(--navy, #1f2a44); }
+.rp-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--navy, #1f2a44); }
+.rp-done { text-align: center; }
+.rp-done p { margin: 6px 0 18px; }

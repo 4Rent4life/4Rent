@@ -8,7 +8,7 @@ import 'server-only';
 import { revalidatePath } from 'next/cache';
 import type {
   Attention, BookingAdminRow, BookingDetail, ChatView, EmailRow, ItemAction, ItemRow, LogRow, Note, Overview, Range, SearchHit,
-  HandoverReportRow, UserAction, UserDetail, UserRow,
+  HandoverReportRow, ReportAction, ReportRow, UserAction, UserDetail, UserRow,
 } from './admin-types';
 import { bookingHref, itemHref, userHref } from './admin-types';
 import { mailTransition } from './booking-server';
@@ -117,6 +117,32 @@ export async function emails(a: A, days: number): Promise<EmailRow[]> {
     to: r.user_id ? ((r.profiles as unknown as { first_name: string } | null)?.first_name ?? 'משתמש') : 'צוות 4Rent',
     error: r.error, why: r.status === 'failed' ? explainMailError(r.error) : null,
   }));
+}
+
+// ---------------------------------------------------------------------------
+// Reports from users (filed through the report_content function)
+// ---------------------------------------------------------------------------
+const REPORT_REASON: Record<string, string> = { misleading: 'מודעה מטעה', forbidden: 'פריט אסור', abusive: 'התנהגות פוגענית', other: 'אחר' };
+export async function reports(a: A): Promise<ReportRow[]> {
+  const { data } = await a.from('reports')
+    .select('id, created_at, status, reason, details, reporter_id, item_id, reported_user_id, booking_id, reporter:profiles!reports_reporter_id_fkey(first_name), item:items(title), subject:profiles!reports_reported_user_id_fkey(first_name)')
+    .order('created_at', { ascending: false }).limit(500);
+  return (data ?? []).map(r => {
+    const reporter = (r.reporter as unknown as { first_name: string } | null)?.first_name ?? 'משתמש';
+    const item = (r.item as unknown as { title: string } | null)?.title;
+    const subject = (r.subject as unknown as { first_name: string } | null)?.first_name;
+    const [about, href] = r.item_id ? [`מודעה: ${item ?? '#' + r.item_id}`, itemHref(r.item_id)]
+      : r.reported_user_id ? [`משתמש: ${subject ?? ''}`, userHref(r.reported_user_id)]
+      : [`שיחה בהזמנה #${r.booking_id}`, bookingHref(r.booking_id!)];
+    return { id: r.id, at: r.created_at, status: r.status as ReportRow['status'], reason: REPORT_REASON[r.reason] ?? r.reason, details: r.details, reporter, reporter_id: r.reporter_id, about, href };
+  });
+}
+export async function reportAction(a: A, adminId: string, id: number, action: ReportAction) {
+  const status = { review: 'in_review', resolve: 'resolved', dismiss: 'dismissed' }[action];
+  if (!status) throw new AdminError('פעולה לא מוכרת');
+  const { error } = await a.from('reports').update({ status }).eq('id', id);
+  if (error) throw new AdminError(error.message);
+  await log(a, adminId, `report.${action}`, 'report', id);
 }
 
 // ---------------------------------------------------------------------------

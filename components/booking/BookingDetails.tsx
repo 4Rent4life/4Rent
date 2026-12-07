@@ -9,6 +9,7 @@ import { coverOf } from './BookingBits';
 import { Icon } from '@/components/ui/Icon';
 import { useStore } from '@/lib/store';
 import { StartPhotos } from './StartPhotos';
+import { ReportButton } from '@/components/report/ReportButton';
 
 export function Details({ b, other }: { b: BookingRow; other: string }) {
   const s = useStore();
@@ -55,6 +56,7 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
         </ol>
       )}
       {(b.status === 'picked_up' || b.status === 'completed') && s.user && <StartPhotos bookingId={b.id} me={s.user.id} other={other} />}
+      <p className="rp-line"><ReportButton type="message" target={String(b.id)} label={`דיווח על השיחה עם ${other}`} subject="השיחה" /></p>
     </div>
   );
 }
