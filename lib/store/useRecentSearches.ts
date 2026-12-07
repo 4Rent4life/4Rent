@@ -4,13 +4,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { read, write } from './storage';
 
-const MAX = 6;
+const MAX = 3;
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 export function useRecentSearches(uid: string | null) {
   const key = `recent:${uid ?? 'guest'}`;
   const [recent, setRecent] = useState<string[]>([]);
-  useEffect(() => setRecent(read<string[]>(key, [])), [key]);
+  useEffect(() => setRecent(read<string[]>(key, []).slice(0, MAX)), [key]);
   const save = useCallback((next: string[]) => { setRecent(next); write(key, next); }, [key]);
 
   const addRecent = useCallback((q: string) => {
