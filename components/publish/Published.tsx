@@ -25,7 +25,7 @@ export function Published({ it, held, onClose, onOpen }: { it: Item; held: boole
       <h3>שלושה דברים שמביאים יותר השכרות</h3>
       <ul className="published-tips">
         <li><Icon name="camera" /><span><b>תמונות באור יום</b> מכמה זוויות, כולל מה שכלול בערכה.</span></li>
-        <li><Icon name="clock" /><span><b>לענות מהר.</b> משכירים שעונים תוך שעה מקבלים תג ״עונה תוך שעה״.</span></li>
+        <li><Icon name="clock" /><span><b>לענות מהר.</b> משכירים שעונים תוך שעה מקבלים תג ״בדרך כלל עונה תוך שעה״.</span></li>
         <li><Icon name="cal" /><span><b>מחיר לשבוע</b> מושך השכרות ארוכות. אפשר להוסיף אותו ב״המודעות שלי״.</span></li>
       </ul>
       <div className="published-btns">

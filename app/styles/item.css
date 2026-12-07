@@ -1093,6 +1093,27 @@
   font-size: 15px;
 }
 
+/* "המחיר כולל דמי שריון": a small line under the price that opens its explanation */
+.book-incl {
+  margin: -6px 0 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.book-incl summary {
+  display: inline-block;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+.book-incl p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
 .bd-deposit {
   display: flex;
   gap: 6px;

@@ -12,7 +12,7 @@ import { BadgeChips } from '@/components/ui/BadgeChips';
 
 const joinedText = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'short', year: 'numeric' });
 const answerText = (min: number | null | undefined, fast?: boolean) =>
-  min === null || min === undefined ? (fast ? 'עונה תוך שעה' : '') : min <= 60 ? 'עונה תוך שעה' : min <= 240 ? 'עונה תוך כמה שעות' : 'עונה תוך יום';
+  min === null || min === undefined ? (fast ? 'בדרך כלל עונה תוך שעה' : '') : min <= 60 ? 'בדרך כלל עונה תוך שעה' : min <= 240 ? 'עונה תוך כמה שעות' : 'עונה תוך יום';
 
 export function OwnerCard({ it }: { it: Item }) {
   const badges = isDemoItem(it) ? [] : earnedBadges(badgeStatsOf(it));
@@ -36,9 +36,9 @@ export function OwnerCard({ it }: { it: Item }) {
         <BadgeChips badges={badges} />
         {(it.ownerVerified || it.ownerTrusted) && (
           <span>
-            {it.ownerVerified && <><Icon name="shield" />מאומת</>}
+            {it.ownerVerified && <span title="המייל אומת בקוד."><Icon name="shield" />מאומת</span>}
             {it.ownerVerified && it.ownerTrusted && ' · '}
-            {it.ownerTrusted && <><Icon name="award" />משכיר אמין</>}
+            {it.ownerTrusted && <span title="משכיר עם 20+ השכרות ודירוג גבוה."><Icon name="award" />משכיר אמין</span>}
           </span>
         )}
       </div>
