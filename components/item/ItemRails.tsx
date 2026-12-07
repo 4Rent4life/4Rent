@@ -1,7 +1,8 @@
 'use client';
 // Rows of other listings under an item: "פריטים דומים" / "שוכרים לקחו גם" (MiniRail) and
-// "עוד פריטים של <owner>" (OwnerItems).
+// "פריטים נוספים של <owner>" (OwnerItems, the same cards as the results grid).
 import Link from 'next/link';
+import { Card } from '@/components/listings/Card';
 import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
 import { ils } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
@@ -34,12 +35,9 @@ export function MiniRail({ id, title, list }: { id: string; title: string; list:
 export function OwnerItems({ owner, list }: { owner: string; list: Item[] }) {
   return (
     <section className="item-more" aria-labelledby="moreTitle">
-      <h2 id="moreTitle">עוד פריטים של {owner}</h2>
-      <ul>
-        {list.map(o => (
-          <li key={o.id}><Link href={`/item/${o.id}`}><Thumb it={o} w={200} />
-            <span><b>{o.title}</b><small>{ils(o.price)} {UNIT_LABEL[o.unit]}</small></span></Link></li>
-        ))}
+      <h2 id="moreTitle">פריטים נוספים של {owner}</h2>
+      <ul className="results-grid">
+        {list.map(o => <Card key={o.id} it={o} />)}
       </ul>
     </section>
   );
