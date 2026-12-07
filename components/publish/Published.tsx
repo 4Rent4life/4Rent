@@ -5,7 +5,15 @@ import { UNIT_LABEL } from '@/lib/data';
 import { ils } from '@/lib/money';
 import { Icon } from '@/components/ui/Icon';
 
-export function Published({ it, onClose, onOpen }: { it: Item; onClose: () => void; onOpen: () => void }) {
+export function Published({ it, held, onClose, onOpen }: { it: Item; held: boolean; onClose: () => void; onOpen: () => void }) {
+  if (held) return (
+    <div className="published">
+      <span className="published-ic" aria-hidden="true"><Icon name="clock" /></span>
+      <h2 id="pTitle">הפריט ממתין לבדיקה</h2>
+      <p>{it.title} נשמר, ואנחנו בודקים אותו לפני שהוא עולה לאתר. נעדכן אתכם כשזה קורה.</p>
+      <div className="published-btns"><button type="button" className="btn-primary" onClick={onClose}>סגירה</button></div>
+    </div>
+  );
   const url = typeof window !== 'undefined' ? `${location.origin}/item/${it.id}` : '';
   const text = `השכרתי את "${it.title}" ב-4Rent, ${ils(it.price)} ${UNIT_LABEL[it.unit]}. מי שצריך: ${url}`;
   return (

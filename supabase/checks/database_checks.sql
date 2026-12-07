@@ -514,5 +514,27 @@ select tests.ok(not public.rate_hit('check:other', 2, 60), 'another key has its 
 select tests.login('22222222-2222-4222-8222-222222222222');
 select tests.fails($$select public.rate_hit('check:rate', 2, 60)$$, 'a signed-in user cannot touch the rate limits');
 select tests.system();
+-- review fixes (migration 27): contacts hidden in listing text, forbidden words wait for staff, reports
+select tests.login('44444444-4444-4444-8444-444444444444');
+insert into public.items (category_id, title, description, price_agorot, price_unit, city_id, lat, lon, status)
+  values ('camping', 'מנגל מסך', 'התקשרו אלי 050-1234567 או a@b.com', 9000, 'day', 1, 32.08, 34.79, 'active');
+insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
+  values ('camping', 'אקדח צעצוע להשכרה', 9000, 'day', 1, 32.08, 34.79, 'active');
+insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
+  values ('camping', 'מכונת קפה נשקית', 9000, 'day', 1, 32.08, 34.79, 'active');
+select tests.system();
+select tests.ok((select description not like '%1234567%' and description not like '%a@b.com%' from public.items where title = 'מנגל מסך'),
+                'a phone and an email are hidden in the listing text');
+select tests.ok((select status = 'pending_review' from public.items where title = 'אקדח צעצוע להשכרה'), 'a forbidden word holds the listing for staff');
+select tests.ok((select status = 'active' from public.items where title = 'מכונת קפה נשקית'), 'a forbidden word inside another word does not hold it');
+select tests.ok((select count(*) >= 1 from public.notifications where title = 'פריט ממתין לבדיקה' and user_id = '88888888-8888-4888-8888-888888888888'), 'staff are told about a held listing');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.ok(public.report_content('item', (select id::text from public.items where title = 'מנגל מסך'), 'misleading', 'תמונה לא תואמת') is not null, 'a signed-in user can report a listing');
+select tests.ok(public.report_content('item', (select id::text from public.items where title = 'מנגל מסך'), 'misleading') = public.report_content('item', (select id::text from public.items where title = 'מנגל מסך'), 'other'), 'the same open report is not doubled');
+select tests.fails($$insert into public.reports (reporter_id, item_id, reason) values ('22222222-2222-4222-8222-222222222222', 1, 'other')$$, 'a report can only be filed through report_content');
+select tests.fails($$select public.report_content('item', '999999999', 'other')$$, 'a report about a missing listing is refused');
+select tests.system();
+select tests.ok((select count(*) = 1 from public.reports where item_id is not null and status = 'open'), 'one open report is stored');
+select tests.ok((select count(*) >= 1 from public.notifications where title = 'דיווח חדש' and user_id = '88888888-8888-4888-8888-888888888888'), 'staff are told about a report');
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;

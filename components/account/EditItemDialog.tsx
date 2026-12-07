@@ -46,7 +46,8 @@ export function EditItemDialog({ it, hint, onClose, onSaved }: {
           <div className="f"><label htmlFor="eiName">שם הפריט</label>
             <input id="eiName" maxLength={80} value={title} onChange={e => setTitle(e.target.value)} /></div>
           <div className="f"><label htmlFor="eiDesc">תיאור <span className="opt">(לא חובה)</span></label>
-            <textarea id="eiDesc" rows={3} maxLength={2000} value={desc} onChange={e => setDesc(e.target.value)} /></div>
+            <textarea id="eiDesc" rows={3} maxLength={2000} value={desc} onChange={e => setDesc(e.target.value)} aria-describedby="eiDescHint" />
+            <p className="hint-sm" id="eiDescHint">פרטי קשר נחשפים לשוכר אחרי שריון הפריט, ולכן אין צורך לכתוב אותם כאן.</p></div>
           {showHint && (
             <p className="ins-price-hint"><Icon name="sparkle" />
               <span>{hint.count} פריטים דומים באזור מתפרסמים בדרך כלל ב-<b>₪{hint.median.toLocaleString('he-IL')} {UNIT_SHORT[unit]}</b>.

@@ -16,7 +16,7 @@ type NewItem = {
 };
 
 /** onStep gets the progress text shown on the submit button. Throws Hebrew messages for the visitor. */
-export async function publishItem(f: NewItem, u: Account, onStep: (text: string) => void): Promise<Item> {
+export async function publishItem(f: NewItem, u: Account, onStep: (text: string) => void): Promise<Item & { held: boolean }> {
   const c = supabase();
   if (!c) throw new Error('הפרסום לא זמין כרגע. נסו שוב מאוחר יותר.');
   const { data: { session } } = await c.auth.getSession();
@@ -55,16 +55,19 @@ export async function publishItem(f: NewItem, u: Account, onStep: (text: string)
   if (phErr) throw new Error('לא הצלחנו לשמור את התמונות. נסו שוב.');
 
   onStep('מפרסמים…');
-  const { error: liveErr } = await c.from('items').update({ status: 'active' }).eq('id', id);
-  if (liveErr) throw new Error(liveErr.message.includes('מושעה') || liveErr.message.includes('לאמת') ? liveErr.message : 'לא הצלחנו לפרסם את הפריט. נסו שוב.');
+  const { data: live, error: liveErr } = await c.from('items').update({ status: 'active' }).eq('id', id).select('status').single();
+  if (liveErr || !live) throw new Error(liveErr?.message.includes('מושעה') || liveErr?.message.includes('לאמת') ? liveErr.message : 'לא הצלחנו לפרסם את הפריט. נסו שוב.');
+  // the database holds a listing with a forbidden word for the staff (it is not live yet)
+  const held = live.status !== 'active';
 
   // staff email + refresh the cached pages (the item is already live even if this fails)
-  fetch('/api/items/published', {
+  if (!held) fetch('/api/items/published', {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}` },
     body: JSON.stringify({ itemId: id }),
   }).catch(() => {});
 
   return {
+    held,
     id, title: f.name.trim(), categoryId: f.cat, price: listPrice(f.price), ownerPrice: f.price, unit: f.unit, city: f.city.name, regionId: cityRow.region_id as string,
     lat: row.lat, lon: row.lon, ownerFirstName: u.first, ownerVerified: false, ownerTrusted: false,
     ownerId: u.id, ownerAvatar: u.avatar,
