@@ -2,7 +2,7 @@
 // session and profiles.is_admin on every call; lib/admin-server.ts does the work
 // and writes admin_log.
 import * as S from '@/lib/admin-server';
-import type { ItemAction, Range, UserAction } from '@/lib/admin-types';
+import type { ItemAction, Range, ReportAction, UserAction } from '@/lib/admin-types';
 import { originOf } from '@/lib/booking-server';
 
 type Body = Record<string, unknown> & { op?: string };
@@ -29,6 +29,8 @@ export async function POST(req: Request) {
       case 'bookingChat': return ok(await S.bookingChat(a, uid, num(b.id)));
       case 'bookingCancel': await S.bookingCancel(a, uid, num(b.id), str(b.side) === 'owner' ? 'owner' : 'renter', originOf(req)); return ok({ done: true });
       case 'emails': return ok(await S.emails(a, num(b.days) || 30));
+      case 'reports': return ok(await S.reports(a));
+      case 'reportAction': await S.reportAction(a, uid, num(b.id), str(b.action) as ReportAction); return ok({ done: true });
       case 'notes': return ok(await S.notes(a, str(b.type), str(b.id)));
       case 'addNote': await S.addNote(a, uid, str(b.type), str(b.id), str(b.body)); return ok(await S.notes(a, str(b.type), str(b.id)));
       case 'log': return ok(await S.adminLog(a));

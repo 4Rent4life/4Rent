@@ -49,7 +49,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `/bookings/[id]/pickup` | Handover and return documentation (4 steps, both sides) | `components/handover/HandoverPage.tsx` |
 | `/bookings` | Old link → `/account/bookings` | `app/bookings/page.tsx` |
 | `/auth/callback` | Back from Google sign-in | `app/auth/callback/page.tsx` |
-| `/admin` … | Staff area: overview, users, items (`/admin/items`), bookings, finance, emails, log | `components/admin/*` |
+| `/admin` … | Staff area: overview, users, items (`/admin/items`), bookings, finance, emails, reports (`/admin/reports`), log | `components/admin/*` |
 | `/dev/pickup` | DEV ONLY: handover page with sample data | `app/dev/pickup/page.tsx` |
 
 Dialogs over any page (mounted in `components/layout/Dialogs.tsx`): sign-in / sign-up / reset
@@ -99,15 +99,16 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | Folder | What is in it |
 | --- | --- |
 | `layout/` | Header, Footer, phone bottom bar (BottomNav), the site-wide dialogs mount (Dialogs), Toast (one line, an icon by kind: ok / fav / err), location banner, ScrollKeeper |
-| `ui/` | Building blocks used everywhere: Modal, Icon (+ generated `icon-defs.ts`), ConfirmDialog, DatePicker, Skeletons, ScrollButton, BadgeChips (owner and renter badge chips) |
+| `ui/` | Building blocks used everywhere: Modal, Icon (+ generated `icon-defs.ts`), ConfirmDialog, DatePicker, Skeletons, ScrollButton, BadgeChips (owner and renter badge chips), InfoBadge (a badge that explains itself when tapped, e.g. "מאומת" on cards) |
 | `home/` | Hero search, Categories, Faq, LocationBox (the place type-ahead) |
 | `listings/` | Results (carousels / grid, and "עוד דברים שאולי יעניינו אותך" after search results), Card, MoreFilters ("מסננים נוספים"), MapView, RecentSearches ("חיפושים אחרונים" under an empty search box) |
-| `item/` | ItemPage and its parts: Gallery, OwnerCard, Reviews (+ `useItemReviews`), ItemRails (similar / rented together / owner's items), BookingCard + BookBar (+ `useBookingRequest`: dates, busy days, fees with the third-rental rate; and `useAgain` for "להזמין שוב" = `?again=<days>`), RequestDialog (rebook: "בחירת תאריכים אחרים" opens the page's date picker), ShareDialog, MineCard (the page of my own item: no booking, links to edit it). Also OwnerPage (`/owner/[key]`). |
-| `auth/` | AuthDialogs (sign-in + the dialog frame), SignUp, ResetPassword, PasswordInput, GoogleButton, GateDialog ("יש להתחבר קודם"), CompleteProfileDialog (new Google accounts) |
+| `item/` | ItemPage and its parts: Gallery, OwnerCard, Reviews (+ `useItemReviews`), ItemRails (similar / rented together / owner's items, all as Cards), BookingCard + BookBar (+ `useBookingRequest`: dates, busy days, fees with the third-rental rate; and `useAgain` for "להזמין שוב" = `?again=<days>`), RequestDialog (rebook: "בחירת תאריכים אחרים" opens the page's date picker), ShareDialog, MineCard (the page of my own item: no booking, links to edit it). Also OwnerPage (`/owner/[key]`). |
+| `auth/` | AuthDialogs (sign-in + the dialog frame), SignUp, ResetPassword, Turnstile (the Cloudflare "are you a person" box; shows nothing until the site key is set), PasswordInput, GoogleButton, GateDialog ("יש להתחבר קודם"), CompleteProfileDialog (new Google accounts) |
 | `account/` | AccountArea (the `/account` frame), AccountOverview, RenterRecord (my record and badges as a renter, on the overview and the phone menu), AccountChats, AccountFavorites, AccountDetails, UsernameChange (change username with an emailed code), AvatarPicker, MyItemsPage ("המודעות שלי" = OwnerTotals: money + badges, DemandNearYou: searches nearby, MyItems: one card per listing, EditItemDialog: "עריכת פריט" + BlockedDates; `?edit=<id>` opens it; data from `useOwnerInsights`), SidePanel (bell / favourites panel) |
 | `booking/` | BookingsPage (list) + `useMine` + `useRenterRecords` (the renter's record on owner rows and the booking header); BookingPage (one booking) with NextStep (+ ApproveDialog: the owner agrees to the rental terms before approving; PickedUp while the item is with the renter, links to the return documentation), Chat, PayDialog, ContactCard, Completed (rating + start photos to compare), BookingDetails, PayCard ("העברתי"/"קיבלתי" for the direct payment); StartPhotos (the photos from the start of the rental); EventPopup (site-wide big popups for booking events, rules in `lib/booking-events.ts`); BookingBits (shared small pieces, RoleTag) |
 | `handover/` | Handover and return documentation (`/bookings/[id]/pickup`): HandoverPage → HandoverView (both sides' reports, ReportCard: approve / dispute / reopen) and Wizard (4 steps, draft kept in localStorage: StepPhotos with Capture + VideoRecorder + ShotGrid via `useShots`; MediaThumb = thumbnail that opens the photo/video full size in a dialog on our site, also used by booking/StartPhotos, StepCheck, StepNote, StepSend); TermsCard (the rental terms, with the "I agree" Tick at request and approval); Tick (big checkbox) |
 | `publish/` | PublishDialog (form + checks), PriceEstimate (similar real listings nearby and an income estimate from their real rentals, labelled as an estimate), MediaPicker (photos/videos), `publishItem.ts` (the database writes), Published (the "הפריט באוויר" screen), AddressFields ("כתובת לאיסוף": CityBox, then StreetBox = street suggestions of the chosen locality from `public/streets/`, built by `tools/streets/build.mjs`, then the house number) |
+| `report/` | ReportButton: the quiet "דיווח" link + dialog (reasons, optional text) on the item page, a profile and a booking's details; calls `lib/report.ts` → `report_content()` in the database; staff read the reports in `/admin/reports` (`components/admin/Reports.tsx`) |
 | `info/` | GuideDialog ("איך זה עובד"), LegalDialog (the frame) + LegalTexts (the texts and company details) |
 | `admin/` | The staff area (`/admin`), its own design (`app/admin/admin.css`); DataTable is its sortable/filterable table; HandoverMedia = the handover photos with who/when/where (never shown to users) |
 
@@ -209,7 +210,7 @@ synonyms, one typo, category guessing, filters, order, "related") are pure funct
 `lib/search.ts`, covered by `tests/search.test.ts`. Concepts and synonyms: `lib/related.ts`.
 
 **Accounts.** `lib/account.ts` (browser) signs up with email + password and a 6-digit code,
-or with Google (`/auth/callback`). Sign-in by username goes through `app/api/auth/sign-in`
+or with Google (`/auth/callback`). Sign-up goes through `app/api/auth/sign-up` and the username check through `app/api/auth/username-free` (both rate-limited; sign-up and password reset check the Turnstile token in `lib/turnstile.ts` when `TURNSTILE_SECRET_KEY` is set). Sign-in by username goes through `app/api/auth/sign-in`
 (the username → email lookup needs the service role). `useStore().user` is the account.
 
 **Publishing.** `components/publish/publishItem.ts` inserts a draft, uploads media, then

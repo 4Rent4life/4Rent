@@ -19,7 +19,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!user) return Response.json({ error: 'צריך להתחבר קודם' }, { status: 401 });
   const { data, error } = await c.from('booking_messages').insert({ booking_id: id, sender_id: user.id, body: text })
     .select('id, booking_id, sender_id, body, created_at').single();
-  if (error || !data) return Response.json({ error: error?.message || 'ההודעה לא נשלחה. נסו שוב.' }, { status: 400 });
+  if (error || !data) return Response.json({ error: error?.message || 'ההודעה לא נשלחה, כנראה בגלל חיבור לא יציב. בדקו את החיבור ושלחו שוב.' }, { status: 400 });
   // the email must not hold up the chat: sent after the reply, errors only logged
   after(() => mailNewMessage(id, user.id, data.body, originOf(req)).catch(e => console.error('mailNewMessage', e)));
   return Response.json(data);

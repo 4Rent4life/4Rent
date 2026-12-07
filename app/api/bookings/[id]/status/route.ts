@@ -15,7 +15,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (to === 'approved' && terms !== true) return Response.json({ error: 'כדי לאשר צריך להסכים לתנאי ההשכרה' }, { status: 400 });
 
   const { data, error } = await c.rpc('booking_transition', { p_booking_id: id, p_to: to });
-  if (error || !data) return Response.json({ error: error?.message || 'לא הצלחנו לעדכן. נסו שוב.' }, { status: 400 });
+  if (error || !data) return Response.json({ error: error?.message || 'העדכון לא נשמר, כנראה בגלל חיבור לא יציב. רעננו את העמוד ונסו שוב.' }, { status: 400 });
   try { await mailTransition(id, to, originOf(req)); } catch (e) { console.error('mailTransition', e); }
   if (to === 'cancelled_by_owner') { try { await alertStaffOwnerCancel(id, originOf(req)); } catch (e) { console.error('alertStaffOwnerCancel', e); } }
   return Response.json({ ok: true, status: (data as { status: string }).status });

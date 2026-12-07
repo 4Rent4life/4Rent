@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const { data, error } = await c.rpc('create_booking', {
     p_item_id: itemId, p_start: start, p_end: end, p_message: (message ?? '').slice(0, 1000),
   });
-  if (error || !data) return Response.json({ error: error?.message || 'לא הצלחנו לשלוח את הבקשה. נסו שוב.' }, { status: 400 });
+  if (error || !data) return Response.json({ error: error?.message || 'הבקשה לא נשלחה, כנראה בגלל חיבור לא יציב. בדקו את החיבור ושלחו שוב.' }, { status: 400 });
   const id = (data as { id: number }).id;
   try { await mailNewRequest(id, originOf(req)); } catch (e) { console.error('mailNewRequest', e); }
   return Response.json({ id });

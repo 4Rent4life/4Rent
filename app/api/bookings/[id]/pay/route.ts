@@ -6,8 +6,13 @@
 import { mailTransition, originOf, paymentsMode } from '@/lib/booking-server';
 import { admin } from '@/lib/server';
 
+// The live site's address (SITE_URL). The test payment is refused there even if a build carried
+// the 'test' mode by mistake: the check is made on every request, not at build time.
+const liveHost = () => { try { return new URL(process.env.SITE_URL ?? '').host; } catch { return ''; } };
+
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (paymentsMode() !== 'test') return Response.json({ error: 'התשלום באתר ייפתח בקרוב.' }, { status: 503 });
+  const host = req.headers.get('x-forwarded-host') ?? new URL(req.url).host;
+  if (paymentsMode() !== 'test' || (liveHost() && host === liveHost())) return Response.json({ error: 'התשלום באתר ייפתח בקרוב.' }, { status: 503 });
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, ''), a = admin();
   if (!token || !a) return Response.json({ error: 'צריך להתחבר קודם' }, { status: 401 });
   const id = Number((await params).id);
@@ -25,9 +30,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     booking_id: id, kind: 'charge', status: 'succeeded', amount_agorot: b.deposit_agorot, provider: 'test', provider_ref: ref,
     raw: { note: 'test mode: no money moved' },
   });
-  if (payErr) return Response.json({ error: 'התשלום לא נרשם. נסו שוב.' }, { status: 500 });
+  if (payErr) return Response.json({ error: 'התשלום לא נרשם בגלל תקלה אצלנו. נסו שוב בעוד רגע, ואם זה חוזר כתבו לנו.' }, { status: 500 });
   const { error } = await a.rpc('booking_transition', { p_booking_id: id, p_to: 'paid' });   // as the system
-  if (error) return Response.json({ error: error.message || 'התשלום לא נרשם. נסו שוב.' }, { status: 400 });
+  if (error) return Response.json({ error: error.message || 'התשלום לא נרשם בגלל תקלה אצלנו. נסו שוב בעוד רגע, ואם זה חוזר כתבו לנו.' }, { status: 400 });
   try { await mailTransition(id, 'paid', originOf(req)); } catch (e) { console.error('mailTransition paid', e); }
   return Response.json({ ok: true, status: 'paid', test: true });
 }

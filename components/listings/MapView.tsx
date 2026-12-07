@@ -12,6 +12,7 @@ import { CAT, CITY, REGIONS, UNIT_LABEL, type Item } from '@/lib/data';
 import { ils } from '@/lib/money';
 import { km, kmText, type LatLon } from '@/lib/geo';
 import { itemPhoto } from '@/lib/photos';
+import { shownRating } from '@/lib/rating';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
 import { itemsText } from '@/lib/hebrew';
@@ -161,7 +162,7 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
               <span>{kmText(sel.d)} {from}</span>
               <span className="pop-foot">
                 <span className="pop-price">{ils(sel.it.price)} <small>{UNIT_LABEL[sel.it.unit]}</small></span>
-                {sel.it.rating !== null && <span className="pop-rating"><Icon name="star" />{sel.it.rating.toFixed(1)} ({sel.it.reviews})</span>}
+                {(() => { const r = shownRating(sel.it); return r ? <span className="pop-rating"><Icon name="star" />{r.score} ({r.n})</span> : <span className="pop-rating">חדש</span>; })()}
               </span>
             </div>
             <button type="button" className="pop-fav" aria-label={`שמירת ${sel.it.title}`} aria-pressed={selFav} onClick={() => s.toggleFav(sel.it.id)}><Icon name="heart" /></button>
@@ -183,7 +184,7 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={itemPhoto(it, 120)!} alt="" loading="lazy" />
                   : <Icon name={CAT[it.categoryId].icon} />}</span>
-                <span className="ml-txt"><b>{it.title}</b><span>{it.city}{it.rating !== null && <> · <Icon name="star" />{it.rating.toFixed(1)}</>}</span></span>
+                <span className="ml-txt"><b>{it.title}</b><span>{it.city} · {(() => { const r = shownRating(it); return r ? <><Icon name="star" />{r.score} ({r.n})</> : 'חדש'; })()}</span></span>
                 <span className="ml-side"><b>{ils(it.price)}</b><small>{UNIT_LABEL[it.unit]}</small><span className="ml-dist">{kmText(d)}</span></span>
               </div>
             </li>

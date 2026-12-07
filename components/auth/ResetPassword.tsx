@@ -7,6 +7,7 @@ import { errorText } from '@/lib/errors';
 import { useCountdown } from './SignUp';
 import { PASS_MSG, PasswordInput } from './PasswordInput';
 import { type StepProps } from './AuthDialogs';
+import { Turnstile, turnstileNeeded } from './Turnstile';
 
 export function Reset({ onDone, go }: StepProps) {
   const s = useStore();
@@ -15,15 +16,17 @@ export function Reset({ onDone, go }: StepProps) {
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [resendIn, setResendIn] = useCountdown();
+  const [ts, setTs] = useState(''), [again, setAgain] = useState(0);   // the "are you a person" token
   return (
     <form className="publish-form" noValidate onSubmit={async e => {
       e.preventDefault();
       if (step === 1) {
         if (!norm(u)) { setErrs({ user: 'כתבו את שם המשתמש' }); return; }
         if (!USER_RE.test(norm(u))) { setErrs({ user: 'שם משתמש: אותיות באנגלית, ספרות, נקודה או קו תחתון' }); return; }
+        if (turnstileNeeded && !ts) { setErrs({ user: 'רק רגע, אנחנו מוודאים שאתם לא רובוט. נסו שוב בעוד כמה שניות.' }); return; }
         setBusy(true);
-        try { await requestReset(u); } catch { /* same answer either way */ }
-        setBusy(false);
+        try { await requestReset(u, ts); } catch { /* same answer either way */ }
+        setBusy(false); setAgain(n => n + 1);
         setErrs({}); setStep(2); setResendIn(60); setTimeout(() => document.getElementById('rsCode')?.focus(), 30);
         return;
       }
@@ -61,12 +64,13 @@ export function Reset({ onDone, go }: StepProps) {
           <div className="auth-links">
             <button type="button" className="link-btn" onClick={() => { setStep(1); setErrs({}); setCode(''); }}>שם משתמש אחר</button>
             <button type="button" className="link-btn" disabled={resendIn > 0} onClick={async () => {
-              try { await requestReset(u); } catch { /* same answer either way */ }
-              setResendIn(60); setCode(''); s.toast('אם שם המשתמש קיים, שלחנו קוד חדש');
+              try { await requestReset(u, ts); } catch { /* same answer either way */ }
+              setAgain(n => n + 1); setResendIn(60); setCode(''); s.toast('אם שם המשתמש קיים, שלחנו קוד חדש');
             }}>{resendIn > 0 ? `שליחה מחדש (${resendIn})` : 'לא קיבלתי, שליחה מחדש'}</button>
           </div>
         </div>
       )}
+      <Turnstile onToken={setTs} again={again} />
       <div className="auth-links"><button type="button" className="link-btn" onClick={() => go('in')}>חזרה לכניסה</button></div>
     </form>
   );

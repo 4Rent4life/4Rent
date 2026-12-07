@@ -46,13 +46,13 @@ export async function addHandoverMedia(id: number, uid: string, stage: MediaStag
     await c.storage.from('handover').remove([path]);
     // our own rules (limits, already sent) and permissions: the site refused it, retrying won't help
     const rule = error.code === '23514' || error.code === '42501';
-    throw refused(rule ? error.message : 'לא הצלחנו לשמור את הקובץ. נסו שוב.', rule);
+    throw refused(rule ? error.message : 'הקובץ לא נשמר, כנראה בגלל חיבור לא יציב. בדקו את החיבור ונסו שוב, או צלמו מחדש.', rule);
   }
 }
 
 export async function removeHandoverMedia(m: Pick<HandoverMedia, 'id' | 'storage_path'>) {
   const c = sb();
   const { error } = await c.from('booking_media').delete().eq('id', m.id);
-  if (error) throw new Error('לא הצלחנו להסיר. נסו שוב.');
+  if (error) throw new Error('הקובץ לא הוסר, כנראה בגלל חיבור לא יציב. בדקו את החיבור ונסו שוב.');
   await c.storage.from('handover').remove([m.storage_path]);
 }

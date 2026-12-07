@@ -218,46 +218,6 @@
   color: var(--navy);
 }
 
-.mini-rail ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
-  gap: 12px;
-}
-
-.item-more a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
-  color: var(--navy);
-  text-decoration: none;
-}
-
-.item-more a:hover {
-  border-color: var(--navy);
-}
-
-.item-more img, .item-more .ph {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  object-fit: cover;
-  flex: none;
-  display: grid;
-  place-items: center;
-}
-
-.item-more a > span:last-child {
-  display: flex;
-  flex-direction: column;
-}
-
 .item-more small {
   color: var(--muted);
 }
@@ -1093,6 +1053,27 @@
   font-size: 15px;
 }
 
+/* "המחיר כולל דמי שריון": a small line under the price that opens its explanation */
+.book-incl {
+  margin: -6px 0 10px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.book-incl summary {
+  display: inline-block;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+.book-incl p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
 .bd-deposit {
   display: flex;
   gap: 6px;
@@ -1109,47 +1090,6 @@
   flex: none;
   margin-top: 2px;
   color: var(--teal);
-}
-
-.mini-rail ul {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(170px,40%);
-  gap: 12px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  width: 100%;
-}
-
-.mini-rail ul::-webkit-scrollbar {
-  display: none;
-}
-
-.mini-rail li {
-  scroll-snap-align: start;
-}
-
-.mini-rail li a {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  height: 100%;
-}
-
-.mini-rail li img, .mini-rail li .ph {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4/3;
-  border-radius: 12px;
-  object-fit: cover;
-}
-
-@media (min-width:900px) {
-  .mini-rail ul {
-    grid-auto-columns: minmax(180px,24%);
-  }
 }
 
 .book-bar.is-hidden {
@@ -1174,9 +1114,9 @@
 /* surfaces */
 /* phones: less empty space under the bottom bar's labels (Safari's floating toolbar already
    keeps clear of the home indicator, so only part of the safe area is needed here) */
-/* never wider than the screen: the "פריטים דומים" rows stretched the item page sideways
+/* never wider than the screen: the item page's rows stretched it sideways
    (a flex/grid item grows to its content unless min-width is 0) */
-.item-top, .item-rest, .item-main, .mini-rail, .mini-rail ul {
+.item-top, .item-rest, .item-main {
   min-width: 0;
   max-width: 100%;
 }

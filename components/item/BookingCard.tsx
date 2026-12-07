@@ -18,6 +18,10 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
     <aside className="book" aria-label="הזמנה">
       <div className="book-card" ref={b.bookRef}>
         <p className="book-price"><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}</p>
+        <details className="book-incl">
+          <summary>המחיר כולל דמי שריון</summary>
+          <p>המחיר שמוצג כולל דמי שריון של {Math.round(b.rate * 1000) / 10}%. הם משולמים באתר רק אחרי ש{it.ownerFirstName} מאשר/ת שהפריט פנוי, ואת היתרה משלמים ל{it.ownerFirstName} באיסוף.</p>
+        </details>
         {it.ownerWeekPrice && it.unit === 'day' ? <p className="book-week">או {ils(listPrice(it.ownerWeekPrice))} לשבוע שלם</p> : null}
         <p className="book-place"><Icon name="pin" />איסוף: {it.city}{d !== null && <> · {kmText(d)} {s.near ? `מ${s.region.slice(2)}` : 'ממך'}</>}</p>
         {b.rate < FEE && <p className="book-loyal"><Icon name="award" />זו ההשכרה השלישית שלך מ{it.ownerFirstName}: דמי שריון של 5% בלבד במקום 7.5%.</p>}
@@ -35,8 +39,8 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
           {it.deposit ? <p className="bd-note bd-deposit"><Icon name="shield" />{it.ownerFirstName} מבקש/ת פיקדון של {ils(it.deposit)}, שמשולם לו/ה באיסוף וחוזר אליך כשהפריט מוחזר.</p> : null}
         </div>}
         <button className="btn-primary wide" type="button" onClick={b.send}>שליחת בקשת הזמנה{it.ownerFirstName ? ` ל${it.ownerFirstName}` : ''}</button>
-        <p className="m-note"><Icon name="clock" />במידה והמשכיר אינו מגיב תוך 24 שעות, בקשתך תיסגר עקב חוסר זמינותו.</p>
-        <p className="m-note"><Icon name="lock" />שמו של המשכיר, מספר הטלפון שלו וכתובת האיסוף המדויקת נחשפים לאחר תשלום דמי השריון.</p>
+        <p className="m-note"><Icon name="clock" />אם המשכיר לא יענה תוך 24 שעות, הבקשה תיסגר ולא תחויבו.</p>
+        <p className="m-note"><Icon name="lock" />אחרי שריון הפריט תקבלו את שם המשכיר, הטלפון וכתובת האיסוף המדויקת.</p>
       </div>
     </aside>
   );

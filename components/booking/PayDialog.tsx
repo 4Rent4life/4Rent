@@ -16,7 +16,7 @@ export function PayDialog({ b, other, open, onClose, onPaid }: { b: BookingRow; 
   const pay = async () => {
     setBusy(true); setErr('');
     try { await payBooking(b.id); s.toast('הפריט שוריין'); onPaid(); }
-    catch (e) { setErr(errorText(e, 'התשלום לא עבר. נסו שוב.')); }
+    catch (e) { setErr(errorText(e, 'התשלום לא הושלם, כנראה בגלל חיבור לא יציב. בדקו את החיבור ונסו שוב, ואם זה חוזר כתבו לנו.')); }
     finally { setBusy(false); }
   };
   return (

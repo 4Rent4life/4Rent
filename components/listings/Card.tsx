@@ -3,8 +3,10 @@
 import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
 import { ils, kViews } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
+import { shownRating } from '@/lib/rating';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
+import { InfoBadge } from '@/components/ui/InfoBadge';
 
 // clone: a copy in an endless carousel, hidden from screen readers and skipped by Tab
 export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' | 'reviews'; clone?: boolean; copyMark?: number }) {
@@ -12,6 +14,7 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
   const c = CAT[it.categoryId];
   const fav = !!s.user && s.favs.has(it.id);
   const openIt = () => s.openItem(it.id);
+  const shown = shownRating(it);
   const photo = itemPhoto(it, 400);
   const photo2x = itemPhoto(it, 800);
   // one line of social proof, the strongest that's true
@@ -30,8 +33,8 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
           <button className="fav" type="button" tabIndex={clone ? -1 : undefined} aria-label={`שמירת ${it.title}`} aria-pressed={fav}
             onClick={e => { e.stopPropagation(); s.toggleFav(it.id); }}><Icon name="heart" /></button>
           <div className="badges">
-            {it.ownerVerified && <span className="badge ok"><Icon name="shield" />מאומת</span>}
-            {it.fast && <span className="badge fast"><Icon name="clock" />עונה תוך שעה</span>}
+            {it.ownerVerified && <InfoBadge className="badge ok" icon="shield" label="מאומת" info="המייל אומת בקוד." />}
+            {it.fast && <span className="badge fast"><Icon name="clock" />בדרך כלל עונה תוך שעה</span>}
           </div>
         </div>
         <div className="card-body">
@@ -41,7 +44,9 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
           <div className="card-foot">
             <span className="price">{ils(it.price)} <small>{UNIT_LABEL[it.unit]}</small></span>
             <span className="rating">
-              {it.rating !== null && <><Icon name="star" />{it.rating.toFixed(1)}</>}
+              {shown
+                ? <><Icon name="star" />{shown.score}{meta !== 'reviews' && <span className="rating-n">({shown.n})</span>}</>
+                : <span className="rating-new">חדש</span>}
               {meta === 'views' && <small><Icon name="eye" />{kViews(it.views)} צפיות</small>}
               {meta === 'reviews' && <small>{it.reviews} דירוגים</small>}
             </span>

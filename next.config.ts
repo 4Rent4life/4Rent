@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { securityHeaders } from './lib/security-headers';
 
 // Online payment of the operating fees. Until a payment provider is connected:
 // 'test' (pretend payment, nothing is charged) on local dev and Netlify deploy
@@ -12,6 +13,7 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_PAYMENTS_MODE: paymentsMode },
   // the legacy prototype, database files and tools are not part of the app
   outputFileTracingExcludes: { '*': ['legacy/**', 'tools/**', 'supabase/**'] },
+  headers: async () => [{ source: '/:path*', headers: securityHeaders }],
 };
 
 export default nextConfig;

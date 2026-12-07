@@ -24,6 +24,12 @@
   --display-w: 700;       /* page and section headings, prices, big numbers */
   --display-w-sub: 600;   /* small headings inside cards and guides */
   --body: var(--font-rubik),system-ui,"Segoe UI",sans-serif;
+  /* type scale: new and changed styles use these five sizes (older in-between sizes are replaced when their file is touched) */
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
   --r-sm: 10px;
   --r-md: 16px;
   --r-lg: 26px;

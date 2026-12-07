@@ -27,7 +27,7 @@ export function PublishDialog() {
   const [unit, setUnit] = useState<PriceUnit>('day');
   const [desc, setDesc] = useState(''), [street, setStreet] = useState(''), [num, setNum] = useState('');
   const [week, setWeek] = useState(''), [deposit, setDeposit] = useState('');
-  const [done, setDone] = useState<Item | null>(null);     // published: the "what now" screen
+  const [done, setDone] = useState<(Item & { held: boolean }) | null>(null);    // published: the "what now" screen
   const [media, setMedia] = useState<Media[]>([]);
   const [errs, setErrs] = useState<{ name?: string; price?: string; media?: string; street?: string; city?: string; week?: string; deposit?: string }>({});
   const [busy, setBusy] = useState(''), [failed, setFailed] = useState('');
@@ -79,7 +79,7 @@ export function PublishDialog() {
           setFailed(errorText(e2));
         }
       }}>
-        {done ? <Published it={done} onClose={() => { s.open('publish', false); reset(); }} onOpen={() => { s.open('publish', false); reset(); s.openItem(done.id); }} /> : <>
+        {done ? <Published it={done} held={done.held} onClose={() => { s.open('publish', false); reset(); }} onOpen={() => { s.open('publish', false); reset(); s.openItem(done.id); }} /> : <>
         <h2 id="pTitle">פרסום פריט להשכרה</h2>
 
         <MediaPicker media={media} setMedia={setMedia} error={errs.media} setError={msg => setErrs(e => ({ ...e, media: msg }))} disabled={!!busy} />
@@ -90,7 +90,8 @@ export function PublishDialog() {
         <div className="f"><label htmlFor="pCat">קטגוריה</label>
           <select id="pCat" value={cat} onChange={e => setCat(e.target.value)}>{CATS.filter(c => c.id !== 'all').map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
         <div className="f"><label htmlFor="pDesc">תיאור <span className="opt">(לא חובה)</span></label>
-          <textarea id="pDesc" rows={2} maxLength={2000} placeholder="מצב הפריט, מה כלול, דגשים לשימוש" value={desc} onChange={e => setDesc(e.target.value)} /></div>
+          <textarea id="pDesc" rows={2} maxLength={2000} placeholder="מצב הפריט, מה כלול, דגשים לשימוש" value={desc} onChange={e => setDesc(e.target.value)} aria-describedby="pDescHint" />
+          <p className="hint-sm" id="pDescHint">פרטי קשר נחשפים לשוכר אחרי שריון הפריט, ולכן אין צורך לכתוב אותם כאן.</p></div>
         <div className="f2">
           <div className="f"><label htmlFor="pPrice">מחיר <span aria-hidden="true">*</span></label>
             <input id="pPrice" type="number" inputMode="numeric" min={20} required placeholder="₪" value={price} onChange={e => setPrice(e.target.value)} aria-invalid={!!errs.price || undefined} />

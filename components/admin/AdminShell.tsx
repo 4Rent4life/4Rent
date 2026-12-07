@@ -17,6 +17,7 @@ const NAV = [
   { href: '/admin/users', label: 'משתמשים', full: 'משתמשים', icon: 'user' },
   { href: '/admin/items', label: 'מודעות', full: 'מודעות', icon: 'key' },
   { href: '/admin/bookings', label: 'הזמנות', full: 'הזמנות', icon: 'cal', badge: 'waiting' },
+  { href: '/admin/reports', label: 'דיווחים', full: 'דיווחים מהמשתמשים', icon: 'help' },
   { href: '/admin/emails', label: 'מיילים', full: 'מיילים שנשלחו', icon: 'mail', badge: 'failedMails' },
   { href: '/admin/finance', label: 'כספים', full: 'כספים וייצוא לאקסל', icon: 'doc' },
   { href: '/admin/log', label: 'יומן', full: 'יומן פעולות של מנהלים', icon: 'clock' },

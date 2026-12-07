@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/Icon';
 import { errorText } from '@/lib/errors';
 import { PASS_MSG, PasswordInput } from './PasswordInput';
 import { GoogleButton } from './GoogleButton';
+import { Turnstile, turnstileNeeded } from './Turnstile';
 import { type StepProps } from './AuthDialogs';
 
 const RESERVED = ['admin', 'support', '4rent', 'root'];
@@ -33,6 +34,7 @@ export function SignUp({ onDone }: StepProps) {
   const [step, setStep] = useState<1 | 2>(1);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [ts, setTs] = useState(''), [again, setAgain] = useState(0);   // the "are you a person" token
   const [resendIn, setResendIn] = useCountdown();
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF(v => ({ ...v, [k]: e.target.value }));
 
@@ -72,10 +74,11 @@ export function SignUp({ onDone }: StepProps) {
       setBusy(true);
       try {
         if (await usernameFree(u) === false) { setErrs({ user: 'שם המשתמש תפוס. נסו שם אחר.' }); document.getElementById('upUser')?.focus(); return; }
-        await signUp({ first: f.first, last: f.last, username: u, email: f.email, phone: ph, password: f.pass, marketing });
+        if (turnstileNeeded && !ts) { setAlert('רק רגע, אנחנו מוודאים שאתם לא רובוט. נסו שוב בעוד כמה שניות.'); return; }
+        await signUp({ first: f.first, last: f.last, username: u, email: f.email, phone: ph, password: f.pass, marketing }, ts);
         setStep(2); setCode(''); setResendIn(60);
         setTimeout(() => document.getElementById('upCode')?.focus(), 30);
-      } catch (e2) { setAlert(errorText(e2)); }
+      } catch (e2) { setAlert(errorText(e2)); setAgain(n => n + 1); }
       finally { setBusy(false); }
       return;
     }
@@ -119,6 +122,7 @@ export function SignUp({ onDone }: StepProps) {
               <span>אשמח לקבל עדכונים והצעות מ-4Rent (לא חובה, אפשר להסיר בכל עת)</span>
             </label>
           </div>
+          <Turnstile onToken={setTs} again={again} />
           <div role="alert">{alert && <p className="form-alert"><Icon name="x" />{alert}</p>}</div>
           <button className="btn-primary wide" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'שולחים…' : 'שליחת קוד אימות למייל'}</button>
         </div>

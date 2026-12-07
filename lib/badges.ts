@@ -24,7 +24,7 @@ const BADGES: (Badge & { has: (s: BadgeStats) => boolean })[] = [
     has: s => s.rentals >= 5 },
   { id: 'rated', label: 'דירוג 4.8 ומעלה', icon: 'star', hint: 'דירוג ממוצע של 4.8 לפחות, מ-3 ביקורות ומעלה',
     has: s => s.ratingCount >= 3 && (s.ratingAvg ?? 0) >= 4.8 },
-  { id: 'fast', label: 'עונה תוך שעה', icon: 'clock', hint: 'בדרך כלל עונה לבקשות תוך שעה',
+  { id: 'fast', label: 'בדרך כלל עונה תוך שעה', icon: 'clock', hint: 'בדרך כלל עונה לבקשות תוך שעה',
     has: s => s.rentals >= 1 && s.responseMin !== null && s.responseMin <= 60 },
 ];
 

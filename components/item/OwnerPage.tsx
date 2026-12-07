@@ -13,6 +13,7 @@ import { isUserId, ownerKey, personReviews, type Review } from '@/lib/reviews';
 import { loadReviews } from '@/lib/reviews-db';
 import { useStore } from '@/lib/store';
 import { Card } from '@/components/listings/Card';
+import { ReportButton } from '@/components/report/ReportButton';
 import { Icon } from '@/components/ui/Icon';
 import { Reviews } from './Reviews';
 
@@ -96,13 +97,16 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
             </dl>
           </div>
           <ul className="owner-badges">
-            {verified && <li><Icon name="shield" /><div><b>חשבון מאומת</b><span>כתובת המייל אומתה</span></div></li>}
+            {verified && <li><Icon name="shield" /><div><b>חשבון מאומת</b><span>המייל אומת בקוד</span></div></li>}
             {trusted && <li><Icon name="award" /><div><b>משכיר אמין</b><span>20+ השכרות עם דירוג גבוה</span></div></li>}
             {badges.map(b => <li key={b.id}><Icon name={b.icon} /><div><b>{b.label}</b><span>{b.hint}</span></div></li>)}
-            {demo && mine.some(it => it.fast) && <li><Icon name="clock" /><div><b>עונה מהר</b><span>בדרך כלל תוך שעה</span></div></li>}
+            {demo && mine.some(it => it.fast) && <li><Icon name="clock" /><div><b>בדרך כלל עונה תוך שעה</b><span>לפי הזמן שלוקח לו/ה לענות לבקשות</span></div></li>}
             <li><Icon name="cal" /><div><b>ב-4Rent מאז</b><span>{since.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' })}</span></div></li>
           </ul>
           <p className="owner-private"><Icon name="lock" />שם המשפחה והטלפון נחשפים רק אחרי תשלום על הזמנה.</p>
+          {!demo && (o?.ownerId ?? (isUserId(key) ? key : null)) && (
+            <div className="rp-line"><ReportButton type="profile" target={(o?.ownerId ?? key)} label="דיווח על המשתמש" subject={first} /></div>
+          )}
         </aside>
         <div className="owner-main">
           <section aria-labelledby="ownItems">

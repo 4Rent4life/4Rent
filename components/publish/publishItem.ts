@@ -16,7 +16,7 @@ type NewItem = {
 };
 
 /** onStep gets the progress text shown on the submit button. Throws Hebrew messages for the visitor. */
-export async function publishItem(f: NewItem, u: Account, onStep: (text: string) => void): Promise<Item> {
+export async function publishItem(f: NewItem, u: Account, onStep: (text: string) => void): Promise<Item & { held: boolean }> {
   const c = supabase();
   if (!c) throw new Error('הפרסום לא זמין כרגע. נסו שוב מאוחר יותר.');
   const { data: { session } } = await c.auth.getSession();
@@ -33,11 +33,11 @@ export async function publishItem(f: NewItem, u: Account, onStep: (text: string)
     week_price_agorot: f.week ? Math.round(f.week * 100) : null, deposit_agorot: f.deposit ? Math.round(f.deposit * 100) : null,
     city_id: cityRow.id, lat: lat + jitter(), lon: lon + jitter(), status: 'draft',
   }).select('id, lat, lon, created_at').single();
-  if (error || !row) throw new Error(/לאמת/.test(error?.message ?? '') ? error!.message : 'לא הצלחנו לשמור את הפריט. נסו שוב.');
+  if (error || !row) throw new Error(/לאמת/.test(error?.message ?? '') ? error!.message : 'הפריט לא נשמר, כנראה בגלל חיבור לא יציב. בדקו את החיבור ולחצו שוב על הפרסום.');
   const id = row.id as number;
 
   const { error: addrErr } = await c.from('item_private').insert({ item_id: id, pickup_address: f.address.trim() });
-  if (addrErr) throw new Error('לא הצלחנו לשמור את כתובת האיסוף. נסו שוב.');
+  if (addrErr) throw new Error('כתובת האיסוף לא נשמרה, כנראה בגלל חיבור לא יציב. בדקו את החיבור ולחצו שוב על הפרסום.');
 
   // main photo first, then the other photos, then videos
   const ordered = [...f.media.filter(m => m.kind === 'image'), ...f.media.filter(m => m.kind === 'video')];
@@ -52,19 +52,22 @@ export async function publishItem(f: NewItem, u: Account, onStep: (text: string)
     rows.push({ item_id: id, storage_path: path, sort: i, media_type: m.kind });
   }
   const { error: phErr } = await c.from('item_photos').insert(rows);
-  if (phErr) throw new Error('לא הצלחנו לשמור את התמונות. נסו שוב.');
+  if (phErr) throw new Error('התמונות לא נשמרו, כנראה בגלל חיבור לא יציב. בדקו את החיבור ולחצו שוב על הפרסום.');
 
   onStep('מפרסמים…');
-  const { error: liveErr } = await c.from('items').update({ status: 'active' }).eq('id', id);
-  if (liveErr) throw new Error(liveErr.message.includes('מושעה') || liveErr.message.includes('לאמת') ? liveErr.message : 'לא הצלחנו לפרסם את הפריט. נסו שוב.');
+  const { data: live, error: liveErr } = await c.from('items').update({ status: 'active' }).eq('id', id).select('status').single();
+  if (liveErr || !live) throw new Error(liveErr?.message.includes('מושעה') || liveErr?.message.includes('לאמת') ? liveErr.message : 'הפריט נשמר אבל עוד לא עלה לאתר, כנראה בגלל חיבור לא יציב. נסו שוב בעוד רגע, ואם זה חוזר כתבו לנו.');
+  // the database holds a listing with a forbidden word for the staff (it is not live yet)
+  const held = live.status !== 'active';
 
   // staff email + refresh the cached pages (the item is already live even if this fails)
-  fetch('/api/items/published', {
+  if (!held) fetch('/api/items/published', {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}` },
     body: JSON.stringify({ itemId: id }),
   }).catch(() => {});
 
   return {
+    held,
     id, title: f.name.trim(), categoryId: f.cat, price: listPrice(f.price), ownerPrice: f.price, unit: f.unit, city: f.city.name, regionId: cityRow.region_id as string,
     lat: row.lat, lon: row.lon, ownerFirstName: u.first, ownerVerified: false, ownerTrusted: false,
     ownerId: u.id, ownerAvatar: u.avatar,
