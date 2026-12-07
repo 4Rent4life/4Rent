@@ -21,7 +21,9 @@ const supabaseHost = supabase ? new URL(supabase).host : '*.supabase.co';
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  // challenges.cloudflare.com: the "are you a person" box on sign-up (Turnstile)
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "frame-src https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
   // photos: our storage, the demo photos, map tiles
   `img-src 'self' data: blob: https://${supabaseHost} https://images.unsplash.com https://picsum.photos https://tiles.openfreemap.org https://*.tile.openstreetmap.org`,

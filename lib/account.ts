@@ -166,10 +166,10 @@ export async function completeProfile(d: { first: string; last: string; phone: s
 }
 
 export async function usernameFree(username: string): Promise<boolean | null> {
-  const c = supabase();
-  if (!c) return null;
-  const { data, error } = await c.rpc('username_available', { p_username: username });
-  return error ? null : !!data;
+  try {
+    const r = await post('/api/auth/username-free', { username }) as { ok: boolean; free?: boolean | null };
+    return r.ok && typeof r.free === 'boolean' ? r.free : null;
+  } catch { return null; }
 }
 
 async function post(path: string, body: object) {
@@ -194,20 +194,13 @@ export async function signIn(username: string, password: string, keep = true) {
 
 type SignUpData = { first: string; last: string; username: string; email: string; phone: string; password: string; marketing: boolean };
 
-/** Creates the account and sends the email code. */
-export async function signUp(d: SignUpData) {
-  const { data, error } = await sb().auth.signUp({
-    email: d.email.trim(), password: d.password,
-    options: { data: { first_name: d.first.trim(), last_name: d.last.trim(), username: norm(d.username), display_name: norm(d.username), phone: digits(d.phone), terms_version: TERMS_VERSION, marketing: d.marketing } },
+/** Creates the account and sends the email code (through /api/auth/sign-up, which checks the "are you a person" token). */
+export async function signUp(d: SignUpData, token = '') {
+  const r = await post('/api/auth/sign-up', {
+    email: d.email.trim(), password: d.password, token,
+    data: { first_name: d.first.trim(), last_name: d.last.trim(), username: norm(d.username), display_name: norm(d.username), phone: digits(d.phone), terms_version: TERMS_VERSION, marketing: d.marketing },
   });
-  if (error) {
-    if (/database error/i.test(error.message)) throw new Error('שם המשתמש תפוס. נסו שם אחר.');
-    if (/rate limit|security purposes/i.test(error.message)) throw new Error('נשלחו יותר מדי קודים. נסו שוב בעוד כמה דקות.');
-    if (/password/i.test(error.message)) throw new Error('הסיסמה לא עומדת בדרישות: לפחות 8 תווים, עם אות וספרה.');
-    throw new Error('לא הצלחנו לפתוח את החשבון. נסו שוב.');
-  }
-  // Supabase hides whether an email is taken: a known email comes back with no identities
-  if (data.user && data.user.identities?.length === 0) throw new Error('כתובת המייל כבר רשומה. אפשר להיכנס, או לאפס סיסמה.');
+  if (!r.ok) throw new Error(r.error || 'לא הצלחנו לפתוח את החשבון. נסו שוב.');
 }
 
 export async function confirmEmail(email: string, code: string) {
@@ -224,8 +217,8 @@ export async function resendCode(email: string) {
 }
 
 /** Sends a reset code to the account's email (same answer whether or not the username exists). */
-export async function requestReset(username: string) {
-  await post('/api/auth/reset', { username: norm(username) });
+export async function requestReset(username: string, token = '') {
+  await post('/api/auth/reset', { username: norm(username), token });
 }
 
 export async function finishReset(username: string, code: string, password: string) {

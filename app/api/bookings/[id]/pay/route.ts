@@ -6,8 +6,13 @@
 import { mailTransition, originOf, paymentsMode } from '@/lib/booking-server';
 import { admin } from '@/lib/server';
 
+// The live site's address (SITE_URL). The test payment is refused there even if a build carried
+// the 'test' mode by mistake: the check is made on every request, not at build time.
+const liveHost = () => { try { return new URL(process.env.SITE_URL ?? '').host; } catch { return ''; } };
+
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (paymentsMode() !== 'test') return Response.json({ error: 'התשלום באתר ייפתח בקרוב.' }, { status: 503 });
+  const host = req.headers.get('x-forwarded-host') ?? new URL(req.url).host;
+  if (paymentsMode() !== 'test' || (liveHost() && host === liveHost())) return Response.json({ error: 'התשלום באתר ייפתח בקרוב.' }, { status: 503 });
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, ''), a = admin();
   if (!token || !a) return Response.json({ error: 'צריך להתחבר קודם' }, { status: 401 });
   const id = Number((await params).id);
