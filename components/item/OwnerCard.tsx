@@ -22,6 +22,8 @@ export function OwnerCard({ it }: { it: Item }) {
     it.ownerJoined ? `באתר מ${joinedText(it.ownerJoined)}` : '',
     badges.some(b => b.id === 'fast') ? '' : answerText(it.ownerResponseMin, it.fast),
   ].filter(Boolean);
+  // no "·" right after a symbol: "5.0 ★ באתר מ..." (a dot only between two plain texts)
+  const statsLine = stats.reduce((line, s, i) => i === 0 ? s : `${line}${line.endsWith('★') ? ' ' : ' · '}${s}`, '');
   return (
     <Link href={ownerHref(it)} className="owner-card-lg">
       <span className="avatar" aria-hidden="true">{it.ownerAvatar
@@ -30,7 +32,7 @@ export function OwnerCard({ it }: { it: Item }) {
         : it.ownerFirstName.slice(0, 1)}</span>
       <div>
         <b className="owner-link">הפרופיל של {it.ownerFirstName}</b>
-        {stats.length > 0 && <span className="owner-stats">{stats.join(' · ')}</span>}
+        {statsLine && <span className="owner-stats">{statsLine}</span>}
         <BadgeChips badges={badges} />
         {(it.ownerVerified || it.ownerTrusted) && (
           <span>
