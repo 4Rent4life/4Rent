@@ -1,44 +1,21 @@
 'use client';
-// Rows of other listings under an item: "פריטים דומים" / "שוכרים לקחו גם" (MiniRail) and
-// "פריטים נוספים של <owner>" (OwnerItems, the same cards as the results grid).
-import Link from 'next/link';
+// Rows of other listings under an item, all as the same cards as the results grid:
+// "פריטים דומים" / "שוכרים לקחו גם" (ItemCards) and "פריטים נוספים של <owner>" (OwnerItems).
 import { Card } from '@/components/listings/Card';
-import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
-import { ils } from '@/lib/money';
-import { itemPhoto } from '@/lib/photos';
-import { Icon } from '@/components/ui/Icon';
+import type { Item } from '@/lib/data';
 
-/** The item's photo at the given width, or its category icon when it has none. */
-function Thumb({ it, w }: { it: Item; w: number }) {
-  const src = itemPhoto(it, w);
-  // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt="" loading="lazy" />
-    : <span className={`ph ${CAT[it.categoryId].media}`}><Icon name={CAT[it.categoryId].icon} /></span>;
-}
-
-/** A short horizontal row of other items (similar / rented together). */
-export function MiniRail({ id, title, list }: { id: string; title: string; list: Item[] }) {
+/** A titled row of other items (similar / rented together), at most four. */
+export function ItemCards({ id, title, list }: { id: string; title: string; list: Item[] }) {
   return (
-    <section className="item-more mini-rail" aria-labelledby={id}>
+    <section className="item-more" aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
-      <ul>
-        {list.map(o => (
-          <li key={o.id}><Link href={`/item/${o.id}`}><Thumb it={o} w={300} />
-            <span><b>{o.title}</b><small>{ils(o.price)} {UNIT_LABEL[o.unit]} · {o.city}</small></span></Link></li>
-        ))}
+      <ul className="results-grid">
+        {list.slice(0, 4).map(o => <Card key={o.id} it={o} />)}
       </ul>
     </section>
   );
 }
 
 /** The owner's other listings. */
-export function OwnerItems({ owner, list }: { owner: string; list: Item[] }) {
-  return (
-    <section className="item-more" aria-labelledby="moreTitle">
-      <h2 id="moreTitle">פריטים נוספים של {owner}</h2>
-      <ul className="results-grid">
-        {list.map(o => <Card key={o.id} it={o} />)}
-      </ul>
-    </section>
-  );
-}
+export const OwnerItems = ({ owner, list }: { owner: string; list: Item[] }) =>
+  <ItemCards id="moreTitle" title={`פריטים נוספים של ${owner}`} list={list} />;

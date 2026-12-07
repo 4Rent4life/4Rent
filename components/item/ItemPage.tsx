@@ -15,7 +15,7 @@ import { ReportButton } from '@/components/report/ReportButton';
 import { BookBar, BookingCard } from './BookingCard';
 import { Gallery } from './Gallery';
 import { MineCard } from './MineCard';
-import { MiniRail, OwnerItems } from './ItemRails';
+import { ItemCards, OwnerItems } from './ItemRails';
 import { OwnerCard } from './OwnerCard';
 import { RequestDialog } from './RequestDialog';
 import { Reviews } from './Reviews';
@@ -79,15 +79,15 @@ function ItemView({ it }: { it: Item }) {
               } />
             {demo && <p className="demo-note"><Icon name="help" />פריט לדוגמה בלבד, להמחשת האתר. התמונות להמחשה.</p>}
             {it.description && <section className="item-about" aria-labelledby="aboutTitle"><h2 id="aboutTitle">תיאור:</h2><p className="item-desc">{it.description}</p></section>}
-            {!demo && <p className="rp-line"><ReportButton type="item" target={String(it.id)} label="דיווח על המודעה" subject="המודעה" /></p>}
+            {!demo && <div className="rp-line"><ReportButton type="item" target={String(it.id)} label="דיווח על המודעה" subject="המודעה" /></div>}
           </div>
           <div className="item-rest">
             <OwnerCard it={it} />
 
             <Reviews list={reviews} title="ביקורות על הפריט" demo={demo} />
 
-            {similar.length > 0 && <MiniRail id="simTitle" title="פריטים דומים" list={similar} />}
-            {alsoRented.length > 0 && <MiniRail id="alsoTitle" title="שוכרים לקחו גם" list={alsoRented} />}
+            {similar.length > 0 && <ItemCards id="simTitle" title="פריטים דומים" list={similar} />}
+            {alsoRented.length > 0 && <ItemCards id="alsoTitle" title="שוכרים לקחו גם" list={alsoRented} />}
             {others.length > 0 && <OwnerItems owner={it.ownerFirstName} list={others} />}
           </div>
         </div>

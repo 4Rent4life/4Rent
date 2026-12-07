@@ -56,7 +56,7 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
         </ol>
       )}
       {(b.status === 'picked_up' || b.status === 'completed') && s.user && <StartPhotos bookingId={b.id} me={s.user.id} other={other} />}
-      <p className="rp-line"><ReportButton type="message" target={String(b.id)} label={`דיווח על השיחה עם ${other}`} subject="השיחה" /></p>
+      <div className="rp-line"><ReportButton type="message" target={String(b.id)} label={`דיווח על השיחה עם ${other}`} subject="השיחה" /></div>
     </div>
   );
 }

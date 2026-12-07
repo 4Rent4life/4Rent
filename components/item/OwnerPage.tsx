@@ -105,7 +105,7 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
           </ul>
           <p className="owner-private"><Icon name="lock" />שם המשפחה והטלפון נחשפים רק אחרי תשלום על הזמנה.</p>
           {!demo && (o?.ownerId ?? (isUserId(key) ? key : null)) && (
-            <p className="rp-line"><ReportButton type="profile" target={(o?.ownerId ?? key)} label="דיווח על המשתמש" subject={first} /></p>
+            <div className="rp-line"><ReportButton type="profile" target={(o?.ownerId ?? key)} label="דיווח על המשתמש" subject={first} /></div>
           )}
         </aside>
         <div className="owner-main">
