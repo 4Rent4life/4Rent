@@ -36,7 +36,8 @@ function ItemView({ it }: { it: Item }) {
   const reviews = useItemReviews(it);
   const c = CAT[it.categoryId];
   const demo = isDemoItem(it);
-  const others = s.items.filter(x => x.id !== it.id && ownerKey(x) === ownerKey(it));
+  // the owner's 4 most viewed other listings
+  const others = s.items.filter(x => x.id !== it.id && ownerKey(x) === ownerKey(it)).sort((a, b) => b.views - a.views).slice(0, 4);
   const fav = !!s.user && s.favs.has(it.id);
   const mine = !!s.user && it.ownerId === s.user.id;   // my own item: nothing about booking
 
