@@ -26,7 +26,7 @@
   align-items: center;
   padding-block: 52px 100px;
   position: relative;
-  z-index: 1;
+  z-index: 4;                            /* above the category row, so the recent-searches list covers it */
 }
 
 .hero h1 {
