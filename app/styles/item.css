@@ -154,7 +154,7 @@
   font-size: 1.08rem;
 }
 
-.owner-card-lg span {
+.owner-card-lg div span {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -164,7 +164,7 @@
   font-weight: 600;
 }
 
-.owner-card-lg span svg {
+.owner-card-lg div span svg {
   width: 15px;
   height: 15px;
   color: #17604F;
