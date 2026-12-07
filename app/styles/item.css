@@ -218,7 +218,7 @@
   color: var(--navy);
 }
 
-.item-more ul {
+.mini-rail ul {
   list-style: none;
   margin: 0;
   padding: 0;
