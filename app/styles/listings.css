@@ -292,6 +292,14 @@
   height: 14px;
 }
 
+/* "(12)" after the score, and "חדש" while an item has fewer than 3 reviews */
+.rating-n,
+.rating-new {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+}
+
 /* ---------- results bar + view toggle ---------- */
 .results-bar {
   display: flex;
@@ -951,4 +959,21 @@
 
 .rs-pick:hover, .rs-pick:focus-visible, .rs-del:hover, .rs-del:focus-visible {
   background: var(--page);
+}
+
+/* ---------- touch screens: every tappable control reaches 44x44 without looking bigger ---------- */
+@media (pointer: coarse) {
+  :where(.scroll-btn, .vt-btn, .fchip, .more-trigger, .rs-clear) {
+    position: relative;
+  }
+  .scroll-btn::after, .fav::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  .vt-btn::after, .fchip::after, .more-trigger::after, .rs-clear::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
 }

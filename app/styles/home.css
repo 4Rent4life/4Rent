@@ -791,3 +791,15 @@
     padding-bottom: 2px;
   }
 }
+
+/* touch screens: the date button and the "how it works" link reach 44px high without looking bigger */
+@media (pointer: coarse) {
+  :where(.date-trigger, .hero-how) {
+    position: relative;
+  }
+  .date-trigger::after, .hero-how::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+}

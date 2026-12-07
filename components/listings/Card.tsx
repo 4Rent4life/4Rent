@@ -3,6 +3,7 @@
 import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
 import { ils, kViews } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
+import { shownRating } from '@/lib/rating';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
 
@@ -12,6 +13,7 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
   const c = CAT[it.categoryId];
   const fav = !!s.user && s.favs.has(it.id);
   const openIt = () => s.openItem(it.id);
+  const shown = shownRating(it);
   const photo = itemPhoto(it, 400);
   const photo2x = itemPhoto(it, 800);
   // one line of social proof, the strongest that's true
@@ -41,7 +43,9 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
           <div className="card-foot">
             <span className="price">{ils(it.price)} <small>{UNIT_LABEL[it.unit]}</small></span>
             <span className="rating">
-              {it.rating !== null && <><Icon name="star" />{it.rating.toFixed(1)}</>}
+              {shown
+                ? <><Icon name="star" />{shown.score}{meta !== 'reviews' && <span className="rating-n">({shown.n})</span>}</>
+                : <span className="rating-new">חדש</span>}
               {meta === 'views' && <small><Icon name="eye" />{kViews(it.views)} צפיות</small>}
               {meta === 'reviews' && <small>{it.reviews} דירוגים</small>}
             </span>
