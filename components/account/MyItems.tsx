@@ -64,7 +64,7 @@ export function ItemsList({ items, bookings, stats, hints, acting, onAction, onP
                   <Link href="/account/bookings" className="mi-waiting"><Icon name="inbox" />{waiting === 1 ? 'בקשה אחת מחכה' : `${waiting} בקשות מחכות`} לתשובה שלך<Icon name="chev-l" /></Link>
                 )}
                 <dl className="mi-nums">
-                  <div><dt>צפיות</dt><dd>{num(it.views)}</dd>{m?.views_week ? <small>{num(m.views_week)} השבוע</small> : null}</div>
+                  <div><dt className="sr-only">צפיות</dt><dd>{num(it.views)} צפיות</dd>{m?.views_week ? <small>{num(m.views_week)} מהן השבוע</small> : null}</div>
                   {!!m?.favorites && <div><dt>שמרו</dt><dd>{num(m.favorites)}</dd></div>}
                   {!!m?.rentals && <div><dt>השכרות</dt><dd>{num(m.rentals)}</dd></div>}
                 </dl>
