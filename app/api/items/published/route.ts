@@ -1,7 +1,8 @@
-// Called by the publish form once a listing is live: emails the staff and
-// refreshes the cached pages so the item shows in "חדש להשכרה" right away.
+// Called by the publish form once a listing is saved: if it is live, emails the staff and
+// refreshes the cached pages so the item shows in "חדש להשכרה" right away; if it was held for
+// review (a forbidden word), emails the staff "מודעה ממתינה לאישור" instead.
 import { revalidatePath } from 'next/cache';
-import { itemLive, staffNewItem, type ItemData } from '@/lib/email-templates';
+import { itemLive, staffHeldItem, staffNewItem, type ItemData } from '@/lib/email-templates';
 import { mailStaff, mailUser } from '@/lib/mail';
 import { admin } from '@/lib/server';
 
@@ -17,17 +18,19 @@ export async function POST(req: Request) {
   const { data: { user } } = await a.auth.getUser(token);
   if (!user) return Response.json({ error: 'unauthorized' }, { status: 401 });
   const { data: it, error: itErr } = await a.from('items')
-    .select('id, title, description, price_agorot, price_unit, status, owner_id, approved_at, category_id, categories(name_he), cities(name_he)')
+    .select('id, title, description, price_agorot, price_unit, status, owner_id, approved_at, created_at, category_id, categories(name_he), cities(name_he)')
     .eq('id', itemId).maybeSingle();
-  if (!it || it.owner_id !== user.id || it.status !== 'active') {
+  if (!it || it.owner_id !== user.id || !['active', 'pending_review'].includes(it.status)) {
     console.error('items/published: item not found or not live', itemId, itErr?.message ?? '', it ? `${it.status} owner-match=${it.owner_id === user.id}` : 'no row');
     return Response.json({ error: 'not found' }, { status: 404 });
   }
 
-  revalidatePath('/', 'layout');
+  const held = it.status === 'pending_review';
+  if (!held) revalidatePath('/', 'layout');
 
   // one alert per listing: only in the first minutes after it went live
-  const fresh = it.approved_at && Date.now() - new Date(it.approved_at).getTime() < 10 * 60e3;
+  const since = held ? it.created_at : it.approved_at;
+  const fresh = since && Date.now() - new Date(since).getTime() < 10 * 60e3;
   if (fresh) {
     const [{ data: p }, { data: pp }, { data: media }] = await Promise.all([
       a.from('profiles').select('first_name').eq('id', user.id).maybeSingle(),
@@ -51,6 +54,11 @@ export async function POST(req: Request) {
       id: it.id, title: it.title, category, price, city, description: it.description ?? null, cover,
       photos: photos.length, videos, publisher: { name: who, username: pp?.username ?? '', email: pp?.email ?? '', phone },
     };
+    if (held) {
+      const h = staffHeldItem(data, link);
+      await mailStaff(h.subject, h.html, h.text, { title: h.title, cta: h.cta, dedupe: `held-item:${it.id}` });
+      return Response.json({ ok: true });
+    }
     const staff = staffNewItem(data, link);
     await mailStaff(staff.subject, staff.html, staff.text, { title: staff.title, cta: staff.cta, dedupe: `new-item:${it.id}` });
     // and to the owner: "your item is live", with ways to share it

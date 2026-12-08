@@ -154,6 +154,20 @@ export function staffNewItem(it: ItemData, link: string): Mail & { title: string
     text: `הועלה פריט חדש לאתר על ידי ${p.name}: ${it.title} (${it.category}, ${it.price}, ${it.city}). לבחינה: ${link}` };
 }
 
+/** To the staff when a new listing is held for review (a forbidden word in it). */
+export function staffHeldItem(it: ItemData, link: string): Mail & { title: string; cta: { label: string; href: string } } {
+  const p = it.publisher;
+  const html = `
+    <p style="margin:0 0 12px">מודעה של <b>${esc(p.name)}</b> לא עלתה לאתר, כי יש בה מילה מהרשימה האסורה. היא ממתינה לאישור שלכם: אפשר להפעיל אותה או להסיר אותה בדף המודעות באזור הניהול.</p>
+    ${img(it.cover)}
+    ${facts([['שם הפריט', it.title], ['קטגוריה', it.category], ['מחיר', it.price], ['יישוב', it.city]])}
+    ${it.description ? `<p style="margin:10px 0 4px;color:#6B5A4E;font-size:14px">תיאור</p><p style="margin:0;white-space:pre-line">${esc(it.description.slice(0, 600))}</p>` : ''}
+    <p style="margin:16px 0 4px;color:#6B5A4E;font-size:14px">פרטי המפרסם</p>
+    ${facts([['שם', p.name], ['שם משתמש', p.username], ['מייל', p.email]])}`;
+  return { subject: `מודעה ממתינה לאישור: ${it.title}`, html, title: 'מודעה ממתינה לאישור', cta: { label: 'לבחינת המודעה', href: link },
+    text: `מודעה של ${p.name} ממתינה לאישור: ${it.title} (${it.category}, ${it.price}, ${it.city}). לבחינה: ${link}` };
+}
+
 export function itemLive(it: ItemData, first: string, link: string, base: string): Mail {
   const shareText = `${it.title} להשכרה ב-4Rent: ${link}`;
   const btn = (href: string, label: string, bg: string) =>
