@@ -123,7 +123,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `money.ts` | Fees and prices for display (mirror of `compute_fees`, tested; `feeRate`: 5% on every third rental from the same owner) |
 | `geo.ts`, `localities.json` | Distances; all Israeli localities |
 | `photos.ts`, `reviews.ts` | Demo photos and demo reviews; which listings are demos |
-| `reviews-db.ts` | Real reviews from the database (of an item, or about a person as owner and renter) |
+| `reviews-db.ts` | Real reviews from the database (of an item, or about a person as owner and renter) and the average rating a person gave (`loadGivenRatings`, from 5 ratings) |
 | `item-media.ts` | Photos/videos of a published listing: load, then save (upload new, delete removed, order) |
 | `item-edit.ts` | "עריכת פריט": saving a listing's details and its blocked dates (`availability_blocks`) |
 | `handover.ts` | Handover rules shared by the screens: limits (5 photos + 1 video), the checklists, the rental terms text, calls to `submit_handover` / `answer_handover` / `reopen_handover` |
@@ -136,7 +136,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `booking.ts` | Booking types, labels and date formats shared by pages and server (`isoDay`: a date as YYYY-MM-DD) |
 | `bookings-client.ts` | Browser calls to the booking API routes |
 | `booking-server.ts`, `server.ts` | Server-only helpers for the API routes (service role, rate limits kept in the database, booking emails) |
-| `mail.ts`, `email-templates.ts` | Sending email (once per event, logged) and every email's text |
+| `mail.ts`, `email-templates.ts` | Sending email (once per event, logged) and every email's text (incl. `bookedMeanwhile`: a waiting request declined because another was approved, sent by `mailAutoDeclined`) |
 | `admin-client.ts`, `admin-server.ts`, `admin-types.ts`, `finance-xlsx.ts`, `admin-sample.ts` | The staff area: browser cache, server actions, shapes, Excel export, local sample data |
 | `errors.ts` | `errorText()`: the message to show when something failed |
 | `badges.ts` | Owner and renter badges, earned only from rentals through the site, the next one to aim for, and the one-line renter record for owners (pure, tested) |
