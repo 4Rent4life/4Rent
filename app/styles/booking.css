@@ -1511,3 +1511,33 @@
 .bk-role.renter {
   color: var(--ember-dark);
 }
+
+/* wide screens: the dates and the status sit on one row (each keeps its own background), the
+   note goes under them; the row is as wide as the buttons below */
+@media (min-width: 1100px) {
+  .bk-main {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .bk-id, .bk-note {
+    flex: 1 0 100%;
+  }
+
+  .bk-chips {
+    order: 1;
+    flex: 0 1 auto;
+    align-content: flex-start;
+  }
+
+  .bk-bar {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .bk-note {
+    order: 2;
+  }
+}
