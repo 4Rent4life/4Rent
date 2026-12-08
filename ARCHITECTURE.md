@@ -99,7 +99,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | Folder | What is in it |
 | --- | --- |
 | `layout/` | Header, Footer, phone bottom bar (BottomNav), the site-wide dialogs mount (Dialogs), Toast (one line, an icon by kind: ok / fav / err), location banner, ScrollKeeper |
-| `ui/` | Building blocks used everywhere: Modal, Icon (+ generated `icon-defs.ts`), ConfirmDialog, DatePicker, Skeletons, ScrollButton, BadgeChips (owner and renter badge chips) |
+| `ui/` | Building blocks used everywhere: Modal, Icon (+ generated `icon-defs.ts`), ConfirmDialog, DatePicker, Skeletons, ScrollButton, StarRating (stars filled to a rating), BadgeChips (owner and renter badge chips) |
 | `home/` | Hero search, Categories, Faq, LocationBox (the place type-ahead) |
 | `listings/` | Results (carousels / grid, and "עוד דברים שאולי יעניינו אותך" after search results), Card, MoreFilters ("מסננים נוספים"), MapView, RecentSearches ("חיפושים אחרונים" under an empty search box) |
 | `item/` | ItemPage and its parts: Gallery, OwnerCard, Reviews (+ `useItemReviews`), ItemRails (similar / rented together / owner's items, all as Cards), BookingCard + BookBar (+ `useBookingRequest`: dates, busy days, fees with the third-rental rate; and `useAgain` for "להזמין שוב" = `?again=<days>`), RequestDialog (rebook: "בחירת תאריכים אחרים" opens the page's date picker), ShareDialog, MineCard (the page of my own item: no booking, links to edit it). Also OwnerPage (`/owner/[key]`). |
