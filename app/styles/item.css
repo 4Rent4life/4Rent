@@ -23,6 +23,12 @@
   gap: 10px;
 }
 
+/* the first row is the total price of the rental */
+.breakdown > div:first-child {
+  font-weight: 800;
+  color: var(--navy);
+}
+
 .breakdown .now {
   font-weight: 800;
   color: var(--ember-dark);
