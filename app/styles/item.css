@@ -648,7 +648,6 @@
 @media (max-width:760px) {
   .gal-main {
     border-radius: 18px;
-    margin-inline: -4px;
   }
   .gal-track {
     aspect-ratio: 4/3;
