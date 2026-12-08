@@ -175,7 +175,7 @@ select tests.fails($$insert into public.items (category_id, title, price_agorot,
 select tests.system();
 update public.profiles set suspended_until = null where id = '44444444-4444-4444-8444-444444444444';
 select tests.ok((select media -> 0 ->> 'type' = 'image' and cover_path like '%/0.jpg'
-                 from public.search_items(p_q => 'אוהל מסד-בדיקות') limit 1), 'search returns the cover and all media');
+                 from public.search_items(p_q => 'אוהל מסד-בדיקות') s where s.id = (select v from t where k = 'item')), 'search returns the cover and all media');
 
 -- ---------------------------------------------------------------- profile photos (migration 8)
 select tests.login('11111111-1111-4111-8111-111111111111');
@@ -186,7 +186,7 @@ select tests.fails($$update public.profiles set avatar_path = '22222222-2222-422
 select tests.anon();
 select tests.ok((select owner_avatar_path = '11111111-1111-4111-8111-111111111111/a1.jpg'
                         and owner_id = '11111111-1111-4111-8111-111111111111'
-                 from public.search_items(p_q => 'אוהל מסד-בדיקות') limit 1), 'everyone sees the owner''s profile photo');
+                 from public.search_items(p_q => 'אוהל מסד-בדיקות') s where s.id = (select v from t where k = 'item')), 'everyone sees the owner''s profile photo');
 select tests.system();
 select tests.ok((select count(*) = 1 from storage.buckets where id = 'avatars' and public), 'avatars bucket is public');
 
@@ -195,7 +195,7 @@ select tests.ok((select count(*) = 1 from public.items where title = 'אוהל �
 select tests.ok((select count(*) = 0 from public.item_private), 'anonymous visitors cannot see pickup addresses');
 select tests.ok((select count(*) = 0 from public.profile_private), 'anonymous visitors cannot see phones');
 select tests.fails($$select * from public.notification_log$$, 'notification log is closed to clients');
-select tests.ok((select count(*) >= 1 from public.search_items(p_q => 'אוהל מסד-בדיקות')), 'search finds the item by text');
+select tests.ok((select count(*) >= 1 from public.search_items(p_q => 'אוהל מסד-בדיקות') s where s.id = (select v from t where k = 'item')), 'search finds the item by text');
 
 -- ---------------------------------------------------------------- booking flow
 select tests.login('22222222-2222-4222-8222-222222222222');
@@ -275,9 +275,9 @@ select tests.login('33333333-3333-4333-8333-333333333333');
 select tests.fails($$select * from public.get_booking_contact((select v from t where k = 'b1'))$$, 'strangers never get contact details');
 
 select tests.anon();
-select tests.ok((select count(*) = 0 from public.search_items(p_q => 'אוהל מסד-בדיקות', p_start => public.israel_today() + 21, p_end => public.israel_today() + 21)),
+select tests.ok((select count(*) = 0 from public.search_items(p_q => 'אוהל מסד-בדיקות', p_start => public.israel_today() + 21, p_end => public.israel_today() + 21) s where s.id = (select v from t where k = 'item')),
                 'search hides items that are booked on the requested dates');
-select tests.ok((select count(*) = 1 from public.search_items(p_q => 'אוהל מסד-בדיקות', p_start => public.israel_today() + 30, p_end => public.israel_today() + 31)),
+select tests.ok((select count(*) = 1 from public.search_items(p_q => 'אוהל מסד-בדיקות', p_start => public.israel_today() + 30, p_end => public.israel_today() + 31) s where s.id = (select v from t where k = 'item')),
                 'search shows the item on free dates');
 select tests.fails($$select public.expire_overdue_bookings()$$, 'clients cannot run the expiry job');
 select tests.ok((select count(*) >= 1 from public.item_busy_ranges((select v from t where k = 'item'))),
