@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="wrap footer-grid">
         <div>
-          <p>שוכרים מאנשים באזור שלכם, לתאריכים שלכם במחיר שמתאים לכם</p>
+          <p>שוכרים מאנשים באזור שלכם, לתאריכים שלכם במחיר שמתאים לכם.</p>
         </div>
         <nav aria-label="משכירים"><h3>משכירים</h3>
           <a href="#" onClick={guide('steps')}>איך זה עובד</a>
