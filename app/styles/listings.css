@@ -240,7 +240,7 @@
 
 .card-foot {
   display: flex;
-  align-items: center;
+  align-items: baseline;                /* price and rating share one text baseline */
   justify-content: space-between;
   margin-top: auto;
   padding-top: 10px;
@@ -263,7 +263,7 @@
 
 .rating {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;                /* the text gives the line its baseline; the star is centred on it below */
   gap: 3px;
   font-weight: 700;
   font-size: 15px;
@@ -271,6 +271,7 @@
 }
 
 .rating > svg {
+  align-self: center;
   width: 16px;
   height: 16px;
   fill: var(--sun);
@@ -396,19 +397,6 @@
   }
   .price {
     font-size: 1.15rem;
-  }
-  .card-foot {
-    gap: 2px;                           /* a hair closer, so the rating's brackets are not cut */
-  }
-  .rating {
-    font-size: 14.5px;
-  }
-  .rating > svg {
-    width: 15.5px;
-    height: 15.5px;
-  }
-  .rating-n {
-    font-size: calc(var(--fs-sm) - 0.5px);
   }
   .badge.fast {
     display: none;
