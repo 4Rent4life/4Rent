@@ -455,6 +455,11 @@
   margin: 0 0 12px;
 }
 
+/* map view: the filters button sits on its own row under the category line */
+.all-tools.map-tools {
+  margin-top: 12px;
+}
+
 /* more filters */
 .more {
   position: relative;
