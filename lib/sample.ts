@@ -33,14 +33,14 @@ export const SAMPLE_BOOKINGS: BookingRow[] = [
   { ...base, id: 9006, role: 'owner', status: 'requested', first_day: day(7), last_day: day(8), created_at: ago(2), responded_at: null, paid_at: null,
     item_id: 2, item_title: 'אוהל ל-4 אנשים', item_city: 'חיפה', other_id: 'o6', other_first_name: 'איתי',
     last_message: null, last_message_at: null, unread: 0 },
-  { ...base, id: 9003, role: 'owner', status: 'paid', first_day: day(0), last_day: day(2), created_at: ago(72), responded_at: ago(70), paid_at: ago(60),
+  { ...base, id: 9003, role: 'owner', status: 'paid', first_day: day(0), last_day: day(1), created_at: ago(72), responded_at: ago(70), paid_at: ago(60),
     item_id: 3, item_title: 'עובד של שיין', item_city: 'תל אביב', other_id: 'o3', other_first_name: 'עומר',
     last_message: 'מגיע בשש', last_message_at: ago(3), unread: 0 },
-  { ...base, id: 9004, role: 'owner', status: 'picked_up', first_day: day(-1), last_day: day(1), created_at: ago(100), responded_at: ago(98), paid_at: ago(90), picked_up_at: ago(20),
+  { ...base, id: 9004, role: 'owner', status: 'picked_up', first_day: day(-1), last_day: day(0), created_at: ago(100), responded_at: ago(98), paid_at: ago(90), picked_up_at: ago(20),
     item_id: 4, item_title: 'עובד של שיין', item_city: 'תל אביב', other_id: 'o3', other_first_name: 'עומר',
     last_message: 'תודה!', last_message_at: ago(19), unread: 0 },
 ];
-const SAMPLE_DONE: BookingRow = { ...base, id: 9005, role: 'renter', status: 'completed', first_day: day(-6), last_day: day(-4), created_at: ago(200), responded_at: ago(198), paid_at: ago(190), picked_up_at: ago(150), completed_at: ago(90),
+const SAMPLE_DONE: BookingRow = { ...base, id: 9005, role: 'renter', status: 'completed', first_day: day(-6), last_day: day(-5), created_at: ago(200), responded_at: ago(198), paid_at: ago(190), picked_up_at: ago(150), completed_at: ago(90),
   item_id: 1, item_title: 'אוהל משפחתי ל-6 אנשים', item_city: 'פתח תקווה', other_id: 'o5', other_first_name: 'אורי', last_message: 'תודה רבה!', last_message_at: ago(91), unread: 0 };
 SAMPLE_BOOKINGS.push(SAMPLE_DONE);
 export const SAMPLE_ITEMS = [{ id: 82, title: 'בושם', status: 'active' as const, price_agorot: 99500, price_unit: 'day', views: 26, created_at: ago(300), city: 'בחן', cover: null, week_price_agorot: 450000, deposit_agorot: 50000, description: '' }];
