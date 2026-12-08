@@ -1409,8 +1409,8 @@
 /* ticked: a white box with a green check mark */
 .ap-actions .hd-tick.on .hd-tick-box {
   background: #fff;
-  border-color: #2A9D5C;
-  color: #2A9D5C;
+  border-color: #0A9B3B;
+  color: #0A9B3B;
 }
 
 .ap-actions .btn-primary,

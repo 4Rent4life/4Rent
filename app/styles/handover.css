@@ -336,7 +336,7 @@ details.done-compare {
   transition: background-color .15s, border-color .15s;
 }
 
-.hd-tick-box svg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.hd-tick-box svg { fill: currentColor; stroke: none; }   /* a solid check with square ends */
 
 .hd-tick-txt {
   font-size: 17px;
