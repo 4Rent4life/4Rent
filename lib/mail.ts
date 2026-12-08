@@ -17,7 +17,19 @@ function smtp() {
   return transport;
 }
 
-async function deliver(m: Mail): Promise<{ ok: boolean; ref?: string; error?: string }> {
+// One momentary SMTP/API hiccup must not lose an email: try up to 3 times, 1.5 s and 4 s apart.
+const RETRY_WAIT = [1500, 4000];
+async function deliver(m: Mail) {
+  let r = await deliverOnce(m);
+  for (const wait of RETRY_WAIT) {
+    if (r.ok || r.error === 'not configured') break;
+    await new Promise(res => setTimeout(res, wait));
+    r = await deliverOnce(m);
+  }
+  return r;
+}
+
+async function deliverOnce(m: Mail): Promise<{ ok: boolean; ref?: string; error?: string }> {
   const from = process.env.MAIL_FROM || (process.env.SMTP_USER ? `4Rent <${process.env.SMTP_USER}>` : '4Rent <onboarding@resend.dev>');
   const t = smtp();
   if (t) {
@@ -59,9 +71,14 @@ export async function mailUser(userId: string, event: MailEvent, dedupe: string,
   if (!email || !pp?.email_verified_at || /\.test$/i.test(email)) return false;
   if (!opts?.mandatory && pref && Array.isArray(pref.channels) && !pref.channels.includes('email')) return false;
 
-  // claim the dedupe key first: a second call with the same key stops here
+  // claim the dedupe key first: a second call with the same key stops here, unless the earlier
+  // send failed for good (then this call takes over and tries again)
   const { error: claim } = await a.from('notification_log').insert({ user_id: userId, event, channel: 'email', status: 'queued', dedupe_key: dedupe });
-  if (claim) return false;
+  if (claim) {
+    const { data: retake } = await a.from('notification_log').update({ status: 'queued', error: null })
+      .eq('dedupe_key', dedupe).eq('status', 'failed').select('id');
+    if (!retake?.length) return false;
+  }
   const m = { to: email, ...build(p?.first_name ?? '') } as Mail;
   const r = await deliver(m);
   await a.from('notification_log').update({ status: r.ok ? 'sent' : 'failed', provider_ref: r.ref ?? null, error: r.error?.slice(0, 500) ?? null })
