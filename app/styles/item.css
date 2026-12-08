@@ -29,6 +29,42 @@
   color: var(--navy);
 }
 
+/* the first row is a button: the total, with a small arrow that opens the reservation-fee / pickup split */
+.bd-toggle {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: var(--navy);
+  text-align: start;
+  cursor: pointer;
+}
+
+.bd-toggle > span:last-child {
+  position: relative;
+}
+
+/* the arrow hangs outside the amount, so the amounts of every row line up */
+.bd-toggle svg {
+  position: absolute;
+  inset-inline-end: calc(100% + 4px);
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  color: var(--muted);
+  transition: transform .2s;
+}
+
+.bd-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
 .breakdown .now {
   font-weight: 800;
   color: var(--ember-dark);

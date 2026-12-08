@@ -1,6 +1,7 @@
 'use client';
 // The item page's booking box (price and pickup place, dates, price breakdown, "שליחת בקשת הזמנה") and, on phones,
 // the short price bar at the bottom of the screen. State comes from useBookingRequest.
+import { useState } from 'react';
 import type { Item } from '@/lib/data';
 import { UNIT_LABEL } from '@/lib/data';
 import { kmText } from '@/lib/geo';
@@ -14,6 +15,7 @@ import type { BookingRequest } from './useBookingRequest';
 export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
   const { dates, fees: f } = b;
   const s = useStore(), d = s.distTo(it);
+  const [split, setSplit] = useState(false);   // the reservation fee / pickup split is folded until asked for
   return (
     <aside className="book" aria-label="הזמנה">
       <div className="book-card" ref={b.bookRef}>
@@ -28,10 +30,15 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
           <p className="err" id="bDatesErr" role="alert">{b.shownErr}</p>
         </div>
         {!dates.start ? <p className="bd-empty"><Icon name="cal" />בחרו תאריכים כדי לראות את המחיר הסופי</p> : <div className="breakdown">
-          <div><span>{b.basis}</span><span>{ils(f.total)}</span></div>
-          <div><span>דמי שריון<span aria-hidden="true">*</span></span><span>{ils(f.deposit)}</span></div>
-          <div><span>תשלום ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
-          <p className="bd-note"><span aria-hidden="true">* </span>דמי השריון משולמים רק לאחר אישור זמינות מ{it.ownerFirstName} לתאריכים שנבחרו</p>
+          <button type="button" className="bd-toggle" aria-expanded={split} onClick={() => setSplit(v => !v)}>
+            <span>{b.basis}</span>
+            <span><Icon name="chev-d" />{ils(f.total)}</span>
+          </button>
+          {split && <>
+            <div><span>דמי שריון<span aria-hidden="true">*</span></span><span>{ils(f.deposit)}</span></div>
+            <div><span>תשלום ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
+            <p className="bd-note"><span aria-hidden="true">* </span>דמי השריון משולמים רק לאחר אישור זמינות מ{it.ownerFirstName} לתאריכים שנבחרו.</p>
+          </>}
           {it.deposit ? <p className="bd-note bd-deposit"><Icon name="shield" />{it.ownerFirstName} מבקש/ת פיקדון של {ils(it.deposit)}, שמשולם לו/ה באיסוף וחוזר אליך כשהפריט מוחזר.</p> : null}
         </div>}
         <button className="btn-primary wide" type="button" onClick={b.send}>שליחת בקשת הזמנה{it.ownerFirstName ? ` ל${it.ownerFirstName}` : ''}</button>
