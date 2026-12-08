@@ -65,6 +65,17 @@ export async function mailTransition(id: number, to: string, base = siteUrl()) {
   }
 }
 
+/** After an approval: the other waiting requests for the same dates were declined by the database; tell those renters. */
+export async function mailAutoDeclined(approvedId: number, base = siteUrl()) {
+  const a = admin();
+  if (!a) return;
+  const { data: me } = await a.from('bookings').select('item_id, during').eq('id', approvedId).maybeSingle();
+  if (!me) return;
+  const { data: rows } = await a.from('bookings').select('id').eq('item_id', me.item_id).eq('status', 'declined')
+    .neq('id', approvedId).gt('responded_at', new Date(Date.now() - 60_000).toISOString()).overlaps('during', me.during);
+  for (const r of rows ?? []) await mailTransition(r.id as number, 'declined', base);
+}
+
 /**
  * How the operating fees are paid online. 'test': a pretend payment (no money moves),
  * on local dev and Netlify deploy previews. 'off': not available yet (the live site).

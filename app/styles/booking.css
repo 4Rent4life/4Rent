@@ -1349,6 +1349,21 @@
   height: 15px;
 }
 
+/* the owner's hint: another waiting request overlaps these dates */
+.bk-clash {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ember-dark);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.bk-clash svg {
+  width: 15px;
+  height: 15px;
+}
+
 .chat-who-txt .chat-rec {
   color: var(--teal);
   font-size: 13px;

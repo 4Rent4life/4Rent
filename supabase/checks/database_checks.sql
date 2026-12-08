@@ -232,6 +232,12 @@ select tests.ok((select request_message not like '%1234567%' and request_message
 select public.booking_transition((select v from t where k = 'b1'), 'approved');
 select tests.fails($$select public.booking_transition((select v from t where k = 'b2'), 'approved')$$,
                    'cannot approve a second booking on overlapping dates');
+select tests.ok((select status = 'declined' and responded_at is not null from public.bookings where id = (select v from t where k = 'b2')),
+                'approving one request declines the other waiting request on the same dates');
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.ok((select count(*) = 1 from public.notifications where link = '/bookings/' || (select v from t where k = 'b2')
+                 and body like 'הפריט הוזמן בינתיים%'), 'the declined renter gets a bell note');
+select tests.login('11111111-1111-4111-8111-111111111111');
 
 -- chat (migration 9): opens after approval, masked before payment, read status
 select tests.login('33333333-3333-4333-8333-333333333333');
@@ -403,10 +409,13 @@ select tests.ok((select rating_avg = 5.0 and rating_count = 1 from public.items 
                 'item rating updated from the renter review');
 
 -- ---------------------------------------------------------------- expiry and strikes
+select tests.login('33333333-3333-4333-8333-333333333333');
+insert into t select 'b2x', id from public.create_booking((select v from t where k = 'item'),
+  public.israel_today() + 61, public.israel_today() + 62);
 select tests.system();
-update public.bookings set expires_at = now() - interval '1 minute' where id = (select v from t where k = 'b2');
+update public.bookings set expires_at = now() - interval '1 minute' where id = (select v from t where k = 'b2x');
 select tests.ok(public.expire_overdue_bookings() >= 1, 'expiry job runs');
-select tests.ok((select status = 'expired' from public.bookings where id = (select v from t where k = 'b2')),
+select tests.ok((select status = 'expired' from public.bookings where id = (select v from t where k = 'b2x')),
                 'unanswered request expires');
 
 select tests.login('22222222-2222-4222-8222-222222222222');
