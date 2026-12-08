@@ -24,6 +24,9 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
     { label: 'החזרה', done: !!b.completed_at },
   ];
   const rentalTotal = b.role === 'renter' ? b.deposit_agorot + b.pay_owner_agorot : b.price_agorot;
+  const unitsText = b.price_unit === 'week'
+    ? (b.units === 1 ? 'שבוע אחד' : `${b.units} שבועות`)
+    : (b.units === 1 ? 'יום אחד' : `${b.units} ימים`);
   const closed = !isOpen(b.status) && b.status !== 'completed';
   return (
     <div className="bk-det">
@@ -43,7 +46,7 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
             {shekels(rentalTotal)}<Icon name="chev-d" />
           </button>
         </dd></div>
-        {calc && <div className="sub bk-calc"><dd>{b.units} × {shekels(Math.round(rentalTotal / b.units))}</dd></div>}
+        {calc && <div className="sub bk-calc"><dd>{unitsText} × {shekels(Math.round(rentalTotal / b.units))}</dd></div>}
         {b.role === 'renter' ? (<>
           <div className="sub"><dt>דמי שריון באתר</dt><dd>{shekels(b.deposit_agorot)}</dd></div>
           <div className="sub"><dt>ל{other} באיסוף</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
