@@ -30,7 +30,7 @@ export function Hero() {
             <button type="button" className="hero-how" onClick={() => s.open('guide', 'steps')}>איך זה עובד?</button>
           </div>
           <h1>למה לקנות משהו<br />שתשתמשו בו פעם אחת?</h1>
-          <p className="lead">שוכרים מאנשים באזור שלכם, לתאריכים שלכם במחיר שמתאים לכם</p>
+          <p className="lead">שוכרים מאנשים באזור שלכם, לתאריכים שלכם במחיר שמתאים לכם.</p>
 
           <form className="search" role="search" aria-label="חיפוש פריט להשכרה"
             onSubmit={e => { e.preventDefault(); s.setQ(q); s.setPlace(place); s.toResults(); }}>
