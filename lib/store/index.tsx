@@ -44,7 +44,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   }, []);
 
   const { dialogs, open, closeAll, toast, toastMsg } = useDialogs();
-  const { me, locStatus, locate, dismissLocation } = useLocation();
+  const { me, locStatus, locate, dismissLocation, forgetLocation } = useLocation();
   const search = useSearch(items, source, me);
   const account = useAccount({ setItems, open });
   const { user, userRef, requireLogin, dropPending } = account;
@@ -88,7 +88,7 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   return {
     source, items, addItem, resetHome, toResults, openItem,
     ...search,
-    me, locStatus, locate, dismissLocation,
+    me, locStatus, locate, dismissLocation, forgetLocation,
     user, authReady: account.authReady, setAvatar: account.setAvatar, logout: account.logout, refreshUser: account.refreshUser,
     requireLogin, runPending: account.runPending,
     favs, toggleFav,

@@ -41,6 +41,9 @@ export function useLocation() {
     }, fail, { enableHighAccuracy: !hasGps(), timeout: 15000, maximumAge: 600000 });
   }, []);
 
+  // "not my location": drop the saved place so the visitor picks a locality instead
+  const forgetLocation = useCallback(() => { setMe(null); write('lastLoc', null); write('locGranted', false); setLocStatus('unknown'); }, []);
+
   // "not now" lasts for this visit only: the banner asks again next time until location is approved
   const dismissLocation = useCallback(() => {
     setLocStatus('dismissed');
@@ -72,5 +75,5 @@ export function useLocation() {
     }).catch(() => { /* older browsers: the banner asks */ });
   }, [locate]);
 
-  return { me, locStatus, locate, dismissLocation };
+  return { me, locStatus, locate, dismissLocation, forgetLocation };
 }
