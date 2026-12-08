@@ -1547,7 +1547,11 @@
 
   /* the dates and the status are the same height, and the buttons span the same width as the row above */
   .bk-item, .bk-bar {
-    min-height: 42px;
+    box-sizing: border-box;
+    height: 42px;
+    min-height: 0;
+    padding-block: 0;
+    border-radius: var(--r-pill);
   }
 
   .bk-actions > * {
