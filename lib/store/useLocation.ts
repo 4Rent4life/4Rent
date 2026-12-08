@@ -5,11 +5,10 @@ import { useCallback, useEffect, useState } from 'react';
 import type { LatLon } from '../geo';
 import { read, write } from './storage';
 
-/** A position less accurate than this (metres) is ignored; the visitor picks a locality instead. */
-const ROUGH_M = 5000;
-
-/** Phones and tablets (touch) have GPS; a desktop browser only guesses from its network. */
+/** Phones and tablets (touch) have GPS; a desktop browser only guesses from Wi-Fi or IP. */
 const hasGps = () => window.matchMedia('(pointer: coarse)').matches;
+/** A position less accurate than this (metres) is ignored; the visitor picks a locality instead (last resort). */
+const roughLimit = () => (hasGps() ? 5000 : 1000);
 
 export type LocStatus = 'unknown' | 'asking' | 'granted' | 'denied' | 'dismissed' | 'failed';
 
@@ -22,8 +21,8 @@ export function useLocation() {
     if (!navigator.geolocation) { setLocStatus('denied'); return; }
     if (!quiet) setLocStatus('asking');
     const ok = (p: GeolocationPosition) => {
-      // a computer has no GPS: it is placed by its network or IP, often a city off, so it is not used
-      if (p.coords.accuracy > ROUGH_M || !hasGps()) { setMe(null); write('lastLoc', null); if (!quiet) setLocStatus('failed'); return; }
+      // a computer is placed by its Wi-Fi or IP, sometimes a city off: only a tight fix is used
+      if (p.coords.accuracy > roughLimit()) { setMe(null); write('lastLoc', null); if (!quiet) setLocStatus('failed'); return; }
       const at: [number, number] = [p.coords.latitude, p.coords.longitude];
       setMe(at); setLocStatus('granted');
       write('locGranted', true); write('lastLoc', at);     // approved on this device: never ask again here
@@ -39,7 +38,7 @@ export function useLocation() {
     navigator.geolocation.getCurrentPosition(p => {
       ok(p);
       navigator.geolocation.getCurrentPosition(ok, () => {}, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
-    }, fail, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    }, fail, { enableHighAccuracy: !hasGps(), timeout: 15000, maximumAge: 600000 });
   }, []);
 
   // "not now" lasts for this visit only: the banner asks again next time until location is approved
