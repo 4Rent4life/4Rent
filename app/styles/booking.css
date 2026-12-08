@@ -217,9 +217,16 @@
   white-space: nowrap;
 }
 
+/* every chip stretches to fill its row, so each row ends flush with the note and the status bar */
+.bk-item, .bk-clash {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
 /* the renter's record is long: its own line */
 .bk-renter {
   flex: 1 0 100%;
+  justify-content: center;
   white-space: normal;
 }
 
