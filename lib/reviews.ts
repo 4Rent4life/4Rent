@@ -93,6 +93,12 @@ export function itemReviews(it: Item): Review[] {
   });
 }
 
+/** Demo owners only: a sample "average rating they gave" (fixed per person, 4.3–4.9, 6–25 ratings). */
+export function sampleGivenRatings(key: string): { n: number; avg: number } {
+  const r = rng(`given:${key}`);
+  return { n: 6 + Math.floor(r() * 20), avg: 4.3 + Math.round(r() * 6) / 10 };
+}
+
 /** Demo owners only: the sample reviews about them, as an owner (their listings) and as a
  *  renter. Real people's reviews come from the database (lib/reviews-db.ts). */
 export function personReviews(key: string, items: Item[]): Review[] {

@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { badgeStatsOf, earnedBadges } from '@/lib/badges';
 import { avatarUrl, supabase } from '@/lib/items';
 import { isDemoItem } from '@/lib/photos';
-import { isUserId, ownerKey, personReviews, type Review } from '@/lib/reviews';
+import { isUserId, ownerKey, personReviews, sampleGivenRatings, type Review } from '@/lib/reviews';
 import { loadGivenRatings, loadReviews } from '@/lib/reviews-db';
 import { useStore } from '@/lib/store';
 import { Card } from '@/components/listings/Card';
@@ -62,7 +62,8 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
   const o = mine[0];
   const demo = mine.some(isDemoItem);
   // a hook: it must run before any early return below, or React crashes when the profile finishes loading
-  const given = useGivenRatings(demo ? null : (o?.ownerId ?? (isUserId(key) ? key : null)));
+  const realGiven = useGivenRatings(demo ? null : (o?.ownerId ?? (isUserId(key) ? key : null)));
+  const given = demo ? sampleGivenRatings(key) : realGiven;
   const realReviews = usePersonReviews(demo ? null : (o?.ownerId ?? (isUserId(key) ? key : null)));
 
   if (!o && prof === undefined) return (
@@ -110,7 +111,7 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
             {trusted && <li><Icon name="award" /><div><b>משכיר אמין</b><span>20+ השכרות עם דירוג גבוה</span></div></li>}
             {badges.map(b => <li key={b.id}><Icon name={b.icon} /><div><b>{b.label}</b><span>{b.hint}</span></div></li>)}
             {demo && mine.some(it => it.fast) && <li><Icon name="clock" /><div><b>בדרך כלל עונה תוך שעה</b><span>לפי הזמן שלוקח לו/ה לענות לבקשות</span></div></li>}
-            {given && <li><Icon name="star" /><div><b>נותן/ת ציון ממוצע {given.avg.toFixed(1)}</b><span>לפי {given.n} דירוגים שנתן/ה</span></div></li>}
+            {given && <li><Icon name="star" /><div><b>נותן/ת ציון ממוצע {given.avg.toFixed(1)}</b><span>לפי {given.n} דירוגים שנתן/ה{demo && ' (לדוגמה)'}</span></div></li>}
             <li><Icon name="cal" /><div><b>ב-4Rent מאז</b><span>{since.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' })}</span></div></li>
           </ul>
           <p className="owner-private"><Icon name="lock" />שם המשפחה והטלפון נחשפים רק אחרי תשלום על הזמנה.</p>
