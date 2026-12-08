@@ -23,7 +23,7 @@ export function eventFor(b: BookingRow): BookingEvent | null {
     case 'declined': return !renter ? null : { id: key, tone: 'calm', icon: 'cal', title: 'הפריט לא פנוי בתאריכים האלה',
       text: `${other} לא יכול/ה הפעם, ולא חויבת בכלום. אולי פריט דומה באזור פנוי בתאריכים שלך?`, cta: { label: 'לחיפוש פריט אחר', href: '/#items' } };
     case 'paid': return renter ? null : { id: key, tone: 'party', icon: 'lock', title: `${other} שריין/ה את ${b.item_title}`,
-      text: 'ההזמנה סגורה. פרטי הקשר שלכם גלויים עכשיו זה לזה, ואפשר לתאם את האיסוף בצ\'אט.', cta: { label: 'להזמנה', href: page } };
+      text: 'הפריט שוריין. פרטי הקשר שלכם גלויים עכשיו זה לזה, ואפשר לתאם את האיסוף בצ\'אט.', cta: { label: 'להזמנה', href: page } };
     case 'cancelled_by_owner': return !renter ? null : { id: key, tone: 'calm', icon: 'x', title: `${other} ביטל/ה את ההזמנה`,
       text: `${b.item_title} כבר לא זמין בתאריכים שלך. אם שריינת, דמי השריון חוזרים אליך במלואם.`, cta: { label: 'לחיפוש פריט אחר', href: '/#items' } };
     case 'cancelled_by_renter': return renter ? null : { id: key, tone: 'calm', icon: 'x', title: `${other} ביטל/ה את ההזמנה`,
