@@ -208,7 +208,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 34px;
+  min-height: 42px;
   padding: 0 9px;
   border-radius: var(--r-pill);
   background: var(--bk-chip);
