@@ -418,6 +418,34 @@ select tests.ok(public.expire_overdue_bookings() >= 1, 'expiry job runs');
 select tests.ok((select status = 'expired' from public.bookings where id = (select v from t where k = 'b2x')),
                 'unanswered request expires');
 
+-- approving one request declines only the waiting requests that overlap it (migration 30)
+select tests.login('22222222-2222-4222-8222-222222222222');
+insert into t select 'c1', id from public.create_booking((select v from t where k = 'item'), public.israel_today() + 70, public.israel_today() + 73);
+insert into t select 'c4', id from public.create_booking((select v from t where k = 'item'), public.israel_today() + 74, public.israel_today() + 75);
+select tests.login('33333333-3333-4333-8333-333333333333');
+insert into t select 'c2', id from public.create_booking((select v from t where k = 'item'), public.israel_today() + 72, public.israel_today() + 75);
+insert into t select 'c3', id from public.create_booking((select v from t where k = 'item'), public.israel_today() + 76, public.israel_today() + 77);
+insert into t select 'c5', id from public.create_booking((select id from public.items where title = 'מקדחה ישר לאוויר'), public.israel_today() + 70, public.israel_today() + 73);
+select tests.login('11111111-1111-4111-8111-111111111111');
+select public.booking_transition((select v from t where k = 'c1'), 'approved');
+select tests.ok((select status = 'approved' from public.bookings where id = (select v from t where k = 'c1')), 'the approved request stays approved');
+select tests.ok((select status = 'declined' and responded_at is not null and expires_at is null from public.bookings where id = (select v from t where k = 'c2')),
+                'a partly overlapping waiting request is declined');
+select tests.ok((select status = 'requested' from public.bookings where id = (select v from t where k = 'c3')), 'a request that does not overlap keeps waiting');
+select tests.ok((select status = 'requested' from public.bookings where id = (select v from t where k = 'c4')), 'a request starting the day after the end keeps waiting');
+select tests.ok((select status = 'requested' from public.bookings where id = (select v from t where k = 'c5')), 'the same dates on another item are not touched');
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.ok((select count(*) = 1 from public.notifications where link = '/bookings/' || (select v from t where k = 'c2') and body like 'הפריט הוזמן בינתיים%'),
+                'exactly one note for the declined renter');
+select tests.ok((select count(*) = 0 from public.notifications where link in ('/bookings/' || (select v from t where k = 'c3'), '/bookings/' || (select v from t where k = 'c5')) and body like 'הפריט הוזמן בינתיים%'),
+                'no note for the requests that stay');
+select tests.login('11111111-1111-4111-8111-111111111111');
+select tests.fails($$select public.booking_transition((select v from t where k = 'c2'), 'approved')$$, 'a declined request cannot be approved afterwards');
+select tests.login('22222222-2222-4222-8222-222222222222');
+select public.booking_transition((select v from t where k = 'c1'), 'cancelled_by_renter');
+select tests.system();
+select tests.ok((select status = 'declined' from public.bookings where id = (select v from t where k = 'c2')), 'cancelling the approved one does not bring a declined request back');
+
 select tests.login('22222222-2222-4222-8222-222222222222');
 insert into t select 'b3', id from public.create_booking((select v from t where k = 'item'),
   public.israel_today() + 45, public.israel_today() + 46);

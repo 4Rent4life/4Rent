@@ -1364,6 +1364,23 @@
   height: 15px;
 }
 
+/* the approve dialog: other waiting requests will be declined */
+.ap-clash {
+  background: var(--peach);
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--ember-dark);
+  font-weight: 600;
+}
+
+.ap-clash svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
+
 .chat-who-txt .chat-rec {
   color: var(--teal);
   font-size: 13px;

@@ -8,8 +8,8 @@ import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { TermsCard } from '@/components/handover/TermsCard';
 
-export function ApproveDialog({ b, open, busy, onClose, onApprove }: {
-  b: BookingRow | null; open: boolean; busy: boolean; onClose: () => void; onApprove: () => void;
+export function ApproveDialog({ b, clashes = 0, open, busy, onClose, onApprove }: {
+  b: BookingRow | null; clashes?: number; open: boolean; busy: boolean; onClose: () => void; onApprove: () => void;
 }) {
   const [ok, setOk] = useState(false);
   useEffect(() => { if (open) setOk(false); }, [open]);
@@ -20,6 +20,7 @@ export function ApproveDialog({ b, open, busy, onClose, onApprove }: {
       <div className="modal-body publish-form">
         <h2 id="apTitle" tabIndex={-1} data-autofocus>לאשר את הבקשה של {other}?</h2>
         <p className="hint">{b.item_title} · {rangeLong(b.first_day, b.last_day)}. אחרי האישור נפתח ביניכם צ&apos;אט, ו{other} יוכל/תוכל לשריין את הפריט.</p>
+        {clashes > 0 && <p className="hint ap-clash"><Icon name="cal" />{clashes === 1 ? 'יש עוד בקשה לאותם תאריכים, והיא תידחה אוטומטית ותקבל הודעה.' : `יש עוד ${clashes} בקשות לאותם תאריכים, והן יידחו אוטומטית ויקבלו הודעה.`}</p>}
         <TermsCard accepted={ok} onAccept={setOk} />
         <div className="ns-actions">
           <button type="button" className="btn-primary" disabled={!ok || busy} aria-busy={busy} onClick={onApprove}><Icon name="check" />כן, פנוי. מאשר/ת</button>
