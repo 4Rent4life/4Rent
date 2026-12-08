@@ -191,19 +191,26 @@
 .bk-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .bk-item, .bk-clash, .bk-renter {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-height: 34px;
-  padding: 0 12px;
+  padding: 0 9px;
   border-radius: var(--r-pill);
   background: var(--bk-chip);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+/* the renter's record is long: its own line */
+.bk-renter {
+  flex: 1 0 100%;
+  white-space: normal;
 }
 
 .bk-item {
@@ -219,17 +226,9 @@
 }
 
 .bk-item svg, .bk-clash svg, .bk-renter svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   flex: none;
-}
-
-/* phones: one chip per line, all the same width, so the card's edges line up */
-@media (max-width: 600px) {
-  .bk-chips {
-    flex-direction: column;
-    align-items: stretch;
-  }
 }
 
 /* the renter's note: a shade darker than the chips, lighter than the status bar */
