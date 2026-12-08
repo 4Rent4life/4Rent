@@ -44,6 +44,8 @@ function recolour(gl: GL) {
     else if (/road|highway|street|minor|primary|secondary|tertiary/.test(id) && l.type === 'line' && !/casing/.test(id)) set(id, 'line-color', '#FFFFFF');
     else if (/casing/.test(id) && l.type === 'line') set(id, 'line-color', '#DEDBD4');
     else if (l.type === 'symbol') {
+      // country names: only Israel's (the site is for Israel; the tiles also name neighbouring areas)
+      if (/^label_country/.test(id)) { try { gl.setFilter(id, ['all', gl.getFilter(id), ['==', ['get', 'name_en'], 'Israel']] as unknown as maplibregl.FilterSpecification); } catch { /* keep the default */ } }
       set(id, 'text-color', '#5F6670'); set(id, 'text-halo-color', 'rgba(255,255,255,.9)');
       // Hebrew names only (the style shows Latin + local by default)
       if (gl.getLayoutProperty(id, 'text-field') !== undefined && !/shield|ref|housenumber/.test(id)) {
