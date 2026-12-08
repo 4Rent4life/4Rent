@@ -23,7 +23,7 @@ type Info = {
   id: number; status: string; owner_id: string; renter_id: string; first: string; last: string;
   price_agorot: number; deposit_agorot: number; pay_owner_agorot: number; request_message: string;
   created_at: string; reminders_sent: number; owner_read_at: string | null; renter_read_at: string | null;
-  item_title: string; price_unit: string; owner_name: string; renter_name: string;
+  item_title: string; price_unit: string; owner_name: string; renter_name: string; item_id: number;
 };
 
 async function info(id: number): Promise<Info | null> {
@@ -71,9 +71,12 @@ export async function mailAutoDeclined(approvedId: number, base = siteUrl()) {
   if (!a) return;
   const { data: me } = await a.from('bookings').select('item_id, during').eq('id', approvedId).maybeSingle();
   if (!me) return;
-  const { data: rows } = await a.from('bookings').select('id').eq('item_id', me.item_id).eq('status', 'declined')
-    .neq('id', approvedId).gt('responded_at', new Date(Date.now() - 60_000).toISOString()).overlaps('during', me.during);
-  for (const r of rows ?? []) await mailTransition(r.id as number, 'declined', base);
+  const { data: rows } = await a.from('bookings').select('id, during').eq('item_id', me.item_id).eq('status', 'declined')
+    .neq('id', approvedId).gt('responded_at', new Date(Date.now() - 60_000).toISOString());
+  // "[2026-12-10,2026-12-13)": the database already decided who overlaps; this only picks those declined by this approval
+  const [lo, hi] = (me.during as string).slice(1, -1).split(',');
+  const overlaps = (d: string) => { const [l, h] = d.slice(1, -1).split(','); return l < hi && lo < h; };
+  for (const r of (rows ?? []).filter(r => overlaps(r.during as string))) { const d = await info(r.id as number); if (d) await mailUser(d.renter_id, 'booking_update', `declined:${d.id}`, first => T.bookedMeanwhile(d, first, base)); }
 }
 
 /**

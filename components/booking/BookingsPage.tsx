@@ -101,10 +101,14 @@ export function BookingsPage() {
         )}
       </section>
       <ConfirmDialog c={confirming} onClose={() => setConfirming(null)} />
-      <ApproveDialog b={approving} open={!!approving} busy={acting !== null} onClose={() => setApproving(null)} onApprove={() => approving && answer(approving, 'approved', true)} />
+      <ApproveDialog b={approving} clashes={approving ? clashCount(approving, mine.owner) : 0} open={!!approving} busy={acting !== null} onClose={() => setApproving(null)} onApprove={() => approving && answer(approving, 'approved', true)} />
     </>
   );
 }
+
+/** Other waiting requests for the same item on overlapping dates (approving one declines them). */
+const clashCount = (r: BookingRow, all: BookingRow[]) => all.filter(o => o.id !== r.id && o.role === 'owner' && o.status === 'requested'
+  && o.item_id === r.item_id && o.first_day <= r.last_day && r.first_day <= o.last_day).length;
 
 export function BkList({ title, rows, acting, onAnswer, muted, empty, records, again }: {
   title: string; rows: BookingRow[]; acting?: number | null; muted?: boolean;
@@ -131,8 +135,7 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records, a
           const payNow = r.role === 'renter' && r.status === 'approved';
           const record = r.role === 'owner' && r.status === 'requested' ? renterLine(records?.get(r.other_id)) : null;
           // another waiting request for the same item on overlapping dates: approving one declines the other
-          const clash = ask && rows.some(o => o.id !== r.id && o.role === 'owner' && o.status === 'requested' && o.item_id === r.item_id
-            && o.first_day <= r.last_day && r.first_day <= o.last_day);
+          const clash = ask && clashCount(r, rows) > 0;
           return (
             <li key={r.id} className={`bk-row${r.unread ? ' unread' : ''}${ask ? ' ask' : ''}`}>
               <Link href={`/bookings/${r.id}`} className="bk-main" aria-label={`${r.item_title}, ${r.other_first_name ?? ''}, ${rangeShort(r.first_day, r.last_day)}, ${statusInfo(r.status, r.role).label}${r.unread ? `, ${r.unread} חדשות` : ''}`}>
@@ -152,7 +155,7 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records, a
                     {r.role === 'owner' ? 'בהשכרה ל' : 'שוכרים מ'}{r.other_first_name ?? (r.role === 'owner' ? 'השוכר' : 'בעל הפריט')}
                   </span>
                   <span className="bk-item"><Icon name="cal" />{rangeShort(r.first_day, r.last_day)}</span>
-                  {clash && <span className="bk-clash"><Icon name="cal" />יש עוד בקשה לאותם תאריכים. אישור אחת ידחה את האחרת</span>}
+                  {clash && <span className="bk-clash"><Icon name="cal" />יש בקשה נוספת לאותם תאריכים</span>}
                   {record && <span className="bk-renter"><Icon name="user" />{record}</span>}
                   {preview && (
                     <span className="bk-bottom">

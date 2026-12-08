@@ -11,7 +11,7 @@ export type Mail = { subject: string; html: string; text: string };
 /** What a booking email needs (see info() in lib/booking-server.ts). */
 export type BookingData = {
   id: number; first: string; last: string; item_title: string; owner_name: string; renter_name: string;
-  price_agorot: number; deposit_agorot: number; pay_owner_agorot: number; request_message: string;
+  price_agorot: number; deposit_agorot: number; pay_owner_agorot: number; request_message: string; item_id?: number;
 };
 export type ItemData = {
   id: number; title: string; category: string; price: string; city: string; description: string | null;
@@ -72,6 +72,15 @@ export function declined(b: BookingData, first: string, base: string): Mail {
   const subject = `${b.item_title} לא פנוי בתאריכים שביקשת`;
   const body = `<p>${hello(first)}</p><p>לצערנו, <b>${esc(b.item_title)}</b> לא פנוי ב${esc(dates)}, ולכן הבקשה לא אושרה. לא חויבת בכלום.</p><p>יש באתר עוד פריטים דומים, אולי אחד מהם פנוי.</p>`;
   return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: `${base}/#items` }), text: `${b.item_title} לא פנוי ב${dates}. לא חויבת.` };
+}
+
+/** The owner approved another request for the same dates, so this waiting one could not be approved. */
+export function bookedMeanwhile(b: BookingData, first: string, base: string): Mail {
+  const dates = rangeLong(b.first, b.last);
+  const subject = `${b.item_title} כבר שוריין על ידי שוכר אחר`;
+  const body = `<p>${hello(first)}</p><p>הבקשה שלך ל<b>${esc(b.item_title)}</b> ב${esc(dates)} לא אושרה, כי בעל הפריט אישר בינתיים בקשה אחרת לאותם תאריכים.</p><p>לא חויבת בכלום. אפשר לבקש תאריכים אחרים, או לחפש פריט דומה.</p>`;
+  return { subject, html: layout(subject, body, { label: 'לבחירת תאריכים אחרים', href: b.item_id ? `${base}/item/${b.item_id}` : `${base}/#items` }),
+    text: `הבקשה שלך ל${b.item_title} ב${dates} לא אושרה: הפריט הוזמן בינתיים. לא חויבת בכלום.` };
 }
 
 export function cancelledByRenter(b: BookingData, first: string, base: string): Mail {

@@ -1364,6 +1364,62 @@
   height: 15px;
 }
 
+/* the approve dialog: other waiting requests will be declined */
+.ap-clash {
+  background: var(--peach);
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--ember-dark);
+  font-weight: 600;
+}
+
+/* the approve dialog's two buttons: one under the other, as wide as the dialog (symmetric in the middle),
+   pinned to the bottom of the dialog so they are always in view while the text above scrolls */
+.ap-actions {
+  flex-direction: column;
+  align-items: stretch;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 -24px -24px;
+  gap: 8px;
+  padding: 12px 24px calc(16px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+/* the terms checkbox lives in the pinned part: a slimmer row, so the text above keeps room */
+.ap-actions .hd-tick {
+  align-items: center;
+  min-height: 0;
+  padding: 10px 14px;
+  gap: 12px;
+}
+
+.ap-actions .hd-tick-txt {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.ap-actions .hd-tick-box {
+  margin-top: 0;
+}
+
+
+.ap-actions .btn-primary,
+.ap-actions .btn-ghost {
+  width: 100%;
+  justify-content: center;
+}
+
+.ap-clash svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
+
 .chat-who-txt .chat-rec {
   color: var(--teal);
   font-size: 13px;

@@ -11,7 +11,7 @@ export function Tick({ checked, onChange, children, hint, disabled, tone }: {
     <label className={`hd-tick${checked ? ' on' : ''}${tone ? ` ${tone}` : ''}`}>
       <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.target.checked)} />
       <span className="hd-tick-box" aria-hidden="true">
-        <svg viewBox="0 0 24 24" style={{ width: 18, height: 18 }}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        <svg viewBox="0 0 24 24" style={{ width: 20, height: 20 }}><polygon points="2,12.97 4.28,10.69 9.1,15.25 19.58,3.9 22,6.18 9.1,20.07" /></svg>
       </span>
       <span className="hd-tick-txt">{children}{hint && <small>{hint}</small>}</span>
     </label>

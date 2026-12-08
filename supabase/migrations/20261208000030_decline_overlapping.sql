@@ -16,7 +16,7 @@ begin
     returning b.id, b.renter_id
   loop
     perform public.notify_user(r.renter_id, 'booking_update', v_title,
-      'הפריט הוזמן בינתיים לתאריכים האלה. אפשר לנסות תאריכים אחרים.', '/bookings/' || r.id);
+      'הפריט כבר שוריין על ידי שוכר אחר בתאריכים האלה. לא חויבת בכלום, ואפשר לבחור תאריכים אחרים.', '/bookings/' || r.id);
   end loop;
   return null;
 end $$;
