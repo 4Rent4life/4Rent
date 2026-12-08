@@ -118,17 +118,18 @@ export const contactEmail = () => process.env.CONTACT_EMAIL || (process.env.ADMI
 
 export const siteUrl = () => (process.env.SITE_URL || process.env.URL || 'https://4rent-4dn5.netlify.app').replace(/\/$/, '');
 
+/** A newline in the title becomes a line break in the heading (the inbox subject stays one line). */
 export function layout(title: string, body: string, cta?: { label: string; href: string }, foot?: string) {
   // Gmail and other clients drop the <html dir>, so right-to-left is set on every
   // block as well (dir attribute + direction/text-align styles).
   const R = 'direction:rtl;text-align:right;';
-  return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
+  return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title.replace(/\n/g, ' '))}</title></head>
 <body dir="rtl" style="margin:0;background:#FFFAF5;font-family:Arial,Helvetica,sans-serif;color:#1F2A44;${R}">
 <div dir="rtl" style="${R}">
 <table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFAF5;padding:24px 12px;${R}"><tr><td align="center" dir="rtl">
 <table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;border:1px solid #EFE2D4;${R}">
 <tr><td dir="rtl" align="right" style="padding:22px 26px 6px;font-size:22px;font-weight:bold;color:#1F2A44;${R}">4Rent</td></tr>
-<tr><td dir="rtl" align="right" style="padding:6px 26px 4px;font-size:20px;font-weight:bold;line-height:1.4;${R}">${esc(title)}</td></tr>
+<tr><td dir="rtl" align="right" style="padding:6px 26px 4px;font-size:20px;font-weight:bold;line-height:1.4;${R}">${esc(title).replace(/\n/g, '<br>')}</td></tr>
 <tr><td dir="rtl" align="right" style="padding:4px 26px 8px;font-size:16px;line-height:1.7;color:#4A3A2E;${R}">${body}</td></tr>
 ${cta ? `<tr><td dir="rtl" align="right" style="padding:12px 26px 22px;${R}"><a href="${cta.href}" style="display:inline-block;background:#C2501A;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:12px">${esc(cta.label)}</a></td></tr>` : ''}
 <tr><td dir="rtl" align="right" style="padding:14px 26px 20px;border-top:1px solid #EFE2D4;font-size:13px;line-height:1.6;color:#6B5A4E;${R}">${foot ?? 'קיבלתם את המייל כי יש לכם חשבון ב-4Rent. אפשר לשנות את ההעדפות בחשבון שלכם.'}</td></tr>

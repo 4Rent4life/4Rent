@@ -57,10 +57,11 @@ export function paidToRenter(b: BookingData, first: string, base: string): Mail 
 export function paidToOwner(b: BookingData, first: string, base: string): Mail {
   const renter = b.renter_name || 'השוכר', dates = rangeLong(b.first, b.last);
   const subject = `הפריט שוריין: ${b.item_title}, ${dates}`;
+  const heading = `הפריט שוריין: ${b.item_title}\n${dates}`;   // inside the email the dates sit on their own line
   const body = `<p>${hello(first)}</p><p>${esc(renter)} שילם את דמי השריון, ולכן ההשכרה של <b>${esc(b.item_title)}</b> ל${esc(dates)} <b>אושרה סופית</b>.</p>
     <p>פרטי הקשר של ${esc(renter)} מחכים בעמוד ההזמנה.</p>
     <p>ביום האיסוף מצלמים את הפריט יחד ומאשרים את מצבו בעמוד ההזמנה, ואז מעבירים את התשלום.</p>`;
-  return { subject, html: layout(subject, body, { label: 'לעמוד ההזמנה', href: bookingLink(base, b.id) }),
+  return { subject, html: layout(heading, body, { label: 'לעמוד ההזמנה', href: bookingLink(base, b.id) }),
     text: `${renter} שילם את דמי השריון על ${b.item_title} (${dates}). ${bookingLink(base, b.id)}` };
 }
 
