@@ -236,7 +236,7 @@ select tests.ok((select status = 'declined' and responded_at is not null from pu
                 'approving one request declines the other waiting request on the same dates');
 select tests.login('33333333-3333-4333-8333-333333333333');
 select tests.ok((select count(*) = 1 from public.notifications where link = '/bookings/' || (select v from t where k = 'b2')
-                 and body like 'הפריט נתפס בתאריכים האלה%'), 'the declined renter gets a bell note');
+                 and body like 'הפריט כבר שוריין על ידי שוכר אחר%'), 'the declined renter gets a bell note');
 select tests.login('11111111-1111-4111-8111-111111111111');
 
 -- chat (migration 9): opens after approval, masked before payment, read status
@@ -435,9 +435,9 @@ select tests.ok((select status = 'requested' from public.bookings where id = (se
 select tests.ok((select status = 'requested' from public.bookings where id = (select v from t where k = 'c4')), 'a request starting the day after the end keeps waiting');
 select tests.ok((select status = 'requested' from public.bookings where id = (select v from t where k = 'c5')), 'the same dates on another item are not touched');
 select tests.login('33333333-3333-4333-8333-333333333333');
-select tests.ok((select count(*) = 1 from public.notifications where link = '/bookings/' || (select v from t where k = 'c2') and body like 'הפריט נתפס בתאריכים האלה%'),
+select tests.ok((select count(*) = 1 from public.notifications where link = '/bookings/' || (select v from t where k = 'c2') and body like 'הפריט כבר שוריין על ידי שוכר אחר%'),
                 'exactly one note for the declined renter');
-select tests.ok((select count(*) = 0 from public.notifications where link in ('/bookings/' || (select v from t where k = 'c3'), '/bookings/' || (select v from t where k = 'c5')) and body like 'הפריט נתפס בתאריכים האלה%'),
+select tests.ok((select count(*) = 0 from public.notifications where link in ('/bookings/' || (select v from t where k = 'c3'), '/bookings/' || (select v from t where k = 'c5')) and body like 'הפריט כבר שוריין על ידי שוכר אחר%'),
                 'no note for the requests that stay');
 select tests.login('11111111-1111-4111-8111-111111111111');
 select tests.fails($$select public.booking_transition((select v from t where k = 'c2'), 'approved')$$, 'a declined request cannot be approved afterwards');
