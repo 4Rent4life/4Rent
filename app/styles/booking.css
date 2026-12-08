@@ -1599,9 +1599,9 @@
 
 /* the price in the booking details: the total, with a small arrow that opens "units × price" */
 .bk-expand {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   padding: 0;
   border: 0;
   background: none;
@@ -1611,11 +1611,20 @@
   cursor: pointer;
 }
 
+/* the arrow hangs outside the price, so the price lines up with every other value */
 .bk-expand svg {
+  position: absolute;
+  inset-inline-end: calc(100% + 4px);
+  top: 50%;
   width: 16px;
   height: 16px;
+  margin-top: -8px;
   color: var(--muted);
   transition: transform .2s;
+}
+
+.req-facts .bk-calc {
+  justify-content: flex-end;
 }
 
 .bk-expand[aria-expanded="true"] svg {

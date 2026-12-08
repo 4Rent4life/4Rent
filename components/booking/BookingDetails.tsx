@@ -43,7 +43,7 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
             {shekels(rentalTotal)}<Icon name="chev-d" />
           </button>
         </dd></div>
-        {calc && <div className="sub"><dt>החישוב</dt><dd>{b.units} × {shekels(Math.round(rentalTotal / b.units))}</dd></div>}
+        {calc && <div className="sub bk-calc"><dd>{b.units} × {shekels(Math.round(rentalTotal / b.units))}</dd></div>}
         {b.role === 'renter' ? (<>
           <div className="sub"><dt>דמי שריון באתר</dt><dd>{shekels(b.deposit_agorot)}</dd></div>
           <div className="sub"><dt>ל{other} באיסוף</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
