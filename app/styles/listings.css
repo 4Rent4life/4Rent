@@ -397,6 +397,11 @@
   .price {
     font-size: 1.15rem;
   }
+  .card-foot {
+    flex-direction: column;             /* two cards per row leave ~140px: price, then rating, nothing cut */
+    align-items: flex-start;
+    gap: 2px;
+  }
   .badge.fast {
     display: none;
   }
