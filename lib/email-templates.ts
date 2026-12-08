@@ -46,7 +46,7 @@ export function approved(b: BookingData, first: string, base: string): Mail {
 export function paidToRenter(b: BookingData, first: string, base: string): Mail {
   const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
   const subject = `התשלום התקבל: ${b.item_title}`;
-  const body = `<p>${hello(first)}</p><p>דמי השריון על <b>${esc(b.item_title)}</b> ל${esc(dates)} שולמו. הפריט שוריין.</p>
+  const body = `<p>${hello(first)}</p><p>דמי השריון על <b>${esc(b.item_title)}</b> ל${esc(dates)} שולמו. ההשכרה אושרה סופית.</p>
     <p>הטלפון של ${esc(owner)} וכתובת האיסוף מחכים בעמוד ההזמנה.</p>
     <p>ביום האיסוף נפתח בעמוד ההזמנה שלב קצר: מצלמים את הפריט, ושני הצדדים מאשרים שהוא במצב טוב.</p>`;
   return { subject, html: layout(subject, body, { label: 'לפרטי האיסוף', href: bookingLink(base, b.id) }),
@@ -57,7 +57,7 @@ export function paidToRenter(b: BookingData, first: string, base: string): Mail 
 export function paidToOwner(b: BookingData, first: string, base: string): Mail {
   const renter = b.renter_name || 'השוכר', dates = rangeLong(b.first, b.last);
   const subject = `הפריט שוריין: ${b.item_title}, ${dates}`;
-  const body = `<p>${hello(first)}</p><p>${esc(renter)} שילם את דמי השריון, והפריט <b>${esc(b.item_title)}</b> שוריין ל${esc(dates)}.</p>
+  const body = `<p>${hello(first)}</p><p>${esc(renter)} שילם את דמי השריון, ולכן ההשכרה של <b>${esc(b.item_title)}</b> ל${esc(dates)} אושרה סופית.</p>
     <p>פרטי הקשר של ${esc(renter)} מחכים בעמוד ההזמנה.</p>
     <p>ביום האיסוף מצלמים את הפריט יחד ומאשרים את מצבו בעמוד ההזמנה, ואז מעבירים את התשלום.</p>`;
   return { subject, html: layout(subject, body, { label: 'לעמוד ההזמנה', href: bookingLink(base, b.id) }),
