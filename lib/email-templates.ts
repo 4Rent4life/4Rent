@@ -36,7 +36,7 @@ export function newRequest(b: BookingData, first: string, base: string): Mail {
 export function approved(b: BookingData, first: string, base: string): Mail {
   const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
   const subject = `הבקשה אושרה: ${b.item_title} פנוי בתאריכים שביקשת`;
-  const body = `<p>${hello(first)}</p><p>חדשות טובות! הבקשה לשכור את <b>${esc(b.item_title)}</b> ב${esc(dates)} אושרה, והפריט פנוי.</p>
+  const body = `<p>${hello(first)}</p><p>חדשות טובות! הבקשה לשכור את <b>${esc(b.item_title)}</b> ב${esc(dates)} <b>אושרה</b>, והפריט פנוי.</p>
     <p>הצ'אט עם ${esc(owner)} פתוח עכשיו באתר, ושם אפשר לתאם את האיסוף.</p>`;
   return { subject, html: layout(subject, body, { label: `לצ'אט עם ${owner}`, href: bookingLink(base, b.id) }),
     text: `הבקשה לשכור את ${b.item_title} ב${dates} אושרה. לצ'אט עם ${owner}: ${bookingLink(base, b.id)}` };
@@ -46,9 +46,9 @@ export function approved(b: BookingData, first: string, base: string): Mail {
 export function paidToRenter(b: BookingData, first: string, base: string): Mail {
   const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
   const subject = `התשלום התקבל: ${b.item_title}`;
-  const body = `<p>${hello(first)}</p><p>דמי השריון על <b>${esc(b.item_title)}</b> ל${esc(dates)} שולמו. ההשכרה אושרה סופית.</p>
+  const body = `<p>${hello(first)}</p><p>דמי השריון על <b>${esc(b.item_title)}</b> ל${esc(dates)} שולמו. ההשכרה <b>אושרה סופית</b>.</p>
     <p>הטלפון של ${esc(owner)} וכתובת האיסוף מחכים בעמוד ההזמנה.</p>
-    <p>ביום האיסוף נפתח בעמוד ההזמנה שלב קצר: מצלמים את הפריט, ושני הצדדים מאשרים שהוא במצב טוב.</p>`;
+    <p><b>מה עכשיו?</b> מתאמים עם ${esc(owner)} בצ'אט שעה ומקום לאיסוף. ביום האיסוף תיפתח באתר האופציה לתעד את הפריט בתמונות וסרטונים, ותוכלו למלא צ'ק ליסט קצר תוך כדי שאנחנו מנחים אתכם בכל שלב.</p>`;
   return { subject, html: layout(subject, body, { label: 'לפרטי האיסוף', href: bookingLink(base, b.id) }),
     text: `דמי השריון על ${b.item_title} (${dates}) שולמו. פרטי האיסוף: ${bookingLink(base, b.id)}` };
 }
@@ -57,17 +57,18 @@ export function paidToRenter(b: BookingData, first: string, base: string): Mail 
 export function paidToOwner(b: BookingData, first: string, base: string): Mail {
   const renter = b.renter_name || 'השוכר', dates = rangeLong(b.first, b.last);
   const subject = `הפריט שוריין: ${b.item_title}, ${dates}`;
-  const body = `<p>${hello(first)}</p><p>${esc(renter)} שילם את דמי השריון, ולכן ההשכרה של <b>${esc(b.item_title)}</b> ל${esc(dates)} אושרה סופית.</p>
+  const heading = `הפריט שוריין: ${b.item_title}\n${dates}`;   // inside the email the dates sit on their own line
+  const body = `<p>${hello(first)}</p><p>דמי השריון שולמו על ידי ${esc(renter)}, ולכן ההשכרה של <b>${esc(b.item_title)}</b> ל${esc(dates)} <b>אושרה סופית</b>.</p>
     <p>פרטי הקשר של ${esc(renter)} מחכים בעמוד ההזמנה.</p>
-    <p>ביום האיסוף מצלמים את הפריט יחד ומאשרים את מצבו בעמוד ההזמנה, ואז מעבירים את התשלום.</p>`;
-  return { subject, html: layout(subject, body, { label: 'לעמוד ההזמנה', href: bookingLink(base, b.id) }),
-    text: `${renter} שילם את דמי השריון על ${b.item_title} (${dates}). ${bookingLink(base, b.id)}` };
+    <p><b>מה עכשיו?</b> מתאמים עם ${esc(renter)} בצ'אט שעה ומקום לאיסוף. ביום האיסוף תיפתח באתר האופציה לתעד את הפריט בתמונות וסרטונים, ותוכלו למלא צ'ק ליסט קצר תוך כדי שאנחנו מנחים אתכם בכל שלב.</p>`;
+  return { subject, html: layout(heading, body, { label: 'לעמוד ההזמנה', href: bookingLink(base, b.id) }),
+    text: `דמי השריון על ${b.item_title} (${dates}) שולמו על ידי ${renter}. ${bookingLink(base, b.id)}` };
 }
 
 export function declined(b: BookingData, first: string, base: string): Mail {
   const dates = rangeLong(b.first, b.last);
   const subject = `${b.item_title} לא פנוי בתאריכים שביקשת`;
-  const body = `<p>${hello(first)}</p><p>לצערנו, <b>${esc(b.item_title)}</b> לא פנוי ב${esc(dates)}, ולכן הבקשה לא אושרה. לא חויבת בכלום.</p><p>יש באתר עוד פריטים דומים, אולי אחד מהם פנוי.</p>`;
+  const body = `<p>${hello(first)}</p><p>לצערנו, <b>${esc(b.item_title)}</b> לא פנוי ב${esc(dates)}, ולכן הבקשה <b>לא אושרה</b>. לא חויבת בכלום.</p><p>יש באתר עוד פריטים דומים, אולי אחד מהם פנוי.</p>`;
   return { subject, html: layout(subject, body, { label: 'לחיפוש פריט אחר', href: `${base}/#items` }), text: `${b.item_title} לא פנוי ב${dates}. לא חויבת.` };
 }
 
@@ -75,7 +76,7 @@ export function declined(b: BookingData, first: string, base: string): Mail {
 export function bookedMeanwhile(b: BookingData, first: string, base: string): Mail {
   const dates = rangeLong(b.first, b.last);
   const subject = `${b.item_title} כבר שוריין על ידי שוכר אחר`;
-  const body = `<p>${hello(first)}</p><p>הבקשה שלך ל<b>${esc(b.item_title)}</b> ב${esc(dates)} לא אושרה, כי בעל הפריט אישר בינתיים בקשה אחרת לאותם תאריכים.</p><p>לא חויבת בכלום. אפשר לבקש תאריכים אחרים, או לחפש פריט דומה.</p>`;
+  const body = `<p>${hello(first)}</p><p>הבקשה שלך ל<b>${esc(b.item_title)}</b> ב${esc(dates)} <b>לא אושרה</b>, כי בינתיים אושרה בקשה אחרת לאותם תאריכים.</p><p>לא חויבת בכלום. אפשר לבקש תאריכים אחרים, או לחפש פריט דומה.</p>`;
   return { subject, html: layout(subject, body, { label: 'לבחירת תאריכים אחרים', href: b.item_id ? `${base}/item/${b.item_id}` : `${base}/#items` }),
     text: `הבקשה שלך ל${b.item_title} ב${dates} לא אושרה: הפריט הוזמן בינתיים. לא חויבת בכלום.` };
 }
