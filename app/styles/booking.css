@@ -878,6 +878,7 @@
   gap: 12px;
   align-items: center;
   color: inherit;
+  text-decoration: none;
   padding: 8px;
   border-radius: var(--r-md);
   background: var(--page);
@@ -898,8 +899,35 @@
 }
 
 .bk-det-item small {
-  color: var(--ember-dark);
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.bk-det-item small svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+/* the whole row is the link to the item: the chevron at the far end says so */
+.bk-det-item > svg {
+  margin-inline-start: auto;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--muted);
+}
+
+.bk-det-item b {
+  font-size: 16px;
+}
+
+/* the dates stay on one line, level with their label */
+.bk-det .req-facts dd {
+  white-space: nowrap;
 }
 
 .bk-steps {

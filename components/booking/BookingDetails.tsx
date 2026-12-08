@@ -2,9 +2,8 @@
 // The booking details: item, dates, money, the steps, and the photos from the start of the
 // rental once the item was handed over.
 import Link from 'next/link';
-import { isOpen, rangeLong, shekels, type BookingRow } from '@/lib/booking';
+import { isOpen, rangeShort, shekels, type BookingRow } from '@/lib/booking';
 import { paymentsMode } from '@/lib/bookings-client';
-import { UNIT_LABEL } from '@/lib/data';
 import { coverOf } from './BookingBits';
 import { Icon } from '@/components/ui/Icon';
 import { useStore } from '@/lib/store';
@@ -22,6 +21,7 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
     { label: 'איסוף: צילום ואישור מצב הפריט', done: !!b.picked_up_at },
     { label: 'החזרה', done: !!b.completed_at },
   ];
+  const rentalTotal = b.role === 'renter' ? b.deposit_agorot + b.pay_owner_agorot : b.price_agorot;
   const closed = !isOpen(b.status) && b.status !== 'completed';
   return (
     <div className="bk-det">
@@ -30,17 +30,18 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={photo} alt="" />
           : <span className="req-ph"><Icon name="key" /></span>}
-        <span><b>{b.item_title}</b><small>{b.item_city} · לדף הפריט</small></span>
+        <span><b>{b.item_title}</b><small><Icon name="pin" />{b.item_city}</small></span>
+        <Icon name="chev-l" />
       </Link>
       <dl className="req-facts">
-        <div><dt><Icon name="cal" />תאריכים</dt><dd>{rangeLong(b.first_day, b.last_day)}</dd></div>
+        <div><dt><Icon name="cal" />תאריכים</dt><dd>{rangeShort(b.first_day, b.last_day)}</dd></div>
         <div><dt>{b.role === 'owner' ? 'שוכר/ת' : 'בעל/ת הפריט'}</dt><dd>{other}</dd></div>
-        <div><dt>{b.role === 'renter' ? 'מחיר ההשכרה' : 'המחיר שקבעת'}</dt><dd>{shekels(b.role === 'renter' ? b.deposit_agorot + b.pay_owner_agorot : b.price_agorot)} <small>({b.units} × {UNIT_LABEL[b.price_unit].replace(/^ל/, '')})</small></dd></div>
+        <div><dt>{b.role === 'renter' ? 'מחיר ההשכרה' : 'המחיר שקבעת'}</dt><dd>{shekels(rentalTotal)} <small>({b.units} × {shekels(Math.round(rentalTotal / b.units))})</small></dd></div>
         {b.role === 'renter' ? (<>
           <div className="sub"><dt>דמי שריון באתר</dt><dd>{shekels(b.deposit_agorot)}</dd></div>
           <div className="sub"><dt>ל{other} באיסוף</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
         </>) : (<>
-          <div className="sub"><dt>דמי שריון ({pct}%)</dt><dd>−{shekels(b.owner_fee_agorot)}</dd></div>
+          <div className="sub"><dt>דמי שריון ({pct}%)</dt><dd>{shekels(b.owner_fee_agorot)}</dd></div>
           <div className="sub total"><dt>תקבל/י באיסוף</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
         </>)}
       </dl>
