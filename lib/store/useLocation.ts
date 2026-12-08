@@ -8,6 +8,9 @@ import { read, write } from './storage';
 /** A position less accurate than this (metres) is ignored; the visitor picks a locality instead. */
 const ROUGH_M = 5000;
 
+/** Phones and tablets (touch) have GPS; a desktop browser only guesses from its network. */
+const hasGps = () => window.matchMedia('(pointer: coarse)').matches;
+
 export type LocStatus = 'unknown' | 'asking' | 'granted' | 'denied' | 'dismissed' | 'failed';
 
 export function useLocation() {
@@ -19,8 +22,8 @@ export function useLocation() {
     if (!navigator.geolocation) { setLocStatus('denied'); return; }
     if (!quiet) setLocStatus('asking');
     const ok = (p: GeolocationPosition) => {
-      // a computer without GPS is placed by its network or IP, often tens of km off: not used
-      if (p.coords.accuracy > ROUGH_M) { setMe(null); write('lastLoc', null); if (!quiet) setLocStatus('failed'); return; }
+      // a computer has no GPS: it is placed by its network or IP, often a city off, so it is not used
+      if (p.coords.accuracy > ROUGH_M || !hasGps()) { setMe(null); write('lastLoc', null); if (!quiet) setLocStatus('failed'); return; }
       const at: [number, number] = [p.coords.latitude, p.coords.longitude];
       setMe(at); setLocStatus('granted');
       write('locGranted', true); write('lastLoc', at);     // approved on this device: never ask again here
