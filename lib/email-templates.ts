@@ -77,7 +77,7 @@ export function declined(b: BookingData, first: string, base: string): Mail {
 /** The owner approved another request for the same dates, so this waiting one could not be approved. */
 export function bookedMeanwhile(b: BookingData, first: string, base: string): Mail {
   const dates = rangeLong(b.first, b.last);
-  const subject = `${b.item_title} כבר הוזמן בתאריכים שביקשת`;
+  const subject = `${b.item_title} כבר שוריין על ידי שוכר אחר בתאריכים שביקשת`;
   const body = `<p>${hello(first)}</p><p>הבקשה שלך ל<b>${esc(b.item_title)}</b> ב${esc(dates)} לא אושרה, כי בעל הפריט אישר בינתיים בקשה אחרת לאותם תאריכים.</p><p>לא חויבת בכלום. אפשר לבקש תאריכים אחרים, או לחפש פריט דומה.</p>`;
   return { subject, html: layout(subject, body, { label: 'לבחירת תאריכים אחרים', href: b.item_id ? `${base}/item/${b.item_id}` : `${base}/#items` }),
     text: `הבקשה שלך ל${b.item_title} ב${dates} לא אושרה: הפריט הוזמן בינתיים. לא חויבת בכלום.` };
