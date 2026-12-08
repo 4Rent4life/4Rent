@@ -155,7 +155,7 @@ export function BkList({ title, rows, acting, onAnswer, muted, empty, records, a
                     {r.role === 'owner' ? 'בהשכרה ל' : 'שוכרים מ'}{r.other_first_name ?? (r.role === 'owner' ? 'השוכר' : 'בעל הפריט')}
                   </span>
                   <span className="bk-item"><Icon name="cal" />{rangeShort(r.first_day, r.last_day)}</span>
-                  {clash && <span className="bk-clash"><Icon name="cal" />יש עוד בקשה לאותם תאריכים</span>}
+                  {clash && <span className="bk-clash"><Icon name="cal" />יש בקשה נוספת לאותם תאריכים</span>}
                   {record && <span className="bk-renter"><Icon name="user" />{record}</span>}
                   {preview && (
                     <span className="bk-bottom">

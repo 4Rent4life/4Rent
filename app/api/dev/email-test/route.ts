@@ -43,6 +43,7 @@ export async function POST(req: Request) {
     ['תזכורת לבעל הפריט', T.reminder(b, 'עמרי', base, 17)],
     ['אושר (לשוכר)', T.approved(b, 'נועה', base)],
     ['נדחה (לשוכר)', T.declined(b, 'נועה', base)],
+    ['הפריט הוזמן בינתיים (לשוכר)', T.bookedMeanwhile(b, 'נועה', base)],
     ['השוכר ביטל (לבעל הפריט)', T.cancelledByRenter(b, 'עמרי', base)],
     ['בעל הפריט ביטל (לשוכר)', T.cancelledByOwner(b, 'נועה', base)],
     ['הודעה חדשה בצ\'אט', T.newMessage(b, 'עמרי', base, 'נועה', 'מעולה, אז נתראה ביום חמישי ב-19:00. תודה!')],
