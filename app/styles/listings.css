@@ -162,9 +162,33 @@
   position: absolute;
   bottom: 10px;
   inset-inline-start: 10px;
+  max-width: calc(100% - 96px);         /* leaves the rating chip its corner */
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+/* rating chip: the photo's bottom corner opposite the badges */
+.card-rate {
+  position: absolute;
+  bottom: 10px;
+  inset-inline-end: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #fff;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card-rate svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--sun);
+  stroke: var(--sun);
 }
 
 .badge {

@@ -1,5 +1,5 @@
 'use client';
-// One listing card (photo, price, rating, heart, badges), used in the carousels and the results grid.
+// One listing card (photo with heart, badges and rating; title, place, price), used in the carousels and the results grid.
 import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
 import { ils, kViews } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
@@ -35,6 +35,11 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
             {it.ownerVerified && <span className="badge ok"><Icon name="shield" />מאומת</span>}
             {it.fast && <span className="badge fast"><Icon name="clock" />בדרך כלל עונה תוך שעה</span>}
           </div>
+          <span className="card-rate">
+            {shown
+              ? <><Icon name="star" />{shown.score}{meta !== 'reviews' && <span className="rating-n">({shown.n})</span>}</>
+              : <span className="rating-new">חדש</span>}
+          </span>
         </div>
         <div className="card-body">
           <h3 className="card-title" title={it.title}>{it.title}</h3>
@@ -42,13 +47,10 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
           {proof && <div className={`card-proof p-${proof.ic}`}><Icon name={proof.ic} />{proof.t}</div>}
           <div className="card-foot">
             <span className="price">{ils(it.price)} <small>{UNIT_LABEL[it.unit]}</small></span>
-            <span className="rating">
-              {shown
-                ? <><Icon name="star" />{shown.score}{meta !== 'reviews' && <span className="rating-n">({shown.n})</span>}</>
-                : <span className="rating-new">חדש</span>}
+            {meta && <span className="rating">
               {meta === 'views' && <small><Icon name="eye" />{kViews(it.views)} צפיות</small>}
               {meta === 'reviews' && <small>{it.reviews} דירוגים</small>}
-            </span>
+            </span>}
           </div>
         </div>
       </article>
