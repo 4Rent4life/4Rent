@@ -100,7 +100,7 @@ export function GuideDialog() {
               <div className="oc-head"><span className="avatar">א</span><div><b>אורי מפתח תקווה</b><span>משכיר אמין · 31 השכרות</span></div></div>
               <div className="oc-row"><span>אוהל משפחתי ל-6 אנשים</span><b>₪90 ליום</b></div>
               <div className="oc-row"><span>מקדחה רוטטת וסט מקדחים</span><b>₪45 ליום</b></div>
-              <div className="oc-req"><Icon name="bell" /><div><b>בקשה חדשה ל-12.12–14.12</b><span>דנה מבקשת את האוהל לטיול בגליל</span></div><span className="oc-btn">אישור</span></div>
+              <div className="oc-req"><Icon name="bell" /><div><b>בקשה חדשה ל-<bdi dir="ltr">12.12–14.12</bdi></b><span>דנה מבקשת את האוהל לטיול בגליל</span></div><span className="oc-btn">אישור</span></div>
             </div>
           </div>
         </section>

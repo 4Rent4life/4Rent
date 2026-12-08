@@ -52,7 +52,9 @@ const D = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`);
 const dayShort = (iso: string) => D(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
 export const dayLong = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
 /** "12.12–14.12" or a single day */
-export const rangeShort = (a: string, b: string) => (a === b ? dayShort(a) : `${dayShort(a)}–${dayShort(b)}`);
+/** Numeric dates read left to right (start on the left) even inside Hebrew text: the range is an LTR isolate. */
+export const ltr = (s: string) => `\u2066${s}\u2069`;
+export const rangeShort = (a: string, b: string) => (a === b ? dayShort(a) : ltr(`${dayShort(a)}–${dayShort(b)}`));
 export const rangeLong = (a: string, b: string) => (a === b ? dayLong(a) : `${dayLong(a)} – ${dayLong(b)}`);
 /** "יום ד׳, 31 בדצמבר" */
 export const dayMid = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'long' });
