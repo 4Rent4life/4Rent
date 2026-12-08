@@ -910,6 +910,7 @@
   width: 15px;
   height: 15px;
   flex: none;
+  margin-inline-start: -3px;   /* the pin's drawing has 3px of air at its edge: its edge lines up with the title's first letter */
 }
 
 /* the whole row is the link to the item: the chevron at the far end says so */
