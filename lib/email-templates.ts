@@ -2,7 +2,7 @@
 // The real senders (lib/booking-server.ts and the API routes) and the email test
 // route (/api/dev/email-test) use the same functions, so a test checks the real thing.
 import 'server-only';
-import { rangeLong, shekels } from './booking';
+import { rangeLong } from './booking';
 import { contactEmail, facts, layout } from './mail';
 import { esc } from './server';
 
@@ -26,7 +26,7 @@ const bookingLink = (base: string, id: number) => `${base}/bookings/${id}`;
 export function newRequest(b: BookingData, first: string, base: string): Mail {
   const subject = `בקשה חדשה: ${b.item_title}`;
   const body = `<p>${hello(first)}</p><p><b>${esc(b.renter_name)}</b> רוצה לשכור ממך את <b>${esc(b.item_title)}</b>. הפריט פנוי בתאריכים האלה?</p>
-    ${facts([['תאריכים', rangeLong(b.first, b.last)], ['המחיר שקבעת', shekels(b.price_agorot)], ['תקבלו באיסוף', shekels(b.pay_owner_agorot)]])}
+    ${facts([['תאריכים', rangeLong(b.first, b.last)]])}
     ${b.request_message ? `<p style="margin:12px 0 0;padding:12px 14px;background:#F4F1EC;border-radius:12px">״${esc(b.request_message)}״</p>` : ''}
     <p>יש 24 שעות לאשר או לדחות את הבקשה. עד האישור לא מתבצע שום תשלום.</p>`;
   return { subject, html: layout(subject, body, { label: 'לאישור או דחייה', href: bookingLink(base, b.id) }),
@@ -37,8 +37,7 @@ export function approved(b: BookingData, first: string, base: string): Mail {
   const owner = b.owner_name || 'בעל הפריט', dates = rangeLong(b.first, b.last);
   const subject = `הבקשה אושרה: ${b.item_title} פנוי בתאריכים שביקשת`;
   const body = `<p>${hello(first)}</p><p>חדשות טובות! הבקשה לשכור את <b>${esc(b.item_title)}</b> ב${esc(dates)} אושרה, והפריט פנוי.</p>
-    <p>הצ'אט עם ${esc(owner)} פתוח עכשיו באתר, ושם אפשר לתאם את האיסוף.</p>
-    ${facts([['מחיר ההשכרה', shekels(b.deposit_agorot + b.pay_owner_agorot)], ['דמי שריון באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}`;
+    <p>הצ'אט עם ${esc(owner)} פתוח עכשיו באתר, ושם אפשר לתאם את האיסוף.</p>`;
   return { subject, html: layout(subject, body, { label: `לצ'אט עם ${owner}`, href: bookingLink(base, b.id) }),
     text: `הבקשה לשכור את ${b.item_title} ב${dates} אושרה. לצ'אט עם ${owner}: ${bookingLink(base, b.id)}` };
 }
@@ -49,7 +48,6 @@ export function paidToRenter(b: BookingData, first: string, base: string): Mail 
   const subject = `התשלום התקבל: ${b.item_title}`;
   const body = `<p>${hello(first)}</p><p>דמי השריון על <b>${esc(b.item_title)}</b> ל${esc(dates)} שולמו. ההזמנה סגורה.</p>
     <p>הטלפון של ${esc(owner)} וכתובת האיסוף מחכים בעמוד ההזמנה.</p>
-    ${facts([['שולם באתר', shekels(b.deposit_agorot)], [`ל${owner} באיסוף`, shekels(b.pay_owner_agorot)]])}
     <p>ביום האיסוף נפתח בעמוד ההזמנה שלב קצר: מצלמים את הפריט, ושני הצדדים מאשרים שהוא במצב טוב.</p>`;
   return { subject, html: layout(subject, body, { label: 'לפרטי האיסוף', href: bookingLink(base, b.id) }),
     text: `דמי השריון על ${b.item_title} (${dates}) שולמו. פרטי האיסוף: ${bookingLink(base, b.id)}` };
@@ -61,7 +59,6 @@ export function paidToOwner(b: BookingData, first: string, base: string): Mail {
   const subject = `ההזמנה סגורה: ${b.item_title}, ${dates}`;
   const body = `<p>${hello(first)}</p><p>${esc(renter)} שילם את דמי השריון, וההזמנה של <b>${esc(b.item_title)}</b> ל${esc(dates)} סגורה.</p>
     <p>פרטי הקשר של ${esc(renter)} מחכים בעמוד ההזמנה.</p>
-    ${facts([['תקבלו באיסוף', shekels(b.pay_owner_agorot)]])}
     <p>ביום האיסוף מצלמים את הפריט יחד ומאשרים את מצבו בעמוד ההזמנה, ואז מעבירים את התשלום.</p>`;
   return { subject, html: layout(subject, body, { label: 'לעמוד ההזמנה', href: bookingLink(base, b.id) }),
     text: `${renter} שילם את דמי השריון על ${b.item_title} (${dates}). ${bookingLink(base, b.id)}` };
