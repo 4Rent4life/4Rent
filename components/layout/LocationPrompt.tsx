@@ -13,7 +13,7 @@ export function LocationPrompt() {
   useEffect(() => {
     if (s.locStatus === 'asking') setWasAsking(true);
     if (wasAsking && s.locStatus === 'denied') { s.toast('המיקום חסום בהגדרות המכשיר', 'err'); setWasAsking(false); }
-    if (wasAsking && s.locStatus === 'failed') { s.toast('לא הצלחנו לאתר מיקום', 'err'); setWasAsking(false); }
+    if (wasAsking && s.locStatus === 'failed') { s.toast('לא הצלחנו לאתר מיקום מדויק. בחרו יישוב בשדה "איפה?"', 'err'); setWasAsking(false); }
     if (wasAsking && s.locStatus === 'granted') { s.toast('המרחקים מחושבים מהמיקום שלך'); setWasAsking(false); }
   }, [s.locStatus, wasAsking, s]);
 
