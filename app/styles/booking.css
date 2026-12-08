@@ -201,7 +201,7 @@
 .bk-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 12px 6px;
 }
 
 .bk-item, .bk-clash, .bk-renter {
@@ -329,6 +329,11 @@
   display: flex;
   gap: 8px;
   padding: 0 16px 16px;
+}
+
+/* the same 12px between every row of the card, including the one above the buttons */
+.bk-main:has(+ .bk-actions) {
+  padding-bottom: 12px;
 }
 
 .bk-pill {
@@ -1529,17 +1534,15 @@
     flex: 1 0 100%;
   }
 
-  .bk-chips {
+  .bk-chips, .bk-bar {
     order: 1;
-    flex: 1 1 0;
+    box-sizing: border-box;
+    flex: 0 0 calc(50% - 6px);
     min-width: 0;
-    align-content: flex-start;
   }
 
-  .bk-bar {
-    order: 1;
-    flex: 1 1 0;
-    min-width: 0;
+  .bk-chips {
+    align-content: flex-start;
   }
 
   .bk-note {
