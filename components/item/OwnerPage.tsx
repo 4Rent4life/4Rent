@@ -97,7 +97,7 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
             </dl>
           </div>
           <ul className="owner-badges">
-            {verified && <li><Icon name="shield" /><div><b>חשבון מאומת</b><span>המייל אומת בקוד</span></div></li>}
+            {verified && <li><Icon name="shield" /><div><b>חשבון מאומת</b><span>כתובת המייל אומתה</span></div></li>}
             {trusted && <li><Icon name="award" /><div><b>משכיר אמין</b><span>20+ השכרות עם דירוג גבוה</span></div></li>}
             {badges.map(b => <li key={b.id}><Icon name={b.icon} /><div><b>{b.label}</b><span>{b.hint}</span></div></li>)}
             {demo && mine.some(it => it.fast) && <li><Icon name="clock" /><div><b>בדרך כלל עונה תוך שעה</b><span>לפי הזמן שלוקח לו/ה לענות לבקשות</span></div></li>}

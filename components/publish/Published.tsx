@@ -1,5 +1,5 @@
 'use client';
-// The publish dialog's last screen: "הפריט באוויר!", a WhatsApp share and three tips.
+// The publish dialog's last screen: "הפריט באוויר!", a WhatsApp share .
 import type { Item } from '@/lib/data';
 import { UNIT_LABEL } from '@/lib/data';
 import { ils } from '@/lib/money';
@@ -22,12 +22,6 @@ export function Published({ it, held, onClose, onOpen }: { it: Item; held: boole
       <h2 id="pTitle">הפריט באוויר!</h2>
       <p>{it.title} מופיע עכשיו באתר וב״חדש להשכרה״. כשמישהו יבקש לשכור, נשלח לך מייל והתראה.</p>
       <a className="btn-primary wide" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" />שיתוף בוואטסאפ</a>
-      <h3>שלושה דברים שמביאים יותר השכרות</h3>
-      <ul className="published-tips">
-        <li><Icon name="camera" /><span><b>תמונות באור יום</b> מכמה זוויות, כולל מה שכלול בערכה.</span></li>
-        <li><Icon name="clock" /><span><b>לענות מהר.</b> משכירים שעונים תוך שעה מקבלים תג ״בדרך כלל עונה תוך שעה״.</span></li>
-        <li><Icon name="cal" /><span><b>מחיר לשבוע</b> מושך השכרות ארוכות. אפשר להוסיף אותו ב״המודעות שלי״.</span></li>
-      </ul>
       <div className="published-btns">
         <button type="button" className="btn-ghost" onClick={onOpen}>לצפייה במודעה</button>
         <button type="button" className="link-btn" onClick={onClose}>סגירה</button>
