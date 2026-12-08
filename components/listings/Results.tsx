@@ -68,7 +68,6 @@ export function Results() {
               <b>{parts.join(' · ')}</b> <span className="fs-count">{itemsText(s.pool.length)}</span>{' '}
               <button type="button" className="link-btn" onClick={s.clearFilters}>ניקוי</button>
             </p>
-            {view === 'map' && <MoreFilters variant="bar" />}
             <div className="view-toggle" role="group" aria-label="תצוגת תוצאות">
               {(['list', 'map'] as const).map(v => (
                 <button key={v} type="button" className={`vt-btn${view === v ? ' is-on' : ''}`} aria-pressed={view === v} onClick={() => s.setView(v)}>
@@ -78,6 +77,7 @@ export function Results() {
             </div>
           </div>
         )}
+        {s.filtersActive && view === 'map' && <div className="all-tools map-tools"><MoreFilters variant="bar" /></div>}
 
         {showAll && (
           <section className="rail" aria-labelledby="rail-all">
