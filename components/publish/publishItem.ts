@@ -61,7 +61,7 @@ export async function publishItem(f: NewItem, u: Account, onStep: (text: string)
   const held = live.status !== 'active';
 
   // staff email + refresh the cached pages (the item is already live even if this fails)
-  if (!held) fetch('/api/items/published', {
+  fetch('/api/items/published', {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}` },
     body: JSON.stringify({ itemId: id }),
   }).catch(() => {});
