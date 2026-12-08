@@ -11,6 +11,8 @@ import { DataTable, type Col } from './DataTable';
 import { Err, ITEM_STATUS, Pill, AdminConfirm, RowMenu, useFlash } from './ui';
 
 const UNIT: Record<string, string> = { day: 'ליום', week: 'לשבוע' };
+/** A listing held for review is approved or rejected, not "restored" or "removed". */
+const PENDING_LABEL: Partial<Record<ItemAction, string>> = { activate: 'אישור ופרסום', remove: 'דחייה' };
 
 export function AdminItems() {
   const sp = useSearchParams();
@@ -41,7 +43,7 @@ export function AdminItems() {
       render: i => <Pill tone={ITEM_STATUS[i.status]?.tone ?? 'gray'}>{ITEM_STATUS[i.status]?.label ?? i.status}</Pill> },
     { key: 'featured', label: 'בהמלצות', filter: i => (i.featured ? 'yes' : 'no'), filterLabel: v => (v === 'yes' ? 'כן' : 'לא'), filterOrder: ['yes', 'no'],
       render: i => (i.featured ? <Pill tone="sun"><Icon name="star" />מומלץ</Pill> : <span className="muted">—</span>) },
-    { key: 'actions', label: '', render: i => <RowMenu label={i.title} items={actionsFor(i).map(a => ({ text: ITEM_ACTIONS[a], danger: a === 'remove', onClick: () => setAct({ it: i, a }) }))} /> },
+    { key: 'actions', label: '', render: i => <RowMenu label={i.title} items={actionsFor(i).map(a => ({ text: i.status === 'pending_review' ? PENDING_LABEL[a] ?? ITEM_ACTIONS[a] : ITEM_ACTIONS[a], danger: a === 'remove', onClick: () => setAct({ it: i, a }) }))} /> },
   ];
   return (
     <>
@@ -52,9 +54,9 @@ export function AdminItems() {
         initial={q ? { q } : sp.get('f.status') ? { filters: { status: [sp.get('f.status')!] } } : null} defaults={{ sort: { key: 'created', dir: 'desc' } }}
         empty="לא נמצאו מודעות"
         toolbar={<label className="dt-toggle"><input type="checkbox" checked={showTest} onChange={e => setShowTest(e.target.checked)} />להציג גם פריטי דוגמה</label>} />
-      <AdminConfirm open={!!act} title={act ? `${ITEM_ACTIONS[act.a]}: ${act.it.title}` : ''}
-        text={act?.a === 'remove' ? 'המודעה תיעלם מהאתר ומהחיפוש. בעל הפריט יראה אותה כ"הוסרה". אפשר להחזיר אחר כך.' : act?.a === 'pause' ? 'המודעה תוסתר מהאתר עד שתוחזר.' : 'השינוי יופיע באתר תוך דקה.'}
-        ok={act ? ITEM_ACTIONS[act.a] : ''} danger={act?.a === 'remove'} onClose={() => setAct(null)}
+      <AdminConfirm open={!!act} title={act ? `${act.it.status === 'pending_review' ? PENDING_LABEL[act.a] ?? ITEM_ACTIONS[act.a] : ITEM_ACTIONS[act.a]}: ${act.it.title}` : ''}
+        text={act?.it.status === 'pending_review' && act.a === 'activate' ? 'המודעה תעלה לאתר.' : act?.it.status === 'pending_review' && act?.a === 'remove' ? 'המודעה לא תעלה לאתר. בעל הפריט יראה אותה כ"הוסרה".' : act?.a === 'remove' ? 'המודעה תיעלם מהאתר ומהחיפוש. בעל הפריט יראה אותה כ"הוסרה". אפשר להחזיר אחר כך.' : act?.a === 'pause' ? 'המודעה תוסתר מהאתר עד שתוחזר.' : 'השינוי יופיע באתר תוך דקה.'}
+        ok={act ? (act.it.status === 'pending_review' ? PENDING_LABEL[act.a] ?? ITEM_ACTIONS[act.a] : ITEM_ACTIONS[act.a]) : ''} danger={act?.a === 'remove'} onClose={() => setAct(null)}
         onConfirm={async () => { await adminCall('itemAction', { id: act!.it.id, action: act!.a }); say('בוצע'); invalidateAdmin(); reload(); }} />
       {flash}
     </>
