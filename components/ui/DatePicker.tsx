@@ -18,7 +18,7 @@ const short = (d: Date) => `${d.getDate()}.${d.getMonth() + 1}`;
 const long = (d: Date) => `יום ${DAYS[d.getDay()]}, ${d.getDate()} ב${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 
 export const rangeDays = (r: DateRange) => (r.start && r.end ? Math.round((r.end.getTime() - r.start.getTime()) / 864e5) + 1 : r.start ? 1 : 0);
-export const rangeText = (r: DateRange) => (!r.start ? '' : !r.end ? short(r.start) : `${short(r.start)} – ${short(r.end)}`);
+export const rangeText = (r: DateRange) => (!r.start ? '' : !r.end ? short(r.start) : `\u2066${short(r.start)} – ${short(r.end)}\u2069`);
 
 export function DatePicker({ value, onChange, labelId, boxed, describedBy, placeholder = 'בחירת תאריכים', isBusy }: {
   value: DateRange; onChange: (r: DateRange) => void; labelId: string; boxed?: boolean; describedBy?: string; placeholder?: string;
@@ -150,7 +150,7 @@ export function DatePicker({ value, onChange, labelId, boxed, describedBy, place
 
   const hint = !value.start ? 'בחרו תאריך התחלה' : !value.end ? 'עכשיו בחרו תאריך סיום' : 'התאריכים נבחרו. אפשר ללחוץ ״אישור״';
   const days = rangeDays(value);
-  const summary = value.start ? (value.end ? `${short(value.start)} – ${short(value.end)} · ${days} ימים` : `מ-${short(value.start)}`) : '';
+  const summary = value.start ? (value.end ? `\u2066${short(value.start)} – ${short(value.end)}\u2069 · ${days} ימים` : `מ-${short(value.start)}`) : '';
   const yearOpts = Array.from({ length: maxYear - today.getFullYear() + 1 }, (_, i) => today.getFullYear() + i);
   const valId = `${uid}-val`;
 

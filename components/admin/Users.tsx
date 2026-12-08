@@ -135,7 +135,7 @@ function AdminUser({ id }: { id: string }) {
                 {data.bookings.map(b => (
                   <tr key={b.id}>
                     <td className="num"><Link className="adm-link" href={bookingHref(b.id)}>#{b.id}</Link></td><td>{b.item}</td><td className="muted">{b.owner_id === u.id ? `משכיר ל${b.renter}` : `שוכר מ${b.owner}`}</td>
-                    <td className="num muted">{dateShort(b.first_day)} – {dateShort(b.last_day)}</td><td><BookingPill s={b.status} /></td>
+                    <td className="num muted"><bdi dir="ltr">{dateShort(b.first_day)} – {dateShort(b.last_day)}</bdi></td><td><BookingPill s={b.status} /></td>
                   </tr>
                 ))}
                 {!data.bookings.length && <tr><td colSpan={5} className="adm-empty">אין הזמנות</td></tr>}

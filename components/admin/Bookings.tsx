@@ -38,7 +38,7 @@ function BookingsList() {
     { key: 'item', label: 'פריט', sort: 'text', value: b => b.item, filter: b => b.item, render: b => <b>{b.item}</b> },
     { key: 'renter', label: 'שוכר', sort: 'text', value: b => b.renter, render: b => <Link href={userHref(b.renter_id)} className="adm-link">{b.renter}</Link> },
     { key: 'owner', label: 'בעל הפריט', sort: 'text', value: b => b.owner, render: b => <Link href={userHref(b.owner_id)} className="adm-link">{b.owner}</Link> },
-    { key: 'dates', label: 'תאריכי השכרה', sort: 'date', value: b => b.first_day, render: b => <span title={`${dayLong(b.first_day)} עד ${dayLong(b.last_day)}`}>{dateShort(b.first_day)} – {dateShort(b.last_day)}</span>, nowrap: true },
+    { key: 'dates', label: 'תאריכי השכרה', sort: 'date', value: b => b.first_day, render: b => <span title={`${dayLong(b.first_day)} עד ${dayLong(b.last_day)}`}><bdi dir="ltr">{dateShort(b.first_day)} – {dateShort(b.last_day)}</bdi></span>, nowrap: true },
     { key: 'total', label: 'השוכר משלם', sort: 'number', value: b => b.deposit + b.pay_owner, render: b => ils(b.deposit + b.pay_owner), nowrap: true },
     { key: 'fees', label: 'דמי שריון', sort: 'number', value: b => b.deposit, render: b => ils(b.deposit), nowrap: true },
     { key: 'created', label: 'נשלחה', sort: 'date', value: b => b.created_at, render: b => <span title={dateTime(b.created_at)}>{ago(b.created_at, now)}</span>, nowrap: true },
