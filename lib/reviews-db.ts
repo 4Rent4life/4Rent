@@ -28,3 +28,14 @@ export async function loadReviews(by: { itemId: number } | { aboutUser: string }
     itemId: r.item_id, itemTitle: title.get(r.item_id) ?? '', aboutRenter: !r.reviewer_is_renter,
   }));
 }
+
+/** How many ratings a person has given (as owner and as renter) and their average; null under 5, so one harsh rating never labels anyone. */
+export const GIVEN_MIN = 5;
+export async function loadGivenRatings(userId: string): Promise<{ n: number; avg: number } | null> {
+  const c = supabase();
+  if (!c) return null;
+  const { data } = await c.from('reviews').select('rating').eq('reviewer_id', userId).limit(1000);
+  const list = (data ?? []) as { rating: number }[];
+  if (list.length < GIVEN_MIN) return null;
+  return { n: list.length, avg: list.reduce((a, r) => a + r.rating, 0) / list.length };
+}
