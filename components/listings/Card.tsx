@@ -1,11 +1,12 @@
 'use client';
-// One listing card (photo with heart, badges and rating; title, place, price), used in the carousels and the results grid.
+// One listing card (photo with heart and badges; title, stars, place, price), used in the carousels and the results grid.
 import { CAT, UNIT_LABEL, type Item } from '@/lib/data';
 import { ils, kViews } from '@/lib/money';
 import { itemPhoto } from '@/lib/photos';
 import { shownRating } from '@/lib/rating';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
+import { StarRating } from '@/components/ui/StarRating';
 
 // clone: a copy in an endless carousel, hidden from screen readers and skipped by Tab
 export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' | 'reviews'; clone?: boolean; copyMark?: number }) {
@@ -32,17 +33,16 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
           <button className="fav" type="button" tabIndex={clone ? -1 : undefined} aria-label={`שמירת ${it.title}`} aria-pressed={fav}
             onClick={e => { e.stopPropagation(); s.toggleFav(it.id); }}><Icon name="heart" /></button>
           <div className="badges">
-            {it.ownerVerified && <span className="badge ok"><Icon name="shield" />מאומת</span>}
             {it.fast && <span className="badge fast"><Icon name="clock" />בדרך כלל עונה תוך שעה</span>}
           </div>
-          <span className="card-rate">
-            {shown
-              ? <><Icon name="star" />{shown.score}{meta !== 'reviews' && <span className="rating-n">({shown.n})</span>}</>
-              : <span className="rating-new">חדש</span>}
-          </span>
         </div>
         <div className="card-body">
           <h3 className="card-title" title={it.title}>{it.title}</h3>
+          <div className="card-stars">
+            {shown
+              ? <><StarRating score={Number(shown.score)} /><b>{shown.score}</b>{meta !== 'reviews' && <span className="rating-n">({shown.n})</span>}</>
+              : <span className="rating-new">חדש</span>}
+          </div>
           <div className="card-meta"><Icon name="pin" /><span>{it.city} · {it.ownerFirstName}</span></div>
           {proof && <div className={`card-proof p-${proof.ic}`}><Icon name={proof.ic} />{proof.t}</div>}
           <div className="card-foot">

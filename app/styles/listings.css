@@ -162,37 +162,35 @@
   position: absolute;
   bottom: 10px;
   inset-inline-start: 10px;
-  max-width: calc(100% - 96px);         /* leaves the rating chip its corner */
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
 }
 
-/* rating chip: the photo's bottom corner opposite the badges */
-.card-rate {
-  position: absolute;
-  bottom: 10px;
-  inset-inline-end: 10px;
-  display: inline-flex;
+/* stars under the title, filled to the rating (--fill) */
+.card-stars {
+  display: flex;
   align-items: center;
-  gap: 3px;
-  background: #fff;
-  padding: 3px 8px;
-  border-radius: var(--r-pill);
-  font-size: 13px;
-  font-weight: 700;
+  gap: 5px;
+  min-height: 18px;
+  margin-bottom: 2px;
+  font-size: 13.5px;
   white-space: nowrap;
 }
 
-.card-rate .rating-n {
-  font-size: inherit;                   /* same size as the verified badge beside it */
+.card-stars b {
+  font-weight: 700;
+  color: var(--navy);
 }
 
-.card-rate svg {
-  width: 14px;
+.star-rate {
+  --star-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3C/svg%3E");
+  flex: none;
+  width: 70px;
   height: 14px;
-  fill: var(--sun);
-  stroke: var(--sun);
+  background: linear-gradient(to left, var(--sun) var(--fill), #dcd6cb var(--fill));
+  -webkit-mask: var(--star-mask) right center / 14px 14px repeat-x;
+  mask: var(--star-mask) right center / 14px 14px repeat-x;
 }
 
 .badge {
