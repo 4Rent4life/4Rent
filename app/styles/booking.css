@@ -1374,10 +1374,18 @@
   font-weight: 600;
 }
 
-/* the approve dialog's two buttons: one under the other, both as wide as the dialog, so they sit symmetric in the middle */
+/* the approve dialog's two buttons: one under the other, as wide as the dialog (symmetric in the middle),
+   pinned to the bottom of the dialog so they are always in view while the text above scrolls */
 .ap-actions {
   flex-direction: column;
   align-items: stretch;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 -24px -24px;
+  padding: 14px 24px calc(20px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
 }
 
 .ap-actions .btn-primary,
