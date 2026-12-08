@@ -199,6 +199,7 @@
 
 /* "עריכת פריט": dates I'm not available */
 .blocked {
+  min-width: 0;   /* a fieldset would otherwise be as wide as its widest content */
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   padding: 12px 14px 14px;
@@ -240,10 +241,11 @@
   margin-top: 8px;
 }
 
-.blocked-add > :first-child { flex: 1; min-width: 0; }
+.blocked-add > .date-trigger { flex: 1; min-width: 0; }
 
 /* ---------- edit item: photos and videos (components/account/EditPhotos.tsx) ---------- */
 .ep {
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   padding: 12px 14px 14px;
