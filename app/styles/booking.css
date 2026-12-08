@@ -259,11 +259,14 @@
   font-size: 15px;
   color: var(--navy);
   overflow-wrap: anywhere;
+  align-items: center;
+  text-align: center;
 }
 
 .bk-note small {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   color: var(--muted);
   font-size: 13px;
@@ -282,6 +285,7 @@
 .bk-bar {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 4px 8px;
   padding: 10px 14px;
@@ -1539,5 +1543,14 @@
 
   .bk-note {
     order: 2;
+  }
+
+  /* the dates and the status are the same height, and the buttons span the same width as the row above */
+  .bk-item, .bk-bar {
+    min-height: 42px;
+  }
+
+  .bk-actions > * {
+    flex: 1 1 0;
   }
 }
