@@ -79,7 +79,7 @@ export function MyItemsPage() {
           <DemandNearYou demand={demand} area={area} titles={items.map(i => i.title)} onPublish={publish} />
         </>
       )}
-      <EditItemDialog it={editing} hint={editing ? hints.get(editing.id) ?? null : null} onClose={() => setEditing(null)}
+      <EditItemDialog it={editing} hint={editing ? hints.get(editing.id) ?? null : null} onClose={() => setEditing(null)} onPhotosSaved={load}
         onSaved={async () => { setEditing(null); s.toast('השינויים נשמרו'); await load(); }} />
       <ConfirmDialog c={confirming} onClose={() => setConfirming(null)} />
     </>

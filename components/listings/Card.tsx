@@ -6,7 +6,6 @@ import { itemPhoto } from '@/lib/photos';
 import { shownRating } from '@/lib/rating';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
-import { InfoBadge } from '@/components/ui/InfoBadge';
 
 // clone: a copy in an endless carousel, hidden from screen readers and skipped by Tab
 export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' | 'reviews'; clone?: boolean; copyMark?: number }) {
@@ -33,7 +32,7 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
           <button className="fav" type="button" tabIndex={clone ? -1 : undefined} aria-label={`שמירת ${it.title}`} aria-pressed={fav}
             onClick={e => { e.stopPropagation(); s.toggleFav(it.id); }}><Icon name="heart" /></button>
           <div className="badges">
-            {it.ownerVerified && <InfoBadge className="badge ok" icon="shield" label="מאומת" info="המייל אומת בקוד." />}
+            {it.ownerVerified && <span className="badge ok"><Icon name="shield" />מאומת</span>}
             {it.fast && <span className="badge fast"><Icon name="clock" />בדרך כלל עונה תוך שעה</span>}
           </div>
         </div>

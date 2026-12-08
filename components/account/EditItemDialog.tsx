@@ -1,7 +1,7 @@
 'use client';
 // "עריכת פריט" for one of my items: name, description, price, unit, weekly price, deposit
-// (with what similar items near it cost, lib/demand.ts priceHint) and the dates I'm not
-// available (BlockedDates). Saving is in lib/item-edit.ts.
+// (with what similar items near it cost, lib/demand.ts priceHint), its photos (EditPhotos) and the
+// dates I'm not available (BlockedDates). Saving is in lib/item-edit.ts.
 import { useEffect, useState } from 'react';
 import type { MyItem } from '@/lib/bookings-client';
 import { priceVerdict } from '@/lib/demand';
@@ -11,11 +11,12 @@ import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { errorText } from '@/lib/errors';
 import { BlockedDates } from './BlockedDates';
+import { EditPhotos } from './EditPhotos';
 
 export const UNIT_SHORT: Record<string, string> = { day: 'ליום', week: 'לשבוע' };
 
-export function EditItemDialog({ it, hint, onClose, onSaved }: {
-  it: MyItem | null; hint: { median: number; count: number } | null; onClose: () => void; onSaved: () => void;
+export function EditItemDialog({ it, hint, onClose, onSaved, onPhotosSaved }: {
+  it: MyItem | null; hint: { median: number; count: number } | null; onClose: () => void; onSaved: () => void; onPhotosSaved: () => void;
 }) {
   const [title, setTitle] = useState(''), [desc, setDesc] = useState('');
   const [price, setPrice] = useState(''), [unit, setUnit] = useState('day'), [week, setWeek] = useState(''), [deposit, setDeposit] = useState('');
@@ -43,6 +44,7 @@ export function EditItemDialog({ it, hint, onClose, onSaved }: {
       {it && (
         <div className="modal-body publish-form">
           <h2 id="editTitle" tabIndex={-1} data-autofocus>עריכת פריט</h2>
+          <EditPhotos itemId={it.id} onSaved={onPhotosSaved} />
           <div className="f"><label htmlFor="eiName">שם הפריט</label>
             <input id="eiName" maxLength={80} value={title} onChange={e => setTitle(e.target.value)} /></div>
           <div className="f"><label htmlFor="eiDesc">תיאור <span className="opt">(לא חובה)</span></label>

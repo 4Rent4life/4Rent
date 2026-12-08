@@ -36,13 +36,12 @@ export function OwnerCard({ it }: { it: Item }) {
         <BadgeChips badges={badges} />
         {(it.ownerVerified || it.ownerTrusted) && (
           <span>
-            {it.ownerVerified && <span title="המייל אומת בקוד."><Icon name="shield" />מאומת</span>}
+            {it.ownerVerified && <><Icon name="shield" />מאומת</>}
             {it.ownerVerified && it.ownerTrusted && ' · '}
-            {it.ownerTrusted && <span title="משכיר עם 20+ השכרות ודירוג גבוה."><Icon name="award" />משכיר אמין</span>}
+            {it.ownerTrusted && <><Icon name="award" />משכיר אמין</>}
           </span>
         )}
       </div>
-      <Icon name="chev-l" className="go" />
     </Link>
   );
 }

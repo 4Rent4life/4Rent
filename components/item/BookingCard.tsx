@@ -18,10 +18,6 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
     <aside className="book" aria-label="הזמנה">
       <div className="book-card" ref={b.bookRef}>
         <p className="book-price"><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}</p>
-        <details className="book-incl">
-          <summary>המחיר כולל דמי שריון</summary>
-          <p>המחיר שמוצג כולל דמי שריון של {Math.round(b.rate * 1000) / 10}%. הם משולמים באתר רק אחרי ש{it.ownerFirstName} מאשר/ת שהפריט פנוי, ואת היתרה משלמים ל{it.ownerFirstName} באיסוף.</p>
-        </details>
         {it.ownerWeekPrice && it.unit === 'day' ? <p className="book-week">או {ils(listPrice(it.ownerWeekPrice))} לשבוע שלם</p> : null}
         <p className="book-place"><Icon name="pin" />איסוף: {it.city}{d !== null && <> · {kmText(d)} {s.near ? `מ${s.region.slice(2)}` : 'ממך'}</>}</p>
         {b.rate < FEE && <p className="book-loyal"><Icon name="award" />זו ההשכרה השלישית שלך מ{it.ownerFirstName}: דמי שריון של 5% בלבד במקום 7.5%.</p>}

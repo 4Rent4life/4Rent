@@ -241,3 +241,35 @@
 }
 
 .blocked-add > :first-child { flex: 1; min-width: 0; }
+
+/* ---------- edit item: photos and videos (components/account/EditPhotos.tsx) ---------- */
+.ep {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 12px 14px 14px;
+  margin: 0 0 6px;
+}
+
+.ep legend {
+  font-weight: 800;
+  color: var(--navy);
+  padding-inline: 6px;
+}
+
+.ep .btn-primary {
+  margin-top: 12px;
+}
+
+.ep-main {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  border: 0;
+  padding: 6px 4px;
+  background: rgba(30,51,84,.85);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}

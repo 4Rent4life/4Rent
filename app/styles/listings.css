@@ -192,34 +192,6 @@
   color: var(--ember-dark);
 }
 
-/* a badge that explains itself when tapped (components/ui/InfoBadge.tsx) */
-.ib {
-  position: relative;
-  display: inline-flex;
-}
-
-.ib-btn {
-  border: 0;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.ib-pop {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  inset-inline-start: 0;
-  width: max-content;
-  max-width: 150px;
-  background: var(--navy);
-  color: #fff;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  line-height: 1.4;
-  padding: 7px 10px;
-  border-radius: 10px;
-  z-index: 3;
-}
-
 .badge.pilot {
   background: var(--navy);
   color: #fff;

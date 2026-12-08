@@ -15,6 +15,7 @@ import type { City } from './CityBox';
 import { MediaPicker, type Media } from './MediaPicker';
 import { PriceEstimate } from './PriceEstimate';
 import { Published } from './Published';
+import { PublishTips } from './PublishTips';
 import { publishItem } from './publishItem';
 
 const UNITS: PriceUnit[] = ['day', 'week'];
@@ -117,6 +118,7 @@ export function PublishDialog() {
           <p className="err" role="alert">{errs.deposit}</p></div>
         <AddressFields city={city} setCity={c => { setCity(c); if (c) setErrs(x => ({ ...x, city: undefined })); }}
           street={street} setStreet={setStreet} num={num} setNum={setNum} errs={errs} />
+        <PublishTips />
         <div role="alert">{failed && <p className="form-alert"><Icon name="x" />{failed}</p>}</div>
         <button className="btn-primary wide" type="submit" disabled={!!busy} aria-busy={!!busy}>{busy || 'פרסום הפריט'}</button>
         <p className="hint-sm center">הפריט מתפרסם מיד ומופיע ב״חדש להשכרה״.</p>

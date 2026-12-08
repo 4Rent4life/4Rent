@@ -161,6 +161,10 @@
   margin-top: 3px;
 }
 
+.owner-items > li {
+  min-width: 0;
+}
+
 .owner-items {
   list-style: none;
   margin: 0;
@@ -172,7 +176,7 @@
 
 @media (max-width:980px) {
   .owner-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
   }
   .owner-side {
     position: static;
@@ -181,7 +185,7 @@
 
 @media (max-width:760px) {
   .owner-items {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 12px;
   }
 }
