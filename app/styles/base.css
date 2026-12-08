@@ -9,6 +9,8 @@
   --teal: #23806B;
   --teal-soft: #E2F2EC;
   --ember: #C2501A;
+  --check-green: #0A9B3B;   /* every ticked checkbox: a solid green check with square ends */
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon fill='%230A9B3B' points='2,12.97 4.28,10.69 9.1,15.25 19.58,3.9 22,6.18 9.1,20.07'/%3E%3C/svg%3E");
   --ember-dark: #A3410F;
   --sun: #F59A3C;
   --apricot: #FFE3C4;
@@ -473,12 +475,27 @@ details p {
 }
 
 .check input {
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
   flex: none;
-  accent-color: var(--ember);
+  border: 2px solid #CDBBA8;
+  border-radius: 7px;
+  background: #fff center / 78% no-repeat;
   cursor: pointer;
+  transition: border-color .15s;
+}
+
+.check input:checked {
+  border-color: var(--check-green);
+  background-image: var(--check-mark);
+}
+
+.check input:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
 }
 
 .check .link-btn {
@@ -523,14 +540,9 @@ details p {
 }
 
 .remember-box svg {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 22;
-  stroke-dashoffset: 22;
-  transition: stroke-dashoffset .24s ease .04s;
+  fill: var(--check-green);
+  opacity: 0;
+  transition: opacity .15s ease;
 }
 
 .remember:hover .remember-box {
@@ -538,13 +550,11 @@ details p {
 }
 
 .remember input:checked + .remember-box {
-  background: var(--ember);
-  border-color: var(--ember);
-  box-shadow: 0 2px 6px rgba(194,80,26,.28);
+  border-color: var(--check-green);
 }
 
 .remember input:checked + .remember-box svg {
-  stroke-dashoffset: 0;
+  opacity: 1;
 }
 
 .remember:active .remember-box {

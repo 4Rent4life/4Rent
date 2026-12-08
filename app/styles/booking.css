@@ -1406,12 +1406,6 @@
   margin-top: 0;
 }
 
-/* ticked: a white box with a green check mark */
-.ap-actions .hd-tick.on .hd-tick-box {
-  background: #fff;
-  border-color: #0A9B3B;
-  color: #0A9B3B;
-}
 
 .ap-actions .btn-primary,
 .ap-actions .btn-ghost {

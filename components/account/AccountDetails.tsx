@@ -87,7 +87,7 @@ function MarketingForm() {
       <label className="remember acc-check">
         <input type="checkbox" checked={!!on} disabled={on === null || busy} onChange={e => flip(e.target.checked)} />
         <span className="remember-box" aria-hidden="true">
-          <svg viewBox="0 0 24 24" style={{ width: 14, height: 14 }}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          <svg viewBox="0 0 24 24" style={{ width: 15, height: 15 }}><polygon points="2,12.97 4.28,10.69 9.1,15.25 19.58,3.9 22,6.18 9.1,20.07" /></svg>
         </span>
         <span>לקבל במייל עדכונים, טיפים ומבצעים מ-4Rent</span>
       </label>

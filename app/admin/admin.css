@@ -320,7 +320,8 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 .dt-search input { width: 100%; height: 40px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); padding: 0 38px 0 12px; font: inherit; }
 .dt-count { margin-inline-start: auto; color: var(--muted); font-size: 13.5px; }
 .dt-toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; cursor: pointer; }
-.dt-toggle input { width: 16px; height: 16px; accent-color: var(--mint); }
+.dt-toggle input, .dt-menu label input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 0; flex: none; border: 2px solid var(--line-2); border-radius: 5px; background: #fff center / 78% no-repeat; cursor: pointer; }
+.dt-toggle input:checked, .dt-menu label input:checked { border-color: var(--check-green); background-image: var(--check-mark); }
 .dt-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 .dt-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--mint-soft); color: var(--mint); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 13px; font-weight: 700; }
 .dt-chip button { width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: inherit; display: grid; place-items: center; cursor: pointer; }
@@ -345,7 +346,6 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 .dt-menu ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; }
 .dt-menu label { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 14px; }
 .dt-menu label:hover { background: rgba(255,255,255,.05); }
-.dt-menu label input { width: 16px; height: 16px; accent-color: var(--mint); flex: none; }
 .dt-menu label span { flex: 1; }
 .dt-menu label small { color: var(--muted); font-size: 12px; }
 .dt-menu-foot { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px 2px; border-top: 1px solid var(--line); margin-top: 6px; }

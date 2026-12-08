@@ -354,11 +354,10 @@ details.done-compare {
 }
 
 .hd-tick.on { border-color: var(--teal); background: #F4FBF8; }
-.hd-tick.on .hd-tick-box { background: var(--teal); border-color: var(--teal); color: #fff; }
+.hd-tick.on .hd-tick-box { background: #fff; border-color: var(--check-green); color: var(--check-green); }
 .hd-tick:has(input:focus-visible) { outline: 3px solid var(--sun); outline-offset: 2px; }
 .hd-tick.warn { border-style: dashed; background: #FFFCF4; margin-top: 14px; }
 .hd-tick.warn.on { border-color: #C89A2E; border-style: solid; background: #FFF6E0; }
-.hd-tick.warn.on .hd-tick-box { background: #B7861C; border-color: #B7861C; }
 
 /* ---------------------------------------------------------------- the photo grid */
 .shots {
