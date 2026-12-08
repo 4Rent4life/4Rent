@@ -119,6 +119,12 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
     return [...p, user];
   }, [withDist, region, user]);
 
+  // the place on the map is a guess (or the device is wrong): offer to choose a locality instead
+  const chooseLocality = () => {
+    if (exact) s.forgetLocation();
+    const box = document.getElementById('region');
+    box?.scrollIntoView({ block: 'center' }); box?.focus();
+  };
   const sel = withDist.find(x => x.it.id === selected);
   const from = place ? `מ${region.slice(2)}` : 'ממך';
   const selPhoto = sel ? itemPhoto(sel.it, 320) : null;
@@ -148,6 +154,12 @@ export default function MapView({ pool, region, near }: { pool: Item[]; region: 
             icon={L.divIcon({ className: 'me-icon', iconSize: [0, 0],
               html: `<span class="me" style="transform:translate(-50%,-10px)"><span class="me-dot"></span><span class="me-label">${esc(place ? region.slice(2) : exact ? 'את/ה כאן' : 'מיקום משוער שלך')}</span></span>` })} />
         </MapContainer>
+
+        {!place && (
+          <button type="button" className="map-loc" onClick={chooseLocality}>
+            <Icon name="pin" />{exact ? 'זה לא המיקום שלך? בחרו יישוב' : 'המיקום משוער: בחרו יישוב'}
+          </button>
+        )}
 
         {sel && (
           <div className="map-pop" role="group" aria-label={sel.it.title}>
