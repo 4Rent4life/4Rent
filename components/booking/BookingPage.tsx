@@ -127,7 +127,7 @@ export function BookingPage({ id }: { id: number }) {
               <span className="chat-who-txt">
                 <b>{other}</b>
                 <span>{b.item_title}</span>
-                {record && <span className="chat-rec">{record}</span>}
+                {record && record.split(' · ').map(t => <span key={t} className="chat-rec">{t}</span>)}
               </span>
             </Link>
             <RoleTag role={b.role} />
