@@ -57,14 +57,14 @@ export function NextStep({ b, other, busy, act, ask, onPay }: {
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
     const pickupDay = b.first_day.slice(0, 10) <= today;
     return (
-      <div className={`next-step ${pickupDay ? 'ask' : 'ok'}`} role="region" aria-label="ההזמנה סגורה">
+      <div className={`next-step ${pickupDay ? 'ask' : 'ok'}`} role="region" aria-label="הפריט שוריין">
         {pickupDay ? (
           <>
             <p><b>היום יום האיסוף.</b> במסירה כל אחד מכם מתעד את הפריט בטלפון שלו: צילום, בדיקה קצרה ושליחה. אחר כך מעבירים את התשלום.</p>
             <div className="ns-actions"><Link href={`/bookings/${b.id}/pickup`} className="btn-primary"><Icon name="camera" />לתיעוד המסירה</Link></div>
           </>
         ) : (
-          <p><Icon name="check" /><b>ההזמנה סגורה, דמי השריון שולמו.</b> האיסוף: {new Date(`${b.first_day.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}. באותו יום ייפתח כאן תיעוד המסירה: צילום, בדיקה קצרה ושליחה, כל אחד מהטלפון שלו.</p>
+          <p className="ns-hang"><Icon name="check" /><span><b>הפריט שוריין.</b> האיסוף: {new Date(`${b.first_day.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}. באותו יום ייפתח כאן תיעוד המסירה: צילום, בדיקה קצרה ושליחה, כל אחד מהטלפון שלו.</span></p>
         )}
         <ContactCard b={b} />
       </div>

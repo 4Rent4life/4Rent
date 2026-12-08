@@ -19,7 +19,7 @@ export function ContactCard({ b }: { b: BookingRow }) {
       <b>{b.role === 'renter' ? 'בעל הפריט' : 'השוכר'}: {c.first_name} {c.last_name}</b>
       {phone && (
         <span className="cc-row">
-          <a href={`tel:+${intl}`} dir="ltr"><Icon name="phone" />{phone}</a>
+          <a href={`tel:+${intl}`}><Icon name="phone" /><bdi dir="ltr">{phone}</bdi></a>
           <a href={`https://wa.me/${intl}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" />וואטסאפ</a>
         </span>
       )}

@@ -1029,6 +1029,20 @@
   margin-inline-end: 4px;
 }
 
+/* icon + text: the text lines all start at the same edge (hanging indent), not under the icon */
+.next-step > p.ns-hang {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.next-step > p.ns-hang > svg {
+  flex: none;
+  margin-top: 3px;
+  vertical-align: baseline;
+  margin-inline-end: 0;
+}
+
 /* bookings list: enter-the-chat button */
 .bk-chat-btn {
   display: inline-flex;
