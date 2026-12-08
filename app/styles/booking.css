@@ -1531,7 +1531,8 @@
 
   .bk-chips {
     order: 1;
-    flex: 0 1 auto;
+    flex: 1 1 0;
+    min-width: 0;
     align-content: flex-start;
   }
 
@@ -1543,6 +1544,11 @@
 
   .bk-note {
     order: 2;
+  }
+
+  /* a request carries more chips (the other request, the renter's record): rows of their own */
+  .bk-row.ask .bk-chips, .bk-row.ask .bk-bar {
+    flex: 1 0 100%;
   }
 
   /* the dates and the status are the same height, and the buttons span the same width as the row above */
