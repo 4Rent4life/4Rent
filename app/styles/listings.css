@@ -398,9 +398,19 @@
     font-size: 1.15rem;
   }
   .card-foot {
-    flex-direction: column;             /* two cards per row leave ~140px: price, then rating, nothing cut */
-    align-items: flex-start;
-    gap: 2px;
+    margin-inline-end: -8px;            /* the rating side may use the card padding, so nothing is cut; the price stays aligned with the title */
+    gap: 3px;                           /* price (original size) and rating share one line in ~140px: only the rating is a little smaller */
+  }
+  .rating {
+    font-size: 12px;
+    gap: 1px;
+  }
+  .rating > svg {
+    width: 11px;
+    height: 11px;
+  }
+  .rating-n {
+    font-size: 10.5px;
   }
   .badge.fast {
     display: none;
