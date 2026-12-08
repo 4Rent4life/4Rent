@@ -2,6 +2,13 @@
    pickup day.
    Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
 
+/* the booking card shades, light to dark: chips, note, waiting bar */
+:root {
+  --bk-chip: #FFF1E5;
+  --bk-note: #F7E8DB;
+  --bk-bar: #F9DCCB;
+}
+
 /* pages */
 .bk-page {
   padding-block: 8px 60px;
@@ -99,13 +106,20 @@
   opacity: .86;
 }
 
+/* a booking card: header (photo, name, who), chips, note, status bar; every part full width */
 .bk-main {
   display: flex;
-  gap: 14px;
-  padding: 14px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
   color: inherit;
   text-decoration: none;
-  align-items: flex-start;
+}
+
+.bk-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .bk-thumb {
@@ -132,7 +146,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
 }
 
 .bk-top {
@@ -161,8 +175,8 @@
   font-weight: 800;
 }
 
-/* who the other side is (small photo + name) and the rental dates: one line each */
-.bk-who, .bk-item {
+/* who the other side is (small photo + name): one line */
+.bk-who {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -173,72 +187,128 @@
   text-overflow: ellipsis;
 }
 
-.bk-item svg {
-  width: 20px;
-  height: 18px;
-  color: var(--muted);
+/* the chips: dates, the other request on the same dates, the renter's record; one background for all */
+.bk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bk-item, .bk-clash, .bk-renter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--bk-chip);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bk-item {
+  color: var(--navy);
+}
+
+.bk-clash {
+  color: var(--ember-dark);
+}
+
+.bk-renter {
+  color: var(--teal);
+}
+
+.bk-item svg, .bk-clash svg, .bk-renter svg {
+  width: 17px;
+  height: 17px;
   flex: none;
 }
 
-/* the avatar, the calendar and the status icon share one 20px column, one above the other */
-.bk-row .bk-meta .bk-pill {
-  padding-inline-start: 4px;
-  margin-inline-start: -4px;
+/* phones: one chip per line, all the same width, so the card's edges line up */
+@media (max-width: 600px) {
+  .bk-chips {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
-.bk-row .bk-meta .bk-pill svg {
-  width: 20px;
-  height: 14px;
-}
-
-.bk-bottom {
+/* the renter's note: a shade darker than the chips, lighter than the status bar */
+.bk-note {
   display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.bk-preview {
-  flex: 1;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 14.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.bk-row.unread .bk-preview {
-  color: var(--navy);
-  font-weight: 700;
-}
-
-.bk-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-}
-
-.bk-left {
-  display: inline-flex;
-  align-items: center;
+  flex-direction: column;
   gap: 4px;
-  color: var(--ember-dark);
-  font-size: 13.5px;
-  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--bk-note);
+  font-size: 15px;
+  color: var(--navy);
+  overflow-wrap: anywhere;
 }
 
-.bk-left svg {
+.bk-note small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bk-note small svg {
   width: 15px;
   height: 15px;
+}
+
+.bk-row.unread .bk-note > span {
+  font-weight: 700;
+}
+
+/* the one status line: what it is and, for a waiting request, how long is left */
+.bk-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bk-bar svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.bk-bar i {
+  font-style: normal;
+  opacity: .6;
+}
+
+.bk-bar.wait {
+  background: var(--bk-bar);
+  color: var(--ember-dark);
+}
+
+.bk-bar.ok {
+  background: var(--teal-soft);
+  color: #17604F;
+}
+
+.bk-bar.bad {
+  background: #F4F1EC;
+  color: #6B5A4E;
+}
+
+.bk-bar.done {
+  background: #EEF1F7;
+  color: var(--navy);
 }
 
 .bk-actions {
   display: flex;
   gap: 8px;
-  padding: 0 14px 14px;
-  padding-inline-start: 104px;
+  padding: 0 16px 16px;
 }
 
 .bk-pill {
@@ -936,16 +1006,9 @@
     font-size: 14px;
     padding: 0 6px;
   }
-  .bk-main {
-    padding: 12px;
-    gap: 12px;
-  }
   .bk-thumb {
     width: 64px;
     height: 64px;
-  }
-  .bk-actions {
-    padding-inline-start: 12px;
   }
   .bk-actions > * {
     flex: 1 1 0;                         /* two equal buttons, each label on one line */
@@ -1346,36 +1409,6 @@
 
 .stars-input button.on svg {
   fill: currentColor;
-}
-
-/* the renter's record on the site, for the owner (request rows and the booking header) */
-.bk-renter {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--teal);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.bk-renter svg {
-  width: 15px;
-  height: 15px;
-}
-
-/* the owner's hint: another waiting request overlaps these dates */
-.bk-clash {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--ember-dark);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.bk-clash svg {
-  width: 15px;
-  height: 15px;
 }
 
 /* the approve dialog: other waiting requests will be declined */
