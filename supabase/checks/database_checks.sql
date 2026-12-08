@@ -136,18 +136,18 @@ update public.profiles set is_admin = true where id = '88888888-8888-4888-8888-8
 -- ---------------------------------------------------------------- items
 select tests.login('11111111-1111-4111-8111-111111111111');
 select tests.fails($$insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
-  values ('camping', 'אוהל בדיקה', 9000, 'day', 1, 32.08, 34.79, 'pending_review')$$, 'new listings no longer wait for review');
+  values ('camping', 'אוהל מסד-בדיקות', 9000, 'day', 1, 32.08, 34.79, 'pending_review')$$, 'new listings no longer wait for review');
 -- publishing: saved as a draft while photos upload, then goes live with no staff step
 insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
-  values ('camping', 'אוהל בדיקה', 9000, 'day', 1, 32.08, 34.79, 'draft');
-insert into t select 'item', id from public.items where title = 'אוהל בדיקה';
+  values ('camping', 'אוהל מסד-בדיקות', 9000, 'day', 1, 32.08, 34.79, 'draft');
+insert into t select 'item', id from public.items where title = 'אוהל מסד-בדיקות';
 insert into public.item_private (item_id, pickup_address) select v, 'רחוב הבדיקה 1' from t where k = 'item';
 insert into public.item_photos (item_id, storage_path, sort, media_type)
   select v, '11111111-1111-4111-8111-111111111111/' || v || '/0.jpg', 0, 'image' from t where k = 'item';
-select tests.fails($$update public.items set approved_at = now() where title = 'אוהל בדיקה'$$, 'owner cannot set approval');
-select tests.fails($$update public.items set views = 999 where title = 'אוהל בדיקה'$$, 'owner cannot inflate views');
-update public.items set status = 'active' where title = 'אוהל בדיקה';
-select tests.ok((select status = 'active' and approved_at is not null from public.items where title = 'אוהל בדיקה'),
+select tests.fails($$update public.items set approved_at = now() where title = 'אוהל מסד-בדיקות'$$, 'owner cannot set approval');
+select tests.fails($$update public.items set views = 999 where title = 'אוהל מסד-בדיקות'$$, 'owner cannot inflate views');
+update public.items set status = 'active' where title = 'אוהל מסד-בדיקות';
+select tests.ok((select status = 'active' and approved_at is not null from public.items where title = 'אוהל מסד-בדיקות'),
                 'owner publishes: the listing goes live at once and is stamped');
 insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
   values ('tools', 'מקדחה ישר לאוויר', 5000, 'day', 1, 32.08, 34.79, 'active');
@@ -156,7 +156,7 @@ select tests.ok((select status = 'active' from public.items where title = 'מק�
 select tests.login('77777777-7777-4777-8777-777777777777');
 select tests.fails($$insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
   values ('camping', 'בלי אימות', 9000, 'day', 1, 32.08, 34.79, 'active')$$, 'publishing needs a verified account');
-update public.items set title = 'נחטף' where title = 'אוהל בדיקה';   -- RLS: matches no rows
+update public.items set title = 'נחטף' where title = 'אוהל מסד-בדיקות';   -- RLS: matches no rows
 
 select tests.login('44444444-4444-4444-8444-444444444444');
 insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
@@ -175,7 +175,7 @@ select tests.fails($$insert into public.items (category_id, title, price_agorot,
 select tests.system();
 update public.profiles set suspended_until = null where id = '44444444-4444-4444-8444-444444444444';
 select tests.ok((select media -> 0 ->> 'type' = 'image' and cover_path like '%/0.jpg'
-                 from public.search_items(p_q => 'אוהל בדיקה') limit 1), 'search returns the cover and all media');
+                 from public.search_items(p_q => 'אוהל מסד-בדיקות') s where s.id = (select v from t where k = 'item')), 'search returns the cover and all media');
 
 -- ---------------------------------------------------------------- profile photos (migration 8)
 select tests.login('11111111-1111-4111-8111-111111111111');
@@ -186,16 +186,16 @@ select tests.fails($$update public.profiles set avatar_path = '22222222-2222-422
 select tests.anon();
 select tests.ok((select owner_avatar_path = '11111111-1111-4111-8111-111111111111/a1.jpg'
                         and owner_id = '11111111-1111-4111-8111-111111111111'
-                 from public.search_items(p_q => 'אוהל בדיקה') limit 1), 'everyone sees the owner''s profile photo');
+                 from public.search_items(p_q => 'אוהל מסד-בדיקות') s where s.id = (select v from t where k = 'item')), 'everyone sees the owner''s profile photo');
 select tests.system();
 select tests.ok((select count(*) = 1 from storage.buckets where id = 'avatars' and public), 'avatars bucket is public');
 
 select tests.anon();
-select tests.ok((select count(*) = 1 from public.items where title = 'אוהל בדיקה'), 'anonymous visitors see active items');
+select tests.ok((select count(*) = 1 from public.items where title = 'אוהל מסד-בדיקות'), 'anonymous visitors see active items');
 select tests.ok((select count(*) = 0 from public.item_private), 'anonymous visitors cannot see pickup addresses');
 select tests.ok((select count(*) = 0 from public.profile_private), 'anonymous visitors cannot see phones');
 select tests.fails($$select * from public.notification_log$$, 'notification log is closed to clients');
-select tests.ok((select count(*) >= 1 from public.search_items(p_q => 'אוהל בדיקה')), 'search finds the item by text');
+select tests.ok((select count(*) >= 1 from public.search_items(p_q => 'אוהל מסד-בדיקות') s where s.id = (select v from t where k = 'item')), 'search finds the item by text');
 
 -- ---------------------------------------------------------------- booking flow
 select tests.login('22222222-2222-4222-8222-222222222222');
@@ -241,7 +241,7 @@ select tests.login('22222222-2222-4222-8222-222222222222');
 insert into public.booking_messages (booking_id, body) select v, 'תתקשר אליי 054-765-4321' from t where k = 'b1';
 select tests.ok((select body not like '%4321%' from public.booking_messages where booking_id = (select v from t where k = 'b1')),
                 'phone numbers are hidden in messages before payment');
-select tests.ok((select role = 'renter' and unread = 0 and last_message_mine and item_title = 'אוהל בדיקה'
+select tests.ok((select role = 'renter' and unread = 0 and last_message_mine and item_title = 'אוהל מסד-בדיקות'
                  from public.my_bookings((select v from t where k = 'b1'))), 'my_bookings: the renter''s own message counts as read');
 select tests.login('11111111-1111-4111-8111-111111111111');
 select tests.ok((select role = 'owner' and unread = 1 and not last_message_mine
@@ -275,9 +275,9 @@ select tests.login('33333333-3333-4333-8333-333333333333');
 select tests.fails($$select * from public.get_booking_contact((select v from t where k = 'b1'))$$, 'strangers never get contact details');
 
 select tests.anon();
-select tests.ok((select count(*) = 0 from public.search_items(p_q => 'אוהל בדיקה', p_start => public.israel_today() + 21, p_end => public.israel_today() + 21)),
+select tests.ok((select count(*) = 0 from public.search_items(p_q => 'אוהל מסד-בדיקות', p_start => public.israel_today() + 21, p_end => public.israel_today() + 21) s where s.id = (select v from t where k = 'item')),
                 'search hides items that are booked on the requested dates');
-select tests.ok((select count(*) = 1 from public.search_items(p_q => 'אוהל בדיקה', p_start => public.israel_today() + 30, p_end => public.israel_today() + 31)),
+select tests.ok((select count(*) = 1 from public.search_items(p_q => 'אוהל מסד-בדיקות', p_start => public.israel_today() + 30, p_end => public.israel_today() + 31) s where s.id = (select v from t where k = 'item')),
                 'search shows the item on free dates');
 select tests.fails($$select public.expire_overdue_bookings()$$, 'clients cannot run the expiry job');
 select tests.ok((select count(*) >= 1 from public.item_busy_ranges((select v from t where k = 'item'))),
@@ -427,7 +427,7 @@ select tests.ok((select region_id = (select region_id from public.cities where n
                 'a new locality gets the region of the nearest known city');
 
 -- ---------------------------------------------------------------- seed sanity (if seed.sql was loaded)
-select tests.ok((select count(*) = 0 or count(*) >= 36 from public.items where title <> 'אוהל בדיקה'), 'seed items present (or no seed)');
+select tests.ok((select count(*) = 0 or count(*) >= 36 from public.items where title <> 'אוהל מסד-בדיקות'), 'seed items present (or no seed)');
 
 -- ---------------------------------------------------------------- marketplace round (migration 19)
 select tests.ok(public.booking_price(10000, 50000, 'day', 3) = 30000, 'short rental: day price');
