@@ -53,6 +53,9 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
   const mine = s.items.filter(it => ownerKey(it) === key || (!isUserId(key) && legacy(it) === key));
   const prof = useProfile(mine[0]?.ownerId ?? key);
   const o = mine[0];
+  const demo = mine.some(isDemoItem);
+  // a hook: it must run before any early return below, or React crashes when the profile finishes loading
+  const realReviews = usePersonReviews(demo ? null : (o?.ownerId ?? (isUserId(key) ? key : null)));
 
   if (!o && prof === undefined) return (
     <main id="main" className="wrap item-page owner-page" aria-busy="true"><div className="owner-grid"><aside className="owner-side"><div className="owner-id"><span className="avatar avatar-xl sk" /><span className="sk sk-line" /></div></aside></div></main>
@@ -65,8 +68,6 @@ export function OwnerPage({ ownerKey: key }: { ownerKey: string }) {
   const first = prof?.first || o!.ownerFirstName;
   const photo = prof ? prof.avatar : o!.ownerAvatar;
   const city = prof?.city ?? o?.city ?? null;
-  const demo = mine.some(isDemoItem);
-  const realReviews = usePersonReviews(demo ? null : (o?.ownerId ?? (isUserId(key) ? key : null)));
   const reviews = demo && o ? personReviews(ownerKey(o), s.items) : realReviews;
   const rentals = demo ? mine.reduce((a, it) => a + it.reviews, 0) : o?.ownerRentals ?? 0;
   // badges come from rentals made through the site (lib/badges.ts); demo owners have none
