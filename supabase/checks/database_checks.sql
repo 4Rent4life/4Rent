@@ -536,5 +536,11 @@ select tests.fails($$select public.report_content('item', '999999999', 'other')$
 select tests.system();
 select tests.ok((select count(*) = 1 from public.reports where item_id is not null and status = 'open'), 'one open report is stored');
 select tests.ok((select count(*) >= 1 from public.notifications where title = 'דיווח חדש' and user_id = '88888888-8888-4888-8888-888888888888'), 'staff are told about a report');
+-- migration 29: staff accounts are screened too
+select tests.login('88888888-8888-4888-8888-888888888888');
+insert into public.items (category_id, title, price_agorot, price_unit, city_id, lat, lon, status)
+  values ('camping', 'נשק של מנהל', 9000, 'day', 1, 32.08, 34.79, 'active');
+select tests.system();
+select tests.ok((select status = 'pending_review' from public.items where title = 'נשק של מנהל'), 'a forbidden listing from a staff account is held too');
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;
