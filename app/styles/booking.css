@@ -1596,3 +1596,28 @@
     flex: 1 1 0;
   }
 }
+
+/* the price in the booking details: the total, with a small arrow that opens "units × price" */
+.bk-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bk-expand svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transition: transform .2s;
+}
+
+.bk-expand[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}

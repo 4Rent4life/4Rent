@@ -1,6 +1,7 @@
 'use client';
 // The booking details: item, dates, money, the steps, and the photos from the start of the
 // rental once the item was handed over.
+import { useState } from 'react';
 import Link from 'next/link';
 import { isOpen, rangeShort, shekels, type BookingRow } from '@/lib/booking';
 import { paymentsMode } from '@/lib/bookings-client';
@@ -12,6 +13,7 @@ import { ReportButton } from '@/components/report/ReportButton';
 
 export function Details({ b, other }: { b: BookingRow; other: string }) {
   const s = useStore();
+  const [calc, setCalc] = useState(false);
   const photo = coverOf(b, 320);
   const pct = Math.round((b.owner_fee_agorot / b.price_agorot) * 1000) / 10;   // 7.5, or 5 on a third rental
   const steps = [
@@ -36,7 +38,12 @@ export function Details({ b, other }: { b: BookingRow; other: string }) {
       <dl className="req-facts">
         <div><dt><Icon name="cal" />תאריכים</dt><dd>{rangeShort(b.first_day, b.last_day)}</dd></div>
         <div><dt>{b.role === 'owner' ? 'שוכר/ת' : 'בעל/ת הפריט'}</dt><dd>{other}</dd></div>
-        <div><dt>{b.role === 'renter' ? 'מחיר ההשכרה' : 'המחיר שקבעת'}</dt><dd>{shekels(rentalTotal)} <small>({b.units} × {shekels(Math.round(rentalTotal / b.units))})</small></dd></div>
+        <div><dt>{b.role === 'renter' ? 'מחיר ההשכרה' : 'המחיר שקבעת'}</dt><dd>
+          <button type="button" className="bk-expand" aria-expanded={calc} aria-label="איך המחיר מחושב" onClick={() => setCalc(v => !v)}>
+            {shekels(rentalTotal)}<Icon name="chev-d" />
+          </button>
+        </dd></div>
+        {calc && <div className="sub"><dt>החישוב</dt><dd>{b.units} × {shekels(Math.round(rentalTotal / b.units))}</dd></div>}
         {b.role === 'renter' ? (<>
           <div className="sub"><dt>דמי שריון באתר</dt><dd>{shekels(b.deposit_agorot)}</dd></div>
           <div className="sub"><dt>ל{other} באיסוף</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
