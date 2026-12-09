@@ -3,7 +3,7 @@
 // the booking box. The pieces live next to it in components/item/.
 import { scrollPageTo } from '@/lib/scroll';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { CAT, type Item } from '@/lib/data';
 import { supabase } from '@/lib/items';
 import { isDemoItem, itemPhotos } from '@/lib/photos';
@@ -44,7 +44,7 @@ function ItemView({ it }: { it: Item }) {
 
   // the booking box starts level with the top of the photo: measure how far the photo sits below the grid's top
   const grid = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {   // before the first paint, so the box never jumps
     const g = grid.current, top = g?.querySelector<HTMLElement>('.item-top');
     if (!g || !top) return;
     const measure = () => {
