@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useStore } from '@/lib/store';
 import { Card } from '@/components/listings/Card';
 import { Icon } from '@/components/ui/Icon';
+import { FavoriteCategories } from './FavoriteCategories';
 
 // ---------------------------------------------------------------------------
 // Favorites
@@ -15,6 +16,7 @@ export function AccountFavorites() {
   return (
     <>
       <div className="bk-head"><h1>פריטים שאהבתי</h1></div>
+      <FavoriteCategories />
       {list.length ? (
         <>
           <ul className="results-grid acc-favs">{list.map(it => <Card key={it.id} it={it} />)}</ul>

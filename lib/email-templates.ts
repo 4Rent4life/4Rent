@@ -195,6 +195,19 @@ export function itemLive(it: ItemData, first: string, link: string, base: string
   return { subject: `הפריט שלך באוויר: ${it.title}`, html, text: `${it.title} פורסם ב-4Rent. לצפייה ולשיתוף: ${link}\nלניהול הפריטים: ${base}/bookings` };
 }
 
+/** To everyone who asked "קבלו התראה כשיתפרסם פריט מתאים" for this category (and region). */
+export function categoryAlert(it: ItemData, first: string, link: string, base: string, word = ''): Mail {
+  const why = word ? `שמתאים לחיפוש ״${esc(word)}״` : `ב<b>${esc(it.category)}</b>`;
+  const html = layout('התפרסם פריט חדש שביקשת לדעת עליו', `
+    <p>${hello(first)}</p>
+    <p>התפרסם ב-4Rent פריט חדש ${why}: <b>${esc(it.title)}</b>. כדאי לבדוק לפני שמישהו אחר מזמין אותו.</p>
+    ${img(it.cover)}
+    ${facts([['מחיר', it.price], ['יישוב', it.city]])}
+    <p style="margin:14px 0 0;font-size:14px;color:#6B5A4E">קיבלת את המייל כי ביקשת התראות על ${word ? 'החיפוש' : 'הקטגוריה'}. כדי להפסיק, אפשר להסיר ${word ? 'אותו' : 'אותה'} ב״פריטים שאהבתי״ באזור האישי.</p>`,
+    { label: 'לצפייה בפריט', href: link });
+  return { subject: `פריט חדש ${word ? `ל״${word}״` : `ב${it.category}`}: ${it.title}`, html, text: `התפרסם פריט חדש ${word ? `שמתאים ל״${word}״` : `ב${it.category}`}: ${it.title} (${it.price}, ${it.city}). ${link}\nלהפסקת ההתראות: ${base}/account/favorites` };
+}
+
 // ---------------------------------------------------------------- account
 export function passwordChanged(first: string, base: string, when: string): Mail {
   const contact = contactEmail();

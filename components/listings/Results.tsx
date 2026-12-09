@@ -145,10 +145,14 @@ function FewResults({ underMap = false }: { underMap?: boolean }) {
   const [saved, setSaved] = useState(false);
   const none = s.pool.length === 0;
   const regionId = s.region.startsWith('r:') ? s.region.slice(2) : s.region.startsWith('c:') ? regionOfCity(s.region.slice(2))?.id ?? null : null;
+  // what the alert is for: the chosen category; in a free search the word that was searched
+  const word = s.cat === 'all' ? s.q.trim() : '';
+  const catId = s.cat !== 'all' ? s.cat : null;
+  const canSave = !!(word || catId);
   const save = () => s.requireLogin(async () => {
     const c = supabase();
-    if (!c) return;
-    const { error } = await c.from('search_alerts').insert({ q: s.q.trim(), category_id: s.cat === 'all' ? null : s.cat, region_id: regionId });
+    if (!c || !canSave) return;
+    const { error } = await c.from('search_alerts').insert({ q: word, category_id: catId, region_id: regionId });
     if (error && !/duplicate|unique/i.test(error.message)) { s.toast('ההתראה לא נשמרה. נסו שוב', 'err'); return; }
     setSaved(true);
     s.toast('נעדכן כשיתפרסם פריט מתאים');
@@ -160,9 +164,9 @@ function FewResults({ underMap = false }: { underMap?: boolean }) {
     <div className={`few${none ? ' is-none' : ''}${underMap ? ' few-map' : ''}`} role="status">
       <p className="few-t"><b>{none ? 'לא מצאנו פריט שמתאים בדיוק.' : 'רק מעט פריטים מתאימים.'}</b> {widen.length ? 'רוצים לראות יותר?' : ''}</p>
       {widen.length > 0 && <div className="few-btns">{widen.map(w => <button key={w.label} type="button" className="fchip" onClick={w.run}>{w.label}</button>)}</div>}
-      <button type="button" className="few-alert" disabled={saved} onClick={save}>
+      {canSave && <button type="button" className="few-alert" disabled={saved} onClick={save}>
         <Icon name={saved ? 'check' : 'bell'} />{saved ? 'נשמר. נעדכן אותך כשיתפרסם' : 'קבלו התראה כשיתפרסם פריט מתאים'}
-      </button>
+      </button>}
     </div>
   );
 }

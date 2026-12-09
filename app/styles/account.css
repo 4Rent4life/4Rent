@@ -354,6 +354,65 @@
   margin: 14px 4px 0;
 }
 
+/* favourite categories and searched words (alerts) */
+.fcat {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.fcat h2 {
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.fcat-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fcat-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 6px 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  background: #FFF9F3;
+}
+
+.fcat-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.fcat-name svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ember);
+}
+
+.fcat-del {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--body-ink);
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
 .acc-forms {
   display: flex;
   flex-direction: column;

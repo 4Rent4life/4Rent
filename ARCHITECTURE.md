@@ -43,7 +43,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `/account/bookings` | "ההשכרות שלי": current / past, answer requests, rebook | `components/booking/BookingsPage.tsx` |
 | `/account/chats` | All chats | `components/account/AccountChats.tsx` |
 | `/account/items` | "המודעות שלי": money, cards, edit (`?edit=<id>`) | `components/account/MyItemsPage.tsx` |
-| `/account/favorites` | Saved items | `components/account/AccountFavorites.tsx` |
+| `/account/favorites` | Saved items + saved alerts (categories / searched words, removable) | `components/account/AccountFavorites.tsx`, `FavoriteCategories.tsx` |
 | `/account/details` | Name, phone, photo, username change, marketing | `components/account/AccountDetails.tsx` |
 | `/bookings/[id]` | One booking: status banner, chat, pay, contact card, rating | `components/booking/BookingPage.tsx` |
 | `/bookings/[id]/pickup` | Handover and return documentation (4 steps, both sides) | `components/handover/HandoverPage.tsx` |
