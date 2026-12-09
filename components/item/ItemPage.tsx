@@ -57,10 +57,21 @@ function ItemView({ it }: { it: Item }) {
     return () => ro.disconnect();
   }, [it.id]);
 
-  // open at the top and count the view
+  // open at the top (also when coming back from the owner's profile: no browser scroll restoring) and count the view
   useEffect(() => {
-    scrollPageTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    const top = () => scrollPageTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    top();
+    // the browser restores the old position a moment after "back": keep the top until the visitor scrolls
+    let moved = false;
+    const stop = () => { moved = true; };
+    addEventListener('wheel', stop, { passive: true }); addEventListener('touchmove', stop, { passive: true }); addEventListener('keydown', stop);
+    const timer = setInterval(() => { if (!moved) top(); }, 100);
+    const end = setTimeout(() => clearInterval(timer), 1500);
     if (s.source === 'supabase') supabase()?.rpc('increment_item_views', { p_item_id: it.id }).then(() => {}, () => {});
+    return () => {
+      clearInterval(timer); clearTimeout(end);
+      removeEventListener('wheel', stop); removeEventListener('touchmove', stop); removeEventListener('keydown', stop);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [it.id]);
 
