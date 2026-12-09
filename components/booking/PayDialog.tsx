@@ -28,7 +28,7 @@ export function PayDialog({ b, other, open, onClose, onPaid }: { b: BookingRow; 
           <div className="sub"><dt>ל{other} באיסוף, ישירות</dt><dd>{shekels(b.pay_owner_agorot)}</dd></div>
           <div className="sub total"><dt>סך הכול להשכרה</dt><dd>{shekels(b.deposit_agorot + b.pay_owner_agorot)}</dd></div>
         </dl>
-        <p className="hint-sm">אחרי התשלום מקבלים את השם המלא והטלפון של {other} ואת כתובת האיסוף.</p>
+        <p className="hint-sm">אחרי התשלום מקבלים את השם המלא והטלפון של {other}, ואת כתובת האיסוף.</p>
         <p className="hint-sm">ביטול חינם עד 72 שעות מהשריון. אחר כך, לפי חוק הגנת הצרכן. אם {other} מבטל/ת, דמי השריון חוזרים אליך במלואם.</p>
         {mode === 'test'
           ? <p className="pay-test"><Icon name="help" /><span><b>מצב בדיקה:</b> לא יחויב כסף אמיתי. באתר החי ייפתח כאן דף תשלום מאובטח (כרטיס אשראי).</span></p>
