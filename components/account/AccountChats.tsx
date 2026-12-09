@@ -2,7 +2,7 @@
 // /account/chats: every booking with an open conversation, newest first.
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { chatOpen, dayMid, daysIn, daysText, type BookingRow } from '@/lib/booking';
+import { chatOpen, daysIn, daysText, rangeNum, type BookingRow } from '@/lib/booking';
 import { Avatar, StatusPill, coverOf } from '@/components/booking/BookingBits';
 import { useMineCtx } from '@/components/booking/useMine';
 import { Icon } from '@/components/ui/Icon';
@@ -54,7 +54,7 @@ function ChatRow({ r }: { r: BookingRow }) {
   const owner = r.role === 'owner';
   const name = r.other_first_name ?? (owner ? 'השוכר' : 'בעל הפריט');
   const n = daysIn(r.first_day, r.last_day);
-  const dates = r.first_day === r.last_day ? dayMid(r.first_day) : `${dayMid(r.first_day)} – ${dayMid(r.last_day)}`;
+  const dates = rangeNum(r.first_day, r.last_day);
   return (
     <li>
       <Link href={`/bookings/${r.id}`} className={`cr ${owner ? 'owner' : 'renter'}${r.unread ? ' unread' : ''}`}
@@ -71,7 +71,7 @@ function ChatRow({ r }: { r: BookingRow }) {
             <Avatar name={r.other_first_name} path={r.other_avatar_path} size={22} />
             {owner ? `בהשכרה ל${name}` : `שוכרים מ${name}`}
           </span>
-          <span className="cr-dates"><Icon name="cal" />{dates}<small> · {daysText(n)}</small></span>
+          <span className="cr-dates"><Icon name="cal" /><span>{dates} · {daysText(n)}</span></span>
         </span>
         <span className="cr-side">
           {r.unread > 0
