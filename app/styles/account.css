@@ -658,7 +658,7 @@
 .cr-dates {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;                              /* as .cr-who: the dates start where the name starts */
   color: var(--muted);
   font-size: 14px;
 }
@@ -673,6 +673,7 @@
 .cr-dates svg {
   width: 15px;
   height: 15px;
+  margin-inline: 3.5px;                  /* 22px column like the avatar above: the calendar sits under it */
   flex: none;
 }
 
