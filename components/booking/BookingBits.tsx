@@ -4,6 +4,7 @@
 import { statusInfo, type BookingRow } from '@/lib/booking';
 import { avatarUrl, mediaUrl } from '@/lib/items';
 import { itemPhoto } from '@/lib/photos';
+import { sizedPhoto } from '@/lib/photo-sizes';
 import { Icon } from '@/components/ui/Icon';
 
 export function Avatar({ name, path, size = 40 }: { name: string | null; path: string | null; size?: number }) {
@@ -18,7 +19,7 @@ export function Avatar({ name, path, size = 40 }: { name: string | null; path: s
 }
 
 export const coverOf = (r: Pick<BookingRow, 'item_cover_path' | 'item_title'>, w = 160) =>
-  r.item_cover_path ? mediaUrl(r.item_cover_path) : itemPhoto({ title: r.item_title }, w);
+  r.item_cover_path ? mediaUrl(sizedPhoto(r.item_cover_path, w)) : itemPhoto({ title: r.item_title }, w);
 
 export function StatusPill({ r }: { r: Pick<BookingRow, 'status' | 'role'> }) {
   const st = statusInfo(r.status, r.role);
