@@ -814,6 +814,19 @@
   color: #7A5A2E;
 }
 
+/* few results under the map view: as wide as the map only, not as the list beside it (map.css: 360px column + 20px gap) */
+@media (min-width:901px) {
+  .few.few-map {
+    margin-inline-end: 380px;
+  }
+}
+
+@media (min-width:901px) and (max-width:1100px) {
+  .few.few-map {
+    margin-inline-end: 320px;
+  }
+}
+
 /* few results */
 .few {
   background: #fff;

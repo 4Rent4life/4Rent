@@ -127,7 +127,7 @@ export function Results() {
         {any && view === 'map' && <div className="map-view"><MapView pool={s.pool} region={s.region} near={s.near} /></div>}
 
         {/* few results: the help comes AFTER what there is (cards or map), never before it */}
-        {s.filtersActive && s.pool.length <= 3 && !showAll && <FewResults />}
+        {s.filtersActive && s.pool.length <= 3 && !showAll && <FewResults underMap={any && view === 'map'} />}
 
         {!any && !s.filtersActive && (
           <div className="empty">
@@ -140,7 +140,7 @@ export function Results() {
 }
 
 /** Few or no results: one tap to widen the search, or an alert when something matching is listed. */
-function FewResults() {
+function FewResults({ underMap = false }: { underMap?: boolean }) {
   const s = useStore();
   const [saved, setSaved] = useState(false);
   const none = s.pool.length === 0;
@@ -157,7 +157,7 @@ function FewResults() {
   if (s.region) widen.push({ label: 'בכל הארץ', run: () => s.setPlace({ value: '', near: null }) });
   if (s.dates.start) widen.push({ label: 'בלי תאריכים', run: () => s.setDates({ start: null, end: null }) });
   return (
-    <div className={`few${none ? ' is-none' : ''}`} role="status">
+    <div className={`few${none ? ' is-none' : ''}${underMap ? ' few-map' : ''}`} role="status">
       <p className="few-t"><b>{none ? 'לא מצאנו פריט שמתאים בדיוק.' : 'רק מעט פריטים מתאימים.'}</b> {widen.length ? 'רוצים לראות יותר?' : ''}</p>
       {widen.length > 0 && <div className="few-btns">{widen.map(w => <button key={w.label} type="button" className="fchip" onClick={w.run}>{w.label}</button>)}</div>}
       <button type="button" className="few-alert" disabled={saved} onClick={save}>
