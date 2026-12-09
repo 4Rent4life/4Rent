@@ -1,0 +1,1632 @@
+/* Bookings: the list, one booking (chat, next step, payment, contact, details) and
+   pickup day.
+   Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
+
+/* the booking card shades, light to dark: chips, note, waiting bar */
+:root {
+  --bk-chip: #FFF1E5;
+  --bk-note: #F7E8DB;
+  --bk-bar: #F9DCCB;
+}
+
+/* pages */
+.bk-page {
+  padding-block: 8px 60px;
+  min-height: 60vh;
+}
+
+.bk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 22px 0 18px;
+}
+
+.bk-head h1 {
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-size: clamp(1.7rem,1.3rem + 1.2vw,2.3rem);
+  margin: 0;
+}
+
+.bk-tabs {
+  display: inline-flex;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 4px;
+  gap: 4px;
+  box-shadow: var(--shadow-1);
+}
+
+.bk-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  font-size: 15.5px;
+  color: var(--muted);
+}
+
+.bk-tabs button[aria-selected="true"] {
+  background: var(--navy);
+  color: #fff;
+}
+
+.bk-tabs button[aria-selected="true"] .pill-count {
+  background: #fff;
+  color: var(--ember-dark);
+}
+
+.bk-sub {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--muted);
+  margin: 22px 4px 8px;
+  letter-spacing: .2px;
+}
+
+.bk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* wide screens: two cards side by side instead of one long narrow column */
+@media (min-width: 1100px) {
+  .bk-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+  }
+}
+
+.bk-row {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  transition: border-color .15s,box-shadow .15s;
+}
+
+.bk-row:hover {
+  border-color: #E3CDB8;
+  box-shadow: var(--shadow-2);
+}
+
+.bk-row.ask {
+  border-color: #F0C3A2;
+  background: linear-gradient(#FFF8F2,#fff 60%);
+}
+
+.bk-list.muted .bk-row {
+  box-shadow: none;
+  opacity: .86;
+}
+
+/* a booking card: header (photo, name, who), chips, note, status bar; every part full width */
+.bk-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.bk-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bk-thumb {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--peach);
+  display: grid;
+  place-items: center;
+  color: var(--ember);
+}
+
+.bk-thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.bk-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bk-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bk-top b {
+  font-size: 16.5px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bk-top small {
+  color: var(--muted);
+  font-size: 13px;
+  flex: none;
+}
+
+.bk-row.unread .bk-top small {
+  color: var(--ember-dark);
+  font-weight: 800;
+}
+
+/* who the other side is (small photo + name): one line */
+.bk-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--body-ink);
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the chips: dates, the other request on the same dates, the renter's record; one background for all */
+.bk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 6px;
+}
+
+.bk-item, .bk-clash, .bk-renter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  background: var(--bk-chip);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* every chip stretches to fill its row, so each row ends flush with the note and the status bar */
+.bk-item, .bk-clash {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* the renter's record is long: its own line */
+.bk-renter {
+  flex: 1 0 100%;
+  justify-content: center;
+  white-space: normal;
+}
+
+.bk-item {
+  color: var(--navy);
+}
+
+.bk-clash {
+  color: var(--ember-dark);
+}
+
+.bk-renter {
+  color: var(--teal);
+}
+
+.bk-item svg, .bk-clash svg, .bk-renter svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* the renter's note: a shade darker than the chips, lighter than the status bar */
+.bk-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--bk-note);
+  font-size: 15px;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+  align-items: center;
+  text-align: center;
+}
+
+.bk-note small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bk-note small svg {
+  width: 15px;
+  height: 15px;
+}
+
+.bk-row.unread .bk-note > span {
+  font-weight: 700;
+}
+
+/* the one status line: what it is and, for a waiting request, how long is left */
+.bk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bk-bar svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.bk-bar i {
+  font-style: normal;
+  opacity: .6;
+}
+
+.bk-bar.wait {
+  background: var(--bk-bar);
+  color: var(--ember-dark);
+}
+
+.bk-bar.ok {
+  background: var(--teal-soft);
+  color: #17604F;
+}
+
+.bk-bar.bad {
+  background: #F4F1EC;
+  color: #6B5A4E;
+}
+
+.bk-bar.done {
+  background: #EEF1F7;
+  color: var(--navy);
+}
+
+.bk-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+/* the same 12px between every row of the card, including the one above the buttons */
+.bk-main:has(+ .bk-actions) {
+  padding-bottom: 12px;
+}
+
+.bk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 3px 10px 3px 9px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+
+.bk-pill svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+}
+
+.bk-pill.wait {
+  background: #FFF0E2;
+  color: #9A4A12;
+}
+
+.bk-pill.ok {
+  background: var(--teal-soft);
+  color: #17604F;
+}
+
+.bk-pill.bad {
+  background: #F4F1EC;
+  color: #6B5A4E;
+}
+
+.bk-pill.done {
+  background: #EEF1F7;
+  color: var(--navy);
+}
+
+.bk-empty {
+  text-align: center;
+  max-width: 420px;
+  margin: 48px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.bk-empty h1, .bk-empty h2 {
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.bk-empty p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.bk-empty-ic {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--peach);
+  color: var(--ember);
+  display: grid;
+  place-items: center;
+}
+
+.bk-empty-ic svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* one booking */
+.bk-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 340px;
+  gap: 22px;
+  align-items: start;
+}
+
+.chat-shell {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: min(760px,calc(100dvh - 170px));
+  min-height: 480px;
+}
+
+.chat-shell.sk {
+  height: 520px;
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.chat-back {
+  display: none;
+}
+
+.chat-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+}
+
+.chat-who:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chat-who-txt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-who b {
+  font-size: 17px;
+}
+
+.chat-who-txt span {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the status banner in a booking: the contact card goes under the text, never beside it */
+.next-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.55;
+  flex-wrap: wrap;
+}
+
+.next-step > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.next-step p {
+  margin: 0;
+  flex: 1;
+}
+
+.next-step.wait {
+  background: #FFF6EE;
+  color: #7A3B0E;
+}
+
+.next-step.ok {
+  background: var(--teal-soft);
+  color: #17604F;
+}
+
+.next-step.closed {
+  background: #F6F3EF;
+  color: var(--body-ink);
+}
+
+.next-step.ask {
+  flex-direction: column;
+  align-items: stretch;
+  background: linear-gradient(#FFF3E8,#FFF9F4);
+  color: var(--navy);
+}
+
+.ns-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 8px;
+  color: var(--ember-dark);
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.ns-left svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ns-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ns-actions .btn-primary {
+  min-height: 46px;
+  font-size: 16px;
+}
+
+.ns-actions .btn-ghost {
+  min-height: 46px;
+}
+
+.chat {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #F4EEE6;
+  background-image: radial-gradient(rgba(160,110,60,.09) 1px,transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+.chat-log {
+  list-style: none;
+  margin: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120,80,40,.25) transparent;
+}
+
+.chat-log:focus-visible {
+  outline: 3px solid var(--apricot);
+  outline-offset: -3px;
+}
+
+.chat-day, .chat-event {
+  align-self: stretch;
+  margin: 10px 0 6px;
+  text-align: center;
+}
+
+.chat-day span {
+  display: inline-block;
+  background: rgba(255,255,255,.92);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 9px;
+  box-shadow: 0 1px 1px rgba(0,0,0,.06);
+}
+
+.chat-event span {
+  display: inline-block;
+  background: #FFF7D6;
+  color: #5C4A12;
+  font-size: 13px;
+  padding: 5px 12px;
+  border-radius: 9px;
+  max-width: 88%;
+  box-shadow: 0 1px 1px rgba(0,0,0,.05);
+}
+
+.chat-event.ok span {
+  background: #DDF2E8;
+  color: #155B4A;
+}
+
+.chat-event.bad span {
+  background: #F1ECE6;
+  color: #6B5A4E;
+}
+
+.bubble {
+  position: relative;
+  max-width: min(78%,520px);
+  padding: 7px 10px 6px;
+  border-radius: 14px;
+  box-shadow: 0 1px 1px rgba(60,30,0,.10);
+  font-size: 15.5px;
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bubble.theirs {
+  align-self: flex-start;
+  background: #fff;
+  border-start-start-radius: 4px;
+}
+
+.bubble.mine {
+  align-self: flex-end;
+  background: #DCF3E6;
+  border-start-end-radius: 4px;
+}
+
+.bubble.failed {
+  background: #FBE3E0;
+}
+
+.bubble-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  font-size: 11.5px;
+  color: #7C8A84;
+  margin-top: 1px;
+  direction: ltr;
+}
+
+.bubble.theirs .bubble-meta {
+  color: #9A8D82;
+}
+
+.bubble .tick {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.4;
+}
+
+.bubble .tick.read {
+  color: #2B8FD6;
+}
+
+.bubble-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  color: #B3261E;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 0 0;
+  cursor: pointer;
+}
+
+.bubble-retry svg {
+  width: 14px;
+  height: 14px;
+}
+
+.chat-below {
+  position: absolute;
+  bottom: 80px;
+  inset-inline-start: 50%;
+  transform: translateX(50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-2);
+}
+
+.chat-below .down {
+  width: 16px;
+  height: 16px;
+  transform: rotate(-90deg);
+}
+
+.composer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #F4EEE6;
+  border-top: 1px solid rgba(0,0,0,.04);
+}
+
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  padding: 11px 16px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  max-height: 132px;
+  box-shadow: 0 1px 1px rgba(0,0,0,.06);
+}
+
+.composer textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ember);
+}
+
+.send-btn {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ember);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition: transform .12s ease,opacity .15s;
+}
+
+.send-btn svg {
+  width: 22px;
+  height: 22px;
+  transform: scaleX(-1);
+}
+
+.send-btn:disabled {
+  opacity: .45;
+}
+
+.send-btn:not(:disabled):active {
+  transform: scale(.92);
+}
+
+.composer-hint {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding-inline-start: 6px;
+}
+
+.composer-hint svg {
+  width: 13px;
+  height: 13px;
+}
+
+.composer.closed {
+  display: block;
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+  text-align: center;
+  background: #F4EEE6;
+}
+
+.composer.closed svg {
+  width: 17px;
+  height: 17px;
+  vertical-align: -3px;
+  margin-inline-end: 6px;
+}
+
+.bk-side {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bk-details {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: 6px 18px 18px;
+}
+
+.bk-details summary {
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-size: 1.2rem;
+  padding: 12px 0 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bk-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.bk-details summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-inline-end: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform .2s;
+  margin-inline-end: 4px;
+}
+
+.bk-details[open] summary::after {
+  transform: rotate(-135deg);
+}
+
+.bk-det {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bk-det-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  padding: 8px;
+  border-radius: var(--r-md);
+  background: var(--page);
+}
+
+.bk-det-item img {
+  width: 72px;
+  height: 54px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: none;
+}
+
+.bk-det-item span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bk-det-item small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.bk-det-item small svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-inline-start: -3px;   /* the pin's drawing has 3px of air at its edge: its edge lines up with the title's first letter */
+}
+
+/* the whole row is the link to the item: the chevron at the far end says so */
+.bk-det-item > svg {
+  margin-inline-start: auto;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--muted);
+}
+
+.bk-det-item b {
+  font-size: 16px;
+}
+
+/* the dates stay on one line, level with their label */
+.bk-det .req-facts dd {
+  white-space: nowrap;
+}
+
+.bk-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.bk-steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.bk-steps li.done {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.bk-steps li small {
+  font-weight: 500;
+}
+
+.bk-steps .dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  z-index: 1;
+}
+
+.bk-steps li.done .dot {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+
+.bk-steps .dot svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+
+.bk-steps li + li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 10px;
+  top: -10px;
+  height: 20px;
+  width: 2px;
+  background: var(--line);
+}
+
+.bk-steps li.done + li.done::before {
+  background: var(--teal);
+}
+
+@media (max-width:900px) {
+  .bk-grid {
+    grid-template-columns: 1fr;
+  }
+  .bk-side {
+    position: static;
+    order: -1;
+  }
+  .bk-details:not([open]) {
+    padding-bottom: 6px;
+  }
+}
+
+@media (max-width:600px) {
+  .bk-one {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+    max-width: none;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    background: var(--page);
+    padding-top: calc(6px + env(safe-area-inset-top));
+  }
+  .bk-one .crumbs {
+    display: none;
+  }
+  .chat-shell {
+    border-radius: 18px;
+    height: calc(100dvh - 140px);
+    min-height: 420px;
+  }
+  .chat-back {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    margin-inline-start: -8px;
+  }
+  .chat-head {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .chat-head .bk-pill {
+    display: none;
+  }
+  .bubble {
+    max-width: 86%;
+  }
+  .bk-head {
+    margin-top: 14px;
+  }
+  .bk-tabs {
+    width: 100%;
+  }
+  .bk-tabs button {
+    flex: 1;
+    justify-content: center;
+    font-size: 14px;
+    padding: 0 6px;
+  }
+  .bk-thumb {
+    width: 64px;
+    height: 64px;
+  }
+  .bk-actions > * {
+    flex: 1 1 0;                         /* two equal buttons, each label on one line */
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+}
+
+.bk-none {
+  margin: 0 4px 6px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--r-md);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* payment + contact (booking page) */
+.pay-test {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: #FFF4D6;
+  color: #6B4A0C;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.pay-test svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  width: 100%;
+}
+
+.contact-card.sk {
+  min-height: 70px;
+}
+
+.contact-card .cc-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: var(--body-ink);
+}
+
+.contact-card .cc-row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.contact-card svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.next-step > p > svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  margin-inline-end: 4px;
+}
+
+/* icon + text: the text lines all start at the same edge (hanging indent), not under the icon */
+.next-step > p.ns-hang {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.next-step > p.ns-hang > svg {
+  flex: none;
+  margin-top: 3px;
+  vertical-align: baseline;
+  margin-inline-end: 0;
+}
+
+/* bookings list: enter-the-chat button */
+.bk-chat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bk-chat-btn .pill-count {
+  margin-inline-start: 2px;
+}
+
+/* the handover page's cards (PayCard) and the start photos grid (StartPhotos) */
+.pk-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pk-card h2 {
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-size: 1.25rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.pk-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--body);
+  font-size: 13.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: #F4F1EC;
+  color: var(--muted);
+}
+
+.pk-ok.yes {
+  background: var(--teal-soft);
+  color: #17604F;
+}
+
+.pk-ok svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pk-media {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(110px,1fr));
+  gap: 10px;
+}
+
+.pk-media li {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--peach);
+}
+
+.pk-media img, .pk-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pk-media a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pk-none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.pk-pay {
+  margin-top: 16px;
+  border-color: #BFE3D6;
+  background: linear-gradient(#F2FAF6,#fff 70%);
+}
+
+.pk-pay .amount {
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-size: 2rem;
+  color: var(--navy);
+  margin: 0;
+}
+
+
+
+.pk-marks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pk-marks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.pk-marks li.done {
+  color: #17604F;
+}
+
+.pk-marks svg {
+  width: 17px;
+  height: 17px;
+}
+
+.pk-marks small {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.pk-pay > .btn-primary {
+  align-self: flex-start;
+}
+
+.pk-card .btn-primary:disabled:not([aria-busy="true"]) {
+  opacity: .45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (max-width:600px) {
+  /* phones: the booking chat fills the screen like a messaging app; only the conversation scrolls */
+  html:has(.bk-one), body:has(.bk-one) {
+    overflow: hidden;
+    height: 100%;
+    overscroll-behavior: none;
+  }
+  body:has(.bk-one) .site-header, body:has(.bk-one) .site-footer, body:has(.bk-one) .bnav {
+    display: none;
+  }
+  .bk-one .bk-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;                /* every part is exactly the screen width, never wider */
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+  }
+  .bk-one .bk-side {
+    flex: none;
+    display: none;
+  }
+  .bk-one .bk-details[open] {
+    max-height: 42dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .bk-one .chat-shell {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .bk-one .chat-log {
+    touch-action: pan-y;
+  }
+}
+
+/* booking page: cancelling is a small grey link at the very bottom */
+.bk-cancel {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.bk-cancel button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 40px;
+  padding: 0 10px;
+}
+
+.bk-cancel button:hover {
+  color: #B3261E;
+}
+
+/* booking page on phones: a small "פרטים" button in the chat header opens the details as a sheet */
+.chat-info {
+  display: none;
+}
+
+@media (max-width:600px) {
+  .chat-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    border: 1px solid var(--line);
+    background: var(--peach);
+    color: var(--navy);
+    border-radius: var(--r-pill);
+    height: 38px;
+    padding: 0 12px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .chat-info svg {
+    width: 18px;
+    height: 18px;
+  }
+  .chat-head .bk-role {
+    display: none;
+  }
+}
+
+.next-step:not(.ask) > .contact-card {
+  flex: 1 0 100%;
+}
+
+@media (max-width:600px) {
+  .bk-one .next-step {
+    padding: 10px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    gap: 8px;
+  }
+  .bk-one .next-step .ns-actions .btn-primary {
+    min-height: 42px;
+    font-size: 15px;
+  }
+  .bk-one .contact-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    padding: 8px 12px;
+    margin-top: 4px;
+  }
+  .bk-one .contact-card > b {
+    flex: 1 0 100%;
+    font-size: 14px;
+  }
+  .bk-one .contact-card .cc-row {
+    gap: 14px;
+    font-size: 14px;
+  }
+}
+
+.stars-input {
+  display: flex;
+  gap: 4px;
+  direction: ltr;
+  justify-content: flex-end;
+}
+
+.stars-input button {
+  border: 0;
+  background: none;
+  padding: 4px;
+  color: #D9CFC5;
+  min-width: 40px;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+.stars-input button svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.6;
+}
+
+.stars-input button.on {
+  color: #F2A33A;
+}
+
+.stars-input button.on svg {
+  fill: currentColor;
+}
+
+/* the approve dialog: other waiting requests will be declined */
+.ap-clash {
+  background: var(--peach);
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--ember-dark);
+  font-weight: 600;
+}
+
+/* the approve dialog's two buttons: one under the other, as wide as the dialog (symmetric in the middle),
+   pinned to the bottom of the dialog so they are always in view while the text above scrolls */
+.ap-actions {
+  flex-direction: column;
+  align-items: stretch;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 -24px -24px;
+  gap: 8px;
+  padding: 12px 24px calc(16px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+/* the terms checkbox lives in the pinned part: a slimmer row, so the text above keeps room */
+.ap-actions .hd-tick {
+  align-items: center;
+  min-height: 0;
+  padding: 10px 14px;
+  gap: 12px;
+}
+
+.ap-actions .hd-tick-txt {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.ap-actions .hd-tick-box {
+  margin-top: 0;
+}
+
+
+.ap-actions .btn-primary,
+.ap-actions .btn-ghost {
+  width: 100%;
+  justify-content: center;
+}
+
+.ap-clash svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
+
+.chat-who-txt .chat-rec {
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: normal;                   /* the whole line shows (wraps), never cut with … */
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* which side I am in a booking: navy outline for "I rent it out", ember outline for "I rent it" */
+.bk-role {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid currentColor;
+  white-space: nowrap;
+}
+
+.bk-role.owner {
+  color: var(--navy);
+}
+
+.bk-role.renter {
+  color: var(--ember-dark);
+}
+
+/* wide screens: the dates and the status sit on one row (each keeps its own background), the
+   note goes under them; the row is as wide as the buttons below */
+@media (min-width: 1100px) {
+  .bk-main {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .bk-id, .bk-note {
+    flex: 1 0 100%;
+  }
+
+  .bk-chips, .bk-bar {
+    order: 1;
+    box-sizing: border-box;
+    flex: 0 0 calc(50% - 6px);
+    min-width: 0;
+  }
+
+  .bk-chips {
+    align-content: flex-start;
+  }
+
+  .bk-note {
+    order: 2;
+  }
+
+  /* a request carries more chips (the other request, the renter's record): rows of their own */
+  .bk-row.ask .bk-chips, .bk-row.ask .bk-bar {
+    flex: 1 0 100%;
+  }
+
+  /* the dates and the status are the same height, and the buttons span the same width as the row above */
+  .bk-item, .bk-bar {
+    box-sizing: border-box;
+    height: 42px;
+    min-height: 0;
+    padding-block: 0;
+    border-radius: var(--r-pill);
+  }
+
+  .bk-actions > * {
+    flex: 1 1 0;
+  }
+}
+
+/* the price in the booking details: the total, with a small arrow that opens "units × price" */
+.bk-expand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* the arrow hangs outside the price, so the price lines up with every other value */
+.bk-expand svg {
+  position: absolute;
+  inset-inline-end: calc(100% + 4px);
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  color: var(--muted);
+  transition: transform .2s;
+}
+
+.req-facts .bk-calc {
+  justify-content: flex-end;
+}
+
+.bk-expand[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}

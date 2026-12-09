@@ -1,0 +1,420 @@
+/* The dialog frame (components/ui/Modal) and the small dialogs: "יש להתחבר קודם",
+   confirmations, share, legal texts; the publish form's fields.
+   Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
+
+/* ---------- dialogs ---------- */
+.modal {
+  border: 0;
+  padding: 0;
+  border-radius: var(--r-lg);
+  width: min(560px,calc(100% - 32px));
+  box-shadow: var(--shadow-2);
+  color: var(--navy);
+  overflow: hidden auto;   /* scrolls up and down only, never sideways */
+  overscroll-behavior: contain;
+}
+
+.modal::backdrop {
+  background: rgba(30,51,84,.55);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .modal[open] {
+    animation: pop .28s var(--ease);
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+}
+
+.modal-close-form {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 2;
+  margin: 0;
+}
+
+.modal-x {
+  background: #fff;
+}
+
+.modal-body {
+  padding: 0 0 24px;
+}
+
+.m-note {
+  font-size: 14px;
+  color: var(--muted);
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.m-note + .m-note {
+  margin-top: 8px;
+}
+
+.m-note svg {
+  width: 18px;
+  height: 18px;
+  color: var(--teal);
+  margin-top: 2px;
+}
+
+.publish-form {
+  padding: 28px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.publish-form h2 {
+  font-size: 1.6rem;
+  padding-inline-end: 40px;
+}
+
+/* ---------- login gate + login ---------- */
+.modal-sm {
+  width: min(440px,calc(100% - 32px));
+}
+
+.gate {
+  padding: 32px 28px 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.gate-ic {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--peach);
+  color: var(--ember);
+  display: grid;
+  place-items: center;
+}
+
+.gate-ic svg {
+  width: 30px;
+  height: 30px;
+}
+
+.gate h2 {
+  font-size: 1.6rem;
+}
+
+.gate p {
+  color: var(--body-ink);
+}
+
+.gate-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.gate-actions form {
+  margin: 0;
+}
+
+.gate-actions .btn-ghost {
+  min-height: 52px;
+}
+
+.gate-signup {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---- Legal documents ---- */
+.modal.legal {
+  width: min(760px,calc(100vw - 24px));
+  max-height: min(88vh,900px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.legal-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 18px 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.legal-top h2 {
+  font-size: 1.5rem;
+}
+
+.legal-tabs {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.legal-tabs button {
+  border: 0;
+  background: none;
+  padding: 10px 12px;
+  font-weight: 700;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+
+.legal-tabs button.is-on {
+  color: var(--navy);
+  border-bottom-color: var(--ember);
+}
+
+.legal-body {
+  overflow: auto;
+  padding: 18px 22px 26px;
+  line-height: 1.7;
+  color: var(--navy);
+}
+
+.legal-body section {
+  margin-top: 18px;
+}
+
+.legal-body h3 {
+  font-size: 1.08rem;
+  margin-bottom: 4px;
+}
+
+.legal-body p {
+  margin: 6px 0;
+  max-width: 68ch;
+}
+
+.legal-body ul {
+  margin: 6px 0;
+  padding-inline-start: 20px;
+  max-width: 68ch;
+}
+
+.legal-body li {
+  margin: 4px 0;
+}
+
+.legal-lead {
+  font-size: 1.05rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.legal-date {
+  margin-top: 26px !important;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.legal-body .link-btn {
+  font-size: inherit;
+  padding: 0;
+  min-height: 0;
+}
+
+/* share */
+.modal.share {
+  width: min(420px,calc(100vw - 24px));
+}
+
+.share-body {
+  padding: 22px 22px 20px;
+}
+
+.share-body h2 {
+  font-size: 1.4rem;
+  margin-bottom: 14px;
+}
+
+.share-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--page);
+  margin-bottom: 10px;
+}
+
+.share-item img, .share-ph {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--peach);
+}
+
+.share-item div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.share-item b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-item span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.share-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.share-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.share-opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 4px;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--navy);
+  text-decoration: none;
+  text-align: start;
+  border-radius: 12px;
+}
+
+.share-opt:hover {
+  background: var(--page);
+}
+
+.share-ic {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--page);
+  color: var(--navy);
+}
+
+.share-ic svg {
+  width: 22px;
+  height: 22px;
+}
+
+.share-ic.wa {
+  background: #E3F7EA;
+  color: #178C47;
+}
+
+.share-ic.sms {
+  background: #E7EEFC;
+  color: #2A55AD;
+}
+
+.share-ic.mail {
+  background: var(--peach);
+  color: var(--ember-dark);
+}
+
+.share-ic.link.done {
+  background: #E3F7EA;
+  color: #178C47;
+}
+
+.share-url {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--page);
+  font-size: 13px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gate-ic.danger {
+  background: #FDE9E7;
+  color: #B3261E;
+}
+
+/* "are you sure?" for risky steps: back is the main button, the risky action a quiet link */
+.gate-actions.stack {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  gap: 4px;
+}
+
+.gate-actions.stack .btn-primary {
+  min-height: 52px;
+}
+
+.gate-risky {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 44px;
+  padding: 0 10px;
+}
+
+.gate-risky:hover {
+  color: #B3261E;
+}
+
+.modal.sheet .sheet-body {
+  padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+}
+
+.modal.sheet h2 {
+  font-size: 1.35rem;
+  margin-bottom: 12px;
+  padding-inline-end: 44px;
+}
+
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+
+@media (max-width:600px) {
+  .modal.sheet {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 82dvh;
+    border-radius: 24px 24px 0 0;
+  }
+  .modal.sheet[open] {
+    animation: sheet-up .3s var(--ease);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .modal.sheet[open] {
+    animation: none;
+  }
+}

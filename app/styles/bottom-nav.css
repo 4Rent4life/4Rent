@@ -1,0 +1,111 @@
+/* The phone bottom bar (760px and narrower). The only place that styles it.
+   Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
+
+/* the sheet and its dimmed backdrop go over the header and the bottom bar */
+body:has(.is-sheet) .bnav {
+  visibility: hidden;
+}
+
+/* phones: the bottom bar hugs Safari's toolbar (labels sit low, almost no padding under them) */
+/* phones: bottom bar, final: one even row (every icon sits in the same 28px box, so all
+   labels share one line) and a shorter bar overall */
+/* phones: bottom bar 57px (user's choice) — 2px more above the icons, 2px more under the labels */
+/* phones: bigger icons in the bottom bar (26px in a 30px box), slimmer padding so the bar stays compact */
+/* phones: bottom bar, bigger icons (28px) and labels (13px), minimal white above/below them */
+/* phones: bottom bar, level. Every item gets the same 32px icon box with its shape centred in
+   it; the filled shapes (photo, + pill) are drawn a little smaller than the box because line
+   icons have empty space around their strokes, so all five look the same size and height. */
+/* ===== phones: the bottom bar (this block is the only place that styles it) =====
+   Five equal columns. Each item = a fixed 32px icon box + a label, both centred, so the
+   icons and labels sit on one line whatever is inside (line icon, the + pill, a photo). */
+.bnav {
+  display: none;
+}
+
+@media (max-width:760px) {
+  .bnav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 70;
+    margin: 0;
+    padding: 4px 0 max(2px, calc(env(safe-area-inset-bottom) - 28px));
+    background: #fff;
+    border-top: 1px solid #E6D3BF;
+    box-shadow: 0 -1px 0 rgba(30,51,84,.04),0 -6px 16px rgba(30,51,84,.10);
+  }
+  .bnav-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    text-decoration: none;
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .bnav-icon {
+    position: relative;
+    width: 52px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .bnav-icon > svg {
+    width: 29px;
+    height: 29px;
+    flex: none;
+  }
+  .bnav-plus {
+    width: 52px;
+    height: 30px;
+    border-radius: 99px;
+    background: var(--ember);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bnav-plus svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2.4;
+  }
+  .bnav-av {
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+  .bnav-label {
+    display: block;
+    font-size: 13.5px;
+    line-height: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .bnav-item[aria-current="page"] {
+    color: var(--ember);
+  }
+  .bnav .count {
+    position: absolute;
+    top: -3px;
+    left: 6px;
+    right: auto;
+  }
+}

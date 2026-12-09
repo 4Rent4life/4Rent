@@ -29,10 +29,11 @@ export async function emailForUsername(username: string): Promise<string | null>
   return (data as string | null) ?? null;
 }
 
-// Simple fixed-window rate limit. Per server instance only (serverless instances
-// don't share memory), so it slows guessing down; Supabase Auth has its own limits on top.
+// Rate limit shared by every server instance: the count lives in the database (rate_hit,
+// migration 26). If the database cannot be reached it falls back to a count in this instance's
+// memory, so a database hiccup never blocks sign-in and the limit still slows guessing down.
 const hits = new Map<string, { n: number; until: number }>();
-export function limited(key: string, max: number, windowMs: number): boolean {
+function limitedHere(key: string, max: number, windowMs: number): boolean {
   const now = Date.now();
   const h = hits.get(key);
   if (!h || h.until < now) { hits.set(key, { n: 1, until: now + windowMs }); return false; }
@@ -41,20 +42,17 @@ export function limited(key: string, max: number, windowMs: number): boolean {
   return h.n > max;
 }
 
+/** true = too many tries for this key inside the window. */
+export async function limited(key: string, max: number, windowMs: number): Promise<boolean> {
+  const a = admin();
+  if (a) {
+    const { data, error } = await a.rpc('rate_hit', { p_key: key, p_max: max, p_window_seconds: Math.ceil(windowMs / 1000) });
+    if (!error && typeof data === 'boolean') return data;
+  }
+  return limitedHere(key, max, windowMs);
+}
+
 export const clientIp = (req: Request) =>
   req.headers.get('x-nf-client-connection-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-
-/** Email to the site staff (Resend). Silently skipped when not configured. */
-export async function emailStaff(subject: string, html: string) {
-  const key = process.env.RESEND_API_KEY, to = process.env.ADMIN_EMAIL;
-  if (!key || !to) { console.warn('emailStaff: RESEND_API_KEY or ADMIN_EMAIL not set, alert not sent'); return false; }
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.ALERT_FROM || '4Rent <onboarding@resend.dev>', to: to.split(',').map(s => s.trim()), subject, html }),
-  });
-  if (!r.ok) console.error('emailStaff failed:', r.status, await r.text().catch(() => ''));
-  return r.ok;
-}
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));

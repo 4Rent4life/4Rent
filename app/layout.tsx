@@ -1,20 +1,25 @@
+// The frame of every page: fonts, the icon sprite, the store (StoreProvider) with the
+// listings loaded once, header, footer, phone bottom bar and the site-wide dialogs.
 import type { Metadata, Viewport } from 'next';
-import { Assistant, Secular_One } from 'next/font/google';
-import { IconSprite } from '@/components/Icon';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { Dialogs } from '@/components/Dialogs';
-import { Toast } from '@/components/Toast';
-import { LocationPrompt } from '@/components/LocationPrompt';
+import { Rubik } from 'next/font/google';
+import { IconSprite } from '@/components/ui/Icon';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
+import { Dialogs } from '@/components/layout/Dialogs';
+import { EventPopup } from '@/components/booking/EventPopup';
+import { Toast } from '@/components/layout/Toast';
+import { LocationPrompt } from '@/components/layout/LocationPrompt';
+import { BottomNav } from '@/components/layout/BottomNav';
+import { ScrollKeeper } from '@/components/layout/ScrollKeeper';
 import { loadItems } from '@/lib/items';
 import { StoreProvider } from '@/lib/store';
 import './globals.css';
 
-const assistant = Assistant({ subsets: ['hebrew', 'latin'], weight: ['400', '600', '700', '800'], variable: '--font-assistant', display: 'swap' });
-const secular = Secular_One({ subsets: ['hebrew', 'latin'], weight: '400', variable: '--font-secular', display: 'swap' });
+// the one font of the site (user decision 2026-12-06): headings, body text, buttons; the weights the CSS uses
+const rubik = Rubik({ subsets: ['hebrew', 'latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-rubik', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: '4Rent · השכרת פריטים בין אנשים',
+  title: '4Rent',
   description: '4Rent – שוכרים ומשכירים ציוד בין אנשים בכל הארץ: קמפינג, סקי, אלקטרוניקה, צילום, כלי עבודה ועוד. חיפוש לפי אזור ותאריכים, תצוגת מפה ואישור זמינות לפני תשלום.',
   icons: { icon: '/logo.jpeg' },
   // Pre-launch: keep the site out of search engines. Remove at the public launch.
@@ -29,7 +34,11 @@ export const revalidate = 60;
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { items, source } = await loadItems();
   return (
-    <html lang="he" dir="rtl" className={`${assistant.variable} ${secular.variable}`}>
+    <html lang="he" dir="rtl" className={rubik.variable} suppressHydrationWarning>
+      <head>
+        {/* the colour-theme test is over: forget a theme a browser may still remember */}
+        <script dangerouslySetInnerHTML={{ __html: "try{localStorage.removeItem('4rent:theme')}catch(e){}" }} />
+      </head>
       <body>
         <a className="skip" href="#main">דילוג לתוכן הראשי</a>
         <IconSprite />
@@ -39,7 +48,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <Dialogs />
           <Toast />
+          <EventPopup />
           <LocationPrompt />
+          <BottomNav />
+          <ScrollKeeper />
         </StoreProvider>
       </body>
     </html>

@@ -1,0 +1,433 @@
+/* "איך זה עובד" guide dialog: steps, trust, owners.
+   Part of the site's CSS: app/globals.css imports every file in app/styles/ in a fixed order. */
+
+/* ---------- trust ---------- */
+.trust {
+  padding-block: 72px;
+  background: var(--navy);
+  color: #fff;
+}
+
+.trust h2 {
+  color: #fff;
+}
+
+.trust-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 40px;
+}
+
+.layers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.layers li {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255,255,255,.14);
+}
+
+.layers li:last-child {
+  border-bottom: 0;
+}
+
+.layers svg {
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  color: #5FD1AE;
+}
+
+.layers p {
+  color: #D5DEEB;
+  margin-top: 2px;
+}
+
+.promises {
+  background: #fff;
+  color: var(--navy);
+  border-radius: var(--r-lg);
+  padding: 28px;
+  align-self: start;
+}
+
+.promises h3 {
+  font-size: 1.35rem;
+  margin-bottom: 10px;
+}
+
+.promises ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.promises li {
+  display: flex;
+  gap: 12px;
+}
+
+.promises li svg {
+  margin-top: 3px;
+  color: var(--teal);
+}
+
+.promises p {
+  color: var(--body-ink);
+}
+
+/* ---------- owners ---------- */
+.owners {
+  padding-block: 80px;
+  background: var(--peach);
+}
+
+.owners p {
+  margin-top: 14px;
+  max-width: 34em;
+  color: var(--body-ink);
+}
+
+.ticks {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.ticks li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.ticks svg {
+  color: var(--teal);
+  stroke-width: 2.6;
+  width: 20px;
+  height: 20px;
+}
+
+.owner-card {
+  background: #fff;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transform: rotate(-1.5deg);
+}
+
+.oc-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.oc-head div {
+  display: flex;
+  flex-direction: column;
+}
+
+.oc-head span:not(.avatar) {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.oc-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--page);
+  border-radius: var(--r-sm);
+  font-weight: 600;
+}
+
+.oc-req {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border: 2px solid var(--apricot);
+  border-radius: var(--r-md);
+}
+
+.oc-req div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.oc-req div span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.oc-req svg {
+  color: var(--ember);
+}
+
+.oc-btn {
+  background: var(--teal);
+  color: #fff;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  font-size: 15px;
+}
+
+.steps {
+  list-style: none;
+  margin: 26px 0 26px;
+  padding: 0;
+  display: grid;
+  gap: 12px;                            /* one step per row, 1 to 6 top to bottom */
+  max-width: 680px;
+}
+
+.steps li {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 16px 18px;
+}
+
+.steps .n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--apricot);
+  color: var(--ember-dark);
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-size: 1.3rem;
+}
+
+.steps h3 {
+  margin-bottom: 2px;
+}
+
+.steps p {
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+/* ---------- how it works guide ---------- */
+.guide {
+  width: min(1080px,calc(100% - 32px));
+  height: min(88vh,920px);
+  max-height: calc(100% - 32px);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  background: #FBF3EA;                  /* warm sand: calm, not clinical white */
+}
+
+.guide[open] {
+  display: flex;
+}
+
+.guide-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  background: #FBF3EA;
+}
+
+.guide-top h2 {
+  font-size: 1.7rem;
+}
+
+.guide-tabs {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.guide-tabs a {
+  text-decoration: none;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  color: var(--muted);
+}
+
+.guide-tabs a:hover {
+  background: var(--peach);
+  color: var(--navy);
+}
+
+.guide-tabs a.is-on {
+  background: var(--apricot);
+  color: var(--ember-dark);
+}
+
+.guide-close {
+  margin: 0;
+}
+
+.guide-scroll {
+  position: relative;
+  overflow: auto;
+  flex: 1;
+  padding: 8px 28px 32px;
+  scroll-behavior: smooth;
+}
+
+.g-sec {
+  padding-block: 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.g-sec:last-child {
+  border-bottom: 0;
+}
+
+.g-h {
+  font-size: clamp(1.45rem,1.1rem + 1vw,1.9rem);
+  text-wrap: balance;
+}
+
+.g-sub {
+  color: var(--muted);
+  margin-top: 6px;
+  max-width: 42em;
+}
+
+.guide .steps {
+  margin-top: 24px;
+}
+
+.guide .steps h4 {
+  font-family: var(--display);
+  font-weight: var(--display-w-sub);
+  font-size: 1.15rem;
+  margin: 0 0 2px;
+}
+
+.guide .promises h4 {
+  font-family: var(--display);
+  font-weight: var(--display-w-sub);
+  font-size: 1.2rem;
+  margin: 0 0 12px;
+}
+
+
+.guide .layers h4 {
+  font-family: var(--display);
+  font-weight: var(--display-w-sub);
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.g-trust {
+  background: var(--navy);
+  color: #fff;
+  border-radius: var(--r-lg);
+  padding: 32px 28px;
+  margin-block: 28px;
+  border-bottom: 0;
+}
+
+.g-trust .g-h {
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+.g-trust .trust-grid {
+  gap: 28px;
+}
+
+.guide .owner-card {
+  transform: rotate(-1.2deg);
+}
+
+@media (max-width:900px) {
+  .trust-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .owner-card {
+    transform: none;
+  }
+}
+
+@media (max-width:900px) {
+  .guide-top {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  .guide-tabs {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .guide-tabs a {
+    white-space: nowrap;
+  }
+  .guide-close {
+    margin-inline-start: auto;
+  }
+  .guide-scroll {
+    padding: 4px 18px 24px;
+  }
+  .g-trust {
+    padding: 24px 18px;
+  }
+}
+
+@media (max-width:600px) {
+  .guide {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    max-width: 100%;
+    border-radius: 0;
+  }
+}
+
+/* trust sections ("משכירים לזרים?"): green, the colour of "safe", instead of the warm brown/orange */
+.g-trust .g-sub {
+  color: #A6E6D1;
+}
+
+/* phones: the same rows, a little tighter */
+@media (max-width:600px) {
+  .steps {
+    gap: 10px;
+  }
+  .steps li {
+    gap: 14px;
+    padding: 14px;
+  }
+  .steps .n {
+    width: 38px;
+    height: 38px;
+    font-size: 1.15rem;
+  }
+}

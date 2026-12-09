@@ -1,0 +1,135 @@
+/* The big booking popups (components/booking/EventPopup.tsx): "party" = good news with
+   confetti (approved, reserved, rental finished → rate), "good" = news, "calm" = a cancellation
+   or a "no". */
+
+.event-pop {
+  width: min(440px, calc(100% - 28px));
+  overflow: hidden;
+}
+
+.event-pop .modal-body {
+  position: relative;
+  text-align: center;
+  padding: 34px 26px 22px;
+}
+
+.event-pop.party .modal-body {
+  background: radial-gradient(120% 70% at 50% 0%, #FFE6B8 0%, #FFF4E6 45%, #fff 75%);
+}
+
+.event-pop.good .modal-body {
+  background: linear-gradient(180deg, var(--teal-soft), #fff 55%);
+}
+
+.event-pop h2 {
+  margin: 14px 0 8px;
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-size: 26px;
+  line-height: 1.25;
+  color: var(--navy);
+}
+
+.event-pop p {
+  margin: 0 auto 6px;
+  max-width: 34ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--body-ink);
+}
+
+.ev-ic {
+  display: inline-grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--teal);
+  box-shadow: 0 8px 24px -6px rgba(35,128,107,.35);
+}
+
+.ev-ic svg { width: 38px; height: 38px; }
+
+.event-pop.party .ev-ic {
+  background: linear-gradient(135deg, #FFC94D, #F59A3C);
+  color: #fff;
+  box-shadow: 0 10px 28px -6px rgba(245,154,60,.6);
+  animation: ev-pop .6s var(--ease) both;
+}
+
+.event-pop.calm .ev-ic {
+  background: #F3F1EE;
+  color: #6F675F;
+  box-shadow: none;
+}
+
+.ev-stars {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 2px;
+}
+
+.ev-stars svg {
+  width: 30px;
+  height: 30px;
+  fill: #FFC94D;
+  color: #E8A92A;
+  animation: ev-pop .5s var(--ease) both;
+}
+
+.ev-stars svg:nth-child(2) { animation-delay: .08s; }
+.ev-stars svg:nth-child(3) { animation-delay: .16s; }
+.ev-stars svg:nth-child(4) { animation-delay: .24s; }
+.ev-stars svg:nth-child(5) { animation-delay: .32s; }
+
+.ev-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* confetti: small pieces falling once behind the content */
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti span {
+  position: absolute;
+  top: -14px;
+  left: var(--x);
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--c);
+  transform: rotate(var(--r));
+  opacity: 0;
+  animation: ev-fall 1.8s var(--d) cubic-bezier(.3,.6,.5,1) forwards;
+}
+
+.confetti span:nth-child(3n) { width: 10px; height: 10px; border-radius: 50%; }
+
+.event-pop .modal-body > :not(.confetti) {
+  position: relative;
+}
+
+@keyframes ev-fall {
+  0% { opacity: 1; transform: translateY(0) rotate(var(--r)); }
+  100% { opacity: 0; transform: translateY(330px) rotate(calc(var(--r) + 300deg)); }
+}
+
+@keyframes ev-pop {
+  from { transform: scale(.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .event-pop.party .ev-ic, .ev-stars svg { animation: none; }
+}

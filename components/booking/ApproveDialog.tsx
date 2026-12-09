@@ -1,0 +1,34 @@
+'use client';
+// The owner's "yes, it's free": before approving a request the owner reads the rental terms and
+// ticks "I agree" (the renter did the same with the request). Used on the bookings list and on
+// the booking page.
+import { useEffect, useState } from 'react';
+import { rangeLong, type BookingRow } from '@/lib/booking';
+import { Icon } from '@/components/ui/Icon';
+import { Modal } from '@/components/ui/Modal';
+import { TermsCard } from '@/components/handover/TermsCard';
+import { Tick } from '@/components/handover/Tick';
+
+export function ApproveDialog({ b, clashes = 0, open, busy, onClose, onApprove }: {
+  b: BookingRow | null; clashes?: number; open: boolean; busy: boolean; onClose: () => void; onApprove: () => void;
+}) {
+  const [ok, setOk] = useState(false);
+  useEffect(() => { if (open) setOk(false); }, [open]);
+  if (!b) return null;
+  const other = b.other_first_name || 'השוכר';
+  return (
+    <Modal open={open} onClose={() => { if (!busy) onClose(); }} className="modal modal-sm" labelledBy="apTitle">
+      <div className="modal-body publish-form">
+        <h2 id="apTitle" tabIndex={-1} data-autofocus>לאשר את הבקשה של {other}?</h2>
+        <p className="hint">{b.item_title} · {rangeLong(b.first_day, b.last_day)}. אחרי האישור ייפתח ביניכם צ&apos;אט, שבו ניתן לשריין את הפריט.</p>
+        {clashes > 0 && <p className="hint ap-clash"><Icon name="cal" />{clashes === 1 ? 'יש בקשה נוספת לאותם תאריכים. אם תאשר/י את הבקשה הזו, הבקשה האחרת תידחה ונעדכן את השוכר/ת.' : `יש עוד ${clashes} בקשות לאותם תאריכים. אם תאשר/י את הבקשה הזו, הן יידחו ונעדכן את השוכרים.`}</p>}
+        <TermsCard />
+        <div className="ns-actions ap-actions">
+          <Tick checked={ok} onChange={setOk}>קראתי ואני מסכים/ה לתנאי ההשכרה</Tick>
+          <button type="button" className="btn-primary" disabled={!ok || busy} aria-busy={busy} onClick={onApprove}><Icon name="check" />כן, פנוי. מאשר/ת</button>
+          <button type="button" className="btn-ghost" disabled={busy} onClick={onClose}>חזרה</button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
