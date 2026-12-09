@@ -2,7 +2,9 @@
 // then save a new set (removed ones deleted, new ones uploaded, the order stored in `sort`).
 // RLS and the item-photos bucket let only the owner do any of it.
 import { mediaUrl, supabase } from './items';
-import { ext, shrink } from './media';
+import { ext } from './media';
+import { photoVariantPaths } from './photo-sizes';
+import { uploadListingPhoto } from './upload-photo';
 import { sampleMe } from './sample';
 
 /** One tile: an existing file (id + path) or a new one picked in the browser (file). */
@@ -33,11 +35,14 @@ export async function saveItemMedia(itemId: number, uid: string, before: EditMed
   const added: { path: string; sort: number; kind: 'image' | 'video' }[] = [];
   for (const [i, m] of ordered.entries()) {
     if (!m.file) continue;
-    const body = m.kind === 'image' ? await shrink(m.file).catch(() => m.file!) : m.file;
-    const type = body instanceof File ? m.file.type : 'image/jpeg';
-    const path = `${uid}/${itemId}/${i}-${crypto.randomUUID().slice(0, 8)}.${type === 'image/jpeg' ? 'jpg' : ext(m.file)}`;
-    const up = await c.storage.from('item-photos').upload(path, body, { contentType: type, upsert: false });
-    if (up.error) throw new Error(`ההעלאה של ${m.kind === 'image' ? 'תמונה' : 'סרטון'} ${i + 1} נכשלה. נסו קובץ אחר או חיבור יציב יותר.`);
+    let path: string;
+    if (m.kind === 'image') {
+      path = await uploadListingPhoto(c, `${uid}/${itemId}`, i, m.file).catch(() => '');
+    } else {
+      path = `${uid}/${itemId}/${i}-${crypto.randomUUID().slice(0, 8)}.${ext(m.file)}`;
+      if ((await c.storage.from('item-photos').upload(path, m.file, { contentType: m.file.type, upsert: false })).error) path = '';
+    }
+    if (!path) throw new Error(`ההעלאה של ${m.kind === 'image' ? 'תמונה' : 'סרטון'} ${i + 1} נכשלה. נסו קובץ אחר או חיבור יציב יותר.`);
     added.push({ path, sort: i, kind: m.kind });
   }
   if (added.length) {
@@ -49,7 +54,7 @@ export async function saveItemMedia(itemId: number, uid: string, before: EditMed
   if (gone.length) {
     const { error } = await c.from('item_photos').delete().in('id', gone.map(m => m.id!));
     if (error) throw new Error('לא הצלחנו להסיר את התמונות שסומנו. נסו שוב.');
-    await c.storage.from('item-photos').remove(gone.map(m => m.path!));
+    await c.storage.from('item-photos').remove(gone.flatMap(m => [m.path!, ...photoVariantPaths(m.path!)]));
   }
   for (const [i, m] of ordered.entries()) {
     if (m.id) await c.from('item_photos').update({ sort: i }).eq('id', m.id);

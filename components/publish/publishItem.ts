@@ -5,7 +5,8 @@
 import type { Account } from '@/lib/account';
 import type { Item, PriceUnit } from '@/lib/data';
 import { mediaUrl, supabase } from '@/lib/items';
-import { ext, shrink } from '@/lib/media';
+import { uploadListingPhoto } from '@/lib/upload-photo';
+import { ext } from '@/lib/media';
 import { listPrice } from '@/lib/money';
 import type { City } from './CityBox';
 import type { Media } from './MediaPicker';
@@ -44,11 +45,15 @@ export async function publishItem(f: NewItem, u: Account, onStep: (text: string)
   const rows: { item_id: number; storage_path: string; sort: number; media_type: 'image' | 'video' }[] = [];
   for (const [i, m] of ordered.entries()) {
     onStep(`מעלים ${m.kind === 'image' ? 'תמונה' : 'סרטון'} ${i + 1} מתוך ${ordered.length}…`);
-    const body = m.kind === 'image' ? await shrink(m.file).catch(() => m.file) : m.file;
-    const type = body instanceof File ? m.file.type : 'image/jpeg';
-    const path = `${u.id}/${id}/${i}-${crypto.randomUUID().slice(0, 8)}.${type === 'image/jpeg' ? 'jpg' : ext(m.file)}`;
-    const up = await c.storage.from('item-photos').upload(path, body, { contentType: type, upsert: false });
-    if (up.error) throw new Error(`ההעלאה של ${m.kind === 'image' ? 'תמונה' : 'סרטון'} ${i + 1} נכשלה. נסו קובץ אחר או חיבור יציב יותר.`);
+    const label = m.kind === 'image' ? 'תמונה' : 'סרטון';
+    let path: string;
+    if (m.kind === 'image') {
+      path = await uploadListingPhoto(c, `${u.id}/${id}`, i, m.file).catch(() => '');
+    } else {
+      path = `${u.id}/${id}/${i}-${crypto.randomUUID().slice(0, 8)}.${ext(m.file)}`;
+      if ((await c.storage.from('item-photos').upload(path, m.file, { contentType: m.file.type, upsert: false })).error) path = '';
+    }
+    if (!path) throw new Error(`ההעלאה של ${label} ${i + 1} נכשלה. נסו קובץ אחר או חיבור יציב יותר.`);
     rows.push({ item_id: id, storage_path: path, sort: i, media_type: m.kind });
   }
   const { error: phErr } = await c.from('item_photos').insert(rows);

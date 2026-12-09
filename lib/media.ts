@@ -8,14 +8,25 @@ export const MEDIA_ACCEPT = 'image/jpeg,image/png,image/webp,video/mp4,video/qui
 // Photos are shrunk to at most 1600 px (JPEG) before upload: faster on phones, and
 // well under the bucket's size limit. Videos are uploaded as they are.
 export async function shrink(file: File): Promise<Blob> {
+  return (await shrinkSet(file, [1600]))[0];
+}
+
+// The same photo at several widths (max side, JPEG), decoded once: [1600, 960, 480] for a listing.
+export async function shrinkSet(file: File, sizes: number[]): Promise<Blob[]> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-    return await new Promise<Blob>((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.84));
+    const out: Blob[] = [];
+    for (const side of sizes) {
+      const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d')!;
+      if (side < 1600) g.imageSmoothingQuality = 'high';   // the small copies; the full photo stays as it always was
+      g.drawImage(img, 0, 0, c.width, c.height);
+      out.push(await new Promise<Blob>((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.84)));
+    }
+    return out;
   } finally { URL.revokeObjectURL(url); }
 }
 

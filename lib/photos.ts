@@ -1,3 +1,5 @@
+import { sizedPhoto } from './photo-sizes';
+
 // Stock photos for the demo listings (Unsplash, free licence; Unsplash asks that
 // images are served from its own CDN). Keyed by title so the same photo shows
 // whether the item came from Supabase or the built-in demo list. Every item
@@ -50,6 +52,6 @@ const isDemoListing = (title: string) => title in ID;
 
 // Any listing: the owner's uploads when there are some, else the demo photos.
 type WithPhotos = { title: string; photos?: string[] };
-export const itemPhotos = (it: WithPhotos, w = 900): string[] => (it.photos?.length ? it.photos : demoPhotos(it.title, w));
+export const itemPhotos = (it: WithPhotos, w = 900): string[] => (it.photos?.length ? it.photos.map(u => sizedPhoto(u, w)) : demoPhotos(it.title, w));
 export const itemPhoto = (it: WithPhotos, w = 480): string | null => itemPhotos(it, w)[0] ?? null;
 export const isDemoItem = (it: WithPhotos) => !it.photos?.length && isDemoListing(it.title);

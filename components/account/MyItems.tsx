@@ -9,6 +9,7 @@ import type { MyItem } from '@/lib/bookings-client';
 import { priceVerdict } from '@/lib/demand';
 import type { ItemStats } from '@/lib/insights';
 import { itemPhoto } from '@/lib/photos';
+import { sizedPhoto } from '@/lib/photo-sizes';
 import { Icon } from '@/components/ui/Icon';
 import { itemsText } from '@/lib/hebrew';
 import { UNIT_SHORT } from './EditItemDialog';
@@ -44,7 +45,7 @@ export function ItemsList({ items, bookings, stats, hints, acting, onAction, onP
           const st = ITEM_STATUS[it.status];
           const reqs = bookings.filter(b => b.item_id === it.id);
           const waiting = reqs.filter(b => b.status === 'requested').length;
-          const photo = it.cover ?? itemPhoto({ title: it.title }, 480);
+          const photo = (it.cover && sizedPhoto(it.cover, 480)) ?? itemPhoto({ title: it.title }, 480);
           const busy = acting === -it.id;
           const m = stats.get(it.id), hint = hints.get(it.id), price = it.price_agorot / 100;
           const unit = UNIT_SHORT[it.price_unit] ?? '';
