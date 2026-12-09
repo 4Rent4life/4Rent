@@ -155,7 +155,7 @@ function FewResults({ underMap = false }: { underMap?: boolean }) {
     const { error } = await c.from('search_alerts').insert({ q: word, category_id: catId, region_id: regionId });
     if (error && !/duplicate|unique/i.test(error.message)) { s.toast('ההתראה לא נשמרה. נסו שוב', 'err'); return; }
     setSaved(true);
-    s.toast('נשמר בפריטים שאהבתי. נעדכן על כל פריט חדש');
+    s.toast('נשלח לך הודעה כשפריט מתאים יפורסם');
   }, 'כדי לקבל התראה צריך להתחבר קודם.');
   const widen: { label: string; run: () => void }[] = [];
   if (s.region) widen.push({ label: 'בכל הארץ', run: () => s.setPlace({ value: '', near: null }) });
