@@ -132,6 +132,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `old-stamp.ts` | cuts the dark time/place band off handover photos taken before 2026-12-06 18:16 UTC (it was drawn into the pixels) when they are shown |
 | `booking-events.ts` | Which booking changes get a big popup, and their texts (pure, tested) |
 | `media.ts` | Picked photos/videos: size limits, shrinking before upload |
+| `photo-sizes.ts`, `upload-photo.ts` | Listing photos saved in 3 sizes (full `.v.jpg` + `.v480` / `.v960`); `sizedPhoto()` picks the file for a slot; old photos without the marker are shown as they are |
 | `account.ts` | Sign-up, sign-in, reset, profile (browser side) |
 | `booking.ts` | Booking types, labels and date formats shared by pages and server (`isoDay`: a date as YYYY-MM-DD) |
 | `bookings-client.ts` | Browser calls to the booking API routes |
