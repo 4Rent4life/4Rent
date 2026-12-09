@@ -6,7 +6,7 @@ import { whenShort } from '@/lib/booking';
 import { CAT, UNIT_LABEL } from '@/lib/data';
 import { ils } from '@/lib/money';
 import { useStore } from '@/lib/store';
-import { noteLine, noteTitle } from '@/lib/note-text';
+import { alertItemName, noteLine } from '@/lib/note-text';
 import { Icon } from '@/components/ui/Icon';
 
 /**
@@ -104,8 +104,8 @@ export function SidePanel() {
                         <>
                           <span className="note-ic"><Icon name={noteIcon(n)} /></span>
                           <div className="note-txt">
-                            <span className="note-top"><b>{noteTitle(n.title)}</b><small>{whenShort(n.created_at)}</small></span>
-                            {n.body && <p>{noteLine(n.body)}</p>}
+                            <span className="note-top"><b>{alertItemName(n.title) ? 'התפרסם פריט שחיפשת' : n.title}</b><small>{whenShort(n.created_at)}</small></span>
+                            {alertItemName(n.title) ? <p className="note-name">{alertItemName(n.title)}</p> : n.body && <p>{noteLine(n.body)}</p>}
                           </div>
                           {noteTone(n) === 'act' && !handled && <span className="sr-only">דורש פעולה שלך. </span>}
                           {!n.read_at && <span className="note-new" aria-hidden="true" />}

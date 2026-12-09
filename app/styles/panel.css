@@ -314,6 +314,14 @@ a.note-link:hover {
   text-overflow: ellipsis;
 }
 
+/* saved-search alert: the item name under the title, in the same bold type */
+.note-txt p.note-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: inherit;
+}
+
 /* notifications by kind: waiting for you (warm), done (green), info (grey); orange dot = unread */
 .note.info .note-ic {
   background: #F3F1EE;

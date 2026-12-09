@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { noteLine, noteTitle } from '@/lib/note-text';
+import { alertItemName, noteLine } from '@/lib/note-text';
 
 describe('noteLine', () => {
   it('shortens known texts', () => {
@@ -20,10 +20,9 @@ describe('noteLine', () => {
     expect(noteLine('משהו חדש קרה. כדאי לבדוק.')).toBe('משהו חדש קרה');
     expect(noteLine('בוזואים')).toBe('בוזואים');
   });
-  it('a saved-search alert shows the item name as the title and why in the line', () => {
-    expect(noteTitle('התפרסם פריט שחיפשת: מגלשי סקי')).toBe('מגלשי סקי');
-    expect(noteTitle('אוהל משפחתי')).toBe('אוהל משפחתי');
-    expect(noteLine('פריט חדש להשכרה בחיפה. כדאי לבדוק לפני שמישהו אחר יזמין.')).toBe('פריט שחיפשת, בחיפה');
+  it('a saved-search alert gives the item name for its second line', () => {
+    expect(alertItemName('התפרסם פריט שחיפשת: מגלשי סקי')).toBe('מגלשי סקי');
+    expect(alertItemName('אוהל משפחתי')).toBeNull();
   });
 });
 
