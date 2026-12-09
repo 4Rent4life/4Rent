@@ -56,8 +56,9 @@ export const dayLong = (iso: string) => D(iso).toLocaleDateString('he-IL', { wee
 export const ltr = (s: string) => `\u2066${s}\u2069`;
 export const rangeShort = (a: string, b: string) => (a === b ? dayShort(a) : ltr(`${dayShort(a)}–${dayShort(b)}`));
 export const rangeLong = (a: string, b: string) => (a === b ? dayLong(a) : `${dayLong(a)} – ${dayLong(b)}`);
-/** "יום ד׳, 31 בדצמבר" */
-export const dayMid = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'long' });
+/** "05/12" and "05/12–11/12": numbers only, always two digits (the chats list) */
+const dayNum = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+export const rangeNum = (a: string, b: string) => (a === b ? dayNum(a) : ltr(`${dayNum(a)}–${dayNum(b)}`));
 /** How many rental days (both ends included). */
 export const daysIn = (a: string, b: string) => Math.round((D(b).getTime() - D(a).getTime()) / 864e5) + 1;
 /** "להזמין שוב": the item page picks the nearest free dates of the same length and opens the request. */
