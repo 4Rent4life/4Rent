@@ -28,6 +28,18 @@ const SHORT: [RegExp, string][] = [
 /** One short line for a notification's body. */
 export function noteLine(body: string): string {
   const t = body.trim();
+  const city = /^פריט חדש להשכרה ב(.+?)\./.exec(t)?.[1];   // saved-search alert (see noteTitle)
+  if (city) return `פריט שחיפשת, ב${city}`;
   for (const [re, short] of SHORT) if (re.test(t)) return short;
   return t.split(/(?<=\.)\s/)[0].replace(/\.$/, '');
+}
+
+const ALERT_TITLE = 'התפרסם פריט שחיפשת: ';
+
+/**
+ * The bell's title. A saved-search alert is written as "התפרסם פריט שחיפשת: <item>"; the ellipsis
+ * would cut the item's name off, so the title is the item's name and the line says why.
+ */
+export function noteTitle(title: string): string {
+  return title.startsWith(ALERT_TITLE) ? title.slice(ALERT_TITLE.length) : title;
 }
