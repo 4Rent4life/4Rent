@@ -402,6 +402,19 @@
   color: var(--ember);
 }
 
+/* phones: every row the same full width, name at the start, "הסרה" at the end */
+@media (max-width:760px) {
+  .fcat-list {
+    flex-direction: column;
+  }
+
+  .fcat-item {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0 14px;
+  }
+}
+
 .fcat-del {
   min-height: 32px;
   padding: 0 12px;
