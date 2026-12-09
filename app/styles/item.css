@@ -243,7 +243,8 @@
 /* two-column layout: the box starts level with the top of the photo (--photo-top is measured in ItemPage) */
 @media (min-width:981px) {
   .item-grid > .book {
-    margin-top: var(--photo-top, 0px);
+    /* fallback = a one-line title + the rating line, so the first paint is already level with the photo */
+    margin-top: var(--photo-top, calc(clamp(1.6rem, 3vw, 2.2rem) * 1.2 + 49px));
   }
 }
 
