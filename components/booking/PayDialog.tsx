@@ -31,7 +31,7 @@ export function PayDialog({ b, other, open, onClose, onPaid }: { b: BookingRow; 
         <p className="hint-sm">אחרי התשלום מקבלים את השם המלא והטלפון של {other} ואת כתובת האיסוף.</p>
         <p className="hint-sm">ביטול חינם עד 72 שעות מהשריון. אחר כך, לפי חוק הגנת הצרכן. אם {other} מבטל/ת, דמי השריון חוזרים אליך במלואם.</p>
         {mode === 'test'
-          ? <p className="pay-test"><Icon name="help" /><span><b>מצב בדיקה:</b> לא יחויב כסף אמיתי. באתר החי ייפתח כאן דף תשלום מאובטח (כרטיס אשראי, Bit, Apple Pay או Google Pay).</span></p>
+          ? <p className="pay-test"><Icon name="help" /><span><b>מצב בדיקה:</b> לא יחויב כסף אמיתי. באתר החי ייפתח כאן דף תשלום מאובטח (כרטיס אשראי).</span></p>
           : <p className="pay-test"><Icon name="clock" /><span>התשלום באתר ייפתח בקרוב. בינתיים אפשר להמשיך לתאם בצ&apos;אט.</span></p>}
         <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
         <button type="button" className="btn-primary wide" disabled={busy || mode !== 'test'} aria-busy={busy} onClick={pay}>
