@@ -36,7 +36,8 @@ function useStoreValue(initialItems: Item[], source: 'supabase' | 'demo') {
   const [items, setItems] = useState(initialItems);
   const added = useRef<Item[]>([]);
   useEffect(() => {
-    setItems([...added.current.filter(a => !initialItems.some(i => i.id === a.id)), ...initialItems]);
+    const mine = added.current.filter(a => !initialItems.some(i => i.id === a.id));
+    setItems(mine.length ? [...mine, ...initialItems] : initialItems);   // same list = no re-render, no second availability query
   }, [initialItems]);
   const addItem = useCallback((it: Item) => {
     added.current = [it, ...added.current.filter(a => a.id !== it.id)];

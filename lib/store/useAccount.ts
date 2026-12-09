@@ -22,8 +22,14 @@ export function useAccount({ setItems, open }: Deps) {
     const c = supabase();
     if (!c) { setAuthReady(true); return; }
     let alive = true;
-    const refresh = () => loadAccount().then(a => { if (alive) setUser(a); }, () => { if (alive) setUser(null); })
-      .finally(() => { if (alive) setAuthReady(true); });
+    // a sign-in event that arrives while the first check is still running would repeat the same queries
+    let running = false;
+    const refresh = () => {
+      if (running) return;
+      running = true;
+      loadAccount().then(a => { if (alive) setUser(a); }, () => { if (alive) setUser(null); })
+        .finally(() => { running = false; if (alive) setAuthReady(true); });
+    };
     refresh();
     const { data } = c.auth.onAuthStateChange(ev => {
       if (ev === 'SIGNED_OUT') setUser(null);
