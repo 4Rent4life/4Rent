@@ -13,7 +13,7 @@
     "style:compare": "node tools/style-check/compare.mjs"
   },
   "dependencies": {
-    "@mapbox/mapbox-gl-rtl-text": "0.3.0",
+    "@mapbox/mapbox-gl-rtl-text": "1.0.0",
     "@maplibre/maplibre-gl-leaflet": "0.1.4",
     "@supabase/supabase-js": "2.119.2",
     "exceljs": "^4.4.0",
