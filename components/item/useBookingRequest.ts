@@ -84,7 +84,20 @@ export function useBookingRequest(it: Item) {
     : it.unit === 'day' && days > 1 ? `${ils(renterPrice(it.ownerPrice))} × ${days} ימים` : `מחיר ההשכרה (${UNIT_LABEL[it.unit]})`;
   const shownErr = err || (busy ? 'הפריט תפוס בחלק מהתאריכים האלה. בחרו תאריכים אחרים.' : '');
 
-  const pickDates = (v: DateRange) => { setDates(v); setErr(''); };
+  // the chosen dates are kept for this item while the tab is open (e.g. after a look at the owner's profile)
+  const key = `4rent:dates:${it.id}`;
+  useEffect(() => {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(key) || 'null') as [string, string | null] | null;
+      if (!v) return;
+      const start = new Date(`${v[0]}T12:00:00`), end = v[1] ? new Date(`${v[1]}T12:00:00`) : null;
+      if (iso(start) >= iso(new Date())) setDates({ start, end });
+    } catch { /* no saved dates */ }
+  }, [key]);
+  const pickDates = (v: DateRange) => {
+    setDates(v); setErr('');
+    try { if (v.start) sessionStorage.setItem(key, JSON.stringify([iso(v.start), v.end ? iso(v.end) : null])); else sessionStorage.removeItem(key); } catch { /* storage unavailable */ }
+  };
   const send = () => {
     if (!dates.start) { setErr('בחרו תאריכי השכרה כדי לשלוח בקשה'); document.querySelector<HTMLElement>('.book .date-trigger')?.focus(); return; }
     if (busy) return;
