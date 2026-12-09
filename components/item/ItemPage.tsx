@@ -3,7 +3,7 @@
 // the booking box. The pieces live next to it in components/item/.
 import { scrollPageTo } from '@/lib/scroll';
 import Link from 'next/link';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { CAT, type Item } from '@/lib/data';
 import { supabase } from '@/lib/items';
 import { isDemoItem, itemPhotos } from '@/lib/photos';
@@ -42,6 +42,21 @@ function ItemView({ it }: { it: Item }) {
   const fav = !!s.user && s.favs.has(it.id);
   const mine = !!s.user && it.ownerId === s.user.id;   // my own item: nothing about booking
 
+  // the booking box starts level with the top of the photo: measure how far the photo sits below the grid's top
+  const grid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const g = grid.current, top = g?.querySelector<HTMLElement>('.item-top');
+    if (!g || !top) return;
+    const measure = () => {
+      const photo = g.querySelector<HTMLElement>('.gallery');
+      if (photo) g.style.setProperty('--photo-top', `${photo.getBoundingClientRect().top - g.getBoundingClientRect().top}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(top);
+    return () => ro.disconnect();
+  }, [it.id]);
+
   // open at the top and count the view
   useEffect(() => {
     scrollPageTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -61,7 +76,7 @@ function ItemView({ it }: { it: Item }) {
         <span aria-current="page">{it.title}</span>
       </nav>
 
-      <div className="item-grid">
+      <div className="item-grid" ref={grid}>
         <div className="item-main">
           <div className="item-top">
             <h1 className="item-title">{it.title}</h1>
