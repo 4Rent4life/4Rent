@@ -93,7 +93,7 @@ function ItemView({ it }: { it: Item }) {
             <h1 className="item-title">{it.title}</h1>
             <p className="item-sub">
               {it.rating !== null && <span className="item-rate"><Icon name="star" /><b>{it.rating.toFixed(1)}</b> <a href="#revTitle">({it.reviews} ביקורות)</a></span>}
-              <span className="item-views"><Icon name="eye" />{it.views.toLocaleString('he-IL')} צפיות</span>
+              <span className="item-views"><Icon name="eye" />{it.views === 1 ? 'צפייה אחת' : `${it.views.toLocaleString('he-IL')} צפיות`}</span>
             </p>
             <Gallery photos={itemPhotos(it, 1100)} thumbs={itemPhotos(it, 180)} videos={it.videos} alt={it.title}
               fallback={<div className={`gal-fallback ${c.media}`}><Icon name={c.icon} /></div>}

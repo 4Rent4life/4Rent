@@ -13,7 +13,7 @@ export function MineCard({ it }: { it: Item }) {
         <p className="mine-tag"><Icon name="key" />זה הפריט שלך</p>
         <p className="book-price"><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}</p>
         <p className="hint-sm">זה המחיר שהשוכרים רואים, כולל דמי השריון שלהם. המחיר שקבעת: {ils(it.ownerPrice)}.</p>
-        <p className="mine-views"><Icon name="eye" />{it.views.toLocaleString('he-IL')} צפיות במודעה</p>
+        <p className="mine-views"><Icon name="eye" />{it.views === 1 ? 'צפייה אחת במודעה' : `${it.views.toLocaleString('he-IL')} צפיות במודעה`}</p>
         <Link href={`/account/items?edit=${it.id}`} className="btn-primary wide"><Icon name="sliders" />עריכת פריט ותאריכים חסומים</Link>
         <Link href="/account/bookings" className="btn-ghost wide"><Icon name="inbox" />בקשות על הפריטים שלי</Link>
       </div>

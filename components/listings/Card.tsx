@@ -48,7 +48,7 @@ export function Card({ it, meta, clone, copyMark }: { it: Item; meta?: 'views' |
           <div className="card-foot">
             <span className="price">{ils(it.price)} <small>{UNIT_LABEL[it.unit]}</small></span>
             {meta && <span className="rating">
-              {meta === 'views' && <small><Icon name="eye" />{kViews(it.views)} צפיות</small>}
+              {meta === 'views' && <small><Icon name="eye" />{it.views === 1 ? 'צפייה אחת' : `${kViews(it.views)} צפיות`}</small>}
               {meta === 'reviews' && <small>{it.reviews} דירוגים</small>}
             </span>}
           </div>

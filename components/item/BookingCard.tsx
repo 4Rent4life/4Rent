@@ -39,11 +39,11 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
             <div><span>תשלום ל{it.ownerFirstName} באיסוף</span><span>{ils(f.rest)}</span></div>
             <p className="bd-note"><span aria-hidden="true">* </span>דמי השריון משולמים רק לאחר אישור זמינות מ{it.ownerFirstName} לתאריכים שנבחרו.</p>
           </>}
-          {it.deposit ? <p className="bd-note bd-deposit"><Icon name="shield" />{it.ownerFirstName} מבקש/ת פיקדון של {ils(it.deposit)}, שמשולם לו/ה באיסוף וחוזר אליך כשהפריט מוחזר.</p> : null}
+          {it.deposit ? <p className="bd-note bd-deposit"><Icon name="shield" />פיקדון של {ils(it.deposit)} משולם ל{/^[א-ת]/.test(it.ownerFirstName ?? '') ? '' : '-'}{it.ownerFirstName} באיסוף, וחוזר אליך כשהפריט מוחזר.</p> : null}
         </div>}
         <button className="btn-primary wide" type="button" onClick={b.send}>שליחת בקשת הזמנה{it.ownerFirstName ? ` ל${it.ownerFirstName}` : ''}</button>
-        <p className="m-note"><Icon name="clock" />אם המשכיר לא יענה תוך 24 שעות, הבקשה תיסגר ולא תחויבו.</p>
-        <p className="m-note"><Icon name="lock" />אחרי שריון הפריט תקבלו את שם המשכיר, הטלפון וכתובת האיסוף המדויקת.</p>
+        <p className="m-note"><Icon name="clock" />אם בעל הפריט לא יענה תוך 24 שעות, הבקשה תיסגר ולא תחויבו.</p>
+        <p className="m-note"><Icon name="lock" />אחרי שריון הפריט תקבלו את השם המלא של בעל הפריט, הטלפון וכתובת האיסוף המדויקת.</p>
       </div>
     </aside>
   );
