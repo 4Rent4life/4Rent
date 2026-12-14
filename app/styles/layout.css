@@ -187,6 +187,7 @@
 }
 
 .login-btn {
+  text-decoration: none;               /* it is a link once signed in */
   display: inline-flex;
   align-items: center;
   gap: 8px;
