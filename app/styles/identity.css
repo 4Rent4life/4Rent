@@ -65,3 +65,40 @@
   background: #FBEAE5;
   color: #A2412A;
 }
+
+/* What the check is and why (IdentityWhy): three short lines with an icon each */
+.id-why {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: start;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.id-why li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.id-why svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 3px;
+  color: #17604F;
+}
+
+/* The site-wide popups (IdentityDialog, VerifiedDialog) use the sign-in popup's layout (.gate) */
+.id-gate .gate-ic.id-gate-ic {
+  background: var(--teal-soft);
+  color: #17604F;
+}
+
+.id-gate .id-why {
+  margin: 4px 0 2px;
+}

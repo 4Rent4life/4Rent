@@ -113,7 +113,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `report/` | ReportButton: the quiet "דיווח" link + dialog (reasons, optional text) on the item page, a profile and a booking's details; calls `lib/report.ts` → `report_content()` in the database; staff read the reports in `/admin/reports` (`components/admin/Reports.tsx`) |
 | `info/` | GuideDialog ("איך זה עובד"), LegalDialog (the frame) + LegalTexts (the texts and company details) |
 | `admin/` | The staff area (`/admin`), its own design (`app/admin/admin.css`); DataTable is its sortable/filterable table; HandoverMedia = the handover photos with who/when/where (never shown to users) |
-| `identity/` | Identity verification (Didit) before the first rental: IdentityStep (shown in RequestDialog and ApproveDialog instead of the send / approve button), `useIdentity` (asks `my_identity()`), VerifyDone (`/verify/done`) |
+| `identity/` | Identity verification (Didit) before the first rental: IdentityStep (shown in RequestDialog and ApproveDialog instead of the send / approve button), IdentityWhy (what it is and why, shared), IdentityDialog (site-wide "צריך לאמת זהות" popup, opened by `toast` on the database's refusal, like the sign-in GateDialog), VerifiedDialog ("הזהות אומתה בהצלחה" once back), `useIdentity` (asks `my_identity()`), VerifyDone (`/verify/done`: approved → straight back to the page) |
 
 ### lib/
 

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { startIdentityCheck, type Identity } from '@/lib/identity';
 import { errorText } from '@/lib/errors';
 import { Icon } from '@/components/ui/Icon';
+import { IdentityWhy } from './IdentityWhy';
 
 export function IdentityStep({ id, next }: { id: Identity; next: string }) {
   const [busy, setBusy] = useState(false);
@@ -28,14 +29,11 @@ export function IdentityStep({ id, next }: { id: Identity; next: string }) {
 
   return (
     <div className="id-step">
-      <p className="id-title"><Icon name="shield" />לפני ההשכרה הראשונה: אימות זהות</p>
-      <p className="hint-sm">
-        {status === 'declined' ? 'האימות הקודם לא הצליח. אפשר לנסות שוב.' : 'פעם אחת בלבד, כ-2 דקות.'}
-        {' '}צריך תעודת זהות או רישיון נהיגה, ולצלם סלפי. כך כל מי שמשכיר ושוכר באתר מזוהה.
-      </p>
+      <p className="id-title"><Icon name="shield" />{status === 'declined' ? 'האימות הקודם לא הצליח, אפשר לנסות שוב' : 'לפני ההשכרה הראשונה: אימות זהות'}</p>
+      <IdentityWhy />
       <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
       <button type="button" className="btn-primary wide" onClick={start} disabled={busy} aria-busy={busy}>
-        {busy ? 'פותחים…' : status === 'pending' ? 'המשך האימות' : 'לאימות זהות'}
+        {busy ? 'פותחים…' : status === 'pending' ? 'המשך האימות' : status === 'declined' ? 'לנסות שוב' : 'לאימות זהות'}
       </button>
     </div>
   );
