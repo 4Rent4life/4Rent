@@ -10,7 +10,7 @@ const paymentsMode = process.env.PAYMENTS_MODE
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  env: { NEXT_PUBLIC_PAYMENTS_MODE: paymentsMode },
+  env: { NEXT_PUBLIC_PAYMENTS_MODE: paymentsMode, DEPLOY_CONTEXT: context ?? '' },
   // the legacy prototype, database files and tools are not part of the app
   outputFileTracingExcludes: { '*': ['legacy/**', 'tools/**', 'supabase/**'] },
   headers: async () => [{ source: '/:path*', headers: securityHeaders }],

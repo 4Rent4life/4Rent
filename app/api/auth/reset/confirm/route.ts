@@ -1,7 +1,7 @@
 // Forgot password, step 2: check the emailed code, set the new password, sign in.
 import { after } from 'next/server';
 import { passwordChanged } from '@/lib/email-templates';
-import { mailUser } from '@/lib/mail';
+import { mailUser, siteUrl } from '@/lib/mail';
 import { anon, clientIp, emailForUsername, limited } from '@/lib/server';
 
 const PASS_RE = /^(?=.*[A-Za-zא-ת])(?=.*\d).{8,}$/;
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     const { data: s } = await c.auth.getSession();
     const session = s.session ?? data.session;
     // security notice: always sent, the user cannot turn it off
-    const uid = session.user.id, base = new URL(req.url).origin, when = new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'long', timeStyle: 'short' });
+    const uid = session.user.id, base = siteUrl(), when = new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'long', timeStyle: 'short' });
     after(() => mailUser(uid, 'account', `pwd:${uid}:${Date.now()}`, first => passwordChanged(first, base, when), { mandatory: true })
       .catch(e => console.error('password mail', e)));
     return Response.json({ access_token: session.access_token, refresh_token: session.refresh_token });

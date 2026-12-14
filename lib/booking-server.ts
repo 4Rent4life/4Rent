@@ -42,7 +42,8 @@ async function info(id: number): Promise<Info | null> {
   } as Info;
 }
 
-export const originOf = (req: Request) => { try { return new URL(req.url).origin; } catch { return siteUrl(); } };
+// Email links always use the real domain, never the address the request came from (a preview).
+export const originOf = (_req: Request) => siteUrl();
 
 /** New request → the owner. */
 export async function mailNewRequest(id: number, base = siteUrl()) {
