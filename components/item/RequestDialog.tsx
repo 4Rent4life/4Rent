@@ -14,6 +14,9 @@ import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { errorText } from '@/lib/errors';
 import { TermsCard } from '@/components/handover/TermsCard';
+import { IdentityStep } from '@/components/identity/IdentityStep';
+import { useIdentity } from '@/components/identity/useIdentity';
+import { isIdentityError } from '@/lib/identity';
 
 
 /** again = a repeat booking from "להזמין שוב": the dates were picked for the renter (same length, first free). */
@@ -24,6 +27,8 @@ export function RequestDialog({ it, dates, open, again, rate, onClose }: { it: I
   const [err, setErr] = useState('');
   const [sentId, setSentId] = useState<number | null>(null);
   const [terms, setTerms] = useState(false);
+  const [recheck, setRecheck] = useState(0);
+  const idn = useIdentity(open, recheck);   // first rental: verify the identity before the request
   useEffect(() => { if (open) { setErr(''); setSentId(null); setTerms(false); } }, [open]);
 
   if (!dates.start) return null;
@@ -39,7 +44,10 @@ export function RequestDialog({ it, dates, open, again, rate, onClose }: { it: I
       const { id } = await requestBooking(it.id, start, end, note.trim());
       setSentId(id); setNote('');
       s.refreshInbox();
-    } catch (e) { setErr(errorText(e)); }
+    } catch (e) {
+      const m = errorText(e);
+      if (isIdentityError(m)) setRecheck(n => n + 1); else setErr(m);
+    }
     finally { setBusy(false); }
   };
 
@@ -81,10 +89,12 @@ export function RequestDialog({ it, dates, open, again, rate, onClose }: { it: I
               placeholder="למשל: לטיול משפחתי בגליל, נוח לי לאסוף ביום חמישי בערב" aria-describedby="reqNoteHint" />
             <p className="hint-sm" id="reqNoteHint">מספרי טלפון ומיילים מוסתרים עד התשלום, כדי לשמור על שניכם.</p>
           </div>
-          <TermsCard accepted={terms} onAccept={setTerms} compact />
-          <p className="req-promise"><Icon name="shield" />לא תחויבו עכשיו. {owner} יקבל/תקבל מייל, ויש לו/ה 24 שעות לאשר שהפריט פנוי.</p>
-          <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
-          <button type="button" className="btn-primary wide" onClick={send} disabled={busy || !terms} aria-busy={busy}>{busy ? 'שולחים…' : 'שליחת הבקשה'}</button>
+          {idn?.required ? <IdentityStep id={idn} next={`/item/${it.id}`} /> : <>
+            <TermsCard accepted={terms} onAccept={setTerms} compact />
+            <p className="req-promise"><Icon name="shield" />לא תחויבו עכשיו. {owner} יקבל/תקבל מייל, ויש לו/ה 24 שעות לאשר שהפריט פנוי.</p>
+            <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
+            <button type="button" className="btn-primary wide" onClick={send} disabled={busy || !terms} aria-busy={busy}>{busy ? 'שולחים…' : 'שליחת הבקשה'}</button>
+          </>}
         </div>
       ) : (
         <div className="modal-body req-done" aria-live="polite">

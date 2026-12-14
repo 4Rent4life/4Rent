@@ -1,0 +1,67 @@
+/* Identity verification (Didit): the step in the request / approve dialogs
+   (components/identity/IdentityStep.tsx) and the return page /verify/done (VerifyDone.tsx). */
+
+.id-step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--teal-soft);
+  border-radius: var(--r-sm);
+  padding: 14px;
+}
+
+.id-step .hint-sm {
+  margin: 0;
+}
+
+.id-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-weight: 600;
+  color: #17604F;
+}
+
+.id-title svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.id-done {
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 48px 20px;
+}
+
+.id-done h1 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.id-done-ic {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: #17604F;
+}
+
+.id-done-ic svg {
+  width: 28px;
+  height: 28px;
+}
+
+.id-done-ic.declined,
+.id-done-ic.unverified {
+  background: #FBEAE5;
+  color: #A2412A;
+}

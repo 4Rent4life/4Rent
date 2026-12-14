@@ -49,6 +49,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `/bookings/[id]/pickup` | Handover and return documentation (4 steps, both sides) | `components/handover/HandoverPage.tsx` |
 | `/bookings` | Old link → `/account/bookings` | `app/bookings/page.tsx` |
 | `/auth/callback` | Back from Google sign-in | `app/auth/callback/page.tsx` |
+| `/verify/done` | Back from the Didit identity check: waits for the result, then back to the item or booking | `components/identity/VerifyDone.tsx` |
 | `/admin` … | Staff area: overview, users, items (`/admin/items`), bookings, finance, emails, reports (`/admin/reports`), log | `components/admin/*` |
 | `/dev/pickup` | DEV ONLY: handover page with sample data | `app/dev/pickup/page.tsx` |
 
@@ -87,6 +88,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `lib/store/` | The app-wide state, one hook per subject (table below). |
 | `supabase/migrations/` | The database schema, in order. Never edit a pushed migration: add a new one. |
 | `supabase/checks/` | Plain-SQL checks of the database rules. |
+| `supabase/functions/` | Supabase Edge Functions (Deno), deployed to Supabase, not Netlify: `didit-create-session` (starts an identity check) and `didit-webhook` (Didit's result → `identity_verifications`). Steps in `docs/identity-verification.md`. |
 | `tests/` | Unit tests of the pure logic (`npm test`). |
 | `tools/db-test/` | Runs migrations + seed + checks on a throwaway local Postgres (`npm test` inside it). |
 | `tools/style-check/` | Before/after style snapshots, to prove a CSS or component refactor changed nothing on screen; `ALIGN=1` also lists icon/text that is not centred (`align-check.mjs`). |
@@ -111,6 +113,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `report/` | ReportButton: the quiet "דיווח" link + dialog (reasons, optional text) on the item page, a profile and a booking's details; calls `lib/report.ts` → `report_content()` in the database; staff read the reports in `/admin/reports` (`components/admin/Reports.tsx`) |
 | `info/` | GuideDialog ("איך זה עובד"), LegalDialog (the frame) + LegalTexts (the texts and company details) |
 | `admin/` | The staff area (`/admin`), its own design (`app/admin/admin.css`); DataTable is its sortable/filterable table; HandoverMedia = the handover photos with who/when/where (never shown to users) |
+| `identity/` | Identity verification (Didit) before the first rental: IdentityStep (shown in RequestDialog and ApproveDialog instead of the send / approve button), `useIdentity` (asks `my_identity()`), VerifyDone (`/verify/done`) |
 
 ### lib/
 
@@ -140,6 +143,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `mail.ts`, `email-templates.ts` | Sending email (once per event, logged) and every email's text (incl. `bookedMeanwhile`: a waiting request declined because another was approved, sent by `mailAutoDeclined`) |
 | `admin-client.ts`, `admin-server.ts`, `admin-types.ts`, `finance-xlsx.ts`, `admin-sample.ts` | The staff area: browser cache, server actions, shapes, Excel export, local sample data |
 | `errors.ts` | `errorText()`: the message to show when something failed |
+| `identity.ts` | Identity verification: `loadIdentity()` (`my_identity()`), `startIdentityCheck()` (edge function `didit-create-session`, then to Didit) |
 | `badges.ts` | Owner and renter badges, earned only from rentals through the site, the next one to aim for, and the one-line renter record for owners (pure, tested) |
 | `demand.ts` | Searches near an owner merged by concept; price and income hints from similar real (non-demo) listings nearby (pure, tested) |
 | `offensive.ts` | `isOffensive(text)`: the list of offensive words; such searches are left out of "מה מחפשים באזור שלך" (still logged) |
@@ -188,6 +192,9 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `favorites` | Hearts |
 | `notifications` | The bell |
 | `notification_prefs`, `notification_log` | Per-user channel choices; every email sent (once per event) |
+| `identity_verifications` | Each user's identity check status (Didit); the user reads only their own |
+| `identity_documents`, `identity_review_queue`, `verification_test_users` | ID numbers (one per user, server only), duplicates waiting for staff, test users who may reuse an ID |
+| `identity_gate` | One switch: `enforce` (off until launch) makes renting need a verified identity (trigger `bookings_identity_gate`) |
 | `search_alerts` | "קבלו התראה כשיתפרסם" |
 | `search_log` | Anonymous searches (90 days) for owner demand insights |
 | `rate_limits` | Tries counted per key for sign-in, reset, booking requests (`rate_hit()`, service role only; migration 26) |
@@ -224,6 +231,13 @@ sets it active; `app/api/items/published` emails the staff and rebuilds the home
 handover documentation by both sides (`handover_reports`; approved by the other side or after 24 h) → picked_up → return documentation → completed → reviews. Status changes only through the SQL function
 `booking_transition()`.
 
+**Identity.** Before the first rental (renter: sending a request; owner: approving one) the
+dialog asks `my_identity()`; if needed it shows IdentityStep → edge function `didit-create-session` →
+Didit's page → `/verify/done`. Didit's result comes by webhook (`didit-webhook`): a new ID number
+→ approved; an ID number another account has → `identity_review_queue` (staff: `approve_duplicate_identity`
+/ `reject_duplicate_identity` in SQL). The trigger `bookings_identity_gate` enforces it in the database
+once `identity_gate.enforce` is on.
+
 **Emails.** Templates are pure functions in `lib/email-templates.ts`; `lib/mail.ts` sends and
 logs each one once (`notification_log`).
 
@@ -234,7 +248,7 @@ earlier ones, so keep the order. Each area's rules are in ONE file, desktop firs
 area's phone rules. To change how something looks, find its class in the matching file; do not
 add an override at the end of another file. The staff area has its own `app/admin/admin.css`.
 Newer area files: `my-items.css` ("המודעות שלי" cards, blocked dates), `handover.css` (handover and
-return documentation, camera, start photos, terms card), `popup.css` (the big booking popups).
+return documentation, camera, start photos, terms card), `popup.css` (the big booking popups), `identity.css` (the identity step and `/verify/done`).
 
 Global gotcha: `svg { width: 22px }` applies to every SVG; give special SVGs explicit sizes.
 

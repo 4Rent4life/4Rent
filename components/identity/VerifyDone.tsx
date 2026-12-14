@@ -1,0 +1,67 @@
+'use client';
+// Back from Didit (/verify/done?next=<page>): Didit's result reaches us by webhook a moment
+// later, so we ask the database a few times, then say where things stand and lead back to
+// the page the check started from (the item or the booking).
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { loadIdentity, startIdentityCheck, type IdentityStatus } from '@/lib/identity';
+import { errorText } from '@/lib/errors';
+import { Icon } from '@/components/ui/Icon';
+import { COMPANY } from '@/components/info/LegalTexts';
+
+const WAIT_MS = 2000, TRIES = 15;   // about half a minute
+
+const TEXT: Record<IdentityStatus, { title: string; sub: string }> = {
+  approved: { title: 'הזהות אומתה', sub: 'אפשר להמשיך. לא נבקש את זה שוב.' },
+  in_review: { title: 'האימות בבדיקה אצלנו', sub: 'נעדכן אותך במייל ברגע שהבדיקה תסתיים.' },
+  declined: { title: 'האימות לא הצליח', sub: 'אפשר לנסות שוב, עם תעודה בתוקף ותאורה טובה.' },
+  pending: { title: 'מחכים לתוצאה…', sub: 'זה לוקח בדרך כלל כמה שניות.' },
+  unverified: { title: 'האימות לא הושלם', sub: 'אפשר להתחיל אותו שוב מכאן.' },
+};
+
+export function VerifyDone() {
+  const [status, setStatus] = useState<IdentityStatus>('pending');
+  const [next, setNext] = useState('/');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const n = new URLSearchParams(location.search).get('next');
+    if (n?.startsWith('/') && !n.startsWith('//') && !n.startsWith('/verify/')) setNext(n);
+    let tries = 0, live = true;
+    const ask = async () => {
+      const r = await loadIdentity().catch(() => null);
+      if (!live) return;
+      const st = r?.status ?? 'pending';
+      if (st !== 'pending' || ++tries >= TRIES) { setStatus(st === 'pending' && tries >= TRIES ? 'unverified' : st); return; }
+      setTimeout(ask, WAIT_MS);
+    };
+    ask();
+    return () => { live = false; };
+  }, []);
+
+  const again = async () => {
+    setBusy(true); setErr('');
+    try { const s = await startIdentityCheck(next); if (s) setStatus(s); }
+    catch (e) { setErr(errorText(e)); }
+    finally { setBusy(false); }
+  };
+
+  const t = TEXT[status];
+  return (
+    <main id="main" className="wrap id-done" aria-live="polite">
+      <span className={`id-done-ic ${status}`} aria-hidden="true"><Icon name={status === 'approved' ? 'check' : 'shield'} /></span>
+      <h1>{t.title}</h1>
+      <p className="g-sub">{t.sub}</p>
+      {status === 'in_review' && <p className="hint-sm">שאלות? כתבו לנו ל-<a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>}
+      <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
+      {status !== 'pending' && (
+        <div className="gate-actions">
+          {(status === 'declined' || status === 'unverified')
+            && <button type="button" className="btn-primary" onClick={again} disabled={busy} aria-busy={busy}>{busy ? 'פותחים…' : 'לנסות שוב'}</button>}
+          <Link href={next} className={status === 'approved' ? 'btn-primary' : 'btn-ghost'}>{status === 'approved' ? 'להמשיך' : 'חזרה'}</Link>
+        </div>
+      )}
+    </main>
+  );
+}

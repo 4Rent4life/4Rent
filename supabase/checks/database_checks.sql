@@ -579,5 +579,30 @@ insert into public.items (category_id, title, price_agorot, price_unit, city_id,
   values ('camping', 'נשק של מנהל', 9000, 'day', 1, 32.08, 34.79, 'active');
 select tests.system();
 select tests.ok((select status = 'pending_review' from public.items where title = 'נשק של מנהל'), 'a forbidden listing from a staff account is held too');
+-- migration 31: identity verification before the first rental (off until identity_gate.enforce)
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.ok((public.my_identity()->>'required')::boolean = false, 'while the gate is off nobody has to verify');
+select tests.fails($$select * from public.identity_documents$$, 'stored ID numbers are closed to clients');
+select tests.system();
+update public.identity_gate set enforce = true;
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.ok((public.my_identity()->>'required')::boolean, 'with the gate on an unverified renter must verify');
+select tests.fails($$select public.create_booking((select v from t where k = 'item'), public.israel_today() + 60, public.israel_today() + 61)$$,
+                   'an unverified renter cannot send a request');
+select tests.system();
+insert into public.identity_verifications (user_id, status, verified_at) values ('22222222-2222-4222-8222-222222222222', 'approved', now());
+select tests.login('22222222-2222-4222-8222-222222222222');
+select tests.ok((public.my_identity()->>'required')::boolean = false, 'a verified renter is not asked again');
+insert into t select 'b31', id from public.create_booking((select v from t where k = 'item'), public.israel_today() + 60, public.israel_today() + 61);
+select tests.ok((select count(*) = 1 from t where k = 'b31'), 'a verified renter can send a request');
+select tests.login((select owner_id from public.bookings where id = (select v from t where k = 'b31')));
+select tests.fails($$select public.booking_transition((select v from t where k = 'b31'), 'approved')$$, 'an unverified owner cannot approve');
+select tests.system();
+insert into public.identity_verifications (user_id, status, verified_at)
+  select owner_id, 'approved', now() from public.bookings where id = (select v from t where k = 'b31');
+select tests.login((select owner_id from public.bookings where id = (select v from t where k = 'b31')));
+select tests.ok((public.booking_transition((select v from t where k = 'b31'), 'approved')).status = 'approved', 'a verified owner can approve');
+select tests.system();
+update public.identity_gate set enforce = false;
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;
