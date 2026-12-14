@@ -136,7 +136,7 @@
   color: var(--navy);
 }
 
-.dp-day:hover:not([aria-disabled]) {
+.dp-day:hover:not([aria-disabled]):not(.is-start):not(.is-end) {
   background: var(--peach);
 }
 
@@ -289,4 +289,10 @@ body:has(.dp-sheet) .bnav, body:has(.dp-sheet) .book-bar {
     position: absolute;
     inset: -1px;
   }
+}
+
+/* The booking box is sticky, which makes its own stacking layer: while the picker is open,
+   lift the whole box so the page below it (owner card, similar items) can't cover the sheet. */
+.book:has(.dp) {
+  z-index: 85;
 }

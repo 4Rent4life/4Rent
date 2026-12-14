@@ -52,8 +52,9 @@
   position: relative;
 }
 
+.f .pw input,
 .pw input {
-  padding-inline-start: 70px;
+  padding-inline-start: 94px;
 }
 
 .pw-toggle {
@@ -65,7 +66,9 @@
   background: var(--page);
   border-radius: 8px;
   height: 36px;
+  min-width: 78px;
   padding: 0 10px;
+  text-align: center;
   font-weight: 700;
   font-size: 14px;
   color: var(--navy);

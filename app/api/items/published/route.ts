@@ -3,7 +3,7 @@
 // review (a forbidden word), emails the staff "מודעה ממתינה לאישור" instead.
 import { revalidatePath } from 'next/cache';
 import { categoryAlert, itemLive, staffHeldItem, staffNewItem, type ItemData } from '@/lib/email-templates';
-import { mailStaff, mailUser } from '@/lib/mail';
+import { mailStaff, mailUser, siteUrl } from '@/lib/mail';
 import { admin } from '@/lib/server';
 
 const UNIT: Record<string, string> = { day: 'ליום', week: 'לשבוע' };
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     const category = one<{ name_he: string }>(it.categories)?.name_he ?? it.category_id;
     const price = `₪${(it.price_agorot / 100).toLocaleString('he-IL')} ${UNIT[it.price_unit] ?? ''}`;
     const who = [p?.first_name, pp?.last_name].filter(Boolean).join(' ') || pp?.username || 'משתמש';
-    const link = `${new URL(req.url).origin}/item/${it.id}`;   // the site it was published on
+    const link = `${siteUrl()}/item/${it.id}`;   // always the real domain
     const photos = (media ?? []).filter(m => m.media_type === 'image');
     const videos = (media ?? []).length - photos.length;
     const cover = photos[0]
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
     const staff = staffNewItem(data, link);
     await mailStaff(staff.subject, staff.html, staff.text, { title: staff.title, cta: staff.cta, dedupe: `new-item:${it.id}` });
     // and to the owner: "your item is live", with ways to share it
-    const base = new URL(req.url).origin;
+    const base = siteUrl();
     await mailUser(user.id, 'listing_update', `live:${it.id}`, first => itemLive(data, first, link, base));
 
     // and to everyone who saved this category, or a word it contains (in this region, or the whole country)

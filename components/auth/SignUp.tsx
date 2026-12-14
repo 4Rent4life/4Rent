@@ -36,7 +36,7 @@ export function SignUp({ onDone }: StepProps) {
   const [busy, setBusy] = useState(false);
   const [ts, setTs] = useState(''), [again, setAgain] = useState(0);   // the "are you a person" token
   const [resendIn, setResendIn] = useCountdown();
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF(v => ({ ...v, [k]: e.target.value }));
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => { setF(v => ({ ...v, [k]: e.target.value })); setErrs(x => (x[k] ? { ...x, [k]: '' } : x)); };
 
   // live username check
   useEffect(() => {
@@ -103,7 +103,7 @@ export function SignUp({ onDone }: StepProps) {
             <input id="upUser" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20} dir="ltr" value={f.user} onChange={set('user')} aria-describedby="upUserHint" aria-invalid={!!errs.user || undefined} />
             <p className={`hint-sm user-hint ${hint.tone}`} id="upUserHint" aria-live="polite">{hint.text}</p></div>
           <div className="f"><label htmlFor="upPass">סיסמה</label>
-            <PasswordInput id="upPass" value={f.pass} onChange={v => setF(x => ({ ...x, pass: v }))} autoComplete="new-password" describedBy="upPassHint" invalid={!!errs.pass} />
+            <PasswordInput id="upPass" value={f.pass} onChange={v => { setF(x => ({ ...x, pass: v })); setErrs(x => (x.pass ? { ...x, pass: '' } : x)); }} autoComplete="new-password" describedBy="upPassHint" invalid={!!errs.pass} />
             {errs.pass !== PASS_MSG && <p className="hint-sm" id="upPassHint">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p>}<p className="err" role="alert">{errs.pass}</p></div>
           <div className="f"><label htmlFor="upEmail">מייל</label>
             <input id="upEmail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} dir="ltr" value={f.email} onChange={set('email')} aria-describedby="upEmailHint" aria-invalid={!!errs.email || undefined} />

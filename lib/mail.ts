@@ -69,6 +69,7 @@ export async function mailUser(userId: string, event: MailEvent, dedupe: string,
   ]);
   const email = pp?.email as string | undefined;
   if (!email || !pp?.email_verified_at || /\.test$/i.test(email)) return false;
+  if (!previewMayMail(email)) { console.warn('mailUser: preview deploy, not mailing a real user', event); return false; }
   if (!opts?.mandatory && pref && Array.isArray(pref.channels) && !pref.channels.includes('email')) return false;
 
   // claim the dedupe key first: a second call with the same key stops here, unless the earlier
@@ -116,7 +117,25 @@ export async function mailStaff(subject: string, bodyHtml: string, text: string,
 /** Where people can write to us (CONTACT_EMAIL, else the first ADMIN_EMAIL). */
 export const contactEmail = () => process.env.CONTACT_EMAIL || (process.env.ADMIN_EMAIL ?? '').split(',')[0].trim();
 
-export const siteUrl = () => (process.env.SITE_URL || process.env.URL || 'https://4rent-4dn5.netlify.app').replace(/\/$/, '');
+/** The public address used in every email link. Always the real domain: a link built from a
+ *  deploy preview or a *.netlify.app address must never reach a user. */
+export const CANONICAL_URL = 'https://www.4rentnow.co.il';
+export const siteUrl = () => {
+  for (const v of [process.env.SITE_URL, process.env.URL]) {
+    try { if (v && !new URL(v).host.endsWith('netlify.app')) return v.replace(/\/$/, ''); } catch { /* skip */ }
+  }
+  return CANONICAL_URL;
+};
+
+/** Netlify deploy context, baked in at build (see next.config.ts). Empty on local dev. */
+const deployContext = () => process.env.DEPLOY_CONTEXT ?? '';
+/** On a deploy preview or branch deploy (which share the live database), email only test accounts. */
+export const previewMayMail = (email: string) => {
+  const c = deployContext();
+  if (!c || c === 'production') return true;
+  const allow = (process.env.PREVIEW_MAIL_ALLOW ?? '').split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+  return allow.includes(email.toLowerCase()) || /\+(4rtest|e2e|test)/i.test(email);
+};
 
 /** A newline in the title becomes a line break in the heading (the inbox subject stays one line). */
 export function layout(title: string, body: string, cta?: { label: string; href: string }, foot?: string) {

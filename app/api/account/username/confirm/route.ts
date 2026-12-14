@@ -2,7 +2,7 @@
 // (profile_private + the sign-in display name) and send the account a security notice.
 import { after } from 'next/server';
 import { usernameChanged } from '@/lib/email-templates';
-import { mailUser } from '@/lib/mail';
+import { mailUser, siteUrl } from '@/lib/mail';
 import { admin, clientIp, limited } from '@/lib/server';
 import { codeIsRight } from '@/lib/username-code';
 
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     return Response.json({ error: taken ? 'שם המשתמש הזה נתפס בינתיים, בחרו אחר' : 'לא הצלחנו לשמור. נסו שוב.' }, { status: taken ? 409 : 500 });
   }
   await a.auth.admin.updateUserById(user.id, { user_metadata: { ...user.user_metadata, username: name, display_name: name } }).catch(() => {});
-  const old = me?.username ?? '', base = new URL(req.url).origin;
+  const old = me?.username ?? '', base = siteUrl();
   const when = new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'long', timeStyle: 'short' });
   // security notice: always sent, the user cannot turn it off
   after(() => mailUser(user.id, 'account', `uname-done:${user.id}:${Date.now()}`, first => usernameChanged(first, old, name, base, when), { mandatory: true })

@@ -114,7 +114,7 @@ export function PublishDialog() {
         <PriceEstimate title={name} cat={cat} unit={unit} at={city} price={v} />
         <div className="f"><label htmlFor="pDeposit">פיקדון <span className="opt">(אופציונלי)</span></label>
           <input id="pDeposit" type="number" inputMode="numeric" min={0} placeholder="₪" value={deposit} onChange={e => setDeposit(e.target.value)} aria-describedby="pDepositHint" aria-invalid={!!errs.deposit || undefined} />
-          <p className="hint-sm" id="pDepositHint">השוכר משלם לך אותו באיסוף, ואת מחזיר/ה אותו כשהפריט חוזר במצב טוב. 4Rent לא מחזיקה את הכסף.</p>
+          <p className="hint-sm" id="pDepositHint">השוכר משלם לך אותו באיסוף, והוא חוזר אליו כשהפריט מוחזר במצב טוב. 4Rent לא מחזיקה את הכסף.</p>
           <p className="err" role="alert">{errs.deposit}</p></div>
         <AddressFields city={city} setCity={c => { setCity(c); if (c) setErrs(x => ({ ...x, city: undefined })); }}
           street={street} setStreet={setStreet} num={num} setNum={setNum} errs={errs} />

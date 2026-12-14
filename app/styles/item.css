@@ -280,6 +280,22 @@
   margin-top: 34px;
 }
 
+/* the rows under an item hold at most four cards: always full rows, never 3 + 1 */
+@media (min-width:761px) {
+  .item-more .results-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (min-width:981px) {
+  .item-more .results-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  .item-more .results-grid > li:nth-child(n+4) {
+    display: none;
+  }
+}
+
 /* gallery */
 .gallery {
   position: relative;
