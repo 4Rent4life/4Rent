@@ -55,9 +55,24 @@ function recolour(gl: GL) {
   }
 }
 
+function webglOk() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch { return false; }
+}
+
 function VectorTiles() {
   const map = useMap();
   useEffect(() => {
+    // No WebGL (old phones, some locked-down browsers): MapLibre would throw and take the whole page down.
+    // Fall back to plain OpenStreetMap image tiles, so the pins and the list by distance still work.
+    if (!webglOk()) {
+      const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      }).addTo(map);
+      return () => { map.removeLayer(osm); };
+    }
     // MapLibre's worker and the right-to-left text plugin are served from /public/vendor (copied on npm install)
     if (maplibregl.getWorkerUrl() !== '/vendor/maplibre-gl-worker.mjs') maplibregl.setWorkerUrl('/vendor/maplibre-gl-worker.mjs');
     // Hebrew labels need the right-to-left text plugin (served from /public/vendor)
