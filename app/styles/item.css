@@ -79,7 +79,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
   font-size: 14px;
   font-weight: 600;
   color: var(--muted);
@@ -89,6 +90,20 @@
 .crumbs a {
   color: var(--muted);
   text-decoration: none;
+}
+
+/* One line always: a long item name shrinks with "..." instead of pushing the last crumb to a second line. */
+.crumbs a,
+.crumbs [aria-current] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crumbs svg {
+  flex: none;
 }
 
 .crumbs a:hover {
