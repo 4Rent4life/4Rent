@@ -603,6 +603,17 @@ insert into public.identity_verifications (user_id, status, verified_at)
 select tests.login((select owner_id from public.bookings where id = (select v from t where k = 'b31')));
 select tests.ok((public.booking_transition((select v from t where k = 'b31'), 'approved')).status = 'approved', 'a verified owner can approve');
 select tests.system();
+-- migration 32: a user exempted by staff rents without verifying, and cannot see the list
+delete from public.identity_verifications where user_id = '33333333-3333-4333-8333-333333333333';
+insert into public.identity_exempt (user_id) values ('33333333-3333-4333-8333-333333333333');
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.ok((public.my_identity()->>'required')::boolean = false, 'an exempt user is not asked to verify');
+select tests.fails($$select * from public.identity_exempt$$, 'the exemption list is closed to clients');
+select tests.system();
+delete from public.identity_exempt where user_id = '33333333-3333-4333-8333-333333333333';
+select tests.login('33333333-3333-4333-8333-333333333333');
+select tests.ok((public.my_identity()->>'required')::boolean, 'without the exemption the same user must verify');
+select tests.system();
 update public.identity_gate set enforce = false;
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;

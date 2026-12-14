@@ -34,7 +34,10 @@ export type UserRow = {
   avatar: string | null; created_at: string; last_sign_in_at: string | null;
   is_admin: boolean; verified: boolean; trusted: boolean; strikes: number; suspended: boolean; test: boolean;
   items: number; bookings: number;
+  /** Identity verification (Didit, migration 31) and the quiet staff exemption (migration 32). */
+  id_status: IdStatus; id_exempt: boolean;
 };
+export type IdStatus = 'unverified' | 'pending' | 'in_review' | 'approved' | 'declined';
 
 export type ItemRow = {
   id: number; title: string; status: string; category: string; city: string; price: number; unit: string;
@@ -102,6 +105,8 @@ export const USER_ACTIONS = {
   suspend: 'השעיה', unsuspend: 'ביטול השעיה', resetStrikes: 'איפוס נקודות אמינות',
   verify: 'סימון זהות מאומתת', unverify: 'ביטול זהות מאומתת', trust: 'סימון משכיר אמין', untrust: 'ביטול משכיר אמין',
   makeAdmin: 'מינוי למנהל', removeAdmin: 'ביטול הרשאת מנהל',
+  idExempt: 'פטור מאימות ת״ז', idUnexempt: 'ביטול פטור מאימות ת״ז',
+  idApprove: 'אישור ת״ז כפולה', idReject: 'דחיית ת״ז כפולה',
 } as const;
 export type UserAction = keyof typeof USER_ACTIONS;
 

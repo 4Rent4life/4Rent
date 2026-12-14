@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { adminCall, ago, dateShort, dateTime, ils, invalidateAdmin, phone, useAdmin, useNow } from '@/lib/admin-client';
-import { ACTION_LABEL, USER_ACTIONS, bookingHref, itemHref, type UserAction, type UserDetail, type UserRow } from '@/lib/admin-types';
+import { ACTION_LABEL, USER_ACTIONS, bookingHref, itemHref, type IdStatus, type UserAction, type UserDetail, type UserRow } from '@/lib/admin-types';
 import { CityBox, type City } from '@/components/publish/CityBox';
 import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
@@ -19,6 +19,14 @@ const tagsOf = (u: UserRow) => {
   const t = [u.suspended && 'suspended', u.is_admin && 'admin', u.verified && 'verified', u.trusted && 'trusted', u.strikes > 0 && 'strikes'].filter(Boolean) as string[];
   return t.length ? t : ['regular'];
 };
+// Identity verification by ID card (Didit). "פטור" = staff let the user rent without it (quiet).
+const ID: Record<IdStatus | 'exempt', { label: string; tone: string }> = {
+  approved: { label: 'מאומת', tone: 'mint' }, exempt: { label: 'פטור', tone: 'violet' }, in_review: { label: 'ת״ז כפולה, לאישור', tone: 'sun' },
+  pending: { label: 'באמצע אימות', tone: 'sky' }, declined: { label: 'נדחה', tone: 'ember' }, unverified: { label: 'לא מאומת', tone: 'gray' },
+};
+const idOf = (u: UserRow): IdStatus | 'exempt' => (u.id_status !== 'approved' && u.id_exempt ? 'exempt' : u.id_status);
+const IdPill = ({ u }: { u: UserRow }) => <Pill tone={ID[idOf(u)].tone}>{ID[idOf(u)].label}</Pill>;
+
 const UserTags = ({ u }: { u: UserRow }) => (
   <span className="pills">{tagsOf(u).filter(t => t !== 'regular').map(t => <Pill key={t} tone={TAG[t].tone}>{t === 'strikes' ? `${u.strikes} נק׳ אמינות` : TAG[t].label}</Pill>)}</span>
 );
@@ -46,6 +54,8 @@ function UsersList() {
     { key: 'bookings', label: 'הזמנות', sort: 'number', value: u => u.bookings, render: u => u.bookings, nowrap: true },
     { key: 'joined', label: 'הצטרף', sort: 'date', value: u => u.created_at, render: u => <span title={dateTime(u.created_at)}>{dateShort(u.created_at)}</span>, nowrap: true },
     { key: 'seen', label: 'כניסה אחרונה', sort: 'date', value: u => u.last_sign_in_at, render: u => (u.last_sign_in_at ? <span title={dateTime(u.last_sign_in_at)}>{ago(u.last_sign_in_at, now)}</span> : <span className="muted">אף פעם</span>), nowrap: true },
+    { key: 'idv', label: 'אימות ת״ז', sort: 'text', value: u => ID[idOf(u)].label, filter: u => idOf(u), filterLabel: v => ID[v as IdStatus]?.label ?? v,
+      filterOrder: Object.keys(ID), render: u => <IdPill u={u} />, nowrap: true },
     { key: 'status', label: 'סטטוס', filter: tagsOf, filterLabel: v => TAG[v]?.label ?? v, filterOrder: Object.keys(TAG), render: u => <UserTags u={u} /> },
   ];
   return (
@@ -76,6 +86,8 @@ function AdminUser({ id }: { id: string }) {
   const actions: UserAction[] = [
     u.suspended ? 'unsuspend' : 'suspend', u.verified ? 'unverify' : 'verify', u.trusted ? 'untrust' : 'trust',
     ...(u.strikes > 0 ? ['resetStrikes' as const] : []), u.is_admin ? 'removeAdmin' : 'makeAdmin',
+    ...(u.id_status === 'in_review' ? ['idApprove' as const, 'idReject' as const] : []),
+    ...(u.id_status === 'approved' ? [] : [u.id_exempt ? 'idUnexempt' as const : 'idExempt' as const]),
   ];
   const texts: Partial<Record<UserAction, string>> = {
     suspend: 'המשתמש יתנתק ולא יוכל להתחבר, והמודעות שלו יוסתרו מהאתר. אפשר לבטל בכל רגע, והמודעות יחזרו.',
@@ -84,6 +96,10 @@ function AdminUser({ id }: { id: string }) {
     verify: 'יופיע ליד השם שלו תג "זהות מאומתת". מסמנים אחרי שבדקתם תעודה מזהה.',
     trust: 'יופיע תג "משכיר אמין" בפרופיל ובמודעות שלו.',
     resetStrikes: 'נקודות האמינות מתאפסות. השעיה קיימת לא מתבטלת מזה.',
+    idExempt: 'המשתמש יוכל לשכור ולהשכיר בלי אימות ת״ז. זה לא מופיע בשום מקום באתר, ואף משתמש אחר לא יודע על זה.',
+    idUnexempt: 'מעכשיו המשתמש יצטרך לאמת ת״ז לפני ההשכרה הבאה.',
+    idApprove: 'מספר הת״ז שלו כבר רשום אצל משתמש אחר. אישור יסמן אותו כמאומת למרות זאת.',
+    idReject: 'האימות שלו יסומן כנדחה, והוא לא יוכל לשכור או להשכיר עד שיאמת שוב בהצלחה.',
   };
   const done = (text: string) => { say(text); invalidateAdmin(); reload(); };
   return (
@@ -106,6 +122,7 @@ function AdminUser({ id }: { id: string }) {
               <dt>עיר</dt><dd className="dd-edit">{u.city ?? <span className="muted">לא ידועה</span>}<button type="button" className="adm-btn sm" onClick={() => setCityEdit(true)} aria-label={`עריכת העיר של ${u.first}`}><Icon name="pin" />עריכה</button></dd>
               <dt>הצטרף</dt><dd>{dateTime(u.created_at)} ({ago(u.created_at, now)})</dd>
               <dt>כניסה אחרונה</dt><dd>{u.last_sign_in_at ? `${dateTime(u.last_sign_in_at)} (${ago(u.last_sign_in_at, now)})` : 'עוד לא התחבר'}</dd>
+              <dt>אימות ת״ז</dt><dd><IdPill u={u} /></dd>
               <dt>תנאי שימוש</dt><dd>{u.terms_at ? `אישר ב-${dateShort(u.terms_at)}` : '—'}</dd>
               <dt>דיוור שיווקי</dt><dd>{u.marketing ? 'מסכים לקבל' : 'לא מסכים'}</dd>
             </dl>
