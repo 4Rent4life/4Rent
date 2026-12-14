@@ -10,6 +10,7 @@ import { FEE, ils, listPrice } from '@/lib/money';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { AddressFields } from './AddressFields';
 import type { City } from './CityBox';
 import { MediaPicker, type Media } from './MediaPicker';
@@ -43,14 +44,19 @@ export function PublishDialog() {
     media.forEach(m => URL.revokeObjectURL(m.url));
     setName(''); setPrice(''); setDesc(''); setStreet(''); setNum(''); setMedia([]); setErrs({}); setFailed(''); setUnit('day'); setCity(null); setWeek(''); setDeposit(''); setDone(null);
   };
-  const close = () => { if (busy) return; s.open('publish', false); reset(); };
+  // a half-filled form is not thrown away by a stray tap: Esc and the backdrop stay off, and X asks first
+  const dirty = !done && !!(name.trim() || desc.trim() || price || week || deposit || street.trim() || num.trim() || media.length || city);
+  const [ask, setAsk] = useState(false);
+  const discard = () => { s.open('publish', false); reset(); };
+  const close = () => { if (busy) return; if (dirty) { setAsk(true); return; } discard(); };
   const v = +price || 0;
   const w = unit === 'day' ? +week || 0 : 0;
   const dep = +deposit || 0;
   const hasPhoto = media.some(m => m.kind === 'image');
 
   return (
-    <Modal open={open} onClose={close} labelledBy="pTitle">
+    <>
+    <Modal open={open} onClose={close} labelledBy="pTitle" locked={dirty}>
       <form className="modal-body publish-form" noValidate aria-busy={!!busy} onSubmit={async e => {
         e.preventDefault();
         if (busy) return;
@@ -125,5 +131,8 @@ export function PublishDialog() {
         </>}
       </form>
     </Modal>
+    <ConfirmDialog onClose={() => setAsk(false)}
+      c={ask && open ? { title: 'לצאת בלי לפרסם?', text: 'מה שמילאתם בטופס יימחק.', ok: 'יציאה בלי לשמור', cancel: 'חזרה לטופס', danger: true, run: discard } : null} />
+    </>
   );
 }

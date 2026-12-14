@@ -7,6 +7,9 @@ import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { COMPANY, DOCS, LEGAL_TITLES } from './LegalTexts';
 
+// short tab names so all four fit on a phone; the full name is the dialog's title
+const TAB_LABEL: Record<LegalDoc, string> = { terms: 'תקנון', privacy: 'פרטיות', access: 'נגישות', contact: 'צור קשר' };
+
 export function LegalDialog() {
   const s = useStore();
   const doc = s.dialogs.legal;
@@ -20,7 +23,7 @@ export function LegalDialog() {
         <button type="button" className="icon-btn" aria-label="סגירה" onClick={() => s.open('legal', null)}><Icon name="x" /></button>
         <nav className="legal-tabs" aria-label="מסמכים">
           {(Object.keys(LEGAL_TITLES) as LegalDoc[]).map(d => (
-            <button key={d} type="button" className={doc === d ? 'is-on' : ''} aria-current={doc === d ? 'page' : undefined} onClick={() => s.open('legal', d)}>{LEGAL_TITLES[d]}</button>
+            <button key={d} type="button" className={doc === d ? 'is-on' : ''} aria-current={doc === d ? 'page' : undefined} onClick={() => s.open('legal', d)}>{TAB_LABEL[d]}</button>
           ))}
         </nav>
       </div>

@@ -12,6 +12,10 @@
   color: var(--navy);
   overflow: hidden auto;   /* scrolls up and down only, never sideways */
   overscroll-behavior: contain;
+  /* A long dialog (sign-up) showed the browser's thick grey scrollbar, which cut its rounded corners. */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120,80,40,.25) transparent;
+  max-height: calc(100dvh - 32px);
 }
 
 .modal::backdrop {
@@ -175,6 +179,14 @@
 .legal-tabs button.is-on {
   color: var(--navy);
   border-bottom-color: var(--ember);
+}
+
+/* Phones: the four tabs share the row evenly, so "צור קשר" is never cut off at the edge. */
+@media (max-width:600px) {
+  .legal-top { padding: 16px 16px 0; gap: 8px; }
+  .legal-tabs { gap: 0; }
+  .legal-tabs button { flex: 1 1 auto; padding: 10px 6px; font-size: 15px; }
+  .legal-body { padding: 16px 16px 24px; }
 }
 
 .legal-body {
