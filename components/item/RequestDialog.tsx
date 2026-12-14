@@ -94,6 +94,7 @@ export function RequestDialog({ it, dates, open, again, rate, onClose }: { it: I
             <p className="req-promise"><Icon name="shield" />לא תחויבו עכשיו. {owner} יקבל/תקבל מייל, ויש לו/ה 24 שעות לאשר שהפריט פנוי.</p>
             <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
             <button type="button" className="btn-primary wide" onClick={send} disabled={busy || !terms} aria-busy={busy}>{busy ? 'שולחים…' : 'שליחת הבקשה'}</button>
+            {!terms && !busy && <p className="hint-sm center">כדי לשלוח, צריך לסמן למעלה את התיבה &quot;קראתי והסכמתי&quot;.</p>}
           </>}
         </div>
       ) : (

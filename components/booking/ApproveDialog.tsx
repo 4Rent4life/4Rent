@@ -23,13 +23,14 @@ export function ApproveDialog({ b, clashes = 0, open, busy, onClose, onApprove }
     <Modal open={open} onClose={() => { if (!busy) onClose(); }} className="modal modal-sm" labelledBy="apTitle">
       <div className="modal-body publish-form">
         <h2 id="apTitle" tabIndex={-1} data-autofocus>לאשר את הבקשה של {other}?</h2>
-        <p className="hint">{b.item_title} · {rangeLong(b.first_day, b.last_day)}. אחרי האישור ייפתח ביניכם צ&apos;אט, שבו ניתן לשריין את הפריט.</p>
-        {clashes > 0 && <p className="hint ap-clash"><Icon name="cal" />{clashes === 1 ? 'יש בקשה נוספת לאותם תאריכים. אם תאשר/י את הבקשה הזו, הבקשה האחרת תידחה ונעדכן את השוכר/ת.' : `יש עוד ${clashes} בקשות לאותם תאריכים. אם תאשר/י את הבקשה הזו, הן יידחו ונעדכן את השוכרים.`}</p>}
+        <p className="hint">{b.item_title} · {rangeLong(b.first_day, b.last_day)}. אחרי האישור ייפתח ביניכם צ&apos;אט, ושם מתאמים את האיסוף.</p>
+        {clashes > 0 && <p className="hint ap-clash"><Icon name="cal" />{clashes === 1 ? 'יש בקשה נוספת לאותם תאריכים. אחרי אישור הבקשה הזו, הבקשה האחרת תידחה ונעדכן את מי ששלח אותה.' : `יש עוד ${clashes} בקשות לאותם תאריכים. אחרי אישור הבקשה הזו הן יידחו, ונעדכן את השוכרים.`}</p>}
         {idn?.required ? <IdentityStep id={idn} next={`/bookings/${b.id}`} /> : <>
         <TermsCard />
         <div className="ns-actions ap-actions">
-          <Tick checked={ok} onChange={setOk}>קראתי ואני מסכים/ה לתנאי ההשכרה</Tick>
-          <button type="button" className="btn-primary" disabled={!ok || busy} aria-busy={busy} onClick={onApprove}><Icon name="check" />כן, פנוי. מאשר/ת</button>
+          <Tick checked={ok} onChange={setOk}>קראתי והסכמתי לתנאי ההשכרה</Tick>
+          <button type="button" className="btn-primary" disabled={!ok || busy} aria-busy={busy} onClick={onApprove}><Icon name="check" />כן, פנוי. אישור</button>
+          {!ok && !busy && <p className="hint-sm center">כדי לאשר, צריך לסמן את התיבה &quot;קראתי והסכמתי&quot;.</p>}
           <button type="button" className="btn-ghost" disabled={busy} onClick={onClose}>חזרה</button>
         </div>
         </>}
