@@ -1,9 +1,12 @@
 'use client';
 // Back from Didit (/verify/done?next=<page>): Didit's result reaches us by webhook a moment
 // later, so we ask the database a few times, then say where things stand and lead back to
-// the page the check started from (the item or the booking).
+// the page the check started from (the item or the booking). Approved: straight back, and
+// VerifiedDialog shows "הזהות אומתה בהצלחה" there.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { VERIFIED_NOTE } from './VerifiedDialog';
 import { loadIdentity, startIdentityCheck, type IdentityStatus } from '@/lib/identity';
 import { errorText } from '@/lib/errors';
 import { Icon } from '@/components/ui/Icon';
@@ -20,6 +23,7 @@ const TEXT: Record<IdentityStatus, { title: string; sub: string }> = {
 };
 
 export function VerifyDone() {
+  const router = useRouter();
   const [status, setStatus] = useState<IdentityStatus>('pending');
   const [next, setNext] = useState('/');
   const [err, setErr] = useState('');
@@ -27,18 +31,23 @@ export function VerifyDone() {
 
   useEffect(() => {
     const n = new URLSearchParams(location.search).get('next');
-    if (n?.startsWith('/') && !n.startsWith('//') && !n.startsWith('/verify/')) setNext(n);
+    const back = n?.startsWith('/') && !n.startsWith('//') && !n.startsWith('/verify/') ? n : '/';
+    setNext(back);
     let tries = 0, live = true;
     const ask = async () => {
       const r = await loadIdentity().catch(() => null);
       if (!live) return;
       const st = r?.status ?? 'pending';
+      if (st === 'approved') {   // straight back to the item or booking, where a popup says it worked
+        try { sessionStorage.setItem(VERIFIED_NOTE, '1'); } catch { /* the page below still says it */ }
+        setStatus('approved'); router.replace(back); return;
+      }
       if (st !== 'pending' || ++tries >= TRIES) { setStatus(st === 'pending' && tries >= TRIES ? 'unverified' : st); return; }
       setTimeout(ask, WAIT_MS);
     };
     ask();
     return () => { live = false; };
-  }, []);
+  }, [router]);
 
   const again = async () => {
     setBusy(true); setErr('');

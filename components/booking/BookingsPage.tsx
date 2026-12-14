@@ -13,6 +13,7 @@ import { useMineCtx } from './useMine';
 import { useRenterRecords } from './useRenterRecords';
 import { BookingCard, clashCount } from './BookingCard';
 import { ApproveDialog } from './ApproveDialog';
+import { isIdentityError } from '@/lib/identity';
 
 type Tab = 'upcoming' | 'past';
 
@@ -43,7 +44,11 @@ export function BookingsPage() {
       await setBookingStatus(r.id, to);
       s.toast(to === 'approved' ? 'אישרת. הצ׳אט ביניכם פתוח' : 'הבקשה נדחתה');
       setApproving(null); await load(); s.refreshInbox();
-    } catch (e) { s.toast(errorText(e), 'err'); }
+    } catch (e) {
+      const m = errorText(e);
+      if (isIdentityError(m)) setApproving(null);   // the "צריך לאמת זהות" popup opens instead
+      s.toast(m, 'err');
+    }
     finally { setActing(null); }
   };
 
