@@ -194,6 +194,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `notification_prefs`, `notification_log` | Per-user channel choices; every email sent (once per event) |
 | `identity_verifications` | Each user's identity check status (Didit); the user reads only their own |
 | `identity_documents`, `identity_review_queue`, `verification_test_users` | ID numbers (one per user, server only), duplicates waiting for staff, test users who may reuse an ID |
+| `identity_exempt` | Users staff let rent without verifying (admin user card; quiet, never shown on the site) |
 | `identity_gate` | One switch: `enforce` (off until launch) makes renting need a verified identity (trigger `bookings_identity_gate`) |
 | `search_alerts` | "קבלו התראה כשיתפרסם" |
 | `search_log` | Anonymous searches (90 days) for owner demand insights |
@@ -235,7 +236,8 @@ handover documentation by both sides (`handover_reports`; approved by the other 
 dialog asks `my_identity()`; if needed it shows IdentityStep → edge function `didit-create-session` →
 Didit's page → `/verify/done`. Didit's result comes by webhook (`didit-webhook`): a new ID number
 → approved; an ID number another account has → `identity_review_queue` (staff: `approve_duplicate_identity`
-/ `reject_duplicate_identity` in SQL). The trigger `bookings_identity_gate` enforces it in the database
+/ `reject_duplicate_identity`, from the admin user card or SQL). Staff can exempt a user quietly
+(`identity_exempt`; `is_identity_verified` counts it). The admin users list has an ID-check column. The trigger `bookings_identity_gate` enforces it in the database
 once `identity_gate.enforce` is on.
 
 **Emails.** Templates are pure functions in `lib/email-templates.ts`; `lib/mail.ts` sends and

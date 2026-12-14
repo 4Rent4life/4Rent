@@ -8,7 +8,7 @@ import 'server-only';
 import { revalidatePath } from 'next/cache';
 import type {
   Attention, BookingAdminRow, BookingDetail, ChatView, EmailRow, ItemAction, ItemRow, LogRow, Note, Overview, Range, SearchHit,
-  HandoverReportRow, ReportAction, ReportRow, UserAction, UserDetail, UserRow,
+  HandoverReportRow, IdStatus, ReportAction, ReportRow, UserAction, UserDetail, UserRow,
 } from './admin-types';
 import { bookingHref, itemHref, userHref } from './admin-types';
 import { mailTransition } from './booking-server';
@@ -66,11 +66,21 @@ async function rpcRows<T>(a: A, fn: string): Promise<T[]> {
   if (error) throw new AdminError(`טעינת הנתונים נכשלה (${error.message})`, 500);
   return (data ?? []) as T[];
 }
-const allUsers = (a: A) => cached('users', 8000, async () => (await rpcRows<RU>(a, 'admin_users')).map((r): UserRow => ({
-  id: r.id, first: r.first_name ?? '', last: r.last_name ?? '', username: r.username ?? '', email: r.email ?? '', phone: r.phone ?? '', city: r.city,
-  avatar: pub('avatars', r.avatar_path), created_at: r.created_at, last_sign_in_at: r.last_sign_in_at, is_admin: r.is_admin, verified: r.verified,
-  trusted: r.trusted, strikes: r.strikes, suspended: r.suspended, test: r.is_test, items: r.items, bookings: r.bookings,
-})));
+const allUsers = (a: A) => cached('users', 8000, async () => {
+  const [rows, idv, exempt] = await Promise.all([
+    rpcRows<RU>(a, 'admin_users'),
+    a.from('identity_verifications').select('user_id, status'),
+    a.from('identity_exempt').select('user_id'),
+  ]);
+  const idOf = new Map((idv.data ?? []).map(v => [v.user_id as string, v.status as IdStatus]));
+  const ex = new Set((exempt.data ?? []).map(v => v.user_id as string));
+  return rows.map((r): UserRow => ({
+    id: r.id, first: r.first_name ?? '', last: r.last_name ?? '', username: r.username ?? '', email: r.email ?? '', phone: r.phone ?? '', city: r.city,
+    avatar: pub('avatars', r.avatar_path), created_at: r.created_at, last_sign_in_at: r.last_sign_in_at, is_admin: r.is_admin, verified: r.verified,
+    trusted: r.trusted, strikes: r.strikes, suspended: r.suspended, test: r.is_test, items: r.items, bookings: r.bookings,
+    id_status: idOf.get(r.id) ?? 'unverified', id_exempt: ex.has(r.id),
+  }));
+});
 const allItems = (a: A) => cached('items', 8000, async () => (await rpcRows<RI>(a, 'admin_items')).map((r): ItemRow => ({
   id: r.id, title: r.title, status: r.status, category: r.category, city: r.city, price: r.price_agorot, unit: r.price_unit, views: r.views,
   featured: r.is_featured, created_at: r.created_at, owner_id: r.owner_id, owner: r.owner_name, cover: pub('item-photos', r.cover_path), bookings: r.bookings, test: r.is_test,
@@ -289,6 +299,21 @@ export async function userAction(a: A, adminId: string, id: string, action: User
     case 'unverify': await upd({ id_verified_at: null }); break;
     case 'trust': await upd({ is_trusted: true }); break;
     case 'untrust': await upd({ is_trusted: false }); break;
+    case 'idExempt': {
+      const { error } = await a.from('identity_exempt').upsert({ user_id: id, added_by: adminId }, { onConflict: 'user_id' });
+      if (error) throw new AdminError(error.message);
+      break;
+    }
+    case 'idUnexempt': {
+      const { error } = await a.from('identity_exempt').delete().eq('user_id', id);
+      if (error) throw new AdminError(error.message);
+      break;
+    }
+    case 'idApprove': case 'idReject': {    // a duplicate ID number waiting in identity_review_queue
+      const { error } = await a.rpc(action === 'idApprove' ? 'approve_duplicate_identity' : 'reject_duplicate_identity', { uid: id });
+      if (error) throw new AdminError(/review queue/.test(error.message) ? 'המשתמש לא מחכה לאישור ידני' : error.message);
+      break;
+    }
     case 'makeAdmin': await upd({ is_admin: true }); break;
     case 'removeAdmin': await upd({ is_admin: false }); break;
     default: throw new AdminError('פעולה לא מוכרת');

@@ -16,6 +16,7 @@ const users: UserRow[] = NAMES.map((n, i) => ({
   email: `user${i}@gmail.com`, phone: `97250${1000000 + i * 37311}`, city: CITIES[i % CITIES.length], avatar: null,
   created_at: D(i * 3 + 1), last_sign_in_at: i === 11 ? null : D(i % 4, 2 + i), is_admin: i === 5, verified: i % 3 === 0, trusted: i % 4 === 0,
   strikes: i === 7 ? 1 : 0, suspended: i === 9, test: false, items: (i * 5) % 4, bookings: (i * 3) % 6,
+  id_status: (['approved', 'unverified', 'approved', 'in_review', 'unverified', 'approved', 'declined', 'pending', 'unverified', 'approved', 'unverified', 'unverified'] as const)[i], id_exempt: i === 4,
 }));
 const items: ItemRow[] = TITLES.map((t, i) => ({
   id: 100 + i, title: t, status: i === 3 ? 'paused' : i === 8 ? 'removed' : 'active', category: CATS[i],
