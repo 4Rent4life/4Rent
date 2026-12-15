@@ -3,7 +3,7 @@
 // owner), then a success screen that says exactly what happens next.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { isoDay as iso, rangeLong } from '@/lib/booking';
+import { isoDay as iso, rangeShort } from '@/lib/booking';
 import { requestBooking } from '@/lib/bookings-client';
 import type { Item } from '@/lib/data';
 import { bookingPrice, ils, split } from '@/lib/money';
@@ -78,7 +78,7 @@ export function RequestDialog({ it, dates, open, again, rate, onClose }: { it: I
             <div><b>{it.title}</b><span>{it.city}</span></div>
           </div>
           <dl className="req-facts">
-            <div><dt><Icon name="cal" />תאריכים</dt><dd>{rangeLong(iso(start), iso(end))}</dd></div>
+            <div><dt><Icon name="cal" />תאריכים</dt><dd>{rangeShort(iso(start), iso(end))}</dd></div>
             <div><dt>מחיר ההשכרה</dt><dd>{ils(f.total)}</dd></div>
             <div className="sub"><dt>דמי שריון באתר, רק אחרי שהבקשה מאושרת</dt><dd>{ils(f.deposit)}</dd></div>
             <div className="sub"><dt>ל{owner} באיסוף</dt><dd>{ils(f.rest)}</dd></div>
