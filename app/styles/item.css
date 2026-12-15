@@ -79,7 +79,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
   font-size: 14px;
   font-weight: 600;
   color: var(--muted);
@@ -89,6 +90,20 @@
 .crumbs a {
   color: var(--muted);
   text-decoration: none;
+}
+
+/* One line always: a long item name shrinks with "..." instead of pushing the last crumb to a second line. */
+.crumbs a,
+.crumbs [aria-current] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crumbs svg {
+  flex: none;
 }
 
 .crumbs a:hover {
@@ -885,8 +900,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding-top: 30px;
+  gap: 18px;
+  padding: 44px 28px 28px;
 }
 
 .req-done-ic {
@@ -910,21 +925,23 @@
 
 .req-next {
   list-style: none;
-  margin: 4px 0 6px;
+  margin: 6px 0 10px;
   padding: 0;
   text-align: start;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
   width: 100%;
   counter-reset: n;
 }
 
 .req-next li {
   position: relative;
-  padding-inline-start: 40px;
+  padding-inline-start: 44px;
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  line-height: 1.45;
   counter-increment: n;
 }
 
@@ -969,10 +986,11 @@
   min-width: 150px;
 }
 
+/* Phones: the two buttons stack full width, the main one on top, instead of squeezing side by side. */
 @media (max-width:600px) {
-  .req-done-actions > * {
-    min-width: 0;
-  }
+  .req-done { padding: 40px 22px 24px; }
+  .req-done-actions { flex-direction: column; gap: 12px; }
+  .req-done-actions > * { min-width: 0; width: 100%; flex: none; }
 }
 
 .breakdown .round {

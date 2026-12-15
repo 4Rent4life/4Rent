@@ -12,7 +12,7 @@ import { type StepProps } from './AuthDialogs';
 
 const RESERVED = ['admin', 'support', '4rent', 'root'];
 
-const USER_HINT = '3–20 תווים: אותיות באנגלית, ספרות, נקודה או קו תחתון.';
+const USER_HINT = 'בין 3 ל-20 תווים: אותיות באנגלית, ספרות, נקודה או קו תחתון.';
 
 export function useCountdown() {
   const [left, setLeft] = useState(0);
@@ -44,7 +44,7 @@ export function SignUp({ onDone }: StepProps) {
     const t = setTimeout(async () => {
       const u = norm(f.user);
       if (!u) return setHint({ text: USER_HINT, tone: '' });
-      if (!USER_RE.test(u)) return setHint({ text: 'רק אותיות באנגלית, ספרות, נקודה או קו תחתון, 3–20 תווים.', tone: 'bad' });
+      if (!USER_RE.test(u)) return setHint({ text: 'רק אותיות באנגלית, ספרות, נקודה או קו תחתון, בין 3 ל-20 תווים.', tone: 'bad' });
       const free = RESERVED.includes(u) ? false : await usernameFree(u);
       if (!live) return;
       if (free === null) return setHint({ text: USER_HINT, tone: '' });
@@ -61,7 +61,7 @@ export function SignUp({ onDone }: StepProps) {
       const next: Record<string, string> = {};
       if (!f.first.trim()) next.first = 'כתבו שם פרטי';
       if (!f.last.trim()) next.last = 'כתבו שם משפחה';
-      if (!USER_RE.test(u)) next.user = 'שם משתמש: 3–20 תווים, אותיות באנגלית, ספרות, נקודה או קו תחתון';
+      if (!USER_RE.test(u)) next.user = 'שם משתמש: בין 3 ל-20 תווים, אותיות באנגלית, ספרות, נקודה או קו תחתון';
       else if (RESERVED.includes(u) || hint.tone === 'bad') next.user = 'שם המשתמש תפוס. נסו שם אחר.';
       if (!PASS_RE.test(f.pass)) next.pass = PASS_MSG;
       if (!EMAIL_RE.test(f.email.trim())) next.email = 'כתבו כתובת מייל תקינה, למשל name@gmail.com';
@@ -110,7 +110,7 @@ export function SignUp({ onDone }: StepProps) {
             <p className="hint-sm" id="upEmailHint">נשלח למייל קוד אימות בן 6 ספרות.</p><p className="err" role="alert">{errs.email}</p></div>
           <div className="f"><label htmlFor="upPhone">טלפון נייד</label>
             <input id="upPhone" type="tel" inputMode="tel" autoComplete="tel" placeholder="050-0000000" dir="ltr" value={f.phone} onChange={set('phone')} aria-describedby="upPhoneHint" aria-invalid={!!errs.phone || undefined} />
-            <p className="hint-sm" id="upPhoneHint">נחשף לצד השני רק אחרי תשלום על הזמנה, כדי לתאם איסוף.</p><p className="err" role="alert">{errs.phone}</p></div>
+            <p className="hint-sm" id="upPhoneHint">נחשף לצד השני רק אחרי שריון הפריט, כדי לתאם איסוף.</p><p className="err" role="alert">{errs.phone}</p></div>
           <div className="f checks">
             <label className="check">
               <input id="upTerms" type="checkbox" checked={terms} onChange={e => { setTerms(e.target.checked); setErrs(x => ({ ...x, terms: '' })); }} aria-invalid={!!errs.terms || undefined} aria-describedby="upTermsErr" />

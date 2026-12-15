@@ -19,7 +19,7 @@ export function UsernameChange() {
   const send = async (e: FormEvent) => {
     e.preventDefault();
     const n = norm(name);
-    if (!USER_RE.test(n)) return setErr('שם משתמש: 3–20 תווים, אותיות באנגלית, ספרות, נקודה או קו תחתון');
+    if (!USER_RE.test(n)) return setErr('שם משתמש: בין 3 ל-20 תווים, אותיות באנגלית, ספרות, נקודה או קו תחתון');
     setBusy(true); setErr('');
     try { await requestUsernameChange(n); setStep('code'); }
     catch (x) { setErr(errorText(x)); }

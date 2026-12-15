@@ -228,6 +228,18 @@ input[type=range] {
   background: var(--ember-dark);
 }
 
+/* A main button that can't be pressed yet must look it (it used to stay full orange, e.g. before the terms box is ticked). */
+.btn-primary:disabled:not([aria-busy="true"]) {
+  opacity: .45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-primary:disabled:not([aria-busy="true"]):hover {
+  background: var(--ember);
+}
+
 .btn-primary.wide, .btn-ghost.wide {
   width: 100%;
 }
