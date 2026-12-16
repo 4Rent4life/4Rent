@@ -21,6 +21,7 @@ export function BookingCard({ it, b }: { it: Item; b: BookingRequest }) {
       <div className="book-card" ref={b.bookRef}>
         <p className="book-price"><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}</p>
         {it.ownerWeekPrice && it.unit === 'day' ? <p className="book-week">או {ils(listPrice(it.ownerWeekPrice))} לשבוע שלם</p> : null}
+        {b.needsId && <p className="book-id"><Icon name="id" />לפני ההשכרה הראשונה: אימות זהות חד-פעמי עם תעודה וסלפי, כ-2 דקות</p>}
         <p className="book-place"><Icon name="pin" />איסוף: {it.city}{d !== null && <> · {kmText(d)} {s.near ? `מ${s.region.slice(2)}` : 'ממך'}</>}</p>
         {b.rate < FEE && <p className="book-loyal"><Icon name="award" />זו ההשכרה השלישית שלך מ{it.ownerFirstName}: דמי שריון של 5% בלבד במקום 7.5%.</p>}
         <div className="f">
@@ -54,7 +55,7 @@ export function BookBar({ it, b }: { it: Item; b: BookingRequest }) {
   const { dates } = b;
   return (
     <div className={`book-bar${b.bookSeen ? ' is-hidden' : ''}`} aria-hidden={b.bookSeen || undefined}>
-      <p><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}{dates.start && <span>{ils(b.fees.deposit)} עכשיו, השאר באיסוף</span>}</p>
+      <p><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}{dates.start ? <span>{ils(b.fees.deposit)} עכשיו, השאר באיסוף</span> : b.needsId && <span className="book-bar-id"><Icon name="id" />לפני ההשכרה הראשונה: אימות זהות</span>}</p>
       <button type="button" className="btn-primary sm" onClick={() => {
         const box = document.querySelector('.book');
         box?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });

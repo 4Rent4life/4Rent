@@ -9,6 +9,7 @@ import { isDemoItem } from '@/lib/photos';
 import { useStore, type DateRange } from '@/lib/store';
 import { rangeDays } from '@/components/ui/DatePicker';
 import { useAgain } from './useAgain';
+import { useIdentity } from '@/components/identity/useIdentity';
 import { isoDay as iso } from '@/lib/booking';
 
 /** The [from, to) date pairs of the item's live bookings, from the database. */
@@ -110,7 +111,11 @@ export function useBookingRequest(it: Item) {
   const { requireLogin } = s;
   const askAgain = useCallback(() => requireLogin(() => setAsking(true), 'כדי להזמין שוב צריך להתחבר קודם.'), [requireLogin]);
   const again = useAgain(busyDays, busyReady, setDates, askAgain);
-  return { dates, pickDates, busyDays, fees, rate, basis, shownErr, send, asking, again, closeRequest: () => setAsking(false), bookRef, bookSeen };
+  // the line under the price that says a one-time ID check comes before the first rental:
+  // shown to visitors who are signed out, and to signed-in users once the database says they still need it
+  const idn = useIdentity(!!s.user && s.authReady);
+  const needsId = s.authReady && (!s.user || idn?.required === true);
+  return { needsId, dates, pickDates, busyDays, fees, rate, basis, shownErr, send, asking, again, closeRequest: () => setAsking(false), bookRef, bookSeen };
 }
 
 export type BookingRequest = ReturnType<typeof useBookingRequest>;

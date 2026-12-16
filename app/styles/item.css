@@ -776,6 +776,14 @@
     font-size: 1.3rem;
     color: var(--navy);
   }
+  .book-bar-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--teal);
+    font-size: 13px;
+  }
+  .book-bar-id svg { flex: none; width: 15px; height: 15px; }
   .item-page:has(.book-bar) {
     padding-bottom: 110px;
   }
@@ -1139,6 +1147,23 @@
   font-weight: 600;
   font-size: 15px;
 }
+
+/* the one-time ID check, said up front under the price (signed out, or not verified yet) */
+.book-id {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.book-id svg { flex: none; width: 18px; height: 18px; margin-top: 2px; }
 
 .bd-deposit {
   display: flex;
