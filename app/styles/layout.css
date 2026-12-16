@@ -631,10 +631,11 @@
    The heart and the bell are drawn about 17.5px wide (a 25px icon with 3.75px of empty space on
    each side) inside a larger touch area, so their empty sides made the gaps around them look much
    wider than between the pills. A 38px touch area pulled back by its empty side (6.5px + 3.75px)
-   makes every gap the same 20px, measured from what is drawn to what is drawn. */
+   makes every gap the same, measured from what is drawn to what is drawn: 28px on wide screens,
+   24px from 761px to 1100px (Omri, 16.12: a bit more room than 20px). */
 @media (min-width:761px) {
   .header-actions {
-    gap: 20px;
+    gap: 24px;
   }
   .header-actions .icon-btn {
     width: 38px;
@@ -653,13 +654,16 @@
     margin-inline: 0;
   }
 }
-/* inner pages: the search box (with "איך זה עובד" inside it) sits right before the heart, so the
-   same 20px goes between the search box and the heart (the row's own gap is 28px, 16px at ≤1100) */
 @media (min-width:1101px) {
-  .top-search + .header-actions { margin-inline-start: -8px; }
+  .header-actions { gap: 28px; }
+}
+/* inner pages: the search box (with "איך זה עובד" inside it) sits right before the heart, so the
+   same gap goes between the search box and the heart (the row's own gap is 28px, 16px at ≤1100) */
+@media (min-width:1101px) {
+  .top-search + .header-actions { margin-inline-start: 0; }
 }
 @media (min-width:901px) and (max-width:1100px) {
-  .top-search + .header-actions { margin-inline-start: 4px; }
+  .top-search + .header-actions { margin-inline-start: 8px; }
 }
 
 @media (min-width:761px) {
