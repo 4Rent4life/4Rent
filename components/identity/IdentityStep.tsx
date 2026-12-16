@@ -3,7 +3,10 @@
 // user has not verified yet. One check, once: an ID card or a driving licence and a selfie,
 // done inside our page (DiditFrame). When Didit approves, onVerified lets the dialog carry on
 // right where it was (the dates and the note stay); Didit's own page is only the fallback.
-import { useCallback, useState } from 'react';
+// To make the tap open Didit at once, the check is prepared as soon as the step shows (Didit
+// doesn't charge for a check that is never opened), and Didit's "Approved" hint shows the
+// success right away while the database's answer is still on its way.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { preconnect } from 'react-dom';
 import { DIDIT_ORIGIN } from '@/lib/didit-messages';
 import { createIdentityCheck, waitForIdentity, type Identity, type IdentityStatus } from '@/lib/identity';
@@ -20,6 +23,16 @@ export function IdentityStep({ id, next, onVerified }: { id: Identity; next: str
   const [status, setStatus] = useState<IdentityStatus>(id.status);
   const [url, setUrl] = useState<string | null>(null);
   const [late, setLate] = useState(false);   // Didit finished, but its answer hasn't reached us yet
+  const [opened, setOpened] = useState(false);   // the frame was opened in this dialog (then: "המשך האימות")
+  // the check prepared in the background when the step shows; the tap uses it, once
+  const ready = useRef<ReturnType<typeof createIdentityCheck> | null>(null);
+  const canStart = status !== 'in_review' && status !== 'approved';
+  useEffect(() => {
+    if (!canStart || ready.current) return;
+    const p = createIdentityCheck(next);
+    p.catch(() => { /* the tap asks again */ });
+    ready.current = p;
+  }, [canStart, next]);
 
   const settle = useCallback((s: IdentityStatus) => {
     setUrl(null); setStatus(s); setLate(s === 'pending');
@@ -28,7 +41,12 @@ export function IdentityStep({ id, next, onVerified }: { id: Identity; next: str
 
   const start = async () => {
     setBusy(true); setErr(''); setLate(false);
-    try { const r = await createIdentityCheck(next); if ('url' in r) setUrl(r.url); else settle(r.status); }
+    const prepared = ready.current;
+    ready.current = null;   // a session is used once: a second tap (after closing) asks for a new one
+    try {
+      const r = await (prepared ? prepared.catch(() => createIdentityCheck(next)) : createIdentityCheck(next));
+      if ('url' in r) { setUrl(r.url); setOpened(true); } else settle(r.status);
+    }
     catch (e) { setErr(errorText(e)); }
     finally { setBusy(false); }
   };
@@ -61,9 +79,10 @@ export function IdentityStep({ id, next, onVerified }: { id: Identity; next: str
       {late
         ? <button type="button" className="btn-primary wide" onClick={askAgain} disabled={busy} aria-busy={busy}>{busy ? 'בודקים…' : 'לבדוק שוב'}</button>
         : <button type="button" className="btn-primary wide" onClick={start} disabled={busy} aria-busy={busy}>
-          {busy ? 'פותחים…' : status === 'pending' ? 'המשך האימות' : status === 'declined' ? 'לנסות שוב' : 'לאימות זהות'}
+          {busy ? 'פותחים…' : opened ? 'המשך האימות' : status === 'declined' ? 'לנסות שוב' : 'לאימות זהות'}
         </button>}
-      <DiditFrame url={url} onResult={settle} onClose={() => setUrl(null)} />
+      <DiditFrame url={url} onResult={settle} onClose={() => setUrl(null)}
+        onHint={h => { if (h === 'Approved') { setUrl(null); setStatus('approved'); } }} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // Reading the identity check's frame messages (lib/didit-messages.ts).
 import { describe, expect, it } from 'vitest';
-import { DIDIT_ORIGIN, embeddedUrl, readDiditMessage } from '@/lib/didit-messages';
+import { completedStatus, DIDIT_ORIGIN, embeddedUrl, readDiditMessage } from '@/lib/didit-messages';
 
 describe('readDiditMessage', () => {
   it('reads the events DiditFrame acts on', () => {
@@ -27,5 +27,15 @@ describe('embeddedUrl', () => {
   });
   it('leaves a link it cannot read as it is', () => {
     expect(embeddedUrl('not a link')).toBe('not a link');
+  });
+});
+
+describe('completedStatus', () => {
+  it('reads the status Didit sends with completed', () => {
+    expect(completedStatus(DIDIT_ORIGIN, { type: 'didit:completed', data: { sessionId: 'x', status: 'Approved' } })).toBe('Approved');
+  });
+  it('ignores other events and other origins', () => {
+    expect(completedStatus(DIDIT_ORIGIN, { type: 'didit:ready', data: { status: 'Approved' } })).toBeNull();
+    expect(completedStatus('https://evil.example', { type: 'didit:completed', data: { status: 'Approved' } })).toBeNull();
   });
 });

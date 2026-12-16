@@ -43,7 +43,7 @@ export async function startIdentityCheck(next: string): Promise<IdentityStatus |
 
 /** After Didit says it's done, its result reaches the database by webhook a moment later:
  *  ask often for a short while. Returns the last status seen ('pending' if none came in time). */
-export async function waitForIdentity(ms = 20000, every = 700): Promise<IdentityStatus> {
+export async function waitForIdentity(ms = 20000, every = 400): Promise<IdentityStatus> {
   const until = Date.now() + ms;
   for (;;) {
     const r = await loadIdentity().catch(() => null);

@@ -24,3 +24,13 @@ export function readDiditMessage(origin: string, msg: unknown): DiditAction {
     default: return null;
   }
 }
+
+/** The status Didit reports with "completed" ("Approved", "Declined", "In Review"...), or null.
+ *  Only a hint for the screen: the decision that counts comes by webhook. */
+export function completedStatus(origin: string, msg: unknown): string | null {
+  if (origin !== DIDIT_ORIGIN || !msg || typeof msg !== 'object') return null;
+  const { type, data } = msg as { type?: unknown; data?: { status?: unknown; data?: { status?: unknown } } };
+  if (type !== 'didit:completed') return null;
+  const s = data?.status ?? data?.data?.status;
+  return typeof s === 'string' ? s : null;
+}

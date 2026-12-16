@@ -8,7 +8,7 @@
 // Didit's own page instead, which comes back to /verify/done as before.
 import { useEffect, useRef, useState } from 'react';
 import { waitForIdentity, type IdentityStatus } from '@/lib/identity';
-import { embeddedUrl, readDiditMessage } from '@/lib/didit-messages';
+import { completedStatus, embeddedUrl, readDiditMessage } from '@/lib/didit-messages';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 
@@ -16,18 +16,21 @@ const LOAD_MS = 20000;   // no sign of life from Didit by then: offer its own pa
 
 type Phase = 'loading' | 'ready' | 'checking' | 'fallback';
 
-export function DiditFrame({ url, onResult, onClose }: {
+export function DiditFrame({ url, onResult, onClose, onHint }: {
   url: string | null;
   /** the database's answer after Didit finished ('pending' if it didn't come in time) */
   onResult: (s: IdentityStatus) => void;
   /** closed before the end (the user can go on later: "המשך האימות") */
   onClose: () => void;
+  /** Didit's own word on the result, the moment it finishes ("Approved", "Declined", "In Review"):
+   *  a hint for the screen only, the database's answer (onResult) still decides */
+  onHint?: (status: string | null) => void;
 }) {
   const [phase, setPhase] = useState<Phase>('loading');
   const done = useRef(false);
   // the latest callbacks, so a parent re-render doesn't restart the listener (and the spinner)
-  const cb = useRef({ onResult, onClose });
-  cb.current = { onResult, onClose };
+  const cb = useRef({ onResult, onClose, onHint });
+  cb.current = { onResult, onClose, onHint };
 
   useEffect(() => {
     if (!url) return;
@@ -41,6 +44,7 @@ export function DiditFrame({ url, onResult, onClose }: {
         done.current = true; clearTimeout(slow);
         setPhase('checking');
         waitForIdentity().then(s => cb.current.onResult(s));
+        cb.current.onHint?.(completedStatus(e.origin, e.data));
       }
       else if (a === 'camera') { clearTimeout(slow); setPhase('fallback'); }
       else if (a === 'closed' && !done.current) cb.current.onClose();

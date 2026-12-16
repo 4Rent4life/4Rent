@@ -113,7 +113,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `report/` | ReportButton: the quiet "דיווח" link + dialog (reasons, optional text) on the item page, a profile and a booking's details; calls `lib/report.ts` → `report_content()` in the database; staff read the reports in `/admin/reports` (`components/admin/Reports.tsx`) |
 | `info/` | GuideDialog ("איך זה עובד"), LegalDialog (the frame) + LegalTexts (the texts and company details) |
 | `admin/` | The staff area (`/admin`), its own design (`app/admin/admin.css`); DataTable is its sortable/filterable table; HandoverMedia = the handover photos with who/when/where (never shown to users) |
-| `identity/` | Identity verification (Didit) before the first rental: IdentityStep (shown in RequestDialog and ApproveDialog instead of the send / approve button; on approval the dialog carries on in place), DiditFrame (the check itself in a frame over the page; Didit's own page as fallback), IdentityWhy (what it is and why, shared), IdentityDialog (site-wide "צריך לאמת זהות" popup, opened by `toast` on the database's refusal, like the sign-in GateDialog), VerifiedDialog ("הזהות אומתה בהצלחה" once back), `useIdentity` (asks `my_identity()`), VerifyDone (`/verify/done`: approved → straight back to the page) |
+| `identity/` | Identity verification (Didit) before the first rental: IdentityStep (shown in RequestDialog and ApproveDialog instead of the send / approve button; prepares the Didit session as soon as it shows so the tap opens at once; shows success on Didit's "Approved" hint; on the database's approval the dialog carries on in place), DiditFrame (the check itself in a frame over the page; Didit's own page as fallback), IdentityWhy (what it is and why, shared), IdentityDialog (site-wide "צריך לאמת זהות" popup, opened by `toast` on the database's refusal, like the sign-in GateDialog), VerifiedDialog ("הזהות אומתה בהצלחה" once back), `useIdentity` (asks `my_identity()`), VerifyDone (`/verify/done`: approved → straight back to the page) |
 
 ### lib/
 
@@ -145,7 +145,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `errors.ts` | `errorText()`: the message to show when something failed |
 | `identity.ts` | Identity verification: `loadIdentity()` (`my_identity()`), `createIdentityCheck()` (edge function `didit-create-session` → the session link), `waitForIdentity()` (asks often until the webhook's result arrives), `startIdentityCheck()` (fallback: to Didit's own page) |
 | `identity-alerts.ts` | Staff email (ADMIN_EMAIL) when an ID check waits for manual approval because the ID number is already registered to another user: the reason, the last 4 digits, a button to the user's admin card; once per user and Didit session |
-| `didit-messages.ts` | What Didit's frame posts to our page, read into DiditFrame's actions; `embeddedUrl()` |
+| `didit-messages.ts` | What Didit's frame posts to our page, read into DiditFrame's actions; `embeddedUrl()`; `completedStatus()` (Didit's result hint) |
 | `badges.ts` | Owner and renter badges, earned only from rentals through the site, the next one to aim for, and the one-line renter record for owners (pure, tested) |
 | `demand.ts` | Searches near an owner merged by concept; price and income hints from similar real (non-demo) listings nearby (pure, tested) |
 | `offensive.ts` | `isOffensive(text)`: the list of offensive words; such searches are left out of "מה מחפשים באזור שלך" (still logged) |
