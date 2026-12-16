@@ -627,6 +627,33 @@
   margin-inline-end: 10px;
 }
 
+/* Header row on computers: the same visible gap between every button (Omri, 16.12).
+   The heart and the bell are drawn about 17.5px wide (a 25px icon with 3.75px of empty space on
+   each side) inside a larger touch area, so their empty sides made the gaps around them look much
+   wider than between the pills. A 38px touch area pulled back by its empty side (6.5px + 3.75px)
+   makes every gap the same 20px, measured from what is drawn to what is drawn. */
+@media (min-width:761px) {
+  .header-actions {
+    gap: 20px;
+  }
+  .header-actions .icon-btn {
+    width: 38px;
+    height: 38px;
+    margin-inline: -10.25px;
+  }
+  .header-actions .icon-btn .count {
+    top: -2px;
+    right: -4px;                       /* the same spot on the bell as before, in the smaller box */
+  }
+  .header-actions .icon-btn .dot {
+    top: 5px;
+    right: 6px;
+  }
+  .header-actions .login-btn, .header-actions .publish-btn, .head-how {
+    margin-inline: 0;
+  }
+}
+
 @media (min-width:761px) {
   .site-header.is-home .header-row {
     justify-content: space-between;

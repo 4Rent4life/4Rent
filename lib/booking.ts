@@ -46,7 +46,7 @@ export function disputeChatUntil(reports: { answer: string | null; answered_at: 
   return at ? new Date(at + DISPUTE_CHAT_DAYS * 864e5) : null;
 }
 /** "23.12 בשעה 10:20" */
-export const dayTime = (d: Date) => `${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })} בשעה ${d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}`;
+export const dayTime = (d: Date) => `${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Jerusalem' })} בשעה ${d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' })}`;
 
 // "השכרות קיימות" / "השכרות קודמות": by status and by the last rental day (Israel time)
 const todayIso = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
