@@ -642,9 +642,11 @@
     margin-inline: -10.25px;
   }
   .header-actions .icon-btn .count {
+    top: -2px;
     right: -4px;                       /* the same spot on the bell as before, in the smaller box */
   }
   .header-actions .icon-btn .dot {
+    top: 5px;
     right: 6px;
   }
   .header-actions .login-btn, .header-actions .publish-btn, .head-how {
