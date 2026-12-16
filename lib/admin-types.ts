@@ -38,6 +38,8 @@ export type UserRow = {
   id_status: IdStatus; id_exempt: boolean;
   /** The ID number Didit read (identity_documents, or identity_review_queue while a duplicate waits); staff only. */
   id_number: string | null; id_doc: string | null;
+  /** While a duplicate waits: the user who already has this ID number. */
+  id_dup_of: string | null;
 };
 export type IdStatus = 'unverified' | 'pending' | 'in_review' | 'approved' | 'declined';
 

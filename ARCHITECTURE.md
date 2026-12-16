@@ -73,7 +73,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `bookings/[id]/messages` | Send a chat message + email the other side (at most every 30 min) |
 | `items/published` | After publishing: email the staff, refresh the cached home page |
 | `refresh` | Refresh cached pages after a profile change (photo) |
-| `cron/bookings` | Every 5 min from the database: reminders, expiry and handover emails |
+| `cron/bookings` | Every 5 min from the database: reminders, expiry and handover emails, and the staff email for an ID number waiting for manual approval |
 | `admin` | Every staff action: `POST { op, ... }`, checks is_admin, service role (`lib/admin-server.ts`) |
 | `dev/email-test` | Sends every email template to the staff (needs the cron key) |
 
@@ -144,6 +144,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `admin-client.ts`, `admin-server.ts`, `admin-types.ts`, `finance-xlsx.ts`, `admin-sample.ts` | The staff area: browser cache, server actions, shapes, Excel export, local sample data |
 | `errors.ts` | `errorText()`: the message to show when something failed |
 | `identity.ts` | Identity verification: `loadIdentity()` (`my_identity()`), `createIdentityCheck()` (edge function `didit-create-session` → the session link), `waitForIdentity()` (asks often until the webhook's result arrives), `startIdentityCheck()` (fallback: to Didit's own page) |
+| `identity-alerts.ts` | Staff email (ADMIN_EMAIL) when an ID check waits for manual approval because the ID number is already registered to another user: the reason, the last 4 digits, a button to the user's admin card; once per user and Didit session |
 | `didit-messages.ts` | What Didit's frame posts to our page, read into DiditFrame's actions; `embeddedUrl()` |
 | `badges.ts` | Owner and renter badges, earned only from rentals through the site, the next one to aim for, and the one-line renter record for owners (pure, tested) |
 | `demand.ts` | Searches near an owner merged by concept; price and income hints from similar real (non-demo) listings nearby (pure, tested) |

@@ -118,7 +118,7 @@ function GlobalSearch() {
   return (
     <div className="adm-search" ref={box} role="search">
       <Icon name="search" />
-      <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש: שם, טלפון, מייל, מודעה או מספר הזמנה" aria-label="חיפוש בכל המערכת"
+      <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש: שם, טלפון, מייל, ת״ז, מודעה או מספר הזמנה" aria-label="חיפוש בכל המערכת"
         role="combobox" aria-expanded={!!hits} aria-controls="admHits" aria-activedescendant={i >= 0 ? `admHit${i}` : undefined}
         onKeyDown={e => {
           if (!hits?.length) { if (e.key === 'Escape') setHits(null); return; }

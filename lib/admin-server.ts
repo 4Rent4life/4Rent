@@ -72,7 +72,7 @@ const allUsers = (a: A) => cached('users', 8000, async () => {
     a.from('identity_verifications').select('user_id, status'),
     a.from('identity_exempt').select('user_id'),
     a.from('identity_documents').select('user_id, document_number, document_type'),
-    a.from('identity_review_queue').select('user_id, document_number, document_type'),
+    a.from('identity_review_queue').select('user_id, document_number, document_type, existing_user_id'),
   ]);
   const idOf = new Map((idv.data ?? []).map(v => [v.user_id as string, v.status as IdStatus]));
   const ex = new Set((exempt.data ?? []).map(v => v.user_id as string));
@@ -80,12 +80,13 @@ const allUsers = (a: A) => cached('users', 8000, async () => {
   type Doc = { user_id: string; document_number: string | null; document_type: string | null };
   const docOf = new Map<string, Doc>();
   for (const d of [...((queue.data ?? []) as Doc[]), ...((docs.data ?? []) as Doc[])]) docOf.set(d.user_id, d);
+  const dupOf = new Map((queue.data ?? []).map(q => [q.user_id as string, (q.existing_user_id as string | null) ?? null]));
   return rows.map((r): UserRow => ({
     id: r.id, first: r.first_name ?? '', last: r.last_name ?? '', username: r.username ?? '', email: r.email ?? '', phone: r.phone ?? '', city: r.city,
     avatar: pub('avatars', r.avatar_path), created_at: r.created_at, last_sign_in_at: r.last_sign_in_at, is_admin: r.is_admin, verified: r.verified,
     trusted: r.trusted, strikes: r.strikes, suspended: r.suspended, test: r.is_test, items: r.items, bookings: r.bookings,
     id_status: idOf.get(r.id) ?? 'unverified', id_exempt: ex.has(r.id),
-    id_number: docOf.get(r.id)?.document_number ?? null, id_doc: docOf.get(r.id)?.document_type ?? null,
+    id_number: docOf.get(r.id)?.document_number ?? null, id_doc: docOf.get(r.id)?.document_type ?? null, id_dup_of: dupOf.get(r.id) ?? null,
   }));
 });
 const allItems = (a: A) => cached('items', 8000, async () => (await rpcRows<RI>(a, 'admin_items')).map((r): ItemRow => ({
@@ -479,7 +480,7 @@ export async function search(a: A, q: string): Promise<SearchHit[]> {
   const term = q.trim().toLowerCase();
   if (term.length < 2) return [];
   const [U, I, B] = await Promise.all([allUsers(a), allItems(a), allBookings(a)]);
-  const num = term.replace(/^#/, ''), digits = term.replace(/\D/g, '').replace(/^0/, '972');
+  const num = term.replace(/^#/, ''), digits = term.replace(/\D/g, '').replace(/^0/, '972'), idDigits = term.replace(/\D/g, '');
   const hits: SearchHit[] = [];
   if (/^\d+$/.test(num)) {
     const b = B.find(x => String(x.id) === num), it = I.find(x => String(x.id) === num);
@@ -487,8 +488,8 @@ export async function search(a: A, q: string): Promise<SearchHit[]> {
     if (it) hits.push({ kind: 'item', id: String(it.id), title: it.title, sub: `מודעה #${it.id} · ${it.owner}`, href: itemHref(it.id) });
   }
   const has = (s: string) => s.toLowerCase().includes(term);
-  hits.push(...U.filter(u => has(`${u.first} ${u.last}`) || has(u.username) || has(u.email) || (digits.length >= 4 && u.phone.includes(digits))).slice(0, 6)
-    .map(u => ({ kind: 'user' as const, id: u.id, title: `${u.first} ${u.last}`.trim() || u.username, sub: `${u.username} · ${u.email}`, href: userHref(u.id) })));
+  hits.push(...U.filter(u => has(`${u.first} ${u.last}`) || has(u.username) || has(u.email) || (digits.length >= 4 && u.phone.includes(digits)) || (idDigits.length >= 5 && !!u.id_number?.includes(idDigits))).slice(0, 6)
+    .map(u => ({ kind: 'user' as const, id: u.id, title: `${u.first} ${u.last}`.trim() || u.username, sub: idDigits.length >= 5 && u.id_number?.includes(idDigits) ? `${u.username} · ת״ז ${u.id_number}` : `${u.username} · ${u.email}`, href: userHref(u.id) })));
   hits.push(...I.filter(i => has(i.title)).slice(0, 6).map(i => ({ kind: 'item' as const, id: String(i.id), title: i.title, sub: `מודעה #${i.id} · ${i.owner}`, href: itemHref(i.id) })));
   return hits.slice(0, 14);
 }

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { adminCall, ago, dateShort, dateTime, ils, invalidateAdmin, phone, useAdmin, useNow } from '@/lib/admin-client';
-import { ACTION_LABEL, USER_ACTIONS, bookingHref, itemHref, type IdStatus, type UserAction, type UserDetail, type UserRow } from '@/lib/admin-types';
+import { ACTION_LABEL, USER_ACTIONS, bookingHref, itemHref, userHref, type IdStatus, type UserAction, type UserDetail, type UserRow } from '@/lib/admin-types';
 import { CityBox, type City } from '@/components/publish/CityBox';
 import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
@@ -66,7 +66,7 @@ function UsersList() {
       <Err text={err} retry={reload} />
       <DataTable id="users" rows={rows} cols={cols} rowKey={u => u.id} loading={loading}
         onRow={u => router.push(`/admin/users?id=${u.id}`)} rowLabel={u => `${u.first} ${u.last}, לכרטיס המשתמש`}
-        search={u => `${u.first} ${u.last} ${u.username} ${u.email} ${u.phone} ${u.phone.replace(/^972/, '0')}`} searchLabel="חיפוש לפי שם, שם משתמש, מייל או טלפון"
+        search={u => `${u.first} ${u.last} ${u.username} ${u.email} ${u.phone} ${u.phone.replace(/^972/, '0')} ${u.id_number ?? ''}`} searchLabel="חיפוש לפי שם, שם משתמש, מייל, טלפון או ת״ז"
         initial={initialStatus ? { filters: { status: [initialStatus] } } : null} defaults={{ sort: { key: 'joined', dir: 'desc' } }}
         empty="לא נמצאו משתמשים"
         toolbar={<label className="dt-toggle"><input type="checkbox" checked={showTest} onChange={e => setShowTest(e.target.checked)} />להציג גם חשבונות דוגמה</label>} />
@@ -126,6 +126,7 @@ function AdminUser({ id }: { id: string }) {
               <dt>כניסה אחרונה</dt><dd>{u.last_sign_in_at ? `${dateTime(u.last_sign_in_at)} (${ago(u.last_sign_in_at, now)})` : 'עוד לא התחבר'}</dd>
               <dt>אימות ת״ז</dt><dd><IdPill u={u} /></dd>
               <dt>מספר ת״ז</dt><dd>{u.id_number ? <><span dir="ltr">{u.id_number}</span>{u.id_doc && <small className="muted"> ({DOC[u.id_doc] ?? u.id_doc})</small>}</> : <span className="muted">—</span>}</dd>
+              {u.id_status === 'in_review' && <><dt>למה לאישור ידני</dt><dd>מספר הת״ז כבר רשום אצל משתמש אחר.{u.id_dup_of && <> <Link className="adm-link" href={userHref(u.id_dup_of)}>לכרטיס של המשתמש הזה</Link></>} לאשר או לדחות: בכפתורים "אישור ת״ז כפולה" או "דחיית ת״ז כפולה" בתיבת הפעולות.</dd></>}
               <dt>תנאי שימוש</dt><dd>{u.terms_at ? `אישר ב-${dateShort(u.terms_at)}` : '—'}</dd>
               <dt>דיוור שיווקי</dt><dd>{u.marketing ? 'מסכים לקבל' : 'לא מסכים'}</dd>
             </dl>
