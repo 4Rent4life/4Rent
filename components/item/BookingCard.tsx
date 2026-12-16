@@ -55,7 +55,8 @@ export function BookBar({ it, b }: { it: Item; b: BookingRequest }) {
   const { dates } = b;
   return (
     <div className={`book-bar${b.bookSeen ? ' is-hidden' : ''}`} aria-hidden={b.bookSeen || undefined}>
-      <p><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}{dates.start ? <span>{ils(b.fees.deposit)} עכשיו, השאר באיסוף</span> : b.needsId && <span className="book-bar-id"><Icon name="id" />לפני ההשכרה הראשונה תידרש לעבור אימות זהות</span>}</p>
+      {!dates.start && b.needsId && <p className="book-bar-id"><Icon name="id" />לפני ההשכרה הראשונה תידרש לעבור אימות זהות</p>}
+      <p><b>{ils(it.price)}</b> {UNIT_LABEL[it.unit]}{dates.start && <span>{ils(b.fees.deposit)} עכשיו, השאר באיסוף</span>}</p>
       <button type="button" className="btn-primary sm" onClick={() => {
         const box = document.querySelector('.book');
         box?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
