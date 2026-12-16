@@ -17,7 +17,7 @@ const users: UserRow[] = NAMES.map((n, i) => ({
   created_at: D(i * 3 + 1), last_sign_in_at: i === 11 ? null : D(i % 4, 2 + i), is_admin: i === 5, verified: i % 3 === 0, trusted: i % 4 === 0,
   strikes: i === 7 ? 1 : 0, suspended: i === 9, test: false, items: (i * 5) % 4, bookings: (i * 3) % 6,
   id_status: (['approved', 'unverified', 'approved', 'in_review', 'unverified', 'approved', 'declined', 'pending', 'unverified', 'approved', 'unverified', 'unverified'] as const)[i], id_exempt: i === 4,
-  id_number: [0, 2, 3, 5, 9].includes(i) ? `0${String(31234560 + i * 1111)}`.slice(-9) : null, id_doc: [0, 2, 3, 5, 9].includes(i) ? 'Identity Card' : null, id_dup_of: null,
+  id_number: [0, 2, 3, 5, 9].includes(i) ? `0${String(31234560 + i * 1111)}`.slice(-9) : null, id_doc: [0, 2, 3, 5, 9].includes(i) ? 'Identity Card' : null, id_dup_of: null, deleted_at: null, blocked: false, erased_at: null,
 }));
 const items: ItemRow[] = TITLES.map((t, i) => ({
   id: 100 + i, title: t, status: i === 3 ? 'paused' : i === 8 ? 'removed' : 'active', category: CATS[i],

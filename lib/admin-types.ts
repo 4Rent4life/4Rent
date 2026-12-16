@@ -40,6 +40,8 @@ export type UserRow = {
   id_number: string | null; id_doc: string | null;
   /** While a duplicate waits: the user who already has this ID number. */
   id_dup_of: string | null;
+  /** A past user (migration 35): when deleted, whether email and ID stay blocked, when the details were erased. */
+  deleted_at: string | null; blocked: boolean; erased_at: string | null;
 };
 export type IdStatus = 'unverified' | 'pending' | 'in_review' | 'approved' | 'declined';
 
@@ -113,6 +115,7 @@ export const USER_ACTIONS = {
   makeAdmin: 'מינוי למנהל', removeAdmin: 'ביטול הרשאת מנהל',
   idExempt: 'פטור מאימות ת״ז', idUnexempt: 'ביטול פטור מאימות ת״ז',
   idApprove: 'אישור ת״ז כפולה', idReject: 'דחיית ת״ז כפולה',
+  restore: 'החזרת המשתמש', erase: 'מחיקת הפרטים',
 } as const;
 export type UserAction = keyof typeof USER_ACTIONS;
 

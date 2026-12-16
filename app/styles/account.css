@@ -442,6 +442,11 @@
   margin: 0;
 }
 
+.acc-del-open {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
 .acc-row2 {
   display: grid;
   grid-template-columns: 1fr 1fr;

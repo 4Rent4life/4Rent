@@ -33,6 +33,13 @@ const UserTags = ({ u }: { u: UserRow }) => (
   <span className="pills">{tagsOf(u).filter(t => t !== 'regular').map(t => <Pill key={t} tone={TAG[t].tone}>{t === 'strikes' ? `${u.strikes} נק׳ אמינות` : TAG[t].label}</Pill>)}</span>
 );
 
+const PastTags = ({ u }: { u: UserRow }) => (
+  <span className="pills">
+    {u.erased_at ? <Pill tone="gray">הפרטים נמחקו</Pill> : <Pill tone="sun">חשבון שנמחק</Pill>}
+    {u.blocked && <Pill tone="ember">חסום להרשמה מחדש</Pill>}
+  </span>
+);
+
 export function AdminUsers() {
   const sp = useSearchParams();
   const id = sp.get('id');
@@ -45,7 +52,8 @@ function UsersList() {
   const now = useNow();
   const { data, err, loading, reload } = useAdmin<UserRow[]>('users');
   const [showTest, setShowTest] = useState(false);
-  const rows = useMemo(() => (data ?? []).filter(u => showTest || !u.test), [data, showTest]);
+  const past = sp.get('past') === '1';
+  const rows = useMemo(() => (data ?? []).filter(u => !!u.deleted_at === past && (showTest || !u.test)), [data, showTest, past]);
   const initialStatus = sp.get('f.status');
   const cols: Col<UserRow>[] = [
     { key: 'name', label: 'משתמש', sort: 'text', value: u => `${u.first} ${u.last}`,
@@ -60,15 +68,19 @@ function UsersList() {
       filterOrder: Object.keys(ID), render: u => <span className="two"><IdPill u={u} />{u.id_number && <small dir="ltr">{u.id_number}</small>}</span>, nowrap: true },
     { key: 'status', label: 'סטטוס', filter: tagsOf, filterLabel: v => TAG[v]?.label ?? v, filterOrder: Object.keys(TAG), render: u => <UserTags u={u} /> },
   ];
+  if (past) cols.splice(-1, 1,
+    { key: 'deleted', label: 'נמחק', sort: 'date', value: u => u.deleted_at, render: u => <span title={dateTime(u.deleted_at!)}>{dateShort(u.deleted_at!)}</span>, nowrap: true },
+    { key: 'state', label: 'מצב', render: u => <PastTags u={u} /> });
   return (
     <>
-      <div className="adm-page-head"><h1>משתמשים</h1></div>
+      <div className="adm-page-head"><h1>{past ? 'משתמשי עבר' : 'משתמשים'}</h1>
+        <Link className="adm-btn" href={past ? '/admin/users' : '/admin/users?past=1'}>{past ? 'למשתמשים הפעילים' : 'משתמשי עבר'}</Link></div>
       <Err text={err} retry={reload} />
-      <DataTable id="users" rows={rows} cols={cols} rowKey={u => u.id} loading={loading}
+      <DataTable key={past ? 'past' : 'live'} id={past ? 'users-past' : 'users'} rows={rows} cols={cols} rowKey={u => u.id} loading={loading}
         onRow={u => router.push(`/admin/users?id=${u.id}`)} rowLabel={u => `${u.first} ${u.last}, לכרטיס המשתמש`}
         search={u => `${u.first} ${u.last} ${u.email} ${u.phone} ${u.phone.replace(/^972/, '0')} ${u.id_number ?? ''}`} searchLabel="חיפוש לפי שם, מייל, טלפון או ת״ז"
         initial={initialStatus ? { filters: { status: [initialStatus] } } : null} defaults={{ sort: { key: 'joined', dir: 'desc' } }}
-        empty="לא נמצאו משתמשים"
+        empty={past ? 'אין משתמשים שמחקו את החשבון' : 'לא נמצאו משתמשים'}
         toolbar={<label className="dt-toggle"><input type="checkbox" checked={showTest} onChange={e => setShowTest(e.target.checked)} />להציג גם חשבונות דוגמה</label>} />
     </>
   );
@@ -85,13 +97,15 @@ function AdminUser({ id }: { id: string }) {
   if (err) return <>{back}<Err text={err} retry={reload} /></>;
   if (loading || !data) return <>{back}<div className="adm-sk" style={{ height: 400 }} /></>;
   const u = data.user;
-  const actions: UserAction[] = [
+  const actions: UserAction[] = u.deleted_at ? (u.erased_at ? [] : ['restore', 'erase']) : [
     u.suspended ? 'unsuspend' : 'suspend', u.verified ? 'unverify' : 'verify', u.trusted ? 'untrust' : 'trust',
     ...(u.strikes > 0 ? ['resetStrikes' as const] : []), u.is_admin ? 'removeAdmin' : 'makeAdmin',
     ...(u.id_status === 'in_review' ? ['idApprove' as const, 'idReject' as const] : []),
     ...(u.id_status === 'approved' ? [] : [u.id_exempt ? 'idUnexempt' as const : 'idExempt' as const]),
   ];
   const texts: Partial<Record<UserAction, string>> = {
+    restore: 'החשבון יחזור כמו שהיה: המשתמש יוכל להתחבר, והמודעות שהוסרו במחיקה יחזרו לאתר. אם כבר נפתח חשבון חדש עם אותו מייל או ת״ז, ההחזרה תיחסם.',
+    erase: `שם המשפחה, הטלפון, התמונה, הכתובות ופרטי הת״ז יימחקו לצמיתות, והשם הפרטי יוחלף ב"משתמש". הזמנות, תשלומים, ביקורות והודעות נשארים. אחרי זה אי אפשר להחזיר את החשבון.${u.blocked ? ' החשבון חסום, ולכן המייל והת״ז נשמרים כדי שלא יוכל להירשם מחדש.' : ''}`,
     suspend: 'המשתמש יתנתק ולא יוכל להתחבר, והמודעות שלו יוסתרו מהאתר. אפשר לבטל בכל רגע, והמודעות יחזרו.',
     unsuspend: 'המשתמש יוכל להתחבר שוב, והמודעות שהוסתרו בהשעיה יחזרו לאתר.',
     makeAdmin: 'המשתמש יקבל גישה מלאה למסך הניהול, כולל טלפונים, מיילים וכתובות של כל המשתמשים.',
@@ -115,7 +129,8 @@ function AdminUser({ id }: { id: string }) {
               <div style={{ minWidth: 0 }}>
                 <h1>{u.first} {u.last}</h1>
                 <p style={{ color: 'var(--muted)', margin: '2px 0 8px' }} dir="ltr">{u.email}</p>
-                <UserTags u={u} />
+                {u.deleted_at ? <PastTags u={u} /> : <UserTags u={u} />}
+                {u.deleted_at && <p className="muted-s">נמחק ב-{dateTime(u.deleted_at)}</p>}
               </div>
             </div>
             <dl className="adm-dl" style={{ marginTop: 18 }}>
@@ -169,8 +184,8 @@ function AdminUser({ id }: { id: string }) {
           <section className="adm-card">
             <h2 style={{ marginBottom: 12 }}>פעולות</h2>
             <div className="adm-actions">
-              <button type="button" className="adm-btn primary" onClick={() => setMail(true)}><Icon name="mail" />שליחת מייל</button>
-              {actions.map(a => <button key={a} type="button" className={`adm-btn${a === 'suspend' || a === 'removeAdmin' ? ' danger' : ''}`} onClick={() => setAct(a)}>{USER_ACTIONS[a]}</button>)}
+              {!u.deleted_at && <button type="button" className="adm-btn primary" onClick={() => setMail(true)}><Icon name="mail" />שליחת מייל</button>}
+              {actions.map(a => <button key={a} type="button" className={`adm-btn${a === 'suspend' || a === 'removeAdmin' || a === 'erase' ? ' danger' : ''}`} onClick={() => setAct(a)}>{USER_ACTIONS[a]}</button>)}
             </div>
             <p className="muted-s" style={{ marginTop: 10 }}>כל פעולה מבקשת אישור ונרשמת ביומן.</p>
           </section>
@@ -184,7 +199,7 @@ function AdminUser({ id }: { id: string }) {
       </div>
 
       <AdminConfirm open={!!act} title={act ? `${USER_ACTIONS[act]}: ${u.first} ${u.last}` : ''} text={(act && texts[act]) || 'הפעולה תירשם ביומן הפעולות.'}
-        ok={act ? USER_ACTIONS[act] : ''} danger={act === 'suspend' || act === 'removeAdmin'} onClose={() => setAct(null)}
+        ok={act ? USER_ACTIONS[act] : ''} danger={act === 'suspend' || act === 'removeAdmin' || act === 'erase'} onClose={() => setAct(null)}
         onConfirm={async () => { await adminCall('userAction', { id: u.id, action: act }); done('בוצע'); }} />
       <CityDialog open={cityEdit} name={u.first} current={u.city} onClose={() => setCityEdit(false)}
         onSave={async city => { await adminCall('userCity', { id: u.id, city }); done(city ? `העיר עודכנה ל${city}` : 'העיר נמחקה'); }} />

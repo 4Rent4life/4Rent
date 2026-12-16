@@ -14,6 +14,7 @@ import { bookingHref, itemHref, userHref } from './admin-types';
 import { mailTransition } from './booking-server';
 import { buildFinanceXlsx, type FinBooking, type FinPayment } from './finance-xlsx';
 import { layout, mailStaff, sendTo } from './mail';
+import { eraseAccount, restoreAccount } from './account-delete-server';
 import { admin, esc } from './server';
 
 type A = NonNullable<ReturnType<typeof admin>>;
@@ -67,13 +68,16 @@ async function rpcRows<T>(a: A, fn: string): Promise<T[]> {
   return (data ?? []) as T[];
 }
 const allUsers = (a: A) => cached('users', 8000, async () => {
-  const [rows, idv, exempt, docs, queue] = await Promise.all([
+  const [rows, idv, exempt, docs, queue, past] = await Promise.all([
     rpcRows<RU>(a, 'admin_users'),
     a.from('identity_verifications').select('user_id, status'),
     a.from('identity_exempt').select('user_id'),
     a.from('identity_documents').select('user_id, document_number, document_type'),
     a.from('identity_review_queue').select('user_id, document_number, document_type, existing_user_id'),
+    a.from('deleted_accounts').select('user_id, deleted_at, email, phone, blocked, erased_at'),
   ]);
+  // past users: their real email and phone are kept aside (the account itself no longer has them)
+  const gone = new Map((past.data ?? []).map(d => [d.user_id as string, d as { deleted_at: string; email: string | null; phone: string | null; blocked: boolean; erased_at: string | null }]));
   const idOf = new Map((idv.data ?? []).map(v => [v.user_id as string, v.status as IdStatus]));
   const ex = new Set((exempt.data ?? []).map(v => v.user_id as string));
   // the ID number Didit read: the stored one, or the one waiting for staff as a duplicate
@@ -81,13 +85,14 @@ const allUsers = (a: A) => cached('users', 8000, async () => {
   const docOf = new Map<string, Doc>();
   for (const d of [...((queue.data ?? []) as Doc[]), ...((docs.data ?? []) as Doc[])]) docOf.set(d.user_id, d);
   const dupOf = new Map((queue.data ?? []).map(q => [q.user_id as string, (q.existing_user_id as string | null) ?? null]));
-  return rows.map((r): UserRow => ({
-    id: r.id, first: r.first_name ?? '', last: r.last_name ?? '', email: r.email ?? '', phone: r.phone ?? '', city: r.city,
+  return rows.map((r): UserRow => { const g = gone.get(r.id); return {
+    id: r.id, first: r.first_name ?? '', last: r.last_name ?? '', email: (g ? g.email : r.email) ?? '', phone: (g ? g.phone : r.phone) ?? '', city: r.city,
     avatar: pub('avatars', r.avatar_path), created_at: r.created_at, last_sign_in_at: r.last_sign_in_at, is_admin: r.is_admin, verified: r.verified,
-    trusted: r.trusted, strikes: r.strikes, suspended: r.suspended, test: r.is_test, items: r.items, bookings: r.bookings,
+    trusted: r.trusted, strikes: r.strikes, suspended: r.suspended, test: g ? !!g.email?.endsWith('.test') : r.is_test,
+    deleted_at: g?.deleted_at ?? null, blocked: !!g?.blocked, erased_at: g?.erased_at ?? null, items: r.items, bookings: r.bookings,
     id_status: idOf.get(r.id) ?? 'unverified', id_exempt: ex.has(r.id),
     id_number: docOf.get(r.id)?.document_number ?? null, id_doc: docOf.get(r.id)?.document_type ?? null, id_dup_of: dupOf.get(r.id) ?? null,
-  }));
+  }; });
 });
 const allItems = (a: A) => cached('items', 8000, async () => (await rpcRows<RI>(a, 'admin_items')).map((r): ItemRow => ({
   id: r.id, title: r.title, status: r.status, category: r.category, city: r.city, price: r.price_agorot, unit: r.price_unit, views: r.views,
@@ -181,7 +186,7 @@ export async function overview(a: A, range: Range): Promise<Overview> {
     a.rpc('admin_jobs').then(r => (r.data ?? []) as { started_at: string; status: string }[], () => []),
     a.from('admin_handled').select('key'),
   ]);
-  const users = U.filter(u => !u.test), itemsR = I.filter(i => !i.test), books = B.filter(b => !b.test);
+  const users = U.filter(u => !u.test && !u.deleted_at), itemsR = I.filter(i => !i.test), books = B.filter(b => !b.test);
   const pays = payRes.data ?? [], mails = mailRes.data ?? [];
 
   const earliest = [...users.map(u => u.created_at), ...itemsR.map(i => i.created_at), ...books.map(b => b.created_at)].sort()[0];
@@ -225,7 +230,7 @@ export async function overview(a: A, range: Range): Promise<Overview> {
   const ownerCancels = books.filter(b => b.status === 'cancelled_by_owner' && b.cancelled_at && now - Date.parse(b.cancelled_at) < 7 * 864e5 && open(`cancel:${b.id}`));
   const disputes = books.filter(b => b.dispute && open(`dispute:${b.id}`)).sort((x, y) => y.dispute!.at.localeCompare(x.dispute!.at));
   const failed = mails.filter(m => m.status === 'failed' && open(`mail:${m.id}`));
-  const suspended = U.filter(u => u.suspended);
+  const suspended = U.filter(u => u.suspended && !u.deleted_at);
   const nameOf = new Map(U.map(u => [u.id, u.first]));
   const attention: Attention[] = [
     { key: 'waiting', label: 'בקשות שמחכות לתשובה', count: waiting.length, href: '/admin/bookings?f.status=requested', keys: waiting.map(b => `waiting:${b.id}`),
@@ -330,6 +335,11 @@ export async function userAction(a: A, adminId: string, id: string, action: User
     case 'idApprove': case 'idReject': {    // a duplicate ID number waiting in identity_review_queue
       const { error } = await a.rpc(action === 'idApprove' ? 'approve_duplicate_identity' : 'reject_duplicate_identity', { uid: id });
       if (error) throw new AdminError(/review queue/.test(error.message) ? 'המשתמש לא מחכה לאישור ידני' : error.message);
+      break;
+    }
+    case 'restore': case 'erase': {       // a deleted account
+      const error = await (action === 'restore' ? restoreAccount : eraseAccount)(a, id);
+      if (error) throw new AdminError(error);
       break;
     }
     case 'makeAdmin': await upd({ is_admin: true }); break;
@@ -500,7 +510,7 @@ export async function search(a: A, q: string): Promise<SearchHit[]> {
   }
   const has = (s: string) => s.toLowerCase().includes(term);
   hits.push(...U.filter(u => has(`${u.first} ${u.last}`) || has(u.email) || (digits.length >= 4 && u.phone.includes(digits)) || (idDigits.length >= 5 && !!u.id_number?.includes(idDigits))).slice(0, 6)
-    .map(u => ({ kind: 'user' as const, id: u.id, title: `${u.first} ${u.last}`.trim() || u.email, sub: idDigits.length >= 5 && u.id_number?.includes(idDigits) ? `${u.email} · ת״ז ${u.id_number}` : u.email, href: userHref(u.id) })));
+    .map(u => ({ kind: 'user' as const, id: u.id, title: `${u.first} ${u.last}${u.deleted_at ? ' (חשבון שנמחק)' : ''}`.trim() || u.email, sub: idDigits.length >= 5 && u.id_number?.includes(idDigits) ? `${u.email} · ת״ז ${u.id_number}` : u.email, href: userHref(u.id) })));
   hits.push(...I.filter(i => has(i.title)).slice(0, 6).map(i => ({ kind: 'item' as const, id: String(i.id), title: i.title, sub: `מודעה #${i.id} · ${i.owner}`, href: itemHref(i.id) })));
   return hits.slice(0, 14);
 }

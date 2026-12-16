@@ -234,6 +234,9 @@ async function postAuthed(path: string, body: object) {
 export const saveDetails = (d: { first: string; last: string; phone: string }) =>
   postAuthed('/api/account/details', { first: d.first.trim(), last: d.last.trim(), phone: digits(d.phone) });
 
+/** The signed-in user deletes their account (staff can bring it back). */
+export const deleteAccount = () => postAuthed('/api/account/delete', {});
+
 export async function marketingConsent(uid: string): Promise<boolean> {
   const { data } = await sb().from('profile_private').select('marketing_opt_in_at').eq('user_id', uid).maybeSingle();
   return !!data?.marketing_opt_in_at;

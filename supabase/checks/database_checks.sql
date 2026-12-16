@@ -619,5 +619,43 @@ select tests.login('33333333-3333-4333-8333-333333333333');
 select tests.ok((public.my_identity()->>'required')::boolean, 'without the exemption the same user must verify');
 select tests.system();
 update public.identity_gate set enforce = false;
+-- migration 35: deleting an account frees the email and ID, and staff can bring it back
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data)
+  values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'gone@example.com', now(), '{"first_name":"נועה","last_name":"לוי","phone":"0521234567"}');
+insert into auth.identities (user_id, provider, identity_data) values
+  ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'email', '{"email":"gone@example.com"}'), ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'google', '{"email":"gone@example.com"}');
+insert into public.identity_documents (user_id, document_key, document_number) values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'ISR:700', '700');
+select tests.login('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
+select tests.fails($$select public.delete_account('dddddddd-dddd-4ddd-8ddd-dddddddddddd')$$, 'the site cannot delete an account directly');
+select tests.fails($$select * from public.deleted_accounts$$, 'the list of past accounts is closed to clients');
+select tests.system();
+select public.delete_account('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
+select tests.ok((select email like 'deleted+%@deleted.test' and banned_until is not null from auth.users where id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'),
+                'a deleted account frees its email and cannot sign in');
+select tests.ok((select count(*) = 1 from auth.identities where user_id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'), 'the Google link is removed');
+select tests.ok((select email = 'gone@example.com' and not blocked from public.deleted_accounts where user_id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'),
+                'staff keep the details of a past user');
+select tests.ok((select first_name = 'נועה' and deleted_at is not null from public.profiles where id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'),
+                'the profile stays as it was');
+select tests.ok((select allow_duplicate from public.identity_documents where user_id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'), 'the ID number is free for a new account');
+select tests.fails($$select public.delete_account('dddddddd-dddd-4ddd-8ddd-dddddddddddd')$$, 'an account is deleted once');
+select public.restore_account('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
+select tests.ok((select email = 'gone@example.com' and banned_until is null from auth.users where id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'), 'a restore brings the sign-in back');
+select tests.ok((select deleted_at is null from public.profiles where id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd') and
+                (select not allow_duplicate from public.identity_documents where user_id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'), 'a restore brings the account back');
+select public.delete_account('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
+insert into auth.users (id, email) values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'gone@example.com');
+select tests.fails($$select public.restore_account('dddddddd-dddd-4ddd-8ddd-dddddddddddd')$$, 'no restore once a new account uses the email');
+select public.erase_account('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
+select tests.ok((select email is null and phone is null and erased_at is not null from public.deleted_accounts where user_id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd')
+                and not exists (select 1 from public.identity_documents where user_id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd')
+                and (select first_name = 'משתמש' from public.profiles where id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'), 'personal details are erased on request');
+select tests.fails($$select public.restore_account('dddddddd-dddd-4ddd-8ddd-dddddddddddd')$$, 'an erased account cannot come back');
+-- a suspended user stays blocked, and an open rental stops the deletion
+update public.profiles set suspended_until = 'infinity' where id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+select public.delete_account('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee');
+select tests.ok((select email = 'gone@example.com' from auth.users where id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'), 'deleting does not free a suspended account');
+select tests.fails($$select public.delete_account((select renter_id from public.bookings where status in ('approved','paid','picked_up') limit 1))$$,
+                   'no deletion with an open rental');
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;

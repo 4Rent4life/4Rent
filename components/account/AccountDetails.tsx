@@ -4,6 +4,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { fmtPhone, marketingConsent, saveDetails, setMarketingConsent } from '@/lib/account';
 import { useStore } from '@/lib/store';
 import { AvatarPicker } from './AvatarPicker';
+import { DeleteAccount } from './DeleteAccount';
 import { Icon } from '@/components/ui/Icon';
 import { errorText } from '@/lib/errors';
 
@@ -22,6 +23,7 @@ export function AccountDetails() {
         </section>
         <DetailsForm key={`${u.first}|${u.last}|${u.phone}`} />
         <MarketingForm />
+        <DeleteAccount />
       </div>
     </>
   );
