@@ -1,13 +1,13 @@
 'use client';
 // A finished rental: rate the other side (stressed: ratings are what build trust on the site),
-// the photos from the start to compare, and "להזמין שוב" for the renter while the item is listed.
+// the photos from the start and the end to compare, and "להזמין שוב" for the renter while the item is listed.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { type BookingRow, againHref } from '@/lib/booking';
 import { supabase } from '@/lib/items';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
-import { StartPhotos } from './StartPhotos';
+import { ComparePhotos } from './StartPhotos';
 
 /** After the return: rate each other once, then (renters) book the same item again. */
 export function Completed({ b, other }: { b: BookingRow; other: string }) {
@@ -40,12 +40,7 @@ export function Completed({ b, other }: { b: BookingRow; other: string }) {
     s.refreshInbox();
   };
   const again = b.role === 'renter' && listed && <Link href={againHref(b)} className={mine ? 'btn-primary sm' : 'btn-ghost sm'}><Icon name="cal" />להזמין שוב</Link>;
-  const compare = s.user && (
-    <details className="done-compare">
-      <summary>התמונות מתחילת ההשכרה, להשוואה</summary>
-      <StartPhotos bookingId={b.id} me={s.user.id} other={other} title="" />
-    </details>
-  );
+  const compare = s.user && <ComparePhotos bookingId={b.id} me={s.user.id} other={other} />;
   if (mine === undefined) return <div className="next-step ok" role="status"><p><Icon name="check" /><b>ההשכרה הסתיימה.</b></p></div>;
   if (mine) return (
     <div className="next-step ok" role="status">

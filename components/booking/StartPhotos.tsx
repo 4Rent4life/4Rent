@@ -6,14 +6,12 @@ import { useEffect, useState } from 'react';
 import { MediaThumb } from '@/components/handover/MediaThumb';
 import { loadHandoverMedia, type HandoverMedia } from '@/lib/handover-media';
 
-export function StartPhotos({ bookingId, me, other, title = 'התמונות מתחילת ההשכרה' }: {
-  bookingId: number; me: string; other: string; title?: string;
+/** One labelled row of handover photos ("שלי" or the other side's name on each). */
+export function PhotoRow({ list, me, other, title, label }: {
+  list: HandoverMedia[]; me: string; other: string; title?: string; label: string;
 }) {
-  const [list, setList] = useState<HandoverMedia[]>([]);
-  useEffect(() => { loadHandoverMedia(bookingId, 'pickup').then(setList, () => setList([])); }, [bookingId]);
-  if (!list.length) return null;
   return (
-    <section className="start-photos" aria-label={title || 'התמונות מתחילת ההשכרה'}>
+    <section className="start-photos" aria-label={title || label}>
       {title && <h3>{title}</h3>}
       <ul className="pk-media">
         {list.map((m, i) => (
@@ -24,5 +22,36 @@ export function StartPhotos({ bookingId, me, other, title = 'התמונות מת
         ))}
       </ul>
     </section>
+  );
+}
+
+export function StartPhotos({ bookingId, me, other, title = 'התמונות מתחילת ההשכרה' }: {
+  bookingId: number; me: string; other: string; title?: string;
+}) {
+  const [list, setList] = useState<HandoverMedia[]>([]);
+  useEffect(() => { loadHandoverMedia(bookingId, 'pickup').then(setList, () => setList([])); }, [bookingId]);
+  if (!list.length) return null;
+  return <PhotoRow list={list} me={me} other={other} title={title} label="התמונות מתחילת ההשכרה" />;
+}
+
+/** After the rental: the start photos and, when there are any, the photos from the return, one
+ *  labelled row each, folded under the rating. Nothing at all when neither stage has photos. */
+export function ComparePhotos({ bookingId, me, other }: { bookingId: number; me: string; other: string }) {
+  const [start, setStart] = useState<HandoverMedia[]>([]);
+  const [end, setEnd] = useState<HandoverMedia[]>([]);
+  useEffect(() => {
+    loadHandoverMedia(bookingId, 'pickup').then(setStart, () => setStart([]));
+    loadHandoverMedia(bookingId, 'return').then(setEnd, () => setEnd([]));
+  }, [bookingId]);
+  if (!start.length && !end.length) return null;
+  const both = start.length > 0 && end.length > 0;
+  return (
+    <details className="done-compare">
+      <summary>{both ? 'התמונות מתחילת ההשכרה ומסופה, להשוואה' : end.length ? 'התמונות מסוף ההשכרה' : 'התמונות מתחילת ההשכרה, להשוואה'}</summary>
+      <div className="dc-rows">
+        {start.length > 0 && <PhotoRow list={start} me={me} other={other} title={both ? 'בתחילת ההשכרה' : ''} label="התמונות מתחילת ההשכרה" />}
+        {end.length > 0 && <PhotoRow list={end} me={me} other={other} title={both ? 'בסוף ההשכרה' : ''} label="התמונות מסוף ההשכרה" />}
+      </div>
+    </details>
   );
 }

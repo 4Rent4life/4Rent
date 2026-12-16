@@ -137,18 +137,23 @@
   width: 76px;
   height: 76px;
   flex: none;
+  align-self: center;
   border-radius: 14px;
   background: var(--peach);
   display: grid;
   place-items: center;
   color: var(--ember);
+  overflow: hidden;                      /* a tall photo never hangs out of its square */
 }
 
+/* the photo fills the square exactly; Safari sizes a grid image by its own shape, so a tall
+   photo used to grow past the square and cover the dates under it */
 .bk-thumb > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 14px;
 }
 
 .bk-txt {

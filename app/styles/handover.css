@@ -55,6 +55,22 @@ details.done-compare {
   padding: 0 14px 14px;
 }
 
+/* start and end: two rows, one under the other, each with its own small title */
+.dc-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.dc-rows .start-photos + .start-photos {
+  border-top: 1px solid rgba(23,96,79,.12);
+  padding-top: 12px;
+}
+
+.dc-rows h3 {
+  font-size: 14px;
+  color: var(--body-ink);
+}
+
 .done-compare .pk-media {
   display: flex;
   gap: 8px;
