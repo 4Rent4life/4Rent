@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (!c) return bad('פתיחת חשבון לא זמינה כרגע. נסו שוב מאוחר יותר.', 503);
   const { data, error } = await c.auth.signUp({ email: b.email.trim(), password: b.password, options: { data: b.data } });
   if (error) {
-    if (/database error/i.test(error.message)) return bad('שם המשתמש תפוס. נסו שם אחר.');
+    if (/database error/i.test(error.message)) return bad('לא הצלחנו לפתוח את החשבון. נסו שוב.');
     if (/rate limit|security purposes/i.test(error.message)) return bad('נשלחו יותר מדי קודים. נסו שוב בעוד כמה דקות.', 429);
     if (/password/i.test(error.message)) return bad('הסיסמה לא עומדת בדרישות: לפחות 8 תווים, עם אות וספרה.');
     return bad('לא הצלחנו לפתוח את החשבון. נסו שוב.');

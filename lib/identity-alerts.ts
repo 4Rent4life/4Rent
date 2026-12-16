@@ -10,13 +10,13 @@ import { mailStaff, siteUrl } from './mail';
 import { userHref } from './admin-types';
 
 type Q = { user_id: string; document_number: string; first_name: string | null; last_name: string | null; existing_user_id: string | null; didit_session_id: string | null; created_at: string };
-type P = { id: string; first_name: string | null; last_name: string | null; username: string | null };
+type P = { id: string; first_name: string | null; last_name: string | null };
 
 /** The email's subject, body and text, built from the waiting row (pure, tested). */
 export function duplicateIdMail(q: Q, who: P | null, holder: P | null, base: string) {
-  const name = (p: P | null, fallback: string) => (p ? `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim() || p.username || fallback : fallback);
+  const name = (p: P | null, fallback: string) => (p ? `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim() || fallback : fallback);
   const user = name(who, `${q.first_name ?? ''} ${q.last_name ?? ''}`.trim() || 'משתמש');
-  const other = holder ? `${name(holder, 'משתמש אחר')}${holder.username ? ` (${holder.username})` : ''}` : 'משתמש אחר';
+  const other = holder ? name(holder, 'משתמש אחר') : 'משתמש אחר';
   const tail = q.document_number.slice(-4);
   const link = `${base}${userHref(q.user_id)}`;
   const subject = `ת״ז כפולה מחכה לאישור - ${user}`;
@@ -38,12 +38,12 @@ export async function runIdentityAlerts() {
     const { data: done } = await a.from('notification_log').select('status').like('dedupe_key', `${key}:%`);
     if ((done ?? []).some(d => d.status === 'sent') || (done ?? []).length >= 3) continue;   // sent, or gave up after 3 tries
     const ids = [q.user_id, q.existing_user_id].filter(Boolean) as string[];
-    const { data: people } = await a.from('profile_private').select('user_id, last_name, username').in('user_id', ids);
+    const { data: people } = await a.from('profile_private').select('user_id, last_name').in('user_id', ids);
     const { data: pub } = await a.from('profiles').select('id, first_name').in('id', ids);
     const P = (id: string | null): P | null => {
       if (!id) return null;
       const pp = (people ?? []).find(p => p.user_id === id), pr = (pub ?? []).find(p => p.id === id);
-      return pp || pr ? { id, first_name: pr?.first_name ?? null, last_name: pp?.last_name ?? null, username: pp?.username ?? null } : null;
+      return pp || pr ? { id, first_name: pr?.first_name ?? null, last_name: pp?.last_name ?? null } : null;
     };
     const m = duplicateIdMail(q, P(q.user_id), P(q.existing_user_id), siteUrl());
     if (await mailStaff(m.subject, m.html, m.text, { title: m.title, cta: m.cta, dedupe: key })) sent++;

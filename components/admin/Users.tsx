@@ -49,7 +49,7 @@ function UsersList() {
   const initialStatus = sp.get('f.status');
   const cols: Col<UserRow>[] = [
     { key: 'name', label: 'משתמש', sort: 'text', value: u => `${u.first} ${u.last}`,
-      render: u => <Link href={`/admin/users?id=${u.id}`} className="adm-who"><Avatar name={u.first} src={u.avatar} /><span><b>{u.first} {u.last}</b><small dir="ltr">{u.username}</small></span></Link> },
+      render: u => <Link href={`/admin/users?id=${u.id}`} className="adm-who"><Avatar name={u.first} src={u.avatar} /><span><b>{u.first} {u.last}</b><small dir="ltr">{u.email}</small></span></Link> },
     { key: 'contact', label: 'פרטי קשר', render: u => <span className="two"><span dir="ltr">{u.phone ? phone(u.phone) : '—'}</span><small dir="ltr">{u.email}</small></span> },
     { key: 'city', label: 'עיר', sort: 'text', value: u => u.city ?? '', filter: u => u.city ?? 'לא צוינה', render: u => u.city ?? <span className="muted">—</span> },
     { key: 'items', label: 'מודעות', sort: 'number', value: u => u.items, render: u => u.items, nowrap: true },
@@ -66,7 +66,7 @@ function UsersList() {
       <Err text={err} retry={reload} />
       <DataTable id="users" rows={rows} cols={cols} rowKey={u => u.id} loading={loading}
         onRow={u => router.push(`/admin/users?id=${u.id}`)} rowLabel={u => `${u.first} ${u.last}, לכרטיס המשתמש`}
-        search={u => `${u.first} ${u.last} ${u.username} ${u.email} ${u.phone} ${u.phone.replace(/^972/, '0')} ${u.id_number ?? ''}`} searchLabel="חיפוש לפי שם, שם משתמש, מייל, טלפון או ת״ז"
+        search={u => `${u.first} ${u.last} ${u.email} ${u.phone} ${u.phone.replace(/^972/, '0')} ${u.id_number ?? ''}`} searchLabel="חיפוש לפי שם, מייל, טלפון או ת״ז"
         initial={initialStatus ? { filters: { status: [initialStatus] } } : null} defaults={{ sort: { key: 'joined', dir: 'desc' } }}
         empty="לא נמצאו משתמשים"
         toolbar={<label className="dt-toggle"><input type="checkbox" checked={showTest} onChange={e => setShowTest(e.target.checked)} />להציג גם חשבונות דוגמה</label>} />
@@ -114,7 +114,7 @@ function AdminUser({ id }: { id: string }) {
               <Avatar name={u.first} src={u.avatar} size={72} />
               <div style={{ minWidth: 0 }}>
                 <h1>{u.first} {u.last}</h1>
-                <p style={{ color: 'var(--muted)', margin: '2px 0 8px' }} dir="ltr">{u.username}</p>
+                <p style={{ color: 'var(--muted)', margin: '2px 0 8px' }} dir="ltr">{u.email}</p>
                 <UserTags u={u} />
               </div>
             </div>

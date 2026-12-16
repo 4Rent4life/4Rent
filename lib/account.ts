@@ -1,18 +1,16 @@
-// Real accounts (Supabase Auth): email + password users with a username.
+// Real accounts (Supabase Auth): email + password, or Google.
 // Sign-up verifies the email with a 6-digit code. Sign-in and password reset go
-// through our server routes, because only the server may turn a username into
-// an email address (email_for_username, service role).
+// through our server routes, so tries can be limited.
 import { SAMPLE_USER, sampleMe } from './sample';
 import { avatarUrl, setRemember, supabase } from './items';
 
 export type Account = {
-  id: string; username: string; first: string; last: string; phone: string; email: string;
+  id: string; first: string; last: string; phone: string; email: string;
   admin: boolean; avatar?: string; avatarPath?: string;
   /** signed up with Google and has not yet given a phone / accepted the terms */
   needsSetup?: boolean;
 };
 
-export const USER_RE = /^[a-z0-9_.]{3,20}$/;
 export const PASS_RE = /^(?=.*[A-Za-zא-ת])(?=.*\d).{8,}$/;
 export const CODE_RE = /^\d{6,10}$/;            // Supabase sends 6 digits by default
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -95,7 +93,7 @@ export async function loadAccount(): Promise<Account | null> {
   if (!uid) return null;
   const [{ data: p }, { data: pp }] = await Promise.all([
     c.from('profiles').select('first_name, is_admin, avatar_path').eq('id', uid).maybeSingle(),
-    c.from('profile_private').select('username, last_name, phone, email, terms_version').eq('user_id', uid).maybeSingle(),
+    c.from('profile_private').select('last_name, phone, email, terms_version').eq('user_id', uid).maybeSingle(),
   ]);
   if (!pp) return null;
   const avatarPath = p?.avatar_path ?? await moveOldLocalPhoto(uid);
@@ -106,7 +104,7 @@ export async function loadAccount(): Promise<Account | null> {
   const g = googleName(session.user.user_metadata);
   if (pp.phone && !session.user.phone) fetch('/api/auth/sync-phone', { method: 'POST', headers: { authorization: `Bearer ${session.access_token}` } }).catch(() => {});
   return {
-    id: uid, username: pp.username, first: p?.first_name || (needsSetup ? g.first : ''), last: pp.last_name || (needsSetup ? g.last : ''),
+    id: uid, first: p?.first_name || (needsSetup ? g.first : ''), last: pp.last_name || (needsSetup ? g.last : ''),
     phone: pp.phone ?? '', email: pp.email ?? session.user.email ?? '', admin: !!p?.is_admin,
     avatar: avatarPath ? avatarUrl(avatarPath) : undefined, avatarPath: avatarPath ?? undefined,
     needsSetup,
@@ -165,13 +163,6 @@ export async function completeProfile(d: { first: string; last: string; phone: s
   if (h) fetch('/api/auth/welcome', { method: 'POST', headers: h }).catch(() => {});
 }
 
-export async function usernameFree(username: string): Promise<boolean | null> {
-  try {
-    const r = await post('/api/auth/username-free', { username }) as { ok: boolean; free?: boolean | null };
-    return r.ok && typeof r.free === 'boolean' ? r.free : null;
-  } catch { return null; }
-}
-
 async function post(path: string, body: object) {
   const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
@@ -185,20 +176,20 @@ const adoptSession = async (r: { access_token?: string; refresh_token?: string }
 };
 
 /** keep = "השאר אותי מחובר" (stay signed in after the browser closes). */
-export async function signIn(username: string, password: string, keep = true) {
-  const r = await post('/api/auth/sign-in', { username: norm(username), password });
+export async function signIn(email: string, password: string, keep = true) {
+  const r = await post('/api/auth/sign-in', { email: norm(email), password });
   setRemember(keep);
-  if (!r.ok) throw new Error(r.error || 'שם המשתמש/המייל או הסיסמה לא נכונים');
+  if (!r.ok) throw new Error(r.error || 'המייל או הסיסמה לא נכונים');
   await adoptSession(r);
 }
 
-type SignUpData = { first: string; last: string; username: string; email: string; phone: string; password: string; marketing: boolean };
+type SignUpData = { first: string; last: string; email: string; phone: string; password: string; marketing: boolean };
 
 /** Creates the account and sends the email code (through /api/auth/sign-up, which checks the "are you a person" token). */
 export async function signUp(d: SignUpData, token = '') {
   const r = await post('/api/auth/sign-up', {
     email: d.email.trim(), password: d.password, token,
-    data: { first_name: d.first.trim(), last_name: d.last.trim(), username: norm(d.username), display_name: norm(d.username), phone: digits(d.phone), terms_version: TERMS_VERSION, marketing: d.marketing },
+    data: { first_name: d.first.trim(), last_name: d.last.trim(), display_name: d.first.trim(), phone: digits(d.phone), terms_version: TERMS_VERSION, marketing: d.marketing },
   });
   if (!r.ok) throw new Error(r.error || 'לא הצלחנו לפתוח את החשבון. נסו שוב.');
 }
@@ -216,13 +207,13 @@ export async function resendCode(email: string) {
   if (error) throw new Error('אפשר לשלוח קוד חדש רק אחרי דקה. נסו שוב עוד מעט.');
 }
 
-/** Sends a reset code to the account's email (same answer whether or not the username exists). */
-export async function requestReset(username: string, token = '') {
-  await post('/api/auth/reset', { username: norm(username), token });
+/** Sends a reset code to the address (same answer whether or not it has an account). */
+export async function requestReset(email: string, token = '') {
+  await post('/api/auth/reset', { email: norm(email), token });
 }
 
-export async function finishReset(username: string, code: string, password: string) {
-  const r = await post('/api/auth/reset/confirm', { username: norm(username), code: code.trim(), password });
+export async function finishReset(email: string, code: string, password: string) {
+  const r = await post('/api/auth/reset/confirm', { email: norm(email), code: code.trim(), password });
   if (!r.ok) throw new Error(r.error || 'הקוד לא נכון או שפג תוקפו');
   await adoptSession(r);
 }
@@ -242,12 +233,6 @@ async function postAuthed(path: string, body: object) {
 /** Name and mobile phone (the phone is what the other side gets after payment). */
 export const saveDetails = (d: { first: string; last: string; phone: string }) =>
   postAuthed('/api/account/details', { first: d.first.trim(), last: d.last.trim(), phone: digits(d.phone) });
-
-/** Username change, step 1: email a code to the account's email. */
-export const requestUsernameChange = (username: string) => postAuthed('/api/account/username', { username: norm(username) });
-/** Step 2: the emailed code makes the new username the account's. */
-export const confirmUsernameChange = (username: string, code: string) =>
-  postAuthed('/api/account/username/confirm', { username: norm(username), code: code.trim() });
 
 export async function marketingConsent(uid: string): Promise<boolean> {
   const { data } = await sb().from('profile_private').select('marketing_opt_in_at').eq('user_id', uid).maybeSingle();

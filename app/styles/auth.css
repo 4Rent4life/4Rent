@@ -78,16 +78,6 @@
   background: var(--apricot);
 }
 
-.user-hint.good {
-  color: #17604F;
-  font-weight: 700;
-}
-
-.user-hint.bad {
-  color: #B3261E;
-  font-weight: 700;
-}
-
 .auth-links {
   display: flex;
   justify-content: space-between;

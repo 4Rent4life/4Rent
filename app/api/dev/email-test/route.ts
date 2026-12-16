@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   const it: T.ItemData = {
     id: 0, title: 'אוהל משפחתי ל-6 אנשים (דוגמה)', category: 'קמפינג וטיולים', price: '₪90 ליום', city: 'בני דרור',
     description: 'אוהל מרווח ל-6, נפתח בקלות. מגיע עם יתדות, פטיש ותיק נשיאה.', cover, photos: 3, videos: 1,
-    publisher: { name: 'עמרי לייפר', username: 'omrilaifer', email: 'example@example.com', phone: '050-1234567' },
+    publisher: { name: 'עמרי לייפר', email: 'example@example.com', phone: '050-1234567' },
   };
   const link = `${base}/item/0`;
   const staff = T.staffNewItem(it, link);
@@ -52,8 +52,6 @@ export async function POST(req: Request) {
     ['תזכורת לדרג (לשוכר)', T.rateReminder(b, 'עמרי', base, true)],
     ['תזכורת לאשר תיעוד החזרה', T.handoverReminder(b, 'עמרי', base, 'return', true, 8)],
     ['הסיסמה שונתה', T.passwordChanged('עמרי', base, when)],
-    ['קוד לשינוי שם משתמש', T.usernameCode('עמרי', '123456', 'omri.new')],
-    ['שם המשתמש שונה', T.usernameChanged('עמרי', 'omri', 'omri.new', base, when)],
     ['ברוכים הבאים', T.welcome('עמרי', base)],
   ];
 

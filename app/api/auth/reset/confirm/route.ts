@@ -2,25 +2,24 @@
 import { after } from 'next/server';
 import { passwordChanged } from '@/lib/email-templates';
 import { mailUser, siteUrl } from '@/lib/mail';
-import { anon, clientIp, emailForUsername, limited } from '@/lib/server';
+import { anon, clientIp, limited } from '@/lib/server';
 
 const PASS_RE = /^(?=.*[A-Za-zא-ת])(?=.*\d).{8,}$/;
 const BAD = 'הקוד לא נכון או שפג תוקפו';
 
 export async function POST(req: Request) {
-  const { username, code, password } = await req.json().catch(() => ({})) as { username?: string; code?: string; password?: string };
-  if (typeof username !== 'string' || typeof code !== 'string' || typeof password !== 'string')
+  const { email, code, password } = await req.json().catch(() => ({})) as { email?: string; code?: string; password?: string };
+  if (typeof email !== 'string' || typeof code !== 'string' || typeof password !== 'string')
     return Response.json({ error: BAD }, { status: 400 });
   if (!PASS_RE.test(password)) return Response.json({ error: 'הסיסמה צריכה לפחות 8 תווים, עם אות אחת וספרה אחת' }, { status: 400 });
-  const name = username.trim().toLowerCase().slice(0, 40);
-  if (await limited(`confirm:ip:${clientIp(req)}`, 20, 15 * 60e3) || await limited(`confirm:user:${name}`, 6, 15 * 60e3))
+  const address = email.trim().toLowerCase().slice(0, 254);
+  if (await limited(`confirm:ip:${clientIp(req)}`, 20, 15 * 60e3) || await limited(`confirm:user:${address}`, 6, 15 * 60e3))
     return Response.json({ error: 'יותר מדי ניסיונות. נסו שוב בעוד רבע שעה.' }, { status: 429 });
 
   try {
-    const email = await emailForUsername(name);
     const c = anon();
-    if (!email || !c) return Response.json({ error: BAD }, { status: 400 });
-    const { data, error } = await c.auth.verifyOtp({ email, token: code.trim(), type: 'recovery' });
+    if (!c) return Response.json({ error: BAD }, { status: 400 });
+    const { data, error } = await c.auth.verifyOtp({ email: address, token: code.trim(), type: 'recovery' });
     if (error || !data.session) return Response.json({ error: BAD }, { status: 400 });
     const upd = await c.auth.updateUser({ password });
     if (upd.error) return Response.json({ error: 'לא הצלחנו לשמור את הסיסמה. בחרו סיסמה אחרת.' }, { status: 400 });

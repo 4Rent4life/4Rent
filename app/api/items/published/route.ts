@@ -34,14 +34,14 @@ export async function POST(req: Request) {
   if (fresh) {
     const [{ data: p }, { data: pp }, { data: media }] = await Promise.all([
       a.from('profiles').select('first_name').eq('id', user.id).maybeSingle(),
-      a.from('profile_private').select('username, last_name, email, phone').eq('user_id', user.id).maybeSingle(),
+      a.from('profile_private').select('last_name, email, phone').eq('user_id', user.id).maybeSingle(),
       a.from('item_photos').select('storage_path, media_type').eq('item_id', it.id).order('sort'),
     ]);
     const one = <T,>(x: unknown) => (Array.isArray(x) ? x[0] : x) as T | null;
     const city = one<{ name_he: string; region_id: string }>(it.cities)?.name_he ?? '';
     const category = one<{ name_he: string }>(it.categories)?.name_he ?? it.category_id;
     const price = `₪${(it.price_agorot / 100).toLocaleString('he-IL')} ${UNIT[it.price_unit] ?? ''}`;
-    const who = [p?.first_name, pp?.last_name].filter(Boolean).join(' ') || pp?.username || 'משתמש';
+    const who = [p?.first_name, pp?.last_name].filter(Boolean).join(' ') || 'משתמש';
     const link = `${siteUrl()}/item/${it.id}`;   // always the real domain
     const photos = (media ?? []).filter(m => m.media_type === 'image');
     const videos = (media ?? []).length - photos.length;
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
 
     const data: ItemData = {
       id: it.id, title: it.title, category, price, city, description: it.description ?? null, cover,
-      photos: photos.length, videos, publisher: { name: who, username: pp?.username ?? '', email: pp?.email ?? '', phone },
+      photos: photos.length, videos, publisher: { name: who, email: pp?.email ?? '', phone },
     };
     if (held) {
       const h = staffHeldItem(data, link);

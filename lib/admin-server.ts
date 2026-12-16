@@ -57,7 +57,7 @@ async function cached<T>(key: string, ms: number, load: () => Promise<T>): Promi
 }
 const forget = () => cache.clear();
 
-type RU = { id: string; first_name: string | null; last_name: string | null; username: string | null; email: string | null; phone: string | null; city: string | null; avatar_path: string | null; created_at: string; last_sign_in_at: string | null; is_admin: boolean; verified: boolean; trusted: boolean; strikes: number; suspended: boolean; is_test: boolean; items: number; bookings: number };
+type RU = { id: string; first_name: string | null; last_name: string | null; email: string | null; phone: string | null; city: string | null; avatar_path: string | null; created_at: string; last_sign_in_at: string | null; is_admin: boolean; verified: boolean; trusted: boolean; strikes: number; suspended: boolean; is_test: boolean; items: number; bookings: number };
 type RI = { id: number; title: string; status: string; category: string; city: string; price_agorot: number; price_unit: string; views: number; is_featured: boolean; created_at: string; owner_id: string; owner_name: string; cover_path: string | null; bookings: number; is_test: boolean };
 type RB = { id: number; status: BookingAdminRow['status']; first_day: string; last_day: string; created_at: string; expires_at: string | null; responded_at: string | null; paid_at: string | null; cancelled_at: string | null; picked_up_at: string | null; item_id: number; item_title: string; owner_id: string; owner_name: string | null; renter_id: string; renter_name: string | null; price_agorot: number; deposit_agorot: number; pay_owner_agorot: number; is_test: boolean };
 
@@ -82,7 +82,7 @@ const allUsers = (a: A) => cached('users', 8000, async () => {
   for (const d of [...((queue.data ?? []) as Doc[]), ...((docs.data ?? []) as Doc[])]) docOf.set(d.user_id, d);
   const dupOf = new Map((queue.data ?? []).map(q => [q.user_id as string, (q.existing_user_id as string | null) ?? null]));
   return rows.map((r): UserRow => ({
-    id: r.id, first: r.first_name ?? '', last: r.last_name ?? '', username: r.username ?? '', email: r.email ?? '', phone: r.phone ?? '', city: r.city,
+    id: r.id, first: r.first_name ?? '', last: r.last_name ?? '', email: r.email ?? '', phone: r.phone ?? '', city: r.city,
     avatar: pub('avatars', r.avatar_path), created_at: r.created_at, last_sign_in_at: r.last_sign_in_at, is_admin: r.is_admin, verified: r.verified,
     trusted: r.trusted, strikes: r.strikes, suspended: r.suspended, test: r.is_test, items: r.items, bookings: r.bookings,
     id_status: idOf.get(r.id) ?? 'unverified', id_exempt: ex.has(r.id),
@@ -207,7 +207,7 @@ export async function overview(a: A, range: Range): Promise<Overview> {
   });
 
   const recent: Overview['recent'] = [
-    ...users.slice(0, 30).map(u => ({ at: u.created_at, kind: 'user' as const, title: `${u.first} ${u.last}`.trim() || u.username, sub: 'נרשם לאתר', href: userHref(u.id) })),
+    ...users.slice(0, 30).map(u => ({ at: u.created_at, kind: 'user' as const, title: `${u.first} ${u.last}`.trim() || u.email, sub: 'נרשם לאתר', href: userHref(u.id) })),
     ...itemsR.slice(0, 30).map(it => ({ at: it.created_at, kind: 'item' as const, title: it.title, sub: `מודעה חדשה של ${it.owner}`, href: itemHref(it.id) })),
     ...books.slice(0, 30).map(b => ({ at: b.created_at, kind: 'booking' as const, title: b.item, sub: `${b.renter} ביקש לשכור מ${b.owner}`, href: bookingHref(b.id), amount: b.deposit + b.pay_owner })),
   ].sort((x, y) => y.at.localeCompare(x.at)).slice(0, 10);
@@ -499,8 +499,8 @@ export async function search(a: A, q: string): Promise<SearchHit[]> {
     if (it) hits.push({ kind: 'item', id: String(it.id), title: it.title, sub: `מודעה #${it.id} · ${it.owner}`, href: itemHref(it.id) });
   }
   const has = (s: string) => s.toLowerCase().includes(term);
-  hits.push(...U.filter(u => has(`${u.first} ${u.last}`) || has(u.username) || has(u.email) || (digits.length >= 4 && u.phone.includes(digits)) || (idDigits.length >= 5 && !!u.id_number?.includes(idDigits))).slice(0, 6)
-    .map(u => ({ kind: 'user' as const, id: u.id, title: `${u.first} ${u.last}`.trim() || u.username, sub: idDigits.length >= 5 && u.id_number?.includes(idDigits) ? `${u.username} · ת״ז ${u.id_number}` : `${u.username} · ${u.email}`, href: userHref(u.id) })));
+  hits.push(...U.filter(u => has(`${u.first} ${u.last}`) || has(u.email) || (digits.length >= 4 && u.phone.includes(digits)) || (idDigits.length >= 5 && !!u.id_number?.includes(idDigits))).slice(0, 6)
+    .map(u => ({ kind: 'user' as const, id: u.id, title: `${u.first} ${u.last}`.trim() || u.email, sub: idDigits.length >= 5 && u.id_number?.includes(idDigits) ? `${u.email} · ת״ז ${u.id_number}` : u.email, href: userHref(u.id) })));
   hits.push(...I.filter(i => has(i.title)).slice(0, 6).map(i => ({ kind: 'item' as const, id: String(i.id), title: i.title, sub: `מודעה #${i.id} · ${i.owner}`, href: itemHref(i.id) })));
   return hits.slice(0, 14);
 }

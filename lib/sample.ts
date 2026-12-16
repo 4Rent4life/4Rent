@@ -14,7 +14,7 @@ export const sampleMe = (): string | false => {
   return sessionStorage.getItem('4rent:sampleMe') ?? false;
 };
 
-export const SAMPLE_USER: Account = { id: 'sample-me', username: 'sample', first: 'דנה', last: 'כהן', phone: '0501234567', email: 'sample@4rent.test', admin: false, avatar: '/logo.jpeg' };
+export const SAMPLE_USER: Account = { id: 'sample-me', first: 'דנה', last: 'כהן', phone: '0501234567', email: 'sample@4rent.test', admin: false, avatar: '/logo.jpeg' };
 
 const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const ago = (h: number) => new Date(Date.now() - h * 3600e3).toISOString();

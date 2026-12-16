@@ -1,7 +1,7 @@
 'use client';
 // Sign-up: details, then the 6-digit code sent to the email.
 import { useEffect, useState } from 'react';
-import { CODE_RE, EMAIL_RE, PASS_RE, USER_RE, confirmEmail, digits, norm, resendCode, signUp, usernameFree } from '@/lib/account';
+import { CODE_RE, EMAIL_RE, PASS_RE, confirmEmail, digits, resendCode, signUp } from '@/lib/account';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
 import { errorText } from '@/lib/errors';
@@ -9,10 +9,6 @@ import { PASS_MSG, PasswordInput } from './PasswordInput';
 import { GoogleButton } from './GoogleButton';
 import { Turnstile, turnstileNeeded } from './Turnstile';
 import { type StepProps } from './AuthDialogs';
-
-const RESERVED = ['admin', 'support', '4rent', 'root'];
-
-const USER_HINT = 'בין 3 ל-20 תווים: אותיות באנגלית, ספרות, נקודה או קו תחתון.';
 
 export function useCountdown() {
   const [left, setLeft] = useState(0);
@@ -26,11 +22,10 @@ export function useCountdown() {
 
 export function SignUp({ onDone }: StepProps) {
   const s = useStore();
-  const [f, setF] = useState({ first: '', last: '', user: '', pass: '', email: '', phone: '' });
+  const [f, setF] = useState({ first: '', last: '', pass: '', email: '', phone: '' });
   const [terms, setTerms] = useState(false), [marketing, setMarketing] = useState(false);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [alert, setAlert] = useState('');
-  const [hint, setHint] = useState<{ text: string; tone: '' | 'good' | 'bad' }>({ text: USER_HINT, tone: '' });
   const [step, setStep] = useState<1 | 2>(1);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -38,44 +33,25 @@ export function SignUp({ onDone }: StepProps) {
   const [resendIn, setResendIn] = useCountdown();
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => { setF(v => ({ ...v, [k]: e.target.value })); setErrs(x => (x[k] ? { ...x, [k]: '' } : x)); };
 
-  // live username check
-  useEffect(() => {
-    let live = true;
-    const t = setTimeout(async () => {
-      const u = norm(f.user);
-      if (!u) return setHint({ text: USER_HINT, tone: '' });
-      if (!USER_RE.test(u)) return setHint({ text: 'רק אותיות באנגלית, ספרות, נקודה או קו תחתון, בין 3 ל-20 תווים.', tone: 'bad' });
-      const free = RESERVED.includes(u) ? false : await usernameFree(u);
-      if (!live) return;
-      if (free === null) return setHint({ text: USER_HINT, tone: '' });
-      setHint(free ? { text: `השם ${u} פנוי.`, tone: 'good' } : { text: `השם ${u} תפוס. נסו שם אחר.`, tone: 'bad' });
-    }, 350);
-    return () => { live = false; clearTimeout(t); };
-  }, [f.user]);
-
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAlert('');
     if (step === 1) {
-      const u = norm(f.user), ph = digits(f.phone);
+      const ph = digits(f.phone);
       const next: Record<string, string> = {};
       if (!f.first.trim()) next.first = 'כתבו שם פרטי';
       if (!f.last.trim()) next.last = 'כתבו שם משפחה';
-      if (!USER_RE.test(u)) next.user = 'שם משתמש: בין 3 ל-20 תווים, אותיות באנגלית, ספרות, נקודה או קו תחתון';
-      else if (RESERVED.includes(u) || hint.tone === 'bad') next.user = 'שם המשתמש תפוס. נסו שם אחר.';
       if (!PASS_RE.test(f.pass)) next.pass = PASS_MSG;
       if (!EMAIL_RE.test(f.email.trim())) next.email = 'כתבו כתובת מייל תקינה, למשל name@gmail.com';
       if (!/^05\d{8}$/.test(ph)) next.phone = 'כתבו מספר נייד ישראלי בן 10 ספרות, למשל 050-1234567';
       if (!terms) next.terms = 'כדי לפתוח חשבון צריך לאשר את התקנון';
       setErrs(next);
-      if (next.user) setHint({ text: next.user, tone: 'bad' });
-      const firstBad = ['first', 'last', 'user', 'pass', 'email', 'phone', 'terms'].find(k => next[k]);
-      if (firstBad) { document.getElementById({ first: 'upFirst', last: 'upLast', user: 'upUser', pass: 'upPass', email: 'upEmail', phone: 'upPhone', terms: 'upTerms' }[firstBad]!)?.focus(); return; }
+      const firstBad = ['first', 'last', 'pass', 'email', 'phone', 'terms'].find(k => next[k]);
+      if (firstBad) { document.getElementById({ first: 'upFirst', last: 'upLast', pass: 'upPass', email: 'upEmail', phone: 'upPhone', terms: 'upTerms' }[firstBad]!)?.focus(); return; }
       setBusy(true);
       try {
-        if (await usernameFree(u) === false) { setErrs({ user: 'שם המשתמש תפוס. נסו שם אחר.' }); document.getElementById('upUser')?.focus(); return; }
         if (turnstileNeeded && !ts) { setAlert('רק רגע, אנחנו מוודאים שאתם לא רובוט. נסו שוב בעוד כמה שניות.'); return; }
-        await signUp({ first: f.first, last: f.last, username: u, email: f.email, phone: ph, password: f.pass, marketing }, ts);
+        await signUp({ first: f.first, last: f.last, email: f.email, phone: ph, password: f.pass, marketing }, ts);
         setStep(2); setCode(''); setResendIn(60);
         setTimeout(() => document.getElementById('upCode')?.focus(), 30);
       } catch (e2) { setAlert(errorText(e2)); setAgain(n => n + 1); }
@@ -99,9 +75,6 @@ export function SignUp({ onDone }: StepProps) {
             <div className="f"><label htmlFor="upFirst">שם פרטי</label><input id="upFirst" autoComplete="given-name" maxLength={40} autoFocus value={f.first} onChange={set('first')} aria-invalid={!!errs.first || undefined} /><p className="err" role="alert">{errs.first}</p></div>
             <div className="f"><label htmlFor="upLast">שם משפחה</label><input id="upLast" autoComplete="family-name" maxLength={40} value={f.last} onChange={set('last')} aria-invalid={!!errs.last || undefined} /><p className="err" role="alert">{errs.last}</p></div>
           </div>
-          <div className="f"><label htmlFor="upUser">שם משתמש</label>
-            <input id="upUser" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20} dir="ltr" value={f.user} onChange={set('user')} aria-describedby="upUserHint" aria-invalid={!!errs.user || undefined} />
-            <p className={`hint-sm user-hint ${hint.tone}`} id="upUserHint" aria-live="polite">{hint.text}</p></div>
           <div className="f"><label htmlFor="upPass">סיסמה</label>
             <PasswordInput id="upPass" value={f.pass} onChange={v => { setF(x => ({ ...x, pass: v })); setErrs(x => (x.pass ? { ...x, pass: '' } : x)); }} autoComplete="new-password" describedBy="upPassHint" invalid={!!errs.pass} />
             {errs.pass !== PASS_MSG && <p className="hint-sm" id="upPassHint">לפחות 8 תווים, עם אות אחת וספרה אחת לפחות.</p>}<p className="err" role="alert">{errs.pass}</p></div>

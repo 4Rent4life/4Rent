@@ -20,15 +20,6 @@ export function anon() {
   return createClient(URL, ANON, opts);
 }
 
-/** The verified email that belongs to a username, or null. */
-export async function emailForUsername(username: string): Promise<string | null> {
-  const a = admin();
-  if (!a) throw new Error('SUPABASE_SERVICE_ROLE_KEY is missing');
-  const { data, error } = await a.rpc('email_for_username', { p_username: username });
-  if (error) throw error;
-  return (data as string | null) ?? null;
-}
-
 // Rate limit shared by every server instance: the count lives in the database (rate_hit,
 // migration 26). If the database cannot be reached it falls back to a count in this instance's
 // memory, so a database hiccup never blocks sign-in and the limit still slows guessing down.

@@ -30,7 +30,7 @@ export type Overview = {
 };
 
 export type UserRow = {
-  id: string; first: string; last: string; username: string; email: string; phone: string; city: string | null;
+  id: string; first: string; last: string; email: string; phone: string; city: string | null;
   avatar: string | null; created_at: string; last_sign_in_at: string | null;
   is_admin: boolean; verified: boolean; trusted: boolean; strikes: number; suspended: boolean; test: boolean;
   items: number; bookings: number;

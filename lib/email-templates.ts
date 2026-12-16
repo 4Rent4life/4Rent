@@ -16,7 +16,7 @@ export type BookingData = {
 export type ItemData = {
   id: number; title: string; category: string; price: string; city: string; description: string | null;
   cover: string | null; photos: number; videos: number;
-  publisher: { name: string; username: string; email: string; phone: string };
+  publisher: { name: string; email: string; phone: string };
 };
 
 const hello = (n: string) => (n ? `שלום ${esc(n)},` : 'שלום,');
@@ -156,7 +156,7 @@ export function staffNewItem(it: ItemData, link: string): Mail & { title: string
     ${facts([['שם הפריט', it.title], ['קטגוריה', it.category], ['מחיר', it.price], ['יישוב', it.city], ['מדיה', `${it.photos} תמונות${it.videos ? `, ${it.videos} סרטונים` : ''}`]])}
     ${it.description ? `<p style="margin:10px 0 4px;color:#6B5A4E;font-size:14px">תיאור</p><p style="margin:0;white-space:pre-line">${esc(it.description.slice(0, 600))}${it.description.length > 600 ? '…' : ''}</p>` : ''}
     <p style="margin:16px 0 4px;color:#6B5A4E;font-size:14px">פרטי המפרסם</p>
-    ${facts([['שם', p.name], ['שם משתמש', p.username], ['מייל', p.email], ...(p.phone ? [['טלפון', p.phone] as [string, string]] : [])])}`;
+    ${facts([['שם', p.name], ['מייל', p.email], ...(p.phone ? [['טלפון', p.phone] as [string, string]] : [])])}`;
   return { subject: `פריט חדש הועלה לאתר: ${it.title}`, html, title: 'פריט חדש הועלה לאתר', cta: { label: 'לבחינת הפריט באתר', href: link },
     text: `הועלה פריט חדש לאתר על ידי ${p.name}: ${it.title} (${it.category}, ${it.price}, ${it.city}). לבחינה: ${link}` };
 }
@@ -170,7 +170,7 @@ export function staffHeldItem(it: ItemData, link: string): Mail & { title: strin
     ${facts([['שם הפריט', it.title], ['קטגוריה', it.category], ['מחיר', it.price], ['יישוב', it.city]])}
     ${it.description ? `<p style="margin:10px 0 4px;color:#6B5A4E;font-size:14px">תיאור</p><p style="margin:0;white-space:pre-line">${esc(it.description.slice(0, 600))}</p>` : ''}
     <p style="margin:16px 0 4px;color:#6B5A4E;font-size:14px">פרטי המפרסם</p>
-    ${facts([['שם', p.name], ['שם משתמש', p.username], ['מייל', p.email]])}`;
+    ${facts([['שם', p.name], ['מייל', p.email]])}`;
   return { subject: `מודעה ממתינה לאישור: ${it.title}`, html, title: 'מודעה ממתינה לאישור', cta: { label: 'לבחינת המודעה', href: link },
     text: `מודעה של ${p.name} ממתינה לאישור: ${it.title} (${it.category}, ${it.price}, ${it.city}). לבחינה: ${link}` };
 }
@@ -218,26 +218,6 @@ export function passwordChanged(first: string, base: string, when: string): Mail
     <p style="padding:12px 14px;background:#FDECEA;border-radius:12px;color:#7A1F17"><b>לא שינית את הסיסמה?</b> ייתכן שמישהו אחר נכנס לחשבון. אפסו את הסיסמה מיד (״כניסה״ ← ״שכחתי סיסמה״)${contact ? ` וכתבו לנו ל-<a href="mailto:${contact}">${contact}</a>` : ''}.</p>`,
     { label: 'לאתר 4Rent', href: base }, 'מייל אבטחה. נשלח לכל שינוי סיסמה, ואי אפשר לבטל אותו.');
   return { subject: 'הסיסמה שלך ב-4Rent שונתה', html, text: `הסיסמה שלך ב-4Rent שונתה (${when}). לא אתה? אפס סיסמה מיד${contact ? ` וכתוב ל-${contact}` : ''}.` };
-}
-
-export function usernameCode(first: string, code: string, newName: string): Mail {
-  const html = layout('קוד לשינוי שם המשתמש', `
-    <p>${hello(first)}</p>
-    <p>ביקשת לשנות את שם המשתמש שלך ב-4Rent ל-<b dir="ltr">${esc(newName)}</b>. הקוד לאישור:</p>
-    <p style="margin:14px 0;font-size:30px;font-weight:bold;letter-spacing:6px;direction:ltr;text-align:center;color:#1F2A44">${esc(code)}</p>
-    <p>הקוד תקף לכמה דקות. כתבו אותו באזור האישי כדי לסיים את השינוי.</p>
-    <p style="font-size:14px;color:#6B5A4E">לא ביקשת? אפשר להתעלם מהמייל, ושום דבר לא ישתנה.</p>`);
-  return { subject: 'קוד לשינוי שם המשתמש ב-4Rent', html, text: `קוד לשינוי שם המשתמש ל-${newName}: ${code}. לא ביקשת? אפשר להתעלם.` };
-}
-
-export function usernameChanged(first: string, oldName: string, newName: string, base: string, when: string): Mail {
-  const contact = contactEmail();
-  const html = layout('שם המשתמש שלך שונה', `
-    <p>${hello(first)}</p>
-    <p>שם המשתמש שלך ב-4Rent שונה עכשיו (${esc(when)}) מ-<b dir="ltr">${esc(oldName)}</b> ל-<b dir="ltr">${esc(newName)}</b>. מעכשיו נכנסים עם השם החדש.</p>
-    <p style="padding:12px 14px;background:#FDECEA;border-radius:12px;color:#7A1F17"><b>לא שינית?</b> אפסו את הסיסמה מיד (״כניסה״ ← ״שכחתי סיסמה״)${contact ? ` וכתבו לנו ל-<a href="mailto:${contact}">${contact}</a>` : ''}.</p>`,
-    { label: 'לאתר 4Rent', href: base }, 'מייל אבטחה. נשלח לכל שינוי שם משתמש, ואי אפשר לבטל אותו.');
-  return { subject: 'שם המשתמש שלך ב-4Rent שונה', html, text: `שם המשתמש שלך שונה מ-${oldName} ל-${newName} (${when}). לא אתה? אפס סיסמה מיד${contact ? ` וכתוב ל-${contact}` : ''}.` };
 }
 
 export function welcome(first: string, base: string): Mail {

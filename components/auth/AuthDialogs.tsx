@@ -1,7 +1,7 @@
 'use client';
 // Sign up / sign in / reset with real accounts (Supabase Auth, see lib/account.ts).
-// Username 3–20 of a-z 0-9 _ . (not case-sensitive), password 8+ with a letter and a digit,
-// email verified by a 6-digit code. Sign-in is username or email + password, or Google.
+// Password 8+ with a letter and a digit, email verified by a 6-digit code.
+// Sign-in is email + password, or Google.
 // This file holds the dialog with its tabs and the sign-in tab; the rest are siblings.
 import { useState } from 'react';
 import { norm, signIn } from '@/lib/account';
@@ -49,16 +49,16 @@ function SignIn({ onDone, go }: StepProps) {
   return (
     <form className="publish-form" role="tabpanel" noValidate onSubmit={async e => {
       e.preventDefault();
-      if (!norm(u) || !p) { setErr('כתבו שם משתמש או מייל, וסיסמה'); return; }
+      if (!norm(u) || !p) { setErr('כתבו מייל וסיסמה'); return; }
       setBusy(true);
       try { await signIn(u, p, keep); await onDone('התחברת בהצלחה'); }
       catch (e2) { setErr(errorText(e2)); }        // keep both fields so a typo is easy to fix
       finally { setBusy(false); }
     }}>
       <h2 id="authTitle">כניסה לחשבון</h2>
-      <GoogleButton label="כניסה עם Google" keep={keep} or="או עם שם משתמש/מייל" />
-      <div className="f"><label htmlFor="inUser">שם משתמש או מייל</label>
-        <input id="inUser" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" autoFocus value={u} onChange={e => { setU(e.target.value); setErr(''); }} aria-invalid={!!err || undefined} /></div>
+      <GoogleButton label="כניסה עם Google" keep={keep} or="או עם מייל" />
+      <div className="f"><label htmlFor="inUser">מייל</label>
+        <input id="inUser" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" autoFocus value={u} onChange={e => { setU(e.target.value); setErr(''); }} aria-invalid={!!err || undefined} /></div>
       <div className="f"><label htmlFor="inPass">סיסמה</label>
         <PasswordInput id="inPass" value={p} onChange={v => { setP(v); setErr(''); }} autoComplete="current-password" invalid={!!err} /></div>
       <div className="signin-row">

@@ -12,7 +12,7 @@ const TITLES = ['אוהל משפחתי ל-6', 'מקדחה רוטטת Makita', '�
 const STATUSES = ['requested', 'approved', 'paid', 'picked_up', 'completed', 'declined', 'expired', 'cancelled_by_renter', 'requested', 'paid'] as const;
 
 const users: UserRow[] = NAMES.map((n, i) => ({
-  id: `u${i}`, first: n, last: LAST[i], username: `${['noa', 'itay', 'maya', 'yoni', 'tamar', 'omer', 'shira', 'alon', 'roni', 'dani', 'yael', 'guy'][i]}${i * 7}`,
+  id: `u${i}`, first: n, last: LAST[i],
   email: `user${i}@gmail.com`, phone: `97250${1000000 + i * 37311}`, city: CITIES[i % CITIES.length], avatar: null,
   created_at: D(i * 3 + 1), last_sign_in_at: i === 11 ? null : D(i % 4, 2 + i), is_admin: i === 5, verified: i % 3 === 0, trusted: i % 4 === 0,
   strikes: i === 7 ? 1 : 0, suspended: i === 9, test: false, items: (i * 5) % 4, bookings: (i * 3) % 6,
