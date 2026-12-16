@@ -93,9 +93,9 @@ export const dateTime = (iso: string | null) => {
   return `${d.toLocaleDateString('he-IL', { ...tz, day: 'numeric', month: 'numeric' })} בשעה ${d.toLocaleTimeString('he-IL', { ...tz, hour: '2-digit', minute: '2-digit' })}`;
 };
 /** "12 בנוב׳" */
-export const dayName = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'short' });
+export const dayName = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
 /** "יום ג׳, 12 בנובמבר" */
-export const dayLong = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'long' });
+export const dayLong = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
 export const phone = (p: string) => { const d = p.replace(/\D/g, '').replace(/^972/, '0'); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; };
 export function ago(iso: string, now = Date.now()) {
   const m = Math.round((now - Date.parse(iso)) / 6e4);

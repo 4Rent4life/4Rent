@@ -94,7 +94,7 @@ export async function buildFinanceXlsx(input: { from: string; to: string; adminN
   const monthRows = (months.length ? months : [from.slice(0, 7)]).map(m => {
     const list = real.filter(r => r.month === m);
     const g = list.filter(r => r.charge).reduce((x, r) => x + r.amount, 0), rf = list.filter(r => !r.charge).reduce((x, r) => x + r.amount, 0), n = Math.round((g + rf) * 100) / 100;
-    return [new Date(`${m}-01T12:00:00`).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }), list.filter(r => r.charge).length,
+    return [new Date(`${m}-01T12:00:00`).toLocaleDateString('he-IL', { month: 'numeric', year: 'numeric' }), list.filter(r => r.charge).length,
       g, rf, n, Math.round((n - n / 1.18) * 100) / 100, Math.round(n / 1.18 * 100) / 100];
   });
   const msum = (i: number) => Math.round(monthRows.reduce((x, r) => x + (r[i] as number), 0) * 100) / 100;

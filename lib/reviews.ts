@@ -113,4 +113,4 @@ export function personReviews(key: string, items: Item[]): Review[] {
   return [...mine.flatMap(itemReviews), ...asRenter].sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export const reviewDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
+export const reviewDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'numeric', year: 'numeric' });

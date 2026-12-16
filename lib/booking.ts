@@ -50,7 +50,8 @@ export const didNotHappen = (r: Dated) => !isUpcoming(r) && !tookPlace(r);
 
 const D = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`);
 const dayShort = (iso: string) => D(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
-export const dayLong = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+/** "יום שני, 15.12": the weekday in words, the date in numbers (Omri, 16.12: dates as numbers everywhere) */
+export const dayLong = (iso: string) => D(iso).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' });
 /** "12.12–14.12" or a single day */
 /** Numeric dates read left to right (start on the left) even inside Hebrew text: the range is an LTR isolate. */
 export const ltr = (s: string) => `\u2066${s}\u2069`;
@@ -90,7 +91,7 @@ export function dayLabel(iso: string, now = new Date()) {
   const days = Math.floor((new Date(now.toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 864e5);
   if (days === 0) return 'היום';
   if (days === 1) return 'אתמול';
-  return d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+  return d.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' });
 }
 
 /** A date as YYYY-MM-DD in local time (how the database writes dates). */

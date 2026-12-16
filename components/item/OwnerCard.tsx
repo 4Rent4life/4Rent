@@ -10,7 +10,7 @@ import { ownerHref } from '@/lib/reviews';
 import { Icon } from '@/components/ui/Icon';
 import { BadgeChips } from '@/components/ui/BadgeChips';
 
-const joinedText = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'short', year: 'numeric' });
+const joinedText = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { month: 'numeric', year: 'numeric' });
 const answerText = (min: number | null | undefined, fast?: boolean) =>
   min === null || min === undefined ? (fast ? 'בדרך כלל עונה תוך שעה' : '') : min <= 60 ? 'בדרך כלל עונה תוך שעה' : min <= 240 ? 'עונה תוך כמה שעות' : 'עונה תוך יום';
 
