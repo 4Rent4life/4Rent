@@ -7,7 +7,7 @@ import type { HandoverReportRow } from '@/lib/admin-types';
 
 const SIDE = { owner: 'בעל הפריט', renter: 'השוכר' };
 const ANSWER = { approved: 'אושר', disputed: 'הצד השני לא מסכים', no_answer: 'לא נענה תוך 24 שעות' };
-const at = (iso: string) => new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const at = (iso: string) => new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
 
 export function HandoverReports({ reports }: { reports: HandoverReportRow[] }) {
   return (

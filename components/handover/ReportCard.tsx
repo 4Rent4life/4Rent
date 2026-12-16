@@ -13,7 +13,7 @@ import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
 import { ShotGrid } from './ShotGrid';
 
-const when = (iso: string) => new Date(iso).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const when = (iso: string) => new Date(iso).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
 
 export function ReportCard({ bookingId, stage, r, media, mine, name, other, open, reload, demo }: {
   bookingId: number; stage: Stage; r: Report; media: HandoverMedia[]; mine: boolean;

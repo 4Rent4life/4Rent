@@ -53,7 +53,7 @@ export function HandoverView({ b, data, uid, err, load, demo }: {
           ? <ReportCard bookingId={b.id} stage={stage} r={theirR} media={media.filter(m => m.uploader_id !== uid)} mine={false} name={other} other={other} open={open} reload={load} demo={demo} />
           : <p className={`hd-note ${open ? 'wait' : 'muted'}`}><Icon name="clock" />
               {open ? `מחכים ש${other} ישלח/תשלח את התיעוד שלו/ה מהטלפון שלו/ה.` : `${other} לא שלח/ה תיעוד בשלב הזה.`}
-              {open && auto && mineR && stage === 'return' && ` אם לא יגיע עד ${auto.toLocaleString('he-IL', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}, ההחזרה תירשם לפי התיעוד שלך.`}
+              {open && auto && mineR && stage === 'return' && ` אם לא יגיע עד ${auto.toLocaleString('he-IL', { weekday: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' })}, ההחזרה תירשם לפי התיעוד שלך.`}
             </p>}
       </>
     );
