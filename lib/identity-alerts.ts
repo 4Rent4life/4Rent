@@ -19,7 +19,7 @@ export function duplicateIdMail(q: Q, who: P | null, holder: P | null, base: str
   const other = holder ? `${name(holder, 'משתמש אחר')}${holder.username ? ` (${holder.username})` : ''}` : 'משתמש אחר';
   const tail = q.document_number.slice(-4);
   const link = `${base}${userHref(q.user_id)}`;
-  const subject = `ת״ז כפולה מחכה לאישור: ${user}`;
+  const subject = `ת״ז כפולה מחכה לאישור - ${user}`;
   const reason = `${user} עבר/ה אימות זהות, אבל מספר הת״ז (מסתיים ב-${tail}) כבר רשום אצל ${other}. לכן האימות לא אושר אוטומטית.`;
   const html = `<p>${esc(reason)}</p><p>בכרטיס המשתמש אפשר לראות את מספר הת״ז המלא ולאשר או לדחות.</p>`;
   const text = `${reason}\nלאישור או דחייה בכרטיס המשתמש: ${link}`;

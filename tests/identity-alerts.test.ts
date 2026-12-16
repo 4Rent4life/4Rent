@@ -12,7 +12,7 @@ describe('duplicateIdMail', () => {
   it('names both users, gives the reason and only the last 4 digits', () => {
     const m = duplicateIdMail(q, { id: 'u-new', first_name: 'דנה', last_name: 'לוי', username: 'dana' },
       { id: 'u-old', first_name: 'עמרי', last_name: 'ל', username: 'omri' }, 'https://www.4rentnow.co.il');
-    expect(m.subject).toBe('ת״ז כפולה מחכה לאישור: דנה לוי');
+    expect(m.subject).toBe('ת״ז כפולה מחכה לאישור - דנה לוי');
     expect(m.text).toContain('מסתיים ב-6789');
     expect(m.text).toContain('עמרי ל (omri)');
     expect(m.text).not.toContain('123456789');
