@@ -657,5 +657,14 @@ select public.delete_account('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee');
 select tests.ok((select email = 'gone@example.com' from auth.users where id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'), 'deleting does not free a suspended account');
 select tests.fails($$select public.delete_account((select renter_id from public.bookings where status in ('approved','paid','picked_up') limit 1))$$,
                    'no deletion with an open rental');
+update public.handover_reports set answer = 'disputed', answered_at = now()
+  where stage = 'return' and booking_id = (select booking_id from public.handover_reports where stage = 'return' limit 1);
+do $$
+declare v_user uuid; v_msg text := '';
+begin
+  select b.renter_id into v_user from public.handover_reports h join public.bookings b on b.id = h.booking_id where h.answer = 'disputed' limit 1;
+  begin perform public.delete_account(v_user); exception when others then v_msg := sqlerrm; end;
+  perform tests.ok(v_msg like '%מחלוקת%', 'no deletion while a disagreement is open');
+end $$;
 select tests.ok(true, 'ALL CHECKS PASSED');
 rollback;

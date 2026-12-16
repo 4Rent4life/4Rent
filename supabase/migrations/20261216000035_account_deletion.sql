@@ -36,6 +36,12 @@ begin
   if v_p.id is null or v_u.id is null then raise exception 'החשבון לא נמצא'; end if;
   if v_p.deleted_at is not null then raise exception 'החשבון כבר נמחק'; end if;
   if v_p.is_admin then raise exception 'חשבון מנהל אי אפשר למחוק. קודם מסירים את הרשאת הניהול.'; end if;
+  -- an open disagreement over a return: as long as the chat between the sides is open (migration 33)
+  if exists (select 1 from public.handover_reports h join public.bookings b on b.id = h.booking_id
+             where (b.owner_id = p_user or b.renter_id = p_user)
+             and h.answer = 'disputed' and h.answered_at > now() - interval '7 days') then
+    raise exception 'יש מחלוקת פתוחה על החזרת פריט. אפשר למחוק את החשבון 7 ימים אחרי שנפתחה.';
+  end if;
   if exists (select 1 from public.bookings b where (b.owner_id = p_user or b.renter_id = p_user)
              and b.status in ('approved', 'paid', 'picked_up')) then
     raise exception 'יש לך השכרה פתוחה. אפשר למחוק את החשבון אחרי שהיא מסתיימת או מתבטלת.';
