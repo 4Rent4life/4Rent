@@ -399,6 +399,10 @@ select tests.ok(public.settle_overdue_handovers() = 1, 'the 24-hour fallback set
 select tests.ok((select status = 'completed' from public.bookings where id = (select v from t where k = 'b1')), '24 hours without an answer: the rental closes');
 select tests.ok((select answer = 'no_answer' from public.handover_reports where booking_id = (select v from t where k = 'b1') and stage = 'return' and side = 'owner'),
                 'the missing answer is recorded as no answer');
+select tests.ok((select count(*) = 2 and count(distinct user_id) = 2 from public.notifications
+                 where link like '/bookings/' || (select v from t where k = 'b1') || '%'
+                   and (body like '%אפשר לדרג%' or body like 'ההשכרה הסתיימה%' or body like 'דרגו%')),
+                'a finished rental rings each side once');
 select tests.login('11111111-1111-4111-8111-111111111111');
 
 -- reviews
