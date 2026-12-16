@@ -272,6 +272,6 @@ export function staffDispute(d: {
       [`למה ${d.who} לא מסכים/ה`, d.reason], ['הצ\'אט ביניהם פתוח עד', d.chatUntil]])}
     <p style="margin:12px 0 0;color:#6B5A4E;font-size:14px">4Rent לא מכריעה ביניהם. בדף ההזמנה בניהול אפשר לראות את התמונות מתחילת ההשכרה ומסופה, זו לצד זו.</p>`;
   return { subject: `מחלוקת על החזרה בהזמנה #${d.id}: ${d.item}`, html, title: 'מחלוקת על תיעוד ההחזרה', cta: { label: 'להזמנה בניהול', href: link },
-    text: `${d.who} (${role}) לא מסכים/ה עם תיעוד ההחזרה בהזמנה #${d.id} (${d.item}): ${d.reason}. להזמנה: ${link}` };
+    text: `${d.who} (${role}) לא מסכים/ה עם תיעוד ההחזרה בהזמנה #${d.id} (${d.item}): ${d.reason.replace(/[.!?\s]+$/, "")}. להזמנה: ${link}` };
 }
 
