@@ -67,18 +67,25 @@ async function rpcRows<T>(a: A, fn: string): Promise<T[]> {
   return (data ?? []) as T[];
 }
 const allUsers = (a: A) => cached('users', 8000, async () => {
-  const [rows, idv, exempt] = await Promise.all([
+  const [rows, idv, exempt, docs, queue] = await Promise.all([
     rpcRows<RU>(a, 'admin_users'),
     a.from('identity_verifications').select('user_id, status'),
     a.from('identity_exempt').select('user_id'),
+    a.from('identity_documents').select('user_id, document_number, document_type'),
+    a.from('identity_review_queue').select('user_id, document_number, document_type'),
   ]);
   const idOf = new Map((idv.data ?? []).map(v => [v.user_id as string, v.status as IdStatus]));
   const ex = new Set((exempt.data ?? []).map(v => v.user_id as string));
+  // the ID number Didit read: the stored one, or the one waiting for staff as a duplicate
+  type Doc = { user_id: string; document_number: string | null; document_type: string | null };
+  const docOf = new Map<string, Doc>();
+  for (const d of [...((queue.data ?? []) as Doc[]), ...((docs.data ?? []) as Doc[])]) docOf.set(d.user_id, d);
   return rows.map((r): UserRow => ({
     id: r.id, first: r.first_name ?? '', last: r.last_name ?? '', username: r.username ?? '', email: r.email ?? '', phone: r.phone ?? '', city: r.city,
     avatar: pub('avatars', r.avatar_path), created_at: r.created_at, last_sign_in_at: r.last_sign_in_at, is_admin: r.is_admin, verified: r.verified,
     trusted: r.trusted, strikes: r.strikes, suspended: r.suspended, test: r.is_test, items: r.items, bookings: r.bookings,
     id_status: idOf.get(r.id) ?? 'unverified', id_exempt: ex.has(r.id),
+    id_number: docOf.get(r.id)?.document_number ?? null, id_doc: docOf.get(r.id)?.document_type ?? null,
   }));
 });
 const allItems = (a: A) => cached('items', 8000, async () => (await rpcRows<RI>(a, 'admin_items')).map((r): ItemRow => ({

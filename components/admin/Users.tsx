@@ -24,6 +24,8 @@ const ID: Record<IdStatus | 'exempt', { label: string; tone: string }> = {
   approved: { label: 'מאומת', tone: 'mint' }, exempt: { label: 'פטור', tone: 'violet' }, in_review: { label: 'ת״ז כפולה, לאישור', tone: 'sun' },
   pending: { label: 'באמצע אימות', tone: 'sky' }, declined: { label: 'נדחה', tone: 'ember' }, unverified: { label: 'לא מאומת', tone: 'gray' },
 };
+// The document Didit read, in words (Didit's document_type values)
+const DOC: Record<string, string> = { 'Identity Card': 'תעודת זהות', 'Driving License': 'רישיון נהיגה', Passport: 'דרכון' };
 const idOf = (u: UserRow): IdStatus | 'exempt' => (u.id_status !== 'approved' && u.id_exempt ? 'exempt' : u.id_status);
 const IdPill = ({ u }: { u: UserRow }) => <Pill tone={ID[idOf(u)].tone}>{ID[idOf(u)].label}</Pill>;
 
@@ -55,7 +57,7 @@ function UsersList() {
     { key: 'joined', label: 'הצטרף', sort: 'date', value: u => u.created_at, render: u => <span title={dateTime(u.created_at)}>{dateShort(u.created_at)}</span>, nowrap: true },
     { key: 'seen', label: 'כניסה אחרונה', sort: 'date', value: u => u.last_sign_in_at, render: u => (u.last_sign_in_at ? <span title={dateTime(u.last_sign_in_at)}>{ago(u.last_sign_in_at, now)}</span> : <span className="muted">אף פעם</span>), nowrap: true },
     { key: 'idv', label: 'אימות ת״ז', sort: 'text', value: u => ID[idOf(u)].label, filter: u => idOf(u), filterLabel: v => ID[v as IdStatus]?.label ?? v,
-      filterOrder: Object.keys(ID), render: u => <IdPill u={u} />, nowrap: true },
+      filterOrder: Object.keys(ID), render: u => <span className="two"><IdPill u={u} />{u.id_number && <small dir="ltr">{u.id_number}</small>}</span>, nowrap: true },
     { key: 'status', label: 'סטטוס', filter: tagsOf, filterLabel: v => TAG[v]?.label ?? v, filterOrder: Object.keys(TAG), render: u => <UserTags u={u} /> },
   ];
   return (
@@ -123,6 +125,7 @@ function AdminUser({ id }: { id: string }) {
               <dt>הצטרף</dt><dd>{dateTime(u.created_at)} ({ago(u.created_at, now)})</dd>
               <dt>כניסה אחרונה</dt><dd>{u.last_sign_in_at ? `${dateTime(u.last_sign_in_at)} (${ago(u.last_sign_in_at, now)})` : 'עוד לא התחבר'}</dd>
               <dt>אימות ת״ז</dt><dd><IdPill u={u} /></dd>
+              <dt>מספר ת״ז</dt><dd>{u.id_number ? <><span dir="ltr">{u.id_number}</span>{u.id_doc && <small className="muted"> ({DOC[u.id_doc] ?? u.id_doc})</small>}</> : <span className="muted">—</span>}</dd>
               <dt>תנאי שימוש</dt><dd>{u.terms_at ? `אישר ב-${dateShort(u.terms_at)}` : '—'}</dd>
               <dt>דיוור שיווקי</dt><dd>{u.marketing ? 'מסכים לקבל' : 'לא מסכים'}</dd>
             </dl>
