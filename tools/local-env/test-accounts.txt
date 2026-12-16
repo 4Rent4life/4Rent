@@ -1,0 +1,5 @@
+# Test accounts of the local copy only (they exist in the Docker database on this computer)
+# user, email, password
+local_owner local_owner@example.com Local-owner-2026
+local_renter local_renter@example.com Local-renter-2026
+local_admin local_admin@example.com Local-admin-2026

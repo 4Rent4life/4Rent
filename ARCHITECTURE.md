@@ -91,6 +91,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `supabase/functions/` | Supabase Edge Functions (Deno), deployed to Supabase, not Netlify: `didit-create-session` (starts an identity check) and `didit-webhook` (Didit's result → `identity_verifications`). Steps in `docs/identity-verification.md`. |
 | `tests/` | Unit tests of the pure logic (`npm test`). |
 | `tools/db-test/` | Runs migrations + seed + checks on a throwaway local Postgres (`npm test` inside it). |
+| `tools/local-env/` | The separate local copy of the site: Docker database + dev server (`node tools/local-env/dev.mjs`) |
 | `tools/style-check/` | Before/after style snapshots, to prove a CSS or component refactor changed nothing on screen; `ALIGN=1` also lists icon/text that is not centred (`align-check.mjs`). |
 | `tools/localities/` | Rebuilds `lib/localities.json` (all Israeli localities). |
 | `docs/` | Step-by-step guides for the owner (Supabase, accounts, Google sign-in, deploy). |

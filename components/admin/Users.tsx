@@ -93,7 +93,8 @@ function AdminUser({ id }: { id: string }) {
   const [cityEdit, setCityEdit] = useState(false);
   const [flash, say] = useFlash();
   const now = useNow();
-  const back = <Link href="/admin/users" className="adm-back"><Icon name="chev-r" />לכל המשתמשים</Link>;
+  const gone = !!data?.user.deleted_at;
+  const back = <Link href={gone ? '/admin/users?past=1' : '/admin/users'} className="adm-back"><Icon name="chev-r" />{gone ? 'לכל משתמשי העבר' : 'לכל המשתמשים'}</Link>;
   if (err) return <>{back}<Err text={err} retry={reload} /></>;
   if (loading || !data) return <>{back}<div className="adm-sk" style={{ height: 400 }} /></>;
   const u = data.user;
