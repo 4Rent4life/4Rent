@@ -55,21 +55,93 @@ details.done-compare {
   padding: 0 14px 14px;
 }
 
-/* start and end: two rows, one under the other, each with its own small title */
-.dc-rows {
-  display: flex;
-  flex-direction: column;
+/* start and end: one block per stage, one under the other, side by side when the box is wide;
+   in each, one compact block per side (the other side first) */
+.done-compare { container-type: inline-size; }
+
+.dc-stages {
+  display: grid;
+  gap: 12px;
+  padding: 0 14px 14px;
 }
 
-.dc-rows .start-photos + .start-photos {
+@container (min-width: 620px) {
+  .dc-stages { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+.dc-stage {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.dc-stage h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.dc-stages:has(.dc-stage + .dc-stage) .dc-stage {
+  padding: 12px;
+  border-radius: 12px;
+  background: #FBF8F4;
+}
+
+.dc-side {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.dc-side + .dc-side {
   border-top: 1px solid rgba(23,96,79,.12);
-  padding-top: 12px;
+  padding-top: 10px;
 }
 
-.dc-rows h3 {
+.dc-who {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   font-size: 14px;
-  color: var(--body-ink);
+  color: var(--navy);
 }
+
+.dc-who small {
+  color: var(--muted);
+  font-size: 12.5px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* the report pieces, a size smaller than on the documentation page */
+.dc-side .hd-outcome, .dc-side .hd-answer {
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+
+.dc-side .hd-outcome svg, .dc-side .hd-answer svg { width: 16px; height: 16px; }
+
+.dc-side .hd-note { margin: 0; font-size: 14px; }
+
+.dc-side .hd-done { margin: 0; gap: 4px; }
+
+.dc-side .hd-done li { font-size: 14px; }
+
+.dc-side .hd-done svg { width: 16px; height: 16px; margin-top: 3px; }
+
+.dc-side .hd-quote {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 14.5px;
+  justify-self: stretch;
+}
+
+.dc-side .hd-quote svg { width: 17px; height: 17px; }
+
+.dc-side .pk-media { justify-self: stretch; }
 
 .done-compare .pk-media {
   display: flex;
