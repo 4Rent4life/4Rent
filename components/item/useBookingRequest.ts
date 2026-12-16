@@ -110,7 +110,7 @@ export function useBookingRequest(it: Item) {
   };
   // "להזמין שוב" (useAgain): the dates are already picked and free, go straight to the request
   const { requireLogin } = s;
-  const askAgain = useCallback(() => requireLogin(() => setAsking(true), 'כדי להזמין שוב צריך להתחבר קודם.'), [requireLogin]);
+  const askAgain = useCallback(() => requireLogin(() => setAsking(true), 'כדי להזמין שוב צריך להתחבר.'), [requireLogin]);
   const again = useAgain(busyDays, busyReady, setDates, askAgain);
   // the line under the price that says a one-time ID check comes before the first rental:
   // shown to visitors who are signed out, and to signed-in users once the database says they still need it

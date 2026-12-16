@@ -46,13 +46,13 @@ export function Header() {
           )}
           <button className="icon-btn" type="button" aria-haspopup="dialog"
             aria-label={on && s.favs.size ? `פריטים שאהבתי, ${s.favs.size}` : 'פריטים שאהבתי'}
-            onClick={() => s.requireLogin(() => s.open('panel', 'favs'), 'כדי לראות פריטים שאהבתם צריך להתחבר קודם.')}>
+            onClick={() => s.requireLogin(() => s.open('panel', 'favs'), 'כדי לראות פריטים שאהבתם צריך להתחבר.')}>
             <Icon name="heart" />
             {on && s.favs.size > 0 && <span className="count">{s.favs.size}</span>}
           </button>
           <button className="icon-btn" type="button" aria-haspopup="dialog"
             aria-label={on && bell ? `התראות והודעות, ${bell} חדשות` : 'התראות והודעות'}
-            onClick={() => s.requireLogin(() => s.open('panel', 'notes'), 'כדי לראות התראות צריך להתחבר קודם.')}>
+            onClick={() => s.requireLogin(() => s.open('panel', 'notes'), 'כדי לראות התראות צריך להתחבר.')}>
             <Icon name="bell" />
             {on && bell > 0 && <span className="count" aria-hidden="true">{Math.min(99, bell)}</span>}
           </button>

@@ -50,7 +50,7 @@ export function useFavorites({ uid, userRef, requireLogin, toast }: Deps) {
         setFavs(cur => { const back = new Set(cur); if (added) back.delete(id); else back.add(id); if (me) write(`favs:${me}`, [...back]); return back; });
         toast('לא הצלחנו לשמור. נסו שוב', 'err');
       });
-    }, 'כדי לשמור פריטים שאהבתם צריך להתחבר קודם.');
+    }, 'כדי לשמור פריטים שאהבתם צריך להתחבר.');
   }, [requireLogin, toast, userRef]);
 
   return { favs, toggleFav };

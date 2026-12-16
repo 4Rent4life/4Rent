@@ -156,7 +156,7 @@ function FewResults({ underMap = false }: { underMap?: boolean }) {
     if (error && !/duplicate|unique/i.test(error.message)) { s.toast('ההתראה לא נשמרה. נסו שוב', 'err'); return; }
     setSaved(true);
     s.toast('נשלח לך הודעה כשפריט מתאים יפורסם');
-  }, 'כדי לקבל התראה צריך להתחבר קודם.');
+  }, 'כדי לקבל התראה צריך להתחבר.');
   const widen: { label: string; run: () => void }[] = [];
   if (s.region) widen.push({ label: 'בכל הארץ', run: () => s.setPlace({ value: '', near: null }) });
   if (s.dates.start) widen.push({ label: 'בלי תאריכים', run: () => s.setDates({ start: null, end: null }) });

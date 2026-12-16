@@ -45,7 +45,7 @@ export function BottomNav() {
       <button type="button" className="bnav-item bnav-add" onClick={() => s.requireLogin(() => s.open('publish', true), 'צריך להתחבר לפני פרסום פריט.')}>
         <span className="bnav-icon"><span className="bnav-plus"><Icon name="plus" /></span></span><span className="bnav-label">פרסום</span>
       </button>
-      <button type="button" className="bnav-item" onClick={() => s.requireLogin(() => s.open('panel', 'notes'), 'כדי לראות התראות צריך להתחבר קודם.')}
+      <button type="button" className="bnav-item" onClick={() => s.requireLogin(() => s.open('panel', 'notes'), 'כדי לראות התראות צריך להתחבר.')}
         aria-label={unread ? `התראות, ${unread} חדשות` : undefined}>
         <span className="bnav-icon"><Icon name="bell" />{unread > 0 && <span className="count" aria-hidden="true">{Math.min(99, unread)}</span>}</span>
         <span className="bnav-label">התראות</span>
