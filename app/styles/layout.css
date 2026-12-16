@@ -653,6 +653,14 @@
     margin-inline: 0;
   }
 }
+/* inner pages: the search box (with "איך זה עובד" inside it) sits right before the heart, so the
+   same 20px goes between the search box and the heart (the row's own gap is 28px, 16px at ≤1100) */
+@media (min-width:1101px) {
+  .top-search + .header-actions { margin-inline-start: -8px; }
+}
+@media (min-width:901px) and (max-width:1100px) {
+  .top-search + .header-actions { margin-inline-start: 4px; }
+}
 
 @media (min-width:761px) {
   .site-header.is-home .header-row {
