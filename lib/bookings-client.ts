@@ -23,13 +23,13 @@ async function freshToken(force = false): Promise<string | null> {
   return data.session?.access_token ?? null;
 }
 
-async function call<T>(path: string, body: object): Promise<T> {
+async function call<T>(path: string, body: object, keepalive = false): Promise<T> {
   const send = async (force: boolean) => {
     const token = await freshToken(force);
     if (!token) throw new Error('צריך להתחבר קודם');
     return fetch(path, {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-      body: JSON.stringify(body),
+      body: JSON.stringify(body), keepalive,
     });
   };
   let r = await send(false);
@@ -48,7 +48,7 @@ export const requestBooking = (itemId: number, start: Date, end: Date, message: 
 // approving is only offered after the rental terms checkbox (ApproveDialog), so it carries terms: true
 export const setBookingStatus = (id: number, to: string) => call<{ ok: true; status: string }>(`/api/bookings/${id}/status`, { to, terms: to === 'approved' });
 /** After "I don't agree": the staff get one email about it (the answer itself is already saved). */
-export const tellDispute = (id: number) => call<{ ok: boolean }>(`/api/bookings/${id}/dispute`, {}).catch(() => null);
+export const tellDispute = (id: number) => call<{ ok: boolean }>(`/api/bookings/${id}/dispute`, {}, true).catch(() => null);   // keepalive: still goes out if the person leaves the page right away
 export const sendMessage = (id: number, body: string) => call<ChatMessage>(`/api/bookings/${id}/messages`, { body });
 
 export async function myBookings(id?: number): Promise<BookingRow[]> {

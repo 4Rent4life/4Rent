@@ -19,7 +19,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { data: { user } } = await c.auth.getUser();
   if (!user) return Response.json({ error: 'צריך להתחבר קודם' }, { status: 401 });
 
-  const { data: b } = await a.from('bookings').select('id, owner_id, renter_id, first_day, last_day, items(title)').eq('id', id).maybeSingle();
+  const { data: b } = await a.from('bookings').select('id, owner_id, renter_id, during, items(title)').eq('id', id).maybeSingle();
   if (!b || ![b.owner_id, b.renter_id].includes(user.id)) return Response.json({ error: 'אין הרשאה' }, { status: 403 });
   const { data: reps } = await a.from('handover_reports').select('side, user_id, note, outcome, answer, answer_note, answered_at').eq('booking_id', id).eq('stage', 'return');
   // the dispute is on the other side's report, answered by me, within the last hour
@@ -32,10 +32,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const { data: ppl } = await a.from('profiles').select('id, first_name').in('id', [b.owner_id, b.renter_id]);
   const nm = (uid: string) => ppl?.find(p => p.id === uid)?.first_name || (uid === b.owner_id ? 'בעל הפריט' : 'השוכר');
+  // the booking keeps its days as a range [first day, day after the last day)
+  const [first, after] = String(b.during).slice(1, -1).split(',');
+  const last = new Date(Date.parse(`${after}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
   const until = disputeChatUntil(reps ?? []);
   const base = siteUrl();
   const m = staffDispute({
-    id, item: (b.items as { title?: string } | null)?.title ?? '', first: b.first_day, last: b.last_day,
+    id, item: (b.items as { title?: string } | null)?.title ?? '', first, last,
     who: nm(user.id), whoRole: user.id === b.owner_id ? 'owner' : 'renter', other: nm(r.user_id),
     reason: r.answer_note ?? '', outcome: r.outcome, note: r.note, chatUntil: until ? dayTime(until) : '',
   }, `${base}${bookingHref(id)}`);
