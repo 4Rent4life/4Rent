@@ -5,7 +5,7 @@ export type Range = 7 | 30 | 90 | 0;   // days, 0 = all time
 
 /** One "needs attention" group: what it is, why it matters, the first few cases. */
 export type Attention = {
-  key: 'waiting' | 'unpaid' | 'ownerCancels' | 'failedMails' | 'suspended';
+  key: 'waiting' | 'unpaid' | 'ownerCancels' | 'disputes' | 'failedMails' | 'suspended';
   label: string; explain: string; count: number; href: string;
   keys: string[];                       // every open case in the group (for 'סימון הכל כטופל'); empty = cannot be marked
   items: { key?: string; title: string; sub: string; href: string; tag?: string }[];
@@ -48,6 +48,8 @@ export type BookingAdminRow = {
   id: number; status: BookingStatus; first_day: string; last_day: string; created_at: string; expires_at: string | null;
   item_id: number; item: string; owner_id: string; owner: string; renter_id: string; renter: string;
   price: number; deposit: number; pay_owner: number; paid_at: string | null; test: boolean;
+  /** one side disagreed with the other side's return documentation (who disagreed, when) */
+  dispute: { by: 'owner' | 'renter'; at: string } | null;
 };
 
 /** A report from a user about a listing, a person or a booking chat. */
@@ -95,7 +97,7 @@ export type HandoverReportRow = {
 
 export type ChatView = {
   messages: { id: number; sender: string; body: string; created_at: string }[];
-  media: { id: number; uploader: string; url: string; type: 'image' | 'video'; created_at: string;
+  media: { id: number; uploader: string; side: 'owner' | 'renter'; url: string; type: 'image' | 'video'; created_at: string;
     stage: 'pickup' | 'return'; taken_at: string | null; lat: number | null; lon: number | null; accuracy_m: number | null }[];   // when and where it was taken
 };
 

@@ -86,12 +86,18 @@ const allItems = (a: A) => cached('items', 8000, async () => (await rpcRows<RI>(
   featured: r.is_featured, created_at: r.created_at, owner_id: r.owner_id, owner: r.owner_name, cover: pub('item-photos', r.cover_path), bookings: r.bookings, test: r.is_test,
 })));
 type BRow = BookingAdminRow & { responded_at: string | null; cancelled_at: string | null; picked_up_at: string | null };
-const allBookings = (a: A) => cached('bookings', 8000, async () => (await rpcRows<RB>(a, 'admin_bookings')).map((r): BRow => ({
+const allBookings = (a: A) => cached('bookings', 8000, async () => {
+  // disputes: a return report the other side answered with "I don't agree" (the disagreeing side is the other one)
+  const [rows, { data: dis }] = await Promise.all([rpcRows<RB>(a, 'admin_bookings'),
+    a.from('handover_reports').select('booking_id, side, answered_at').eq('answer', 'disputed')]);
+  const dispute = new Map((dis ?? []).map(d => [d.booking_id as number, { by: (d.side === 'owner' ? 'renter' : 'owner') as 'owner' | 'renter', at: (d.answered_at ?? '') as string }]));
+  return rows.map((r): BRow => ({
   id: r.id, status: r.status, first_day: r.first_day, last_day: r.last_day, created_at: r.created_at, expires_at: r.expires_at,
   item_id: r.item_id, item: r.item_title, owner_id: r.owner_id, owner: r.owner_name ?? '', renter_id: r.renter_id, renter: r.renter_name ?? '',
   price: r.price_agorot, deposit: r.deposit_agorot, pay_owner: r.pay_owner_agorot, paid_at: r.paid_at, test: r.is_test,
-  responded_at: r.responded_at, cancelled_at: r.cancelled_at, picked_up_at: r.picked_up_at,
-})));
+  responded_at: r.responded_at, cancelled_at: r.cancelled_at, picked_up_at: r.picked_up_at, dispute: dispute.get(r.id) ?? null,
+  }));
+});
 
 export const users = async (a: A) => allUsers(a);
 export const items = async (a: A) => allItems(a);
@@ -209,6 +215,7 @@ export async function overview(a: A, range: Range): Promise<Overview> {
   const waiting = books.filter(b => b.status === 'requested' && open(`waiting:${b.id}`)).sort((x, y) => (x.expires_at ?? '').localeCompare(y.expires_at ?? ''));
   const unpaid = books.filter(b => b.status === 'approved' && b.responded_at && now - Date.parse(b.responded_at) > 864e5 && open(`unpaid:${b.id}`));
   const ownerCancels = books.filter(b => b.status === 'cancelled_by_owner' && b.cancelled_at && now - Date.parse(b.cancelled_at) < 7 * 864e5 && open(`cancel:${b.id}`));
+  const disputes = books.filter(b => b.dispute && open(`dispute:${b.id}`)).sort((x, y) => y.dispute!.at.localeCompare(x.dispute!.at));
   const failed = mails.filter(m => m.status === 'failed' && open(`mail:${m.id}`));
   const suspended = U.filter(u => u.suspended);
   const nameOf = new Map(U.map(u => [u.id, u.first]));
@@ -222,6 +229,9 @@ export async function overview(a: A, range: Range): Promise<Overview> {
     { key: 'ownerCancels', label: 'ביטולים של בעלי פריטים (7 ימים)', count: ownerCancels.length, href: '/admin/bookings?f.status=cancelled_by_owner', keys: ownerCancels.map(b => `cancel:${b.id}`),
       explain: 'בעל הפריט ביטל אחרי שאישר. השוכר נשאר בלי הפריט, ולבעל הפריט נרשמה נקודת אמינות. כדאי לבדוק מה קרה.',
       items: ownerCancels.slice(0, 5).map(b => ({ key: `cancel:${b.id}`, title: b.item, sub: `${b.owner} ביטל ל${b.renter}`, href: bookingHref(b.id) })) },
+    { key: 'disputes', label: 'מחלוקות על החזרה', count: disputes.length, href: '/admin/bookings?f.status=disputed', keys: disputes.map(b => `dispute:${b.id}`),
+      explain: 'אחד הצדדים לא מסכים עם התיעוד של השני בהחזרה. 4Rent לא מכריעה, אבל כדאי להסתכל על התמונות ולהחליט אם לפנות אליהם.',
+      items: disputes.slice(0, 5).map(b => ({ key: `dispute:${b.id}`, title: b.item, sub: `${b.dispute!.by === 'owner' ? b.owner : b.renter} לא מסכים/ה עם התיעוד של ${b.dispute!.by === 'owner' ? b.renter : b.owner}`, href: bookingHref(b.id) })) },
     { key: 'failedMails', label: 'מיילים שלא נשלחו (7 ימים)', count: failed.length, href: '/admin/emails?status=failed', keys: failed.map(m => `mail:${m.id}`),
       explain: 'מיילים שהאתר ניסה לשלוח ולא הצליח, כך שהמשתמש לא קיבל את ההודעה. ליד כל אחד כתובה הסיבה.',
       items: failed.slice(0, 5).map(m => ({ key: `mail:${m.id}`, title: mailKind(m.dedupe_key), sub: `${m.user_id ? nameOf.get(m.user_id) ?? 'משתמש' : 'צוות 4Rent'} · ${explainMailError(m.error)}`, href: '/admin/emails?status=failed' })) },
@@ -325,7 +335,7 @@ export async function userAction(a: A, adminId: string, id: string, action: User
 
 /** "טופל": the cases stop counting in "דורש טיפול" (kept, with who and when). */
 export async function markHandled(a: A, adminId: string, keys: string[], note: string) {
-  const list = [...new Set(keys.filter(k => /^(waiting|unpaid|cancel|mail):\d{1,18}$/.test(k)))].slice(0, 200);
+  const list = [...new Set(keys.filter(k => /^(waiting|unpaid|cancel|dispute|mail):\d{1,18}$/.test(k)))].slice(0, 200);
   if (!list.length) throw new AdminError('אין מה לסמן');
   const { error } = await a.from('admin_handled').upsert(list.map(key => ({ key, admin_id: adminId, note: note.slice(0, 500) })), { onConflict: 'key' });
   if (error) throw new AdminError(error.message);
@@ -410,6 +420,7 @@ export async function bookingChat(a: A, adminId: string, id: number): Promise<Ch
   const b = bRes.data;
   if (!b) throw new AdminError('ההזמנה לא נמצאה', 404);
   const nm = (uid: string) => `${U.find(u => u.id === uid)?.first ?? ''}${uid === b.owner_id ? ' (בעל הפריט)' : ' (שוכר)'}`;
+  const sideOf = (uid: string): 'owner' | 'renter' => (uid === b.owner_id ? 'owner' : 'renter');
   const media = mediaRes.data ?? [];
   const [signed] = await Promise.all([
     media.length ? a.storage.from('handover').createSignedUrls(media.map(m => m.storage_path), 1800).then(r => r.data ?? []) : Promise.resolve([]),
@@ -417,7 +428,7 @@ export async function bookingChat(a: A, adminId: string, id: number): Promise<Ch
   ]);
   return {
     messages: (msgRes.data ?? []).map(m => ({ id: m.id, sender: nm(m.sender_id), body: m.body, created_at: m.created_at })),
-    media: media.map(m => ({ id: m.id, uploader: nm(m.uploader_id), url: signed.find(s => s.path === m.storage_path)?.signedUrl ?? '', type: m.media_type as 'image' | 'video', created_at: m.created_at,
+    media: media.map(m => ({ id: m.id, uploader: nm(m.uploader_id), side: sideOf(m.uploader_id), url: signed.find(s => s.path === m.storage_path)?.signedUrl ?? '', type: m.media_type as 'image' | 'video', created_at: m.created_at,
       stage: m.stage as 'pickup' | 'return', taken_at: m.taken_at as string | null, lat: m.lat as number | null, lon: m.lon as number | null, accuracy_m: m.accuracy_m as number | null })),
   };
 }

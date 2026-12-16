@@ -5,6 +5,8 @@
 // stage is open I can take it back to change it.
 import { useState } from 'react';
 import { answerReport, checklist, reopenReport, type Report, type Stage } from '@/lib/handover';
+import { tellDispute } from '@/lib/bookings-client';
+import { DISPUTE_CHAT_DAYS } from '@/lib/booking';
 import type { HandoverMedia } from '@/lib/handover-media';
 import { errorText } from '@/lib/errors';
 import { useStore } from '@/lib/store';
@@ -49,9 +51,9 @@ export function ReportCard({ bookingId, stage, r, media, mine, name, other, open
         <div className="f hd-disagree">
           <label htmlFor="hdDis">במה את/ה לא מסכים/ה?</label>
           <textarea id="hdDis" rows={3} maxLength={1000} value={text} onChange={e => setText(e.target.value)} placeholder="למשל: הנרתיק הוחזר בתוך התיק" />
-          <p className="hint-sm">שתי הגרסאות נשמרות זו לצד זו. 4Rent לא מכריעה ביניהן: מומלץ לסכם את זה ביניכם בצ&apos;אט.</p>
+          <p className="hint-sm">שתי הגרסאות נשמרות זו לצד זו, והצוות של 4Rent מקבל על זה הודעה. 4Rent לא מכריעה ביניכם: הצ&apos;אט נשאר פתוח עוד {DISPUTE_CHAT_DAYS} ימים כדי שתסכמו את זה ביניכם.</p>
           <div className="hd-row">
-            <button type="button" className="btn-primary hd-btn" disabled={busy || text.trim().length < 3} onClick={() => run(() => answerReport(bookingId, stage, 'disputed', text), 'התשובה נשמרה')}>שליחת התשובה</button>
+            <button type="button" className="btn-primary hd-btn" disabled={busy || text.trim().length < 3} onClick={() => run(async () => { await answerReport(bookingId, stage, 'disputed', text); void tellDispute(bookingId); }, 'התשובה נשמרה')}>שליחת התשובה</button>
             <button type="button" className="btn-ghost hd-btn" disabled={busy} onClick={() => setDisagree(false)}>חזרה</button>
           </div>
         </div>

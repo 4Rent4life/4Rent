@@ -37,6 +37,16 @@ export function statusInfo(s: BookingStatus, role: 'owner' | 'renter'): { label:
 }
 export const isOpen = (s: BookingStatus) => ['requested', 'approved', 'paid', 'picked_up'].includes(s);
 export const chatOpen = (s: BookingStatus) => ['approved', 'paid', 'picked_up'].includes(s);
+/** After a disagreement over the return documentation, the chat stays open this many days so the
+ *  two sides can sort it out (Omri, 16.12); the database allows it for the same window. */
+export const DISPUTE_CHAT_DAYS = 7;
+/** Until when the chat stays open because of a dispute, or null (no dispute). */
+export function disputeChatUntil(reports: { answer: string | null; answered_at: string | null }[]): Date | null {
+  const at = reports.filter(r => r.answer === 'disputed' && r.answered_at).map(r => Date.parse(r.answered_at!)).sort((x, y) => y - x)[0];
+  return at ? new Date(at + DISPUTE_CHAT_DAYS * 864e5) : null;
+}
+/** "23.12 בשעה 10:20" */
+export const dayTime = (d: Date) => `${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })} בשעה ${d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}`;
 
 // "השכרות קיימות" / "השכרות קודמות": by status and by the last rental day (Israel time)
 const todayIso = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });

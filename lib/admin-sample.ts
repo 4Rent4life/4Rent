@@ -30,6 +30,7 @@ const bookings: BookingAdminRow[] = Array.from({ length: 18 }, (_, i) => {
     id: 2000 + i, status, first_day: day((i % 9) - 3), last_day: day((i % 9) - 1), created_at: D(i % 6, i), expires_at: status === 'requested' ? new Date(Date.now() + (3 + i) * 36e5).toISOString() : null,
     item_id: items[i % 10].id, item: items[i % 10].title, owner_id: items[i % 10].owner_id, owner: NAMES[i % 12], renter_id: `u${(i + 3) % 12}`, renter: NAMES[(i + 3) % 12],
     price, deposit: Math.round(price * 0.15), pay_owner: Math.round(price * 0.925), paid_at: ['paid', 'picked_up', 'completed'].includes(status) ? D(i) : null, test: false,
+    dispute: status === 'completed' && i % 2 === 0 ? { by: 'owner' as const, at: D(0, 2) } : null,
   };
 });
 const log: LogRow[] = [

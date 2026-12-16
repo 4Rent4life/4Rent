@@ -1,7 +1,8 @@
 'use client';
 // The booking chat: messages by day, live, with read ticks. A sent message shows at once.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { chatOpen, clock, dayLabel, rangeLong, statusInfo, type BookingRow, type ChatMessage } from '@/lib/booking';
+import { chatOpen, clock, dayLabel, dayTime, disputeChatUntil, rangeLong, statusInfo, type BookingRow, type ChatMessage } from '@/lib/booking';
+import { loadReports } from '@/lib/handover';
 import { sendMessage } from '@/lib/bookings-client';
 import { useStore } from '@/lib/store';
 import { Icon } from '@/components/ui/Icon';
@@ -22,7 +23,14 @@ export function Chat({ b, msgs, setMsgs, other, me }: {
   const list = useRef<HTMLOListElement>(null);
   const [text, setText] = useState('');
   const [below, setBelow] = useState(0);        // new messages arrived while scrolled up
-  const open = chatOpen(b.status);
+  // after a dispute over the return documentation the chat stays open a few more days (until = when it closes)
+  const [until, setUntil] = useState<Date | null>(null);
+  useEffect(() => {
+    if (b.status !== 'completed') { setUntil(null); return; }
+    loadReports(b.id).then(r => setUntil(disputeChatUntil(r)), () => setUntil(null));
+  }, [b.id, b.status]);
+  const disputeOpen = b.status === 'completed' && !!until && until.getTime() > Date.now();
+  const open = chatOpen(b.status) || disputeOpen;
   const otherRead = b.other_read_at ? Date.parse(b.other_read_at) : 0;
 
   // the timeline: request, decisions and messages, with day separators
@@ -132,11 +140,12 @@ export function Chat({ b, msgs, setMsgs, other, me }: {
         <form className="composer" onSubmit={e => { e.preventDefault(); send(text); }}>
           <label htmlFor="chatText" className="sr-only">הודעה ל{other}</label>
           <textarea id="chatText" ref={ta} rows={1} dir="auto" maxLength={2000} value={text} placeholder={`הודעה ל${other}…`}
-            aria-describedby={b.status === 'approved' ? 'chatHint' : undefined}
+            aria-describedby={b.status === 'approved' || disputeOpen ? 'chatHint' : undefined}
             onChange={e => setText(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !coarse && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); } }} />
           <button type="submit" className="send-btn" aria-label="שליחה" disabled={!text.trim()}><Icon name="send" /></button>
           {b.status === 'approved' && <p className="composer-hint" id="chatHint"><Icon name="lock" />טלפונים ומיילים מוסתרים עד התשלום, כדי לשמור על שניכם.</p>}
+          {disputeOpen && <p className="composer-hint" id="chatHint"><Icon name="clock" />ההשכרה הסתיימה, אבל בגלל אי ההסכמה על ההחזרה הצ&apos;אט פתוח עד {dayTime(until!)}, כדי שתסכמו את זה ביניכם.</p>}
         </form>
       ) : (
         <p className="composer closed">

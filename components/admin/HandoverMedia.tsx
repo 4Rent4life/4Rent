@@ -29,25 +29,38 @@ function Facts({ m }: { m: Media }) {
   );
 }
 
+const SIDES: [Media['side'], string][] = [['owner', 'בעל הפריט'], ['renter', 'השוכר']];
+
+/** Start and end side by side, one row per side, so a change in the item is easy to spot. */
 export function HandoverMedia({ media }: { media: Media[] }) {
-  if (!media.length) return <p className="muted-s">אין תמונות או סרטונים מהמסירה וההחזרה.</p>;
+  if (!media.length) return <p className="muted-s" id="admPhotos">אין תמונות או סרטונים מהמסירה וההחזרה.</p>;
   return (
-    <>
-      {STAGES.map(([stage, label]) => {
-        const list = media.filter(m => m.stage === stage);
-        if (!list.length) return null;
+    <section className="adm-compare" id="admPhotos" aria-label="תמונות מהמסירה ומההחזרה, להשוואה">
+      {SIDES.map(([side, who]) => {
+        const mine = media.filter(m => m.side === side);
+        if (!mine.length) return null;
         return (
-          <section key={stage} className="adm-mstage">
-            <h3>{label} · {list.length}</h3>
-            <ul className="adm-media">{list.map(m => (
-              <li key={m.id}>
-                <MediaThumb url={m.url} kind={m.type} name={`${m.type === 'image' ? 'תמונה' : 'סרטון'} מה${label}`} />
-                <Facts m={m} />
-              </li>
-            ))}</ul>
-          </section>
+          <div key={side} className="adm-cmp-row">
+            <h3>צילם/ה: {who}</h3>
+            {STAGES.map(([stage, label]) => {
+              const list = mine.filter(m => m.stage === stage);
+              return (
+                <div key={stage} className="adm-cmp-cell">
+                  <h4>{label} · {list.length}</h4>
+                  {list.length ? (
+                    <ul className="adm-media">{list.map(m => (
+                      <li key={m.id}>
+                        <MediaThumb url={m.url} kind={m.type} name={`${m.type === 'image' ? 'תמונה' : 'סרטון'} מה${label}`} />
+                        <Facts m={m} />
+                      </li>
+                    ))}</ul>
+                  ) : <p className="muted-s">לא צולם</p>}
+                </div>
+              );
+            })}
+          </div>
         );
       })}
-    </>
+    </section>
   );
 }

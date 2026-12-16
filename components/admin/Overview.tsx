@@ -183,7 +183,7 @@ export function AdminOverview() {
 }
 
 const ATT_ICON: Record<Attention['key'], [string, string]> = {
-  waiting: ['clock', 'k-sun'], unpaid: ['doc', 'k-sky'], ownerCancels: ['x', 'k-ember'], failedMails: ['mail', 'k-rose'], suspended: ['lock', 'k-violet'],
+  waiting: ['clock', 'k-sun'], unpaid: ['doc', 'k-sky'], ownerCancels: ['x', 'k-ember'], disputes: ['eye', 'k-sun'], failedMails: ['mail', 'k-rose'], suspended: ['lock', 'k-violet'],
 };
 
 function AttentionRow({ a, onHandled }: { a: Attention; onHandled: () => void }) {

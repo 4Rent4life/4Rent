@@ -9,7 +9,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { adminCall, ago, dateShort, dateTime, dayLong, ils, invalidateAdmin, phone, useAdmin, useNow } from '@/lib/admin-client';
 import { ACTION_LABEL, bookingHref, itemHref, userHref, type BookingAdminRow, type BookingDetail, type ChatView } from '@/lib/admin-types';
-import { isOpen } from '@/lib/booking';
+import { disputeChatUntil, isOpen } from '@/lib/booking';
 import { Icon } from '@/components/ui/Icon';
 import { DataTable, type Col } from './DataTable';
 import { BookingPill, Err, Help, Notes, AdminConfirm, STATUS, useFlash } from './ui';
@@ -42,8 +42,10 @@ function BookingsList() {
     { key: 'total', label: 'השוכר משלם', sort: 'number', value: b => b.deposit + b.pay_owner, render: b => ils(b.deposit + b.pay_owner), nowrap: true },
     { key: 'fees', label: 'דמי שריון', sort: 'number', value: b => b.deposit, render: b => ils(b.deposit), nowrap: true },
     { key: 'created', label: 'נשלחה', sort: 'date', value: b => b.created_at, render: b => <span title={dateTime(b.created_at)}>{ago(b.created_at, now)}</span>, nowrap: true },
-    { key: 'status', label: 'סטטוס', filter: b => b.status, filterLabel: v => STATUS[v as keyof typeof STATUS]?.label ?? v, filterOrder: Object.keys(STATUS),
-      render: b => <span className="pills"><BookingPill s={b.status} />{left(b) && <span className="pill gray">{left(b)}</span>}</span> },
+    // "במחלוקת" is one more value of the status filter (a booking in dispute is also completed)
+    { key: 'status', label: 'סטטוס', filter: b => (b.dispute ? [b.status, 'disputed'] : b.status),
+      filterLabel: v => (v === 'disputed' ? 'במחלוקת' : STATUS[v as keyof typeof STATUS]?.label ?? v), filterOrder: ['disputed', ...Object.keys(STATUS)],
+      render: b => <span className="pills"><BookingPill s={b.status} />{b.dispute && <DisputePill />}{left(b) && <span className="pill gray">{left(b)}</span>}</span> },
   ];
   return (
     <>
@@ -56,6 +58,33 @@ function BookingsList() {
         empty="לא נמצאו הזמנות"
         toolbar={<label className="dt-toggle"><input type="checkbox" checked={showTest} onChange={e => setShowTest(e.target.checked)} />להציג גם הזמנות דוגמה</label>} />
     </>
+  );
+}
+
+const DisputePill = () => <span className="pill sun"><Icon name="eye" />במחלוקת</span>;
+
+/** One side disagreed with the other side's return documentation: who, why, and the two versions. */
+function DisputeCard({ b, reports, chatUntil, onPhotos, photosShown }: {
+  b: BookingDetail['booking']; reports: BookingDetail['reports']; chatUntil: Date | null; onPhotos: () => void; photosShown: boolean;
+}) {
+  const r = reports.find(x => x.stage === 'return' && x.answer === 'disputed');
+  if (!r || !b.dispute) return null;
+  const who = b.dispute.by === 'owner' ? `${b.owner} (בעל הפריט)` : `${b.renter} (השוכר)`;
+  const them = b.dispute.by === 'owner' ? `${b.renter} (השוכר)` : `${b.owner} (בעל הפריט)`;
+  const owner = reports.find(x => x.stage === 'return' && x.side === 'owner');
+  return (
+    <section className="adm-card adm-dispute" aria-labelledby="disH">
+      <div className="adm-card-head"><h2 id="disH">במחלוקת: לא מסכימים על ההחזרה</h2><DisputePill /></div>
+      <dl className="adm-dl">
+        <dt>מי לא מסכים/ה</dt><dd>{who} · {r.answered_at ? dateTime(r.answered_at) : ''}</dd>
+        <dt>הסיבה</dt><dd className="adm-quote">״{r.answer_note}״</dd>
+        <dt>התיעוד של {them}</dt><dd>{r.note ? `״${r.note}״` : 'בלי הערה'}</dd>
+        {owner?.outcome && <><dt>לפי בעל הפריט</dt><dd>{owner.outcome === 'ok' ? 'הפריט חזר תקין' : 'הפריט חזר עם הערה או פער'}</dd></>}
+        <dt>הצ&apos;אט ביניהם</dt><dd>{chatUntil && chatUntil.getTime() > Date.now() ? `פתוח עד ${dateTime(chatUntil.toISOString())}` : 'נסגר'}</dd>
+      </dl>
+      <p className="muted-s" style={{ margin: '10px 0 0' }}>4Rent לא מכריעה ביניהם. אפשר להשוות את התמונות מתחילת ההשכרה ומסופה ולהחליט אם לפנות אליהם, להזהיר או לחסום משתמש.</p>
+      {!photosShown && <button type="button" className="adm-btn" style={{ marginTop: 12 }} onClick={onPhotos}><Icon name="lock" />הצגת התמונות להשוואה</button>}
+    </section>
   );
 }
 
@@ -84,7 +113,7 @@ function AdminBooking({ id }: { id: number }) {
           <section className="adm-card">
             <div className="adm-card-head">
               <h1 className="detail-h">הזמנה #{b.id}: <Link className="adm-link" href={itemHref(b.item_id)}>{b.item}</Link></h1>
-              <BookingPill s={b.status} />
+              <span className="pills"><BookingPill s={b.status} />{b.dispute && <DisputePill />}</span>
             </div>
             <dl className="adm-dl">
               <dt>תאריכים</dt><dd>{dayLong(b.first_day)} עד {dayLong(b.last_day)}</dd>
@@ -95,6 +124,9 @@ function AdminBooking({ id }: { id: number }) {
               {cancelled && <><dt>ביטול</dt><dd>{cancelled}</dd></>}
             </dl>
           </section>
+
+          <DisputeCard b={b} reports={data.reports} chatUntil={disputeChatUntil(data.reports)} photosShown={!!chat}
+            onPhotos={() => { setAskChat(true); }} />
 
           <section className="adm-card">
             <h2 style={{ marginBottom: 12 }}>כסף<Help id="h-money">השוכר משלם את דמי השריון באתר (שלו ושל בעל הפריט), ואת השאר ישירות לבעל הפריט באיסוף. המע״מ כלול בדמי השריון.</Help></h2>
@@ -151,7 +183,8 @@ function AdminBooking({ id }: { id: number }) {
       </div>
 
       <AdminConfirm open={askChat} title="הצגת הצ'אט והתמונות" text="אלה תכתובות פרטיות בין שני משתמשים. בטוח/ה שרוצה לצפות? הצפייה נרשמת ביומן הפעולות." ok="הצגה" onClose={() => setAskChat(false)}
-        onConfirm={async () => { setChat(await adminCall<ChatView>('bookingChat', { id: b.id })); }} />
+        onConfirm={async () => { setChat(await adminCall<ChatView>('bookingChat', { id: b.id }));
+          requestAnimationFrame(() => document.getElementById('admPhotos')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); }} />
       <AdminConfirm open={cancel} title={`ביטול הזמנה #${b.id}`} danger ok="ביטול ההזמנה" onClose={() => setCancel(false)}
         text="ההזמנה תבוטל ושני הצדדים יקבלו מייל. בחרו מי נחשב כמבטל:"
         extra={<div className="adm-field"><select value={side} onChange={e => setSide(e.target.value as 'renter' | 'owner')} aria-label="מי נחשב כמבטל">

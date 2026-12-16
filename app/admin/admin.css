@@ -179,6 +179,20 @@ body:has(.adm) .site-header, body:has(.adm) .site-footer, body:has(.adm) .loc-pr
 .adm-chat small { color: var(--muted); font-size: 12px; }
 /* handover photos on the booking page (HandoverMedia): by stage, each with who/when/where */
 .adm-mstage { margin-top: 16px; }
+/* handover photos: start | end, one row per side */
+.adm-compare { margin-top: 16px; display: grid; gap: 14px; scroll-margin-top: 16px; }
+.adm-cmp-row { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+.adm-cmp-row:first-of-type { border-top: 0; padding-top: 0; }
+.adm-cmp-row h3 { margin: 0; font-size: 14px; }
+.adm-cmp-cell { min-width: 0; }
+.adm-cmp-cell h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; }
+.adm-cmp-row .adm-media { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+@media (min-width: 900px) {
+  .adm-cmp-row { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+  .adm-cmp-row h3 { grid-column: 1 / -1; }
+}
+.adm-dispute { border-color: var(--sun); box-shadow: inset 0 0 0 1px var(--sun); }
+.adm-quote { font-weight: 700; }
 .adm-mstage h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
 .adm-media { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
 .adm-media li { background: var(--card-2); border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; }
