@@ -188,7 +188,7 @@ const adoptSession = async (r: { access_token?: string; refresh_token?: string }
 export async function signIn(username: string, password: string, keep = true) {
   const r = await post('/api/auth/sign-in', { username: norm(username), password });
   setRemember(keep);
-  if (!r.ok) throw new Error(r.error || 'שם המשתמש או הסיסמה לא נכונים');
+  if (!r.ok) throw new Error(r.error || 'שם המשתמש/המייל או הסיסמה לא נכונים');
   await adoptSession(r);
 }
 

@@ -61,7 +61,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 
 | Route | What it does |
 | --- | --- |
-| `auth/sign-in` | Username + password sign-in (looks up the email with the service role, rate-limited) |
+| `auth/sign-in` | Sign-in with username or email + password (a username's email is looked up with the service role; rate-limited) |
 | `auth/reset`, `auth/reset/confirm` | Forgot password: email a code, then check it and set the new password |
 | `auth/sync-phone`, `auth/welcome` | Copy the sign-up phone into Supabase Auth; the welcome email once |
 | `account/complete` | Last step of a new Google account (name, phone, terms) |
@@ -222,7 +222,7 @@ synonyms, one typo, category guessing, filters, order, "related") are pure funct
 `lib/search.ts`, covered by `tests/search.test.ts`. Concepts and synonyms: `lib/related.ts`.
 
 **Accounts.** `lib/account.ts` (browser) signs up with email + password and a 6-digit code,
-or with Google (`/auth/callback`). Sign-up goes through `app/api/auth/sign-up` and the username check through `app/api/auth/username-free` (both rate-limited; sign-up and password reset check the Turnstile token in `lib/turnstile.ts` when `TURNSTILE_SECRET_KEY` is set). Sign-in by username goes through `app/api/auth/sign-in`
+or with Google (`/auth/callback`). Sign-up goes through `app/api/auth/sign-up` and the username check through `app/api/auth/username-free` (both rate-limited; sign-up and password reset check the Turnstile token in `lib/turnstile.ts` when `TURNSTILE_SECRET_KEY` is set). Sign-in by username or email goes through `app/api/auth/sign-in`
 (the username → email lookup needs the service role). `useStore().user` is the account.
 
 **Publishing.** `components/publish/publishItem.ts` inserts a draft, uploads media, then
