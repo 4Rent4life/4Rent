@@ -28,8 +28,9 @@ export function RequestDialog({ it, dates, open, again, rate, onClose }: { it: I
   const [sentId, setSentId] = useState<number | null>(null);
   const [terms, setTerms] = useState(false);
   const [recheck, setRecheck] = useState(0);
+  const [verified, setVerified] = useState(false);   // just verified in this dialog: say so above the send button
   const idn = useIdentity(open, recheck);   // first rental: verify the identity before the request
-  useEffect(() => { if (open) { setErr(''); setSentId(null); setTerms(false); } }, [open]);
+  useEffect(() => { if (open) { setErr(''); setSentId(null); setTerms(false); setVerified(false); } }, [open]);
 
   if (!dates.start) return null;
   const start = dates.start, end = dates.end ?? dates.start;
@@ -89,7 +90,8 @@ export function RequestDialog({ it, dates, open, again, rate, onClose }: { it: I
               placeholder="למשל: לטיול משפחתי בגליל, נוח לי לאסוף ביום חמישי בערב" aria-describedby="reqNoteHint" />
             <p className="hint-sm" id="reqNoteHint">מספרי טלפון ומיילים מוסתרים עד התשלום, כדי לשמור על שניכם.</p>
           </div>
-          {idn?.required ? <IdentityStep id={idn} next={`/item/${it.id}`} /> : <>
+          {idn?.required ? <IdentityStep id={idn} next={`/item/${it.id}`} onVerified={() => { setVerified(true); setRecheck(n => n + 1); }} /> : <>
+            {verified && <p className="id-ok" role="status"><Icon name="check" />הזהות אומתה. אפשר לשלוח את הבקשה.</p>}
             <TermsCard accepted={terms} onAccept={setTerms} compact />
             <p className="req-promise"><Icon name="shield" />לא תחויבו עכשיו. {owner} יקבל/תקבל מייל, ויש לו/ה 24 שעות לאשר שהפריט פנוי.</p>
             <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>

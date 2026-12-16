@@ -49,7 +49,7 @@ Supabase pg_cron ─ every 5 min ─► expire bookings + POST /api/cron/booking
 | `/bookings/[id]/pickup` | Handover and return documentation (4 steps, both sides) | `components/handover/HandoverPage.tsx` |
 | `/bookings` | Old link → `/account/bookings` | `app/bookings/page.tsx` |
 | `/auth/callback` | Back from Google sign-in | `app/auth/callback/page.tsx` |
-| `/verify/done` | Back from the Didit identity check: waits for the result, then back to the item or booking | `components/identity/VerifyDone.tsx` |
+| `/verify/done` | Back from Didit's own page (fallback when the check can't run inside our page): waits for the result, then back to the item or booking | `components/identity/VerifyDone.tsx` |
 | `/admin` … | Staff area: overview, users, items (`/admin/items`), bookings, finance, emails, reports (`/admin/reports`), log | `components/admin/*` |
 | `/dev/pickup` | DEV ONLY: handover page with sample data | `app/dev/pickup/page.tsx` |
 
@@ -113,7 +113,7 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `report/` | ReportButton: the quiet "דיווח" link + dialog (reasons, optional text) on the item page, a profile and a booking's details; calls `lib/report.ts` → `report_content()` in the database; staff read the reports in `/admin/reports` (`components/admin/Reports.tsx`) |
 | `info/` | GuideDialog ("איך זה עובד"), LegalDialog (the frame) + LegalTexts (the texts and company details) |
 | `admin/` | The staff area (`/admin`), its own design (`app/admin/admin.css`); DataTable is its sortable/filterable table; HandoverMedia = the handover photos with who/when/where (never shown to users) |
-| `identity/` | Identity verification (Didit) before the first rental: IdentityStep (shown in RequestDialog and ApproveDialog instead of the send / approve button), IdentityWhy (what it is and why, shared), IdentityDialog (site-wide "צריך לאמת זהות" popup, opened by `toast` on the database's refusal, like the sign-in GateDialog), VerifiedDialog ("הזהות אומתה בהצלחה" once back), `useIdentity` (asks `my_identity()`), VerifyDone (`/verify/done`: approved → straight back to the page) |
+| `identity/` | Identity verification (Didit) before the first rental: IdentityStep (shown in RequestDialog and ApproveDialog instead of the send / approve button; on approval the dialog carries on in place), DiditFrame (the check itself in a frame over the page; Didit's own page as fallback), IdentityWhy (what it is and why, shared), IdentityDialog (site-wide "צריך לאמת זהות" popup, opened by `toast` on the database's refusal, like the sign-in GateDialog), VerifiedDialog ("הזהות אומתה בהצלחה" once back), `useIdentity` (asks `my_identity()`), VerifyDone (`/verify/done`: approved → straight back to the page) |
 
 ### lib/
 
@@ -143,7 +143,8 @@ bell / favourites side panel (`account/SidePanel.tsx`), big booking popups (`boo
 | `mail.ts`, `email-templates.ts` | Sending email (once per event, logged) and every email's text (incl. `bookedMeanwhile`: a waiting request declined because another was approved, sent by `mailAutoDeclined`) |
 | `admin-client.ts`, `admin-server.ts`, `admin-types.ts`, `finance-xlsx.ts`, `admin-sample.ts` | The staff area: browser cache, server actions, shapes, Excel export, local sample data |
 | `errors.ts` | `errorText()`: the message to show when something failed |
-| `identity.ts` | Identity verification: `loadIdentity()` (`my_identity()`), `startIdentityCheck()` (edge function `didit-create-session`, then to Didit) |
+| `identity.ts` | Identity verification: `loadIdentity()` (`my_identity()`), `createIdentityCheck()` (edge function `didit-create-session` → the session link), `waitForIdentity()` (asks often until the webhook's result arrives), `startIdentityCheck()` (fallback: to Didit's own page) |
+| `didit-messages.ts` | What Didit's frame posts to our page, read into DiditFrame's actions; `embeddedUrl()` |
 | `badges.ts` | Owner and renter badges, earned only from rentals through the site, the next one to aim for, and the one-line renter record for owners (pure, tested) |
 | `demand.ts` | Searches near an owner merged by concept; price and income hints from similar real (non-demo) listings nearby (pure, tested) |
 | `offensive.ts` | `isOffensive(text)`: the list of offensive words; such searches are left out of "מה מחפשים באזור שלך" (still logged) |
@@ -234,7 +235,8 @@ handover documentation by both sides (`handover_reports`; approved by the other 
 
 **Identity.** Before the first rental (renter: sending a request; owner: approving one) the
 dialog asks `my_identity()`; if needed it shows IdentityStep → edge function `didit-create-session` →
-Didit's page → `/verify/done`. Didit's result comes by webhook (`didit-webhook`): a new ID number
+Didit's flow in a frame inside the dialog (DiditFrame) → on Didit's "completed" the page asks `my_identity()`
+until the webhook's result is in, and the dialog carries on. If the frame can't run (camera, load), Didit's own page → `/verify/done`. Didit's result comes by webhook (`didit-webhook`): a new ID number
 → approved; an ID number another account has → `identity_review_queue` (staff: `approve_duplicate_identity`
 / `reject_duplicate_identity`, from the admin user card or SQL). Staff can exempt a user quietly
 (`identity_exempt`; `is_identity_verified` counts it). The admin users list has an ID-check column. The trigger `bookings_identity_gate` enforces it in the database
@@ -250,7 +252,7 @@ earlier ones, so keep the order. Each area's rules are in ONE file, desktop firs
 area's phone rules. To change how something looks, find its class in the matching file; do not
 add an override at the end of another file. The staff area has its own `app/admin/admin.css`.
 Newer area files: `my-items.css` ("המודעות שלי" cards, blocked dates), `handover.css` (handover and
-return documentation, camera, start photos, terms card), `popup.css` (the big booking popups), `identity.css` (the identity step and `/verify/done`).
+return documentation, camera, start photos, terms card), `popup.css` (the big booking popups), `identity.css` (the identity step, the check's frame and `/verify/done`).
 
 Global gotcha: `svg { width: 22px }` applies to every SVG; give special SVGs explicit sizes.
 

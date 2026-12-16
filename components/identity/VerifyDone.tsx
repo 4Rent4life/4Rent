@@ -1,5 +1,6 @@
 'use client';
-// Back from Didit (/verify/done?next=<page>): Didit's result reaches us by webhook a moment
+// Back from Didit's own page (/verify/done?next=<page>), the fallback when the check couldn't run
+// inside our page (DiditFrame): Didit's result reaches us by webhook a moment
 // later, so we ask the database a few times, then say where things stand and lead back to
 // the page the check started from (the item or the booking). Approved: straight back, and
 // VerifiedDialog shows "הזהות אומתה בהצלחה" there.
@@ -12,7 +13,7 @@ import { errorText } from '@/lib/errors';
 import { Icon } from '@/components/ui/Icon';
 import { COMPANY } from '@/components/info/LegalTexts';
 
-const WAIT_MS = 2000, TRIES = 15;   // about half a minute
+const WAIT_MS = 800, TRIES = 35;   // about half a minute, asking often so an approval shows at once
 
 const TEXT: Record<IdentityStatus, { title: string; sub: string }> = {
   approved: { title: 'הזהות אומתה', sub: 'אפשר להמשיך. לא נבקש את זה שוב.' },
