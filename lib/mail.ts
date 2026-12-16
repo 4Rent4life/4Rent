@@ -101,7 +101,7 @@ export async function mailStaff(subject: string, bodyHtml: string, text: string,
     await a.from('notification_log').upsert({ user_id: null, event: 'listing_update', channel: 'email', status, dedupe_key: key, provider_ref: ref ?? null, error: error?.slice(0, 500) ?? null }, { onConflict: 'dedupe_key' });
   };
   if (!to.length) { console.error('mailStaff: ADMIN_EMAIL is not set'); await note(`${opts?.dedupe ?? 'staff'}:${Date.now()}`, 'failed', undefined, 'ADMIN_EMAIL is not set'); return false; }
-  const html = layout(opts?.title ?? subject, bodyHtml, opts?.cta, 'קיבלתם את המייל כי אתם מוגדרים כמנהלים של 4Rent (ADMIN_EMAIL).');
+  const html = layout(opts?.title ?? subject, bodyHtml, opts?.cta, 'קיבלתם את המייל כי אתם מוגדרים כמנהלים של 4Rent.');
   const results = await Promise.all(to.map(async (addr, i) => {
     const r = await deliver({ to: addr, subject, html, text });
     if (!r.ok) console.error('mailStaff failed:', r.error);

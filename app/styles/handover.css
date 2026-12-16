@@ -833,3 +833,13 @@ details.hd-record[open] {
   max-height: calc(100dvh - 24px);
   object-fit: contain;
 }
+
+/* the rating box with the documentation opened can be taller than the chat window: it then
+   scrolls inside its own part (about 4/10 of the screen), so the messages and the message box
+   under it always stay in view and nothing is cut off at the bottom (16.12) */
+.chat-shell > .next-step:has(details.done-compare[open]) {
+  flex: none;
+  max-height: 42dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

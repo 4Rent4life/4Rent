@@ -102,10 +102,22 @@ body:has(.is-sheet) .bnav {
   .bnav-item[aria-current="page"] {
     color: var(--ember);
   }
-  .bnav .count {
+  .bnav .count {              /* the same orange badge as the bell in the header */
     position: absolute;
     top: -3px;
     left: 6px;
     right: auto;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: var(--ember);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 2px #fff;
   }
 }
