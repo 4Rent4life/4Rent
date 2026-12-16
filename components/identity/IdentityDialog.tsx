@@ -1,15 +1,16 @@
 'use client';
 // "צריך לאמת זהות": the site-wide popup (like "יש להתחבר קודם") for when an action is refused
 // because the identity check is missing, wherever that happens (useDialogs.toast opens it
-// instead of an error line). It says what the check is and why, and starts it; the user comes
-// back to the same page, where VerifiedDialog says it worked.
-import { useEffect, useState } from 'react';
+// instead of an error line). It says what the check is and why, and runs it inside the page
+// (DiditFrame); when Didit approves, the popup closes and a short note says it worked.
+import { useCallback, useEffect, useState } from 'react';
 import { useStore } from '@/lib/store';
-import { loadIdentity, startIdentityCheck, type IdentityStatus } from '@/lib/identity';
+import { createIdentityCheck, loadIdentity, type IdentityStatus } from '@/lib/identity';
 import { errorText } from '@/lib/errors';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { IdentityWhy } from './IdentityWhy';
+import { DiditFrame } from './DiditFrame';
 
 export function IdentityDialog() {
   const s = useStore();
@@ -18,7 +19,15 @@ export function IdentityDialog() {
   const [status, setStatus] = useState<IdentityStatus>('unverified');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [url, setUrl] = useState<string | null>(null);
   const close = () => { if (!busy) open('identity', null); };
+
+  const settle = useCallback((r: IdentityStatus) => {
+    setUrl(null);
+    if (r === 'approved') { open('identity', null); toast('הזהות אומתה בהצלחה. אפשר להמשיך.'); return; }
+    setStatus(r);
+    if (r === 'pending') setErr('סיימת את האימות, והתשובה מ-Didit עוד בדרך. אפשר לנסות שוב בעוד רגע.');
+  }, [open, toast]);
 
   useEffect(() => {
     if (!next) return;
@@ -35,7 +44,7 @@ export function IdentityDialog() {
   const start = async () => {
     if (!next) return;
     setBusy(true); setErr('');
-    try { const r = await startIdentityCheck(next); if (r) setStatus(r); }
+    try { const r = await createIdentityCheck(next); if ('url' in r) setUrl(r.url); else settle(r.status); }
     catch (e) { setErr(errorText(e)); }
     finally { setBusy(false); }
   };
@@ -61,6 +70,7 @@ export function IdentityDialog() {
             </>}
         </div>
       </div>
+      <DiditFrame url={url} onResult={settle} onClose={() => setUrl(null)} />
     </Modal>
   );
 }

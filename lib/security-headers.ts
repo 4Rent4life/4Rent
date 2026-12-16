@@ -4,7 +4,8 @@
 // - Strict-Transport-Security: the browser only talks to the site over https.
 // - X-Content-Type-Options: the browser trusts the declared file type, so an uploaded file can't pass as a script.
 // - Referrer-Policy: other sites learn only that the visit came from 4Rent, not which page.
-// - Permissions-Policy: camera, microphone and location are allowed for the site itself only.
+// - Permissions-Policy: camera, microphone and location are allowed for the site itself, and camera
+//   and microphone also for Didit's identity check, which runs in a frame inside our page.
 // - Content-Security-Policy-Report-Only: lists where the page may load things from. In
 //   "report only" the browser logs a console warning for anything outside the list but blocks
 //   nothing, so a missing source cannot break the site. To enforce it, rename the header
@@ -23,7 +24,8 @@ const csp = [
   "default-src 'self'",
   // challenges.cloudflare.com: the "are you a person" box on sign-up (Turnstile)
   "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
-  "frame-src https://challenges.cloudflare.com",
+  // verify.didit.me: the identity check, shown in a frame over the page (DiditFrame)
+  "frame-src https://challenges.cloudflare.com https://verify.didit.me",
   "style-src 'self' 'unsafe-inline'",
   // photos: our storage, the demo photos, map tiles
   `img-src 'self' data: blob: https://${supabaseHost} https://images.unsplash.com https://picsum.photos https://tiles.openfreemap.org https://*.tile.openstreetmap.org`,
@@ -43,6 +45,6 @@ export const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(self)' },
+  { key: 'Permissions-Policy', value: 'camera=(self "https://verify.didit.me"), microphone=(self "https://verify.didit.me"), geolocation=(self)' },
   { key: 'Content-Security-Policy-Report-Only', value: csp },
 ];

@@ -1,5 +1,5 @@
 'use client';
-// /account/favorites: "פריטים שאהבתי".
+// /account/favorites: "פריטים שאהבתי": the liked items first, then the liked categories and searches.
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
 import { Card } from '@/components/listings/Card';
@@ -16,7 +16,7 @@ export function AccountFavorites() {
   return (
     <>
       <div className="bk-head"><h1>פריטים שאהבתי</h1></div>
-      <FavoriteCategories />
+      {/* the liked items always come first; the liked categories and searches go under them (Omri, 16.12) */}
       {list.length ? (
         <>
           <ul className="results-grid acc-favs">{list.map(it => <Card key={it.id} it={it} />)}</ul>
@@ -30,6 +30,7 @@ export function AccountFavorites() {
           <Link href="/#items" className="btn-primary"><Icon name="search" />לחיפוש פריטים</Link>
         </div>
       )}
+      <FavoriteCategories />
     </>
   );
 }

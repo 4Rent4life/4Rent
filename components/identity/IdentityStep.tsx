@@ -1,23 +1,37 @@
 'use client';
 // "אימות זהות": shown in the request and approve dialogs instead of the send button, when the
 // user has not verified yet. One check, once: an ID card or a driving licence and a selfie,
-// done on Didit's page, then back here (/verify/done).
-import { useState } from 'react';
-import { startIdentityCheck, type Identity } from '@/lib/identity';
+// done inside our page (DiditFrame). When Didit approves, onVerified lets the dialog carry on
+// right where it was (the dates and the note stay); Didit's own page is only the fallback.
+import { useCallback, useState } from 'react';
+import { createIdentityCheck, waitForIdentity, type Identity, type IdentityStatus } from '@/lib/identity';
 import { errorText } from '@/lib/errors';
 import { Icon } from '@/components/ui/Icon';
 import { IdentityWhy } from './IdentityWhy';
+import { DiditFrame } from './DiditFrame';
 
-export function IdentityStep({ id, next }: { id: Identity; next: string }) {
+export function IdentityStep({ id, next, onVerified }: { id: Identity; next: string; onVerified?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [status, setStatus] = useState(id.status);
+  const [status, setStatus] = useState<IdentityStatus>(id.status);
+  const [url, setUrl] = useState<string | null>(null);
+  const [late, setLate] = useState(false);   // Didit finished, but its answer hasn't reached us yet
+
+  const settle = useCallback((s: IdentityStatus) => {
+    setUrl(null); setStatus(s); setLate(s === 'pending');
+    if (s === 'approved') onVerified?.();
+  }, [onVerified]);
 
   const start = async () => {
-    setBusy(true); setErr('');
-    try { const s = await startIdentityCheck(next); if (s) setStatus(s); }
+    setBusy(true); setErr(''); setLate(false);
+    try { const r = await createIdentityCheck(next); if ('url' in r) setUrl(r.url); else settle(r.status); }
     catch (e) { setErr(errorText(e)); }
     finally { setBusy(false); }
+  };
+
+  const askAgain = async () => {
+    setBusy(true);
+    try { settle(await waitForIdentity(8000)); } finally { setBusy(false); }
   };
 
   if (status === 'in_review') return (
@@ -27,14 +41,25 @@ export function IdentityStep({ id, next }: { id: Identity; next: string }) {
     </div>
   );
 
+  if (status === 'approved') return (
+    <div className="id-step" role="status">
+      <p className="id-title"><Icon name="check" />הזהות אומתה בהצלחה</p>
+    </div>
+  );
+
   return (
     <div className="id-step">
       <p className="id-title"><Icon name="shield" />{status === 'declined' ? 'האימות הקודם לא הצליח, אפשר לנסות שוב' : 'לפני ההשכרה הראשונה: אימות זהות'}</p>
-      <IdentityWhy />
+      {late
+        ? <p className="hint-sm" role="status">סיימת את האימות, והתשובה מ-Didit עוד בדרך. זה לוקח בדרך כלל כמה שניות.</p>
+        : <IdentityWhy />}
       <div role="alert">{err && <p className="form-alert"><Icon name="x" />{err}</p>}</div>
-      <button type="button" className="btn-primary wide" onClick={start} disabled={busy} aria-busy={busy}>
-        {busy ? 'פותחים…' : status === 'pending' ? 'המשך האימות' : status === 'declined' ? 'לנסות שוב' : 'לאימות זהות'}
-      </button>
+      {late
+        ? <button type="button" className="btn-primary wide" onClick={askAgain} disabled={busy} aria-busy={busy}>{busy ? 'בודקים…' : 'לבדוק שוב'}</button>
+        : <button type="button" className="btn-primary wide" onClick={start} disabled={busy} aria-busy={busy}>
+          {busy ? 'פותחים…' : status === 'pending' ? 'המשך האימות' : status === 'declined' ? 'לנסות שוב' : 'לאימות זהות'}
+        </button>}
+      <DiditFrame url={url} onResult={settle} onClose={() => setUrl(null)} />
     </div>
   );
 }
