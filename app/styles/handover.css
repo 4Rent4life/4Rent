@@ -838,8 +838,17 @@ details.hd-record[open] {
    scrolls inside its own part (about 4/10 of the screen), so the messages and the message box
    under it always stay in view and nothing is cut off at the bottom (16.12) */
 .chat-shell > .next-step:has(details.done-compare[open]) {
+  display: block;                        /* plain blocks: no stretched gap under the text, nothing wider than the box */
   flex: none;
   max-height: 42dvh;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.chat-shell > .next-step:has(details.done-compare[open]) > * + * {
+  margin-top: 10px;
+}
+.chat-shell > .next-step:has(details.done-compare[open]) > textarea {
+  display: block;
 }
