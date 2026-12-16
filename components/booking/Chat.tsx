@@ -140,10 +140,12 @@ export function Chat({ b, msgs, setMsgs, other, me }: {
         </form>
       ) : (
         <p className="composer closed">
-          <Icon name={b.status === 'requested' ? 'lock' : 'x'} />
+          <Icon name={b.status === 'requested' ? 'lock' : b.status === 'completed' ? 'check' : 'x'} />
           {b.status === 'requested'
             ? (b.role === 'owner' ? `הצ'אט עם ${other} ייפתח ברגע שתאשר/י את הבקשה.` : `הצ'אט ייפתח ברגע ש${other} יאשר/תאשר את הבקשה.`)
-            : 'השיחה סגורה כי ההזמנה כבר לא פעילה.'}
+            : b.status === 'completed'
+              ? 'ההשכרה הסתיימה. ההודעות נשמרות כאן לקריאה.'
+              : 'השיחה סגורה כי ההזמנה כבר לא פעילה.'}
         </p>
       )}
     </div>
