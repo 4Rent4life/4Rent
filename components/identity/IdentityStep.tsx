@@ -4,6 +4,8 @@
 // done inside our page (DiditFrame). When Didit approves, onVerified lets the dialog carry on
 // right where it was (the dates and the note stay); Didit's own page is only the fallback.
 import { useCallback, useState } from 'react';
+import { preconnect } from 'react-dom';
+import { DIDIT_ORIGIN } from '@/lib/didit-messages';
 import { createIdentityCheck, waitForIdentity, type Identity, type IdentityStatus } from '@/lib/identity';
 import { errorText } from '@/lib/errors';
 import { Icon } from '@/components/ui/Icon';
@@ -11,6 +13,8 @@ import { IdentityWhy } from './IdentityWhy';
 import { DiditFrame } from './DiditFrame';
 
 export function IdentityStep({ id, next, onVerified }: { id: Identity; next: string; onVerified?: () => void }) {
+  // open the connection to Didit while the user reads the step, so the frame starts sooner after the tap
+  preconnect(DIDIT_ORIGIN);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [status, setStatus] = useState<IdentityStatus>(id.status);
