@@ -47,6 +47,8 @@ export const requestBooking = (itemId: number, start: Date, end: Date, message: 
   call<{ id: number }>('/api/bookings', { itemId, start: iso(start), end: iso(end), message, terms: true });   // only after the terms checkbox
 // approving is only offered after the rental terms checkbox (ApproveDialog), so it carries terms: true
 export const setBookingStatus = (id: number, to: string) => call<{ ok: true; status: string }>(`/api/bookings/${id}/status`, { to, terms: to === 'approved' });
+/** After "I don't agree": the staff get one email about it (the answer itself is already saved). */
+export const tellDispute = (id: number) => call<{ ok: boolean }>(`/api/bookings/${id}/dispute`, {}).catch(() => null);
 export const sendMessage = (id: number, body: string) => call<ChatMessage>(`/api/bookings/${id}/messages`, { body });
 
 export async function myBookings(id?: number): Promise<BookingRow[]> {

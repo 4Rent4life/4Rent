@@ -257,3 +257,21 @@ export function welcome(first: string, base: string): Mail {
     'קיבלת את המייל כי נרשמת ל-4Rent. מיילי שיווק נשלחים רק לאחר אישור מפורש בהרשמה.');
   return { subject: 'ברוכים הבאים ל-4Rent', html, text: `ברוכים הבאים ל-4Rent! החשבון שלך מוכן: ${base}` };
 }
+
+/** To the staff when one side disagrees with the other side's return documentation. */
+export function staffDispute(d: {
+  id: number; item: string; first: string; last: string; who: string; whoRole: 'owner' | 'renter'; other: string;
+  reason: string; outcome: 'ok' | 'issue' | null; note: string | null; chatUntil: string;
+}, link: string): Mail & { title: string; cta: { label: string; href: string } } {
+  const role = d.whoRole === 'owner' ? 'בעל הפריט' : 'השוכר', otherRole = d.whoRole === 'owner' ? 'השוכר' : 'בעל הפריט';
+  const html = `
+    <p style="margin:0 0 12px"><b>${esc(d.who)}</b> (${role}) לא מסכים/ה עם התיעוד של ${esc(d.other)} (${otherRole}) בהחזרה. ההזמנה מסומנת בניהול כ״במחלוקת״.</p>
+    ${facts([['הזמנה', `#${d.id}`], ['פריט', d.item], ['תאריכים', rangeLong(d.first, d.last)],
+      ...(d.outcome ? [['לפי בעל הפריט', d.outcome === 'ok' ? 'הפריט חזר תקין' : 'הפריט חזר עם הערה או פער'] as [string, string]] : []),
+      ...(d.note ? [[`ההערה של ${d.other}`, d.note] as [string, string]] : []),
+      [`למה ${d.who} לא מסכים/ה`, d.reason], ['הצ\'אט ביניהם פתוח עד', d.chatUntil]])}
+    <p style="margin:12px 0 0;color:#6B5A4E;font-size:14px">4Rent לא מכריעה ביניהם. בדף ההזמנה בניהול אפשר לראות את התמונות מתחילת ההשכרה ומסופה, זו לצד זו.</p>`;
+  return { subject: `מחלוקת על החזרה בהזמנה #${d.id}: ${d.item}`, html, title: 'מחלוקת על תיעוד ההחזרה', cta: { label: 'להזמנה בניהול', href: link },
+    text: `${d.who} (${role}) לא מסכים/ה עם תיעוד ההחזרה בהזמנה #${d.id} (${d.item}): ${d.reason}. להזמנה: ${link}` };
+}
+
