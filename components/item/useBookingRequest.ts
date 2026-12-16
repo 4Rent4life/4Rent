@@ -100,13 +100,13 @@ export function useBookingRequest(it: Item) {
     try { if (v.start) sessionStorage.setItem(key, JSON.stringify([iso(v.start), v.end ? iso(v.end) : null])); else sessionStorage.removeItem(key); } catch { /* storage unavailable */ }
   };
   const send = () => {
-    if (!dates.start && !s.user) { s.requireLogin(() => {}, 'כדי לשלוח בקשת הזמנה צריך להתחבר קודם.'); return; }   // signing in comes first, the dates after
+    if (!dates.start && !s.user) { s.requireLogin(() => {}, 'כדי לשלוח בקשת הזמנה צריך להתחבר.'); return; }   // signing in comes first, the dates after
     if (!dates.start) { setErr('בחרו תאריכי השכרה כדי לשלוח בקשה'); document.querySelector<HTMLElement>('.book .date-trigger')?.focus(); return; }
     if (busy) return;
     s.requireLogin(() => {
       if (demo) { s.toast('פריט לדוגמה: אי אפשר להזמין אותו', 'err'); return; }
       setAsking(true);
-    }, 'כדי לשלוח בקשת הזמנה צריך להתחבר קודם.');
+    }, 'כדי לשלוח בקשת הזמנה צריך להתחבר.');
   };
   // "להזמין שוב" (useAgain): the dates are already picked and free, go straight to the request
   const { requireLogin } = s;
