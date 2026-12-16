@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const link = `${base}/item/0`;
   const staff = T.staffNewItem(it, link);
   const held = T.staffHeldItem(it, link);
-  const when = new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'long', timeStyle: 'short' });
+  const when = new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' });
 
   const all: [string, T.Mail][] = [
     ['פריט חדש למנהלים', { subject: staff.subject, text: staff.text, html: layout(staff.title, staff.html, staff.cta) }],

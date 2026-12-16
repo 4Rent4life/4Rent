@@ -2,7 +2,7 @@
 // The banner at the top of a booking: what is going on and the next action for me.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { rangeLong, shekels, statusInfo, timeLeft, type BookingRow } from '@/lib/booking';
+import { dayLong, rangeLong, shekels, statusInfo, timeLeft, type BookingRow } from '@/lib/booking';
 import { type Confirm } from '@/components/ui/ConfirmDialog';
 import { Icon } from '@/components/ui/Icon';
 import { ContactCard } from './ContactCard';
@@ -64,7 +64,7 @@ export function NextStep({ b, other, busy, act, ask, onPay }: {
             <div className="ns-actions"><Link href={`/bookings/${b.id}/pickup`} className="btn-primary"><Icon name="camera" />לתיעוד המסירה</Link></div>
           </>
         ) : (
-          <p className="ns-hang"><Icon name="check" /><span><b>הפריט שוריין.</b> האיסוף: {new Date(`${b.first_day.slice(0, 10)}T12:00:00`).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}. באותו יום ייפתח כאן תיעוד המסירה: צילום, בדיקה קצרה ושליחה, כל אחד מהטלפון שלו.</span></p>
+          <p className="ns-hang"><Icon name="check" /><span><b>הפריט שוריין.</b> האיסוף: {dayLong(b.first_day)}. באותו יום ייפתח כאן תיעוד המסירה: צילום, בדיקה קצרה ושליחה, כל אחד מהטלפון שלו.</span></p>
         )}
         <ContactCard b={b} />
       </div>

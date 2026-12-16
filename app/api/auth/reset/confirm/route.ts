@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     const { data: s } = await c.auth.getSession();
     const session = s.session ?? data.session;
     // security notice: always sent, the user cannot turn it off
-    const uid = session.user.id, base = siteUrl(), when = new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'long', timeStyle: 'short' });
+    const uid = session.user.id, base = siteUrl(), when = new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' });
     after(() => mailUser(uid, 'account', `pwd:${uid}:${Date.now()}`, first => passwordChanged(first, base, when), { mandatory: true })
       .catch(e => console.error('password mail', e)));
     return Response.json({ access_token: session.access_token, refresh_token: session.refresh_token });

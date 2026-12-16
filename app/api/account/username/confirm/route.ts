@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   }
   await a.auth.admin.updateUserById(user.id, { user_metadata: { ...user.user_metadata, username: name, display_name: name } }).catch(() => {});
   const old = me?.username ?? '', base = siteUrl();
-  const when = new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'long', timeStyle: 'short' });
+  const when = new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' });
   // security notice: always sent, the user cannot turn it off
   after(() => mailUser(user.id, 'account', `uname-done:${user.id}:${Date.now()}`, first => usernameChanged(first, old, name, base, when), { mandatory: true })
     .catch(e => console.error('username mail', e)));
