@@ -126,7 +126,7 @@ export type ItemAction = keyof typeof ITEM_ACTIONS;
 export const ACTION_LABEL: Record<string, string> = {
   ...Object.fromEntries(Object.entries(USER_ACTIONS).map(([k, v]) => [`user.${k}`, v])),
   ...Object.fromEntries(Object.entries(ITEM_ACTIONS).map(([k, v]) => [`item.${k}`, v])),
-  'booking.cancel': 'ביטול הזמנה', 'booking.view_chat': 'צפייה בצ\'אט ובתמונות', 'user.message': 'שליחת מייל למשתמש',
+  'booking.cancel': 'ביטול הזמנה', 'booking.refund_done': 'סימון החזר כבוצע', 'booking.view_chat': 'צפייה בצ\'אט ובתמונות', 'user.message': 'שליחת מייל למשתמש',
   ...Object.fromEntries(Object.entries(REPORT_ACTIONS).map(([k, v]) => [`report.${k}`, `דיווח: ${v}`])),
   'user.view_private': 'צפייה בכרטיס משתמש', 'attention.handled': 'סימון כטופל', 'user.setCity': 'עדכון עיר', 'note.add': 'הוספת הערה', 'export.finance': 'ייצוא כספים לאקסל',
 };

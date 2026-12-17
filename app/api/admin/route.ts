@@ -28,6 +28,7 @@ export async function POST(req: Request) {
       case 'booking': return ok(await S.bookingDetail(a, num(b.id)));
       case 'bookingChat': return ok(await S.bookingChat(a, uid, num(b.id)));
       case 'bookingCancel': await S.bookingCancel(a, uid, num(b.id), str(b.side) === 'owner' ? 'owner' : 'renter', originOf(req)); return ok({ done: true });
+      case 'refundDone': await S.refundDone(a, uid, num(b.id)); return ok({ done: true });
       case 'emails': return ok(await S.emails(a, num(b.days) || 30));
       case 'reports': return ok(await S.reports(a));
       case 'reportAction': await S.reportAction(a, uid, num(b.id), str(b.action) as ReportAction); return ok({ done: true });

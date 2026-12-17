@@ -1,7 +1,7 @@
 'use client';
 // Bookings: sortable / filterable list; ?id=<booking> opens one booking on the same
 // page: both sides, money, pickup progress, payments, the chat (behind a logged
-// confirm, logged), notes and a system cancel.
+// confirm, logged), notes, a system cancel and marking a waiting refund as done.
 import { HandoverReports } from './HandoverReports';
 import { HandoverMedia } from './HandoverMedia';
 import Link from 'next/link';
@@ -91,7 +91,7 @@ function DisputeCard({ b, reports, chatUntil, onPhotos, photosShown }: {
 function AdminBooking({ id }: { id: number }) {
   const { data, err, loading, reload } = useAdmin<BookingDetail>('booking', { id });
   const [chat, setChat] = useState<ChatView | null>(null);
-  const [askChat, setAskChat] = useState(false), [cancel, setCancel] = useState(false), [side, setSide] = useState<'renter' | 'owner'>('renter');
+  const [askChat, setAskChat] = useState(false), [cancel, setCancel] = useState(false), [refund, setRefund] = useState<BookingDetail['payments'][number] | null>(null), [side, setSide] = useState<'renter' | 'owner'>('renter');
   const [flash, say] = useFlash();
   const back = <Link href="/admin/bookings" className="adm-back"><Icon name="chev-r" />לכל ההזמנות</Link>;
   if (err) return <>{back}<Err text={err} retry={reload} /></>;
@@ -141,7 +141,8 @@ function AdminBooking({ id }: { id: number }) {
               <ul className="adm-feed">{data.payments.map(p => (
                 <li key={p.id}><div className="row"><span className={`k ${p.kind === 'refund' ? 'k-ember' : 'k-mint'}`} aria-hidden="true"><Icon name="doc" /></span>
                   <span className="t"><b>{p.kind === 'refund' ? 'החזר' : 'חיוב'}{p.provider === 'test' ? ' · תשלום בדיקה (לא כסף אמיתי)' : ''}</b><small>{dateTime(p.created_at)} · {p.status === 'succeeded' ? 'הצליח' : p.status === 'failed' ? 'נכשל' : 'ממתין'}</small></span>
-                  <span className="amt">{ils(p.amount)}</span></div></li>
+                  <span className="amt">{ils(p.amount)}</span>
+                  {p.kind === 'refund' && p.status === 'pending' && <button type="button" className="adm-btn sm" onClick={() => setRefund(p)}>ההחזר בוצע</button>}</div></li>
               ))}</ul>
             ) : <p className="muted-s">עוד לא שולם דבר באתר.</p>}
           </section>
@@ -185,6 +186,9 @@ function AdminBooking({ id }: { id: number }) {
       <AdminConfirm open={askChat} title="הצגת הצ'אט והתמונות" text="אלה תכתובות פרטיות בין שני משתמשים. בטוח/ה שרוצה לצפות? הצפייה נרשמת ביומן הפעולות." ok="הצגה" onClose={() => setAskChat(false)}
         onConfirm={async () => { setChat(await adminCall<ChatView>('bookingChat', { id: b.id }));
           requestAnimationFrame(() => document.getElementById('admPhotos')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); }} />
+      <AdminConfirm open={!!refund} title="ההחזר בוצע?" ok="כן, בוצע" onClose={() => setRefund(null)}
+        text={`לסמן רק אחרי שהכסף (${refund ? ils(refund.amount) : ''}) באמת הוחזר לשוכר. הכפתור לא מעביר כסף, ואי אפשר לבטל את הסימון.`}
+        onConfirm={async () => { await adminCall('refundDone', { id: refund!.id }); say('ההחזר סומן כבוצע'); invalidateAdmin(); reload(); }} />
       <AdminConfirm open={cancel} title={`ביטול הזמנה #${b.id}`} danger ok="ביטול ההזמנה" onClose={() => setCancel(false)}
         text="ההזמנה תבוטל ושני הצדדים יקבלו מייל. בחרו מי נחשב כמבטל:"
         extra={<div className="adm-field"><select value={side} onChange={e => setSide(e.target.value as 'renter' | 'owner')} aria-label="מי נחשב כמבטל">

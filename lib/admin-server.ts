@@ -460,6 +460,16 @@ export async function bookingCancel(a: A, adminId: string, id: number, side: 'ow
   try { await mailTransition(id, to, base); } catch (e) { console.error('admin cancel mail', e); }
 }
 
+/** Staff paid a waiting refund back themselves (no payment provider does it yet). */
+export async function refundDone(a: A, adminId: string, paymentId: number) {
+  const { data, error } = await a.from('payments').update({ status: 'succeeded' })
+    .eq('id', paymentId).eq('kind', 'refund').eq('status', 'pending').select('booking_id, amount_agorot');
+  if (error) throw new AdminError('העדכון לא נשמר. רעננו את העמוד ונסו שוב.');
+  if (!data?.length) throw new AdminError('ההחזר הזה כבר לא ממתין. רעננו את העמוד.');
+  await log(a, adminId, 'booking.refund_done', 'booking', data[0].booking_id, '', { payment: paymentId, agorot: data[0].amount_agorot });
+  forget();
+}
+
 // ---------------------------------------------------------------------------
 // Notes, log, search
 // ---------------------------------------------------------------------------
